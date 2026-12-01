@@ -147,12 +147,35 @@ function lessonRoute(args){
   if(LP.rap===1)return rappel(sid,lid);
   if(LP.av)return ENT.avantEcran(LP.av,BYL[sid][lid],()=>{LP.av=null;LP.last=Date.now();drawStep();});
   drawStep();}
+/* FR1a du 2/12 : la feuille « Rappel » de chaque leçon, faite toute seule, comme « Rappel géométrie » : l'objectif,
+   les cartes « À retenir » en questions à réponse cachée, quelques questions de la leçon, puis son plan */
+const cacheRep=(q,r)=>`<div class="fr-q" style="margin:16px 0 8px">${q}</div><details class="ex"><summary><span>Voir la réponse</span></summary><div class="redac">${r}</div></details>`;
+function feuilleDe(sid,lid){const L=BYL[sid]&&BYL[sid][lid];if(!L)return null;const T=L.steps||[];
+  /* une question qui parle d'un exemple de la leçon (« la fonction Cube », « ci-dessus ») n'a pas de sens seule sur la feuille */
+  const txt=h=>String(h).replace(/<[^>]+>/g," "),code=T.map(s=>typeof s.x==="string"?(s.x.match(/<pre[\s\S]*?<\/pre>/g)||[]).map(txt).join(" "):"").join(" ");
+  const noms=[...new Set(code.match(/\b[A-Z][A-Za-z0-9_]+\b/g)||[])].filter(w=>!/^(FONCTION|PROC[EÉ]DURE|D[EÉ]BUT|FIN|SP[EÉ]CIFICATIONS|Variables?|Renvoyer|True|False|None)$/.test(w));
+  const seule=s=>{if(/<pre/.test(s.q))return true;const t=txt(s.q);return !/ci-dessus|ci-dessous|cet exemple|l'exemple|ce code|cette fonction|ce programme|cette procédure|cette figure|la figure|ce tableau/i.test(t)&&!noms.some(n=>new RegExp("(^|[^A-Za-z0-9_])"+n+"([^A-Za-z0-9_]|$)").test(t));};
+  const cartes=T.filter(s=>s.k==="card"),qs=T.filter(s=>s.k==="qcm"&&Array.isArray(s.o)&&s.o[s.a]!=null&&seule(s)),plan=T.filter(s=>s.k==="learn"&&s.h).map(s=>s.h);
+  const nq=Math.min(4,qs.length),choix=[...Array(nq)].map((_,k)=>qs[Math.floor((k+0.5)*qs.length/nq)]);
+  return {L,cartes,choix,plan,min:Math.max(3,Math.round(cartes.length*0.7+nq*1.2))};}
+const aFeuille=(sid,lid)=>{const F=feuilleDe(sid,lid);return !!F&&(F.cartes.length+F.choix.length)>0;};
+function feuilleRoute(args){const sid=args[0],lid=args[1],F=feuilleDe(sid,lid),S=SUBJ[sid];
+  if(!F){$("#main").innerHTML=`<div class="page"><h1>Feuille introuvable</h1><p><a class="btn pri" href="#/apprendre">Voir toutes les leçons</a></p></div>`;return;}
+  const {L,cartes,choix,plan}=F,lettre=i=>"abcdefgh"[i]||"?",cc=(S.pages||[]).find(p=>/^rappel/.test(p.id));let n=0;
+  $("#main").className="s-"+sid;
+  $("#main").innerHTML=`<div class="page s-${sid}"><p class="kick">${S.name} · feuille Rappel · environ ${F.min} min</p><div class="title-row"><h1>${esc(L.t)}</h1></div>
+  <p class="lead">${L.goal?L.goal+" ":""}Réponds dans ta tête avant d'ouvrir chaque réponse : se tester fait mieux retenir que relire.</p>
+  ${cartes.length?sec(++n,"À retenir",cartes.map(c=>cacheRep(c.f,c.b)).join("")):""}
+  ${choix.length?sec(++n,"Vérifie-toi",choix.map(q=>cacheRep(`${q.q}<ol class="fr-o" style="list-style:none;padding-left:0;margin:8px 0 0">${q.o.map((o,i)=>`<li><b>${lettre(i)})</b> ${o}</li>`).join("")}</ol>`,`<p><b>${lettre(q.a)})</b> ${q.o[q.a]}</p>${q.e?`<p>${q.e}</p>`:""}`)).join("")):""}
+  ${plan.length?sec(++n,"Le plan de la leçon",`<ol>${plan.map(h=>`<li>${h}</li>`).join("")}</ol><p>Une réponse t'a surpris ? Rouvre l'étape dans la leçon.</p>`):""}
+  <div class="acts"><a class="btn pri" href="#/lecon/${sid}/${lid}">Ouvrir la leçon</a>${cc?`<a class="btn" href="#/${sid}/p/${cc.id}">${esc(cc.t)}</a>`:""}</div></div>`;
+  A.emit({k:"fr",s:sid,l:lid});}
 /* une leçon déjà finie, rouverte depuis le début : 3 minutes pour écrire de mémoire ce qu'il en retient, puis la leçon (choix 30a du 20/11) ;
    ce qu'il a écrit va dans le journal (événement « mem ») et dans le rapport d'entraînement */
 let RPT=0;
 function rappel(sid,lid){const L=BYL[sid][lid],S=SUBJ[sid],t0=Date.now(),DUR=180e3;clearInterval(RPT);
   $("#main").className="s-"+sid;
-  $("#main").innerHTML=`<div class="page lp-end s-${sid}"><p class="kick">${S.name} · ${esc(L.t)}</p><h1>De mémoire d'abord</h1><p class="lead">Tu as déjà vu cette leçon. Avant de la rouvrir, écris ce que tu en retiens, sans regarder : définitions, méthodes, pièges. 3 minutes. Chercher dans sa mémoire fait mieux retenir que relire.</p><p class="muted" id="rp-ch">Il reste 3:00</p><textarea class="en-in rp-txt" id="rp-txt" rows="8" maxlength="4000" aria-label="Ce que tu retiens de la leçon, de mémoire" spellcheck="false"></textarea><div class="acts"><button class="btn pri big" id="rp-ok">Ouvrir la leçon</button><button class="btn" id="rp-passe">Passer</button></div></div>`;
+  $("#main").innerHTML=`<div class="page lp-end s-${sid}"><p class="kick">${S.name} · ${esc(L.t)}</p><h1>De mémoire d'abord</h1><p class="lead">Tu as déjà vu cette leçon. Avant de la rouvrir, écris ce que tu en retiens, sans regarder : définitions, méthodes, pièges. 3 minutes. Chercher dans sa mémoire fait mieux retenir que relire.</p><p class="muted" id="rp-ch">Il reste 3:00</p><textarea class="en-in rp-txt" id="rp-txt" rows="8" maxlength="4000" aria-label="Ce que tu retiens de la leçon, de mémoire" spellcheck="false"></textarea><div class="acts"><button class="btn pri big" id="rp-ok">Ouvrir la leçon</button><button class="btn" id="rp-passe">Passer</button>${aFeuille(sid,lid)?`<a class="btn" href="#/feuille/${sid}/${lid}">Plutôt la feuille Rappel</a>`:""}</div></div>`;
   const ch=$("#rp-ch"),ouvre=()=>{clearInterval(RPT);const txt=$("#rp-txt").value.trim();if(txt)A.emit({k:"mem",s:sid,l:lid,txt,ms:Date.now()-t0});if(LP&&LP.id===lid)LP.rap=2;drawStep();};
   RPT=setInterval(()=>{if(!ch.isConnected){clearInterval(RPT);return;}const r=Math.max(0,DUR-(Date.now()-t0)),s=Math.ceil(r/1000);ch.textContent=r?`Il reste ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"Les 3 minutes sont passées : ouvre la leçon et compare.";if(!r)clearInterval(RPT);},1000);
   $("#rp-ok").addEventListener("click",ouvre);$("#rp-passe").addEventListener("click",ouvre);$("#rp-txt").focus();}
@@ -322,7 +345,7 @@ function finish(){
   const burst=sc>=0.5?`<div class="burst" aria-hidden="true">${[...Array(12)].map((_,i)=>{const a=i/12*Math.PI*2,r=120+(i*37)%60;return `<svg style="--bx:${Math.round(Math.cos(a)*r)}px;--by:${Math.round(Math.sin(a)*r*.7)}px;--dl:${(i%4)*50}ms"><use href="#i-star8"/></svg>`;}).join("")}</div>`:"";
   $("#main").innerHTML=`<div class="page lp-end s-${sid}">${burst}<p class="kick">${S.name}</p><h1>Leçon terminée</h1><p class="lead">${esc(L.t)}</p><p class="score" id="lsc">${Math.round(sc*100)} %</p><p>${msg}${sc<0.5?" Le plan te la reproposera : refais-la demain, à froid.":""}</p>${nc?`<p>${nc} ${plural(nc,"carte")} « À retenir » ${nc>1?"arrivent":"arrive"} dans « Réviser » : tu les reverras demain.</p>`:""}${nm?`<p>${nm} ${plural(nm,"question ratée","questions ratées")} ${nm>1?"t'attendent":"t'attend"} aussi dans « Réviser » : c'est en retrouvant plus tard ce qu'on a raté qu'on le retient.</p>`:""}
    ${nt&&!nt.today?`<p class="allgood">C'est tout ce qui était prévu aujourd'hui. Repose-toi : c'est pendant le repos que ton cerveau range ce que tu viens d'apprendre.</p>`:""}
-   <div id="av-fin"></div><div id="bil-l"></div><div class="acts">${nt&&nt.today?`<a class="btn pri big" href="${hrefTask(nt.sid,nt.t)}">Continuer : ${esc(nt.t.t)}</a>`:""}<a class="btn${nt&&nt.today?"":" pri"}" href="#/">Retour à aujourd'hui</a>${nt&&!nt.today?`<a class="btn" href="${hrefTask(nt.sid,nt.t)}">Avancer quand même : ${esc(nt.t.t)}</a>`:""}<button class="btn" id="redo">Refaire cette leçon</button></div></div>`;
+   <div id="av-fin"></div><div id="bil-l"></div><div class="acts">${nt&&nt.today?`<a class="btn pri big" href="${hrefTask(nt.sid,nt.t)}">Continuer : ${esc(nt.t.t)}</a>`:""}<a class="btn${nt&&nt.today?"":" pri"}" href="#/">Retour à aujourd'hui</a>${nt&&!nt.today?`<a class="btn" href="${hrefTask(nt.sid,nt.t)}">Avancer quand même : ${esc(nt.t.t)}</a>`:""}${aFeuille(sid,lid)?`<a class="btn" href="#/feuille/${sid}/${lid}">Sa feuille Rappel</a>`:""}<button class="btn" id="redo">Refaire cette leçon</button></div></div>`;
   const el=$("#lsc"),goal=Math.round(sc*100);
   if(el&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const t0=performance.now();const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/700)),v=Math.round(goal*(1-Math.pow(1-k,3)));el.textContent=v+" %";if(k<1)requestAnimationFrame(f);};el.textContent="0 %";requestAnimationFrame(f);}
   A.bilanSeance($("#bil-l"),{o:"leçon",s:sid,l:lid});if(window.ENT&&ENT.avantFin)ENT.avantFin($("#av-fin"),sid,lid);
@@ -741,7 +764,7 @@ setInterval(()=>{if(document.visibilityState==="visible")sync();},180000);
 setInterval(()=>syncBadge(),60000);
 
 return {
-  routes:{lecon:lessonRoute,apprendre,reviser:()=>{RV=null;sync();reviser();},entrainer,plus,synchro,methode,continuer:()=>location.replace(suite())},
+  routes:{lecon:lessonRoute,feuille:feuilleRoute,apprendre,reviser:()=>{RV=null;sync();reviser();},entrainer,plus,synchro,methode,continuer:()=>location.replace(suite())},
   home,subject,badges,sync,cartesDu,partsOf:(sid,lid)=>{const L=BYL[sid]&&BYL[sid][lid];return L?parts(L,sid).length:1;},
   onChange(){badges();clearTimeout(deb);deb=setTimeout(sync,4000);}
 };

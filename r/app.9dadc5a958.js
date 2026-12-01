@@ -407,7 +407,7 @@ function capBase(day){const[y,m,d]=day.split("-").map(Number),dw=new Date(y,m-1,
    jours ; le plafond du jour vaut 1,5 fois la médiane, entre 45 min et le plafond de son rythme. Moins de 4 jours mesurés : le rythme seul.
    Heures : une heure compte si, sur les 28 derniers jours, il a travaillé à cette heure-là au moins 3 jours différents ; les fenêtres WIN
    sont réduites à ces heures. Moins de 6 jours actifs : WIN tel quel. Ses créneaux à lui restent remplis en entier. */
-const ACTIFS=new Set(["les","tr","card","cch","cchb","qm","mix","miss","pq","xb","bil","quiz"]);
+const ACTIFS=new Set(["les","tr","card","cch","cchb","qm","mix","miss","pq","xb","bil","quiz","fr"]);
 let HA={k:""};
 function habitudes(){const n=Date.now()+TOFF,k=J.length+"|"+today();if(HA.k===k)return HA;const H={},jours=new Set(),min={};
   J.forEach(e=>{if(!ACTIFS.has(e.k)||e.t>n||n-e.t>28*864e5)return;const d=new Date(e.t),j=ymd(d);jours.add(j);(H[d.getHours()]=H[d.getHours()]||new Set()).add(j);
