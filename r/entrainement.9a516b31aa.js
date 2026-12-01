@@ -600,8 +600,15 @@ function xFinir(){const run=A.nouvRun();let note=0,nok=0;
   A.emit({k:"xb",x:X.id,sids:X.sids,c:X.court,n:X.note,ms:X.fin-X.t0,d:X.dur,nq:X.Q.length,ok:nok});
   /* l'étape « examen blanc » du planning est faite pour cette épreuve */
   X.sids.forEach(s=>{const t=SUBJ[s].TB[(X.sids.length>1?"xbm-":"xb-")+A.exam(SUBJ[s]).id];if(t)A.emit({k:"task",s,x:t.id,v:true});});}
+/* tâche 3 du 30/11 : une fourchette honnête pour le vrai contrôle. Intervalle de Wilson à 80 % sur la part des points, avec autant
+   d'essais que d'exercices, élargi d'un point vers le bas pour le stress du vrai contrôle ; arrondi au demi-point. */
+function fourchette(note,n){const p=Math.min(1,Math.max(0,note/20)),z=1.2816,k=Math.max(1,n),c=(p+z*z/(2*k))/(1+z*z/k),h=z*Math.sqrt(p*(1-p)/k+z*z/(4*k*k))/(1+z*z/k);
+  const r=x=>Math.round(Math.min(20,Math.max(0,x))*2)/2;return [r(20*(c-h)-1),r(20*(c+h))];}
 function xResultat(){xFerme();const n=X.Q.length,multi=X.sids.length>1,rates=n-X.nok,TH={};
-  X.Q.forEach((q,k)=>{const d=GEN.par[q.g],T=theme(d),c=q.s+"|"+(T?T.id:d.id),o=TH[c]||(TH[c]={s:q.s,t:T?T.t:d.t,got:0,pts:0});o.got+=X.res[k].got;o.pts+=q.pts;});
+  X.Q.forEach((q,k)=>{const d=GEN.par[q.g],T=theme(d),c=q.s+"|"+(T?T.id:d.id),o=TH[c]||(TH[c]={s:q.s,t:T?T.t:d.t,got:0,pts:0,d});o.got+=X.res[k].got;o.pts+=q.pts;});
+  const F=fourchette(X.note,n),aRev=Object.values(TH).filter(o=>o.got<0.75*o.pts-1e-9).sort((a,b)=>(b.pts-b.got)-(a.pts-a.got));
+  const prev=multi?"":`<section class="sec"><h2><span>Ta note prévue au vrai ${A.exam(SUBJ[X.sids[0]]).label||"contrôle"}</span></h2><p>Probablement <b>entre ${virg(F[0])} et ${virg(F[1])} sur 20</b>${X.court?", et la version courte rend la fourchette plus large":""}. Pourquoi si large : ${n} ${plur(n,"exercice")} seulement, tirés au hasard ; un autre sujet aurait donné une autre note. Ce n'est vrai que si le vrai sujet ressemble à celui-ci (mêmes chapitres, même niveau), et le stress du vrai contrôle peut faire perdre des points.</p></section>`;
+  const revoir=aRev.length?`<section class="sec"><h2><span>À revoir d'abord</span></h2><p class="muted">Les chapitres où tu as perdu le plus de points, du plus coûteux au moins coûteux. Leurs exercices ratés reviennent dans ton entretien du jour, et ton planning les met en avant.</p><ol>${aRev.map(o=>{const lm=lienMethode(o.d);return `<li><b>${o.t}</b>${multi?` (${SUBJ[o.s].name})`:""} : ${virg(o.got)} sur ${virg(o.pts)}, ${ptsTxt(o.pts-o.got)} perdus${lm?`. Revoir : ${lm}`:""}.</li>`;}).join("")}</ol></section>`:"";
   const parEx=X.Q.map((q,k)=>{const r=X.res[k];return `<tr><td>${k+1}</td><td>${multi?SUBJ[q.s].name+" · ":""}${GEN.par[q.g].t}</td><td><b>${virg(r.got)}</b> sur ${virg(q.pts)}</td><td>${X.tq[k]?duree(X.tq[k]):"pas ouvert"} (prévu : ${q.min} min)</td></tr>`;}).join("");
   const parCh=X.sids.map(s=>{const L=Object.values(TH).filter(o=>o.s===s),g=L.reduce((a,o)=>a+o.got,0),p=L.reduce((a,o)=>a+o.pts,0);
     return (multi?`<tr><td><b>${SUBJ[s].name}</b></td><td><b>${virg(g)}</b> sur ${virg(p)}, soit ${virg(Math.round(g/p*80)/4)} sur 20</td></tr>`:"")+L.map(o=>`<tr><td>${o.t}</td><td><b>${virg(o.got)}</b> sur ${virg(o.pts)}</td></tr>`).join("");}).join("");
@@ -611,7 +618,7 @@ function xResultat(){xFerme();const n=X.Q.length,multi=X.sids.length>1,rates=n-X
   $("#main").className=multi?"":"s-"+X.sids[0];
   $("#main").innerHTML=tx(`<div class="page"><a class="back" href="#/entrainer">‹ S'entraîner</a><p class="kick">Examen blanc · ${xNoms(X)}${X.court&&!multi?" · version courte":""}</p><div class="title-row"><h1>${virg(X.note)} sur 20</h1></div>
    <p class="lead">${X.nok} ${plur(X.nok,"exercice")} ${plur(X.nok,"réussi")} sur ${n}, en ${xDuree(X.fin-X.t0)} sur ${hmin(X.dur/60e3)}${X.auto?". Le temps était écoulé : ta copie a été rendue telle quelle":""}.</p>
-   <p>${rates?`${rates>1?`Les ${rates} exercices ratés reviennent`:"L'exercice raté revient"} dans l'entretien du jour, dès demain, jusqu'à une réponse juste.`:"Aucun exercice raté : rien ne s'ajoute à ton entretien."} Le résultat est gardé dans ton rapport, et ton niveau estimé en tient compte.</p>
+   <p>${rates?`${rates>1?`Les ${rates} exercices ratés reviennent`:"L'exercice raté revient"} dans l'entretien du jour, dès demain, jusqu'à une réponse juste.`:"Aucun exercice raté : rien ne s'ajoute à ton entretien."} Le résultat est gardé dans ton rapport, et ton niveau estimé en tient compte.</p>${prev}${revoir}
    <section class="sec"><h2><span>Tes points par exercice</span></h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>N°</th><th>Méthode</th><th>Points</th><th>Temps</th></tr></thead><tbody>${parEx}</tbody></table></div></section>
    <section class="sec"><h2><span>Tes points par chapitre</span></h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Chapitre</th><th>Points</th></tr></thead><tbody>${parCh}</tbody></table></div></section>
    <section class="sec"><h2><span>Le corrigé</span></h2>${corr}</section>
@@ -636,10 +643,14 @@ const xPret=sid=>xMemo("p:"+sid,()=>{const G={};defs(sid).filter(d=>!d.fixe).for
   const L=Object.values(G);return L.length>0&&L.every(D=>D.some(d=>etat(d.id).n>0)&&!leconsAFaire(D[0]).length);});
 const xGroupe=()=>xMemo("g",()=>{const n=A.NOW(),L=matieres().filter(s=>{const j=(A.examStart(SUBJ[s])-n)/864e5;return j>1&&j<=7&&xPret(s);});
   return L.length>=2&&!A.journal().some(e=>e.k==="xb"&&Array.isArray(e.sids)&&e.sids.length>1&&n-new Date(e.t)<7*864e5)?L:[];});
+/* SE3a (30/11) : l'examen blanc est proposé 2 jours avant chaque épreuve (3 jours avant aussi, pour avoir le choix du soir), s'il n'est pas déjà fait pour elle */
+const joursAvant=S=>{const e=A.exam(S);return e&&e.day&&!e.report?Math.round((new Date(e.day+"T12:00")-new Date(A.today()+"T12:00"))/864e5):null;};
+const xFaitPour=sid=>{const S=SUBJ[sid],t=A.examStart(S)-10*864e5;return A.journal().some(e=>e.k==="xb"&&Array.isArray(e.sids)&&e.sids.length===1&&e.sids[0]===sid&&e.t>=t);};
+const xDeuxJours=sid=>{const j=joursAvant(SUBJ[sid]);return j!=null&&j>=2&&j<=3&&defs(sid).length>0&&!xFaitPour(sid);};
 function xEtapes(){A.SIDS.forEach(sid=>{const S=SUBJ[sid];if(!(GEN.defs[sid]||[]).length)return;
   A.examsOf(S).forEach(e=>{/* juste après la dernière leçon : une fois proposé, l'examen blanc passe avant les séries d'exercices qui restent */
     const dl=S.tasks.reduce((k,t,i)=>t.lesson&&!t.late?i:k,-1),der=S.tasks.findIndex(t=>t.last),ou=dl>=0?dl+1:der<0?S.tasks.length:der;
-    const une={id:"xb-"+e.id,ex:e.id,xb:1,manual:true,p:1,t:"Examen blanc : un sujet tiré au hasard, puis correction",links:[["#/entrainer/examen/une/"+sid,"Examen blanc"]],quand:()=>xPret(sid)};
+    const une={id:"xb-"+e.id,ex:e.id,xb:1,manual:true,p:1,t:"Examen blanc : un sujet tiré au hasard, puis correction",links:[["#/entrainer/examen/une/"+sid,"Examen blanc"]],quand:()=>xPret(sid)||xDeuxJours(sid)};
     const multi={id:"xbm-"+e.id,ex:e.id,xb:1,manual:true,p:1,t:"Examen blanc multi-matières, puis correction",quand:()=>xGroupe()[0]===sid};
     Object.defineProperty(une,"min",{get:()=>Math.min(105,dureeEp(S)),enumerable:true,configurable:true});
     Object.defineProperty(multi,"min",{get:()=>Math.min(105,xGroupe().reduce((s,x)=>s+Math.round(dureeEp(SUBJ[x])/2),0)||60),enumerable:true,configurable:true});
@@ -890,6 +901,6 @@ function avantFin(host,sid,lid){const k=sid+"/"+lid,o=avLit(),info=o[k],d=info&&
 
 /* choix 67a : une matière de maths reçoit « Entraînement en plus » quand une de ses méthodes est prête (une de ses leçons vue, ou déjà commencée) */
 const plusPret=sid=>defs(sid).some(d=>{if(d.fixe)return false;if(etat(d.id).n)return true;const S=SUBJ[sid],L=(d.lecons||(theme(d)||{}).les||[]).map(l=>S.TB["L-"+l]).filter(t=>t&&A.inScope(S,t));return L.some(t=>A.isDone(sid,t));});
-window.ENT={exoDans,plusPret,avant,avantEcran,avantFin,genres:GENRES,elan,pastille,prevu,recap:recapBloc,shot,bloc,tuile,jour,etat,etats,entretien,echeance,longues,couvre,encours:()=>P,examen:()=>X,exoExamen:k=>xExo(k),/* encours, rendu et longues : pour les essais */
+window.ENT={blancs:()=>A.SIDS.filter(xDeuxJours).map(sid=>({sid,j:joursAvant(SUBJ[sid]),min:dureeEp(SUBJ[sid])})),fourchette,exoDans,plusPret,avant,avantEcran,avantFin,genres:GENRES,elan,pastille,prevu,recap:recapBloc,shot,bloc,tuile,jour,etat,etats,entretien,echeance,longues,couvre,encours:()=>P,examen:()=>X,exoExamen:k=>xExo(k),/* encours, rendu et longues : pour les essais */
   rendu:e=>tx(`<p class="lq">${e.q}</p><div>${e.corps}</div><div class="en-rep" id="en-rep">${champsHTML(e)}</div><div class="en-rep" id="en-fb"><div class="verdict no">Pas tout à fait.</div><h3>La correction</h3><p><b>La bonne réponse :</b> ${e.bonne}</p>${etapesHTML(e,0)}</div>`)};
 })();
