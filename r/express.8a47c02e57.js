@@ -245,13 +245,13 @@ function encadreLecon(main,sid,lid){if(LVU===location.hash||main.querySelector("
   const h1=pg.querySelector("h1");if(h1)h1.insertAdjacentHTML("afterend",html);else pg.insertAdjacentHTML("afterbegin",html);}
 
 /* SE4a (sa réponse du 30/11) : le soir d'une épreuve, matin envoie une notif qui ouvre #/bilan, et Aujourd'hui garde une carte
-   jusqu'au bilan (7 jours au plus). Il coche les notions tombées et comment ça s'est passé : événement bil {s, ep, n:{id:"r"|"m"|"x"}, autre, res}.
+   jusqu'au bilan (7 jours au plus). Il coche les notions tombées et comment ça s'est passé : événement bep {s, ep, n:{id:"r"|"m"|"x"}, autre, res}.
    Ensuite, chaque notion tombée compte comme une réponse sur son thème (diag), et à l'épreuve suivante de la matière, les notions
    qui ont le même exercice ou le même thème qu'une notion ratée ou à moitié passent en tête de la séance du jour. */
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const deNom=sid=>/^[aeiouyéèêàâîôûh]/i.test(nomCourt(sid))?"d'":"de ";
 const duEp=b=>{const E=epDe(b.s,b.ep);return E?"du "+E.label:"";};
-const bils=()=>{const m={};A.journal().forEach(e=>{if(e.k==="bil")m[e.s+"/"+e.ep]=e;});return m;};
+const bils=()=>{const m={};A.journal().forEach(e=>{if(e.k==="bep"&&e.ep)m[e.s+"/"+e.ep]=e;});return m;};
 const epDe=(sid,ep)=>{const S=SUBJ[sid],i=(A.examsOf(S)||[]).findIndex(e=>e.id===ep);return i>=0?A.examAt(S,i):null;};
 function aBilanner(){const n=A.NOW(),t0=A.today(),B=bils(),L=[];
   A.SIDS.forEach(sid=>{const S=SUBJ[sid];(A.examsOf(S)||[]).forEach((e0,i)=>{const E=A.examAt(S,i);if(!E||E.off||E.report||!E.day||!/^\d\d:\d\d$/.test(E.start||"")||B[sid+"/"+E.id])return;
@@ -284,7 +284,7 @@ function pageBilan(sid,ep){const E=epDe(sid,ep),I=E?itemsBilan(sid,ep):[];if(!E|
   pg.querySelectorAll(".filters[data-n] button").forEach(b=>b.addEventListener("click",()=>{b.parentNode.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed",y===b));}));
   $("#bil-ok").addEventListener("click",()=>{const n={},lu=id=>{const b=pg.querySelector(`.filters[data-n="${id}"] [aria-pressed="true"]`);return b?b.dataset.v:"";};
     I.forEach(x=>{const k=lu(x.id);if(k)n[x.id]=k;});const r=lu("_res"),autre=$("#bil-autre").value.trim().slice(0,300);
-    A.emit(Object.assign({k:"bil",s:sid,ep,n},autre?{autre}:{},r!==""?{res:+r}:{}));
+    A.emit(Object.assign({k:"bep",s:sid,ep,n},autre?{autre}:{},r!==""?{res:+r}:{}));
     const vus={};I.forEach(x=>{const k=n[x.id];if(!k||!x.th||vus[x.th])return;vus[x.th]=1;A.emit({k:"diag",s:sid,th:x.th,ok:k==="r"?1:k==="m"?0.5:0,n:1});});
     $("#bil-fin").innerHTML=tx(suiteBilan(sid,ep,n));$("#bil-ok").textContent="Enregistré : corriger";$("#bil-fin").scrollIntoView({behavior:"smooth",block:"nearest"});});
   window.scrollTo(0,0);}

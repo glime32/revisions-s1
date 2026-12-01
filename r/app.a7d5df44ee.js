@@ -391,7 +391,26 @@ const neuvesParJour=()=>{const t=today();let s=0;for(let i=1;i<=7;i++)s+=CARTES.
    aujourd'hui, les cartes déjà notées comptent aussi, pour que le temps réservé ne passe pas aux leçons */
 function minCartes(day){const X=APP.ext;if(!X||!X.cartesDu)return 15;const n=X.cartesDu(day)+(day===today()?CARTES.L.filter(x=>x[2]===day&&x[1]).length:0);
   return Math.min(45,Math.round(n*tempsCarte().ms/60000));}
-function capBase(day){const[y,m,d]=day.split("-").map(Number),dw=new Date(y,m-1,d).getDay();const free=dw===0||dw===6||HOLIDAY[day];const R={leger:[180,90,120],normal:[270,150,180],intensif:[360,210,270]}[hub.rythme||"normal"]||[270,150,180];return Math.max(0,(free?R[0]:(coursJour(day).some(c=>!c.skip)?R[1]:R[2]))-minCartes(day));}
+function capBase(day){const[y,m,d]=day.split("-").map(Number),dw=new Date(y,m-1,d).getDay();const free=dw===0||dw===6||HOLIDAY[day];const R={leger:[180,90,120],normal:[270,150,180],intensif:[360,210,270]}[hub.rythme||"normal"]||[270,150,180];
+  const t=tempsTenu(),base=free?R[0]:(coursJour(day).some(c=>!c.skip)?R[1]:R[2]);return Math.max(0,(t?Math.min(base,t.cap):base)-minCartes(day));}
+/* SE2 (30/11), « il est trop long pour être tenu » et « il tombe à de mauvais moments » : le planning suit ce qu'il fait vraiment.
+   Temps tenu : ses minutes de travail mesurées (leçons, exercices, cartes, parcours, examens blancs) sur les jours actifs des 14 derniers
+   jours ; le plafond du jour vaut 1,5 fois la médiane, entre 45 min et le plafond de son rythme. Moins de 4 jours mesurés : le rythme seul.
+   Heures : une heure compte si, sur les 28 derniers jours, il a travaillé à cette heure-là au moins 3 jours différents ; les fenêtres WIN
+   sont réduites à ces heures. Moins de 6 jours actifs : WIN tel quel. Ses créneaux à lui restent remplis en entier. */
+const ACTIFS=new Set(["les","tr","card","cch","cchb","qm","mix","miss","pq","xb","bil","quiz"]);
+let HA={k:""};
+function habitudes(){const n=Date.now()+TOFF,k=J.length+"|"+today();if(HA.k===k)return HA;const H={},jours=new Set(),min={};
+  J.forEach(e=>{if(!ACTIFS.has(e.k)||e.t>n||n-e.t>28*864e5)return;const d=new Date(e.t),j=ymd(d);jours.add(j);(H[d.getHours()]=H[d.getHours()]||new Set()).add(j);
+    if(n-e.t<=14*864e5){const m=Math.min(30,(e.k==="les"?e.dur||0:(e.ms||0)/60000));min[j]=(min[j]||0)+m;}});
+  let win=null;if(jours.size>=6){const iv=[];for(let h=7;h<23;h++)if(H[h]&&H[h].size>=3){const a=h*60;if(iv.length&&iv[iv.length-1][1]===a)iv[iv.length-1][1]=a+60;else iv.push([a,a+60]);}
+    const W=[];WIN.forEach(([a,b])=>iv.forEach(([c,d])=>{const x=Math.max(a,c),y=Math.min(b,d);if(y-x>=30)W.push([x,y]);}));if(W.length)win=W;}
+  const M=Object.values(min).filter(x=>x>=5).sort((a,b)=>a-b),med=M.length>=4?M[Math.floor(M.length/2)]:null;
+  HA={k,win,med,jours:jours.size,cap:med==null?null:Math.max(45,Math.round(1.5*med/5)*5)};return HA;}
+const tempsTenu=()=>{const h=habitudes();return h.cap?h:null;};
+const fenetres=()=>habitudes().win||WIN;
+const hTxt=m=>Math.floor(m/60)+"h"+(m%60?String(m%60).padStart(2,"0"):"");
+const habTxt=()=>{const h=habitudes();return (h.win?`Séances aux heures où tu travailles vraiment (au moins 3 jours sur les 4 dernières semaines) : ${h.win.map(([a,b])=>hTxt(a)+"-"+hTxt(b)).join(", ")}`:"Créneaux pris entre 8h et 22h30")+(h.cap?`, ${h.cap} min par jour au plus (1,5 fois ton temps habituel des 14 derniers jours, ${Math.round(h.med)} min)`:"");};
 const decoupe=(iv,busy,m=10)=>{busy.forEach(([s,e])=>{const out=[];iv.forEach(([a,b])=>{if(e+m<=a||s-m>=b){out.push([a,b]);return;}if(s-m-a>=30)out.push([a,s-m]);if(b-(e+m)>=30)out.push([e+m,b]);});iv=out;});return iv;};
 /* une séance qu'il a enlevée de la grille (réglage sans:<jour>:<début en minutes> = fin en minutes) : plus de révision à ces heures-là,
    le temps du jour se place dans les autres moments libres */
@@ -416,7 +435,7 @@ function bilanSeance(host,ctx){if(!host)return;
     host.innerHTML=`<p><b>Ton bilan est gardé dans ton rapport.</b></p>${r?`<p>Ce que je retiens : ${W.esc(r)}</p>`:""}${c?`<p>Ce qui a coincé : ${W.esc(c)}</p>`:""}`;});}
 function freeBlocks(day,from,capOv){
   const res=seancesMiennes(day,from);
-  let iv=[];WIN.forEach(([a,b])=>{a=Math.max(a,from);if(b-a>=30)iv.push([a,b]);});
+  let iv=[];fenetres().forEach(([a,b])=>{a=Math.max(a,from);if(b-a>=30)iv.push([a,b]);});
   iv=horsSans(decoupe(iv,busyOf(day).concat(creneauxDu(day).map(s=>[s.a,s.b]),remplaces(day))),day);
   let cap=capOv==null?dayCap(day):capOv;for(const[a,b]of seances(iv)){if(cap<25)break;let len=b-a;if(work(len)>cap)len=cap>45?cap+PAUSE:cap;res.push([a,a+len]);cap-=work(len);}
   return res.sort((x,y)=>x[0]-y[0]);
@@ -449,8 +468,13 @@ function rituels(day){const X=APP.ext,L=[];
   const n=X&&X.cartesDu?X.cartesDu(day):0;
   if(n)L.push({t:n+(n>1?" cartes":" carte"),min:Math.min(45,Math.max(1,Math.round(n*tempsCarte().ms/60000))),href:"#/reviser"});
   return L.length?{L,min:L.reduce((s,x)=>s+x.min,0)}:null;}
+/* SE2 (30/11), « il ne tient pas compte de ce que je réussis déjà » : une étape d'un thème maîtrisé (75 % ou plus) n'est plus placée,
+   même en facultatif ; les cartes et l'entretien du jour gardent le rappel (78a). « Jamais vu » reste prioritaire. */
+const HORIZON=14*864e5;
 function buildPlan(){
-  const n=NOW(),t0=ymd(n),nowMin=n.getHours()*60+n.getMinutes();
+  const n=NOW(),t0=ymd(n),nowMin=n.getHours()*60+n.getMinutes(),PT={};
+  const utile=(id,t)=>{const T=SUBJ[id].TH&&SUBJ[id].TH[t.id];if(!T||(t.lesson&&ST[id].prio[t.lesson]))return true;const m=maitrise(id,T);return !(m!=null&&m>=0.75);};
+  const pendingTasks=id=>PT[id]||(PT[id]=APP.pendingTasks(id).filter(t=>utile(id,t)));
   const active=SIDS.filter(id=>examStart(SUBJ[id])>n&&pendingTasks(id).length);
   /* une leçon marquée « Jamais vu » dans Réviser passe devant tout le reste */
   const PRI=new Set();active.forEach(id=>pendingTasks(id).forEach(t=>{if(t.lesson&&ST[id].prio[t.lesson])PRI.add(t);}));const pri=t=>PRI.has(t)?1:0;
@@ -499,6 +523,9 @@ function buildPlan(){
   const place=(i,best,tk,used,dur,extra)=>{const B=blocks[i];B.sid=best;B.tasks=tk.map(t=>t.id);if(extra)B.extra=true;const full=B.end;B.end=Math.min(full,B.start+Math.max(lenFor(used),30));
     tk.forEach(t=>plan.assign[best+":"+t.id]=plan.blocks.length);plan.blocks.push(B);if(full-B.end>=25)blocks.splice(i+1,0,{day:B.day,start:B.end,end:full});};
   const freeIdx=[];
+  /* SE2, « il propose des matières dont le contrôle est encore loin » : une épreuve à plus de 14 jours n'a pas de séance
+     tant qu'une épreuve à 14 jours ou moins a encore quelque chose dans sa file */
+  const loin=(id,bs,F)=>dl(id)-bs>HORIZON&&active.some(o=>o!==id&&dl(o)>bs&&dl(o)-bs<=HORIZON&&F[o]&&F[o].length);
   /* étapes essentielles (p = 1) qui n'ont pas pu être gardées : elles passent avant une matière lointaine quand leur CC est à moins de 3 jours */
   const R1={};active.forEach(id=>{R1[id]=(plan.bonus[id]||[]).map(tid=>SUBJ[id].TB[tid]).filter(t=>t.p===1&&!t.last);});
   for(let i=0;i<blocks.length;i++){
@@ -507,7 +534,7 @@ function buildPlan(){
        une étape plus courte de ce CC passe devant */
     const proche=id=>dl(id)-bs<=72*3600e3;
     const choisir=ordre=>{let best=null,bestScore=-1;
-    active.forEach(id=>{if(!Q[id].length||be>dl(id)||B.day<(exam(SUBJ[id]).from||SUBJ[id].from||""))return;
+    active.forEach(id=>{if(!Q[id].length||be>dl(id)||B.day<(exam(SUBJ[id]).from||SUBJ[id].from||"")||loin(id,bs,Q))return;
       if(!ordre&&!proche(id))return;
       const room=Math.min(dur,allure(id,B));if(room<=0)return;
       const finalWin=fenetre(id,B,bs);
@@ -534,7 +561,7 @@ function buildPlan(){
   const BQ={};active.forEach(id=>{BQ[id]=(plan.bonus[id]||[]).map(tid=>SUBJ[id].TB[tid]).concat(Q[id]).sort((x,y)=>(x.p-y.p)||(x.i-y.i));Q[id]=[];});
   for(let i=0;i<blocks.length;i++){const B=blocks[i];if(B.sid)continue;const bs=toD(B.day,B.start).getTime(),be=toD(B.day,B.end).getTime(),dur=work(B.end-B.start);
     /* d'abord l'étape la plus importante (p le plus petit), puis la matière au plus fort coefficient dont le CC est le plus proche */
-    let best=null,bestScore=-1;active.forEach(id=>{if(!BQ[id].length||be>dl(id)||B.day<(exam(SUBJ[id]).from||SUBJ[id].from||"")||paceLeft(id,B.day)<=0)return;const f=BQ[id].filter(t=>!t.last&&!non(id,t,B)&&fitsIn(t,Math.min(dur,paceLeft(id,B.day))));if(!f.length)return;const sc=(4-Math.min(...f.map(t=>t.p)))*100+weight(SUBJ[id])/Math.max(1,(dl(id)-bs)/864e5);if(sc>bestScore){bestScore=sc;best=id;}});
+    let best=null,bestScore=-1;active.forEach(id=>{if(!BQ[id].length||be>dl(id)||loin(id,bs,BQ)||B.day<(exam(SUBJ[id]).from||SUBJ[id].from||"")||paceLeft(id,B.day)<=0)return;const f=BQ[id].filter(t=>!t.last&&!non(id,t,B)&&fitsIn(t,Math.min(dur,paceLeft(id,B.day))));if(!f.length)return;const sc=(4-Math.min(...f.map(t=>t.p)))*100+weight(SUBJ[id])/Math.max(1,(dl(id)-bs)/864e5);if(sc>bestScore){bestScore=sc;best=id;}});
     if(!best)continue;const {tk,used}=fill(best,B,Math.min(dur,paceLeft(best,B.day)),BQ,false);if(tk.length){useDay(best,B.day,used);place(i,best,tk,used,dur,true);}}
   /* 5. En maths (choix 67a du 20/11) : dans les créneaux restés libres, « Entraînement en plus » (les méthodes déjà vues, mélangées),
         jusqu'à environ 4 minutes d'exercices pour 1 minute de leçon au planning de la matière. Rien n'est retiré ni déplacé. */
@@ -543,7 +570,7 @@ function buildPlan(){
     plan.blocks.forEach(B=>{if(B.sid!==id)return;B.tasks.forEach(tid=>{const t=S.TB[tid];if(!t)return;if(genreTache(t)==="exos")e+=t.min;else c+=t.min;});});
     let reste=4*c-e;const jours={};
     for(let i=0;i<blocks.length&&reste>=20;i++){const B=blocks[i];if(B.sid)continue;const be=toD(B.day,B.end).getTime(),dur=work(B.end-B.start);
-      if(be>dl(id)||B.day<(exam(S).from||S.from||"")||dur<20||tyB(B)==="cours"||(mB(B)&&mB(B)!==id)||ST[id].tasks["plus-"+B.day]||jours[B.day])continue;jours[B.day]=1;
+      if(be>dl(id)||loin(id,toD(B.day,B.start).getTime(),BQ)||B.day<(exam(S).from||S.from||"")||dur<20||tyB(B)==="cours"||(mB(B)&&mB(B)!==id)||ST[id].tasks["plus-"+B.day]||jours[B.day])continue;jours[B.day]=1;
       const m=Math.min(45,dur,Math.max(20,Math.round(reste/5)*5)),tid="plus-"+B.day;
       const t=S.TB[tid]||(S.TB[tid]={id:tid,plus:1,train:true,manual:true,p:3,t:"Entraînement en plus : les méthodes que tu as déjà vues, mélangées",links:[["#/entrainer/"+id,"S'entraîner"]],why:"En maths, on retient en faisant : environ 4 minutes d'exercices pour 1 minute de leçon (ton choix du 20/11)."});
       t.min=m;place(i,id,[t],m,dur,true);reste-=m;}});
@@ -612,7 +639,7 @@ function hubHome(){
     return `<a class="mcard" href="#/${id}" style="--sc:${S.color}"><span class="mname">${S.name}</span><span class="muted">${S.code}</span><span>${exW(S)} ${quandEp(e,true)}${e.report?"":`, <b>${jx(S)}</b>`}</span><span class="muted">Coef ${S.coef}, ${exW(S)==="CC"?"ce CC":"cet examen"} compte pour ${Math.round((e.share!=null?e.share:S.share)*100)} % : poids ${String(weight(S).toFixed(2)).replace(".",",")}</span><div class="bar"><i style="width:${d/T.length*100}%;background:${S.color}"></i></div><span class="muted">${d} étape(s) sur ${T.length}${r?`, <span class="r">${r} en rouge</span>`:""}</span></a>`;}).join("");
   $("#main").innerHTML=`<div class="page"><div class="today-h"><h1>${dayName(t0,true)}</h1><span class="muted">4 CC cette semaine. Le plan se recalcule chaque matin avec ce qu'il reste.</span></div>
    <section class="mcards">${cards}</section>${body}
-   <p class="muted" style="font-size:.9rem">Créneaux pris entre 8h et 22h30, hors cours, repas et trajets, au rythme « ${{leger:"léger",normal:"normal",intensif:"intensif"}[hub.rythme||"normal"]} » (modifiable dans <a href="#/examens">Examens et coefficients</a>). <a href="#/edt">Voir l'emploi du temps</a> <button class="btn" id="replan">Recalculer maintenant</button></p></div>`;
+   <p class="muted" style="font-size:.9rem">${habTxt()}, hors cours, repas et trajets, au rythme « ${{leger:"léger",normal:"normal",intensif:"intensif"}[hub.rythme||"normal"]} » (modifiable dans <a href="#/examens">Examens et coefficients</a>). <a href="#/edt">Voir l'emploi du temps</a> <button class="btn" id="replan">Recalculer maintenant</button></p></div>`;
   bindTicks($("#main"),hubHome);$("#replan").addEventListener("click",()=>{plan(true);hubHome();});
 }
 
