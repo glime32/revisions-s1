@@ -88,7 +88,7 @@ function applyEv(e){
   else if(e.k==="les"){st.pos[e.l]=null;const L=st.les[e.l]||{n:0,best:0};L.n++;L.best=Math.max(L.best,e.sc||0);L.last=e.sc||0;L.on=day;L.dur=e.dur||0;L.ts=e.t;st.les[e.l]=L;delete st.prio[e.l];Object.keys(st.jv).forEach(k=>{if(st.jv[k]===e.l)delete st.jv[k];});
     if(e.dur&&L.n===1){const B=(LES[e.s]||[]).find(x=>x.id===e.l);if(B&&B.min){const r=Math.min(8,Math.max(1,e.dur/B.min));(SPEED.by[e.s]=SPEED.by[e.s]||[]).push(r);SPEED.all.push(r);}}cardIds(e.s,e.l).forEach(c=>{if(!st.cards[c]){st.cards[c]={box:0,n:0,due:addDays(day,1)};neuve(day);}});}
   else if(e.k==="miss"){/* question ratée dans une leçon : une carte « m:leçon#écran », à revoir le jour même */const id="m:"+e.l+"#"+e.q;if(!st.cards[id])neuve(day);const c=st.cards[id]||{n:0};c.box=0;c.due=day;st.cards[id]=c;delete st.jv[id];const th=themeDe(SUBJ[e.s],e.l);if(th)preuve(st,th,0,1,day);}
-  else if(e.k==="qm"){/* question ratée au quiz ou au mini-contrôle mélangé : une carte « q:question », à revoir le jour même */const id="q:"+e.q;if(!st.cards[id])neuve(day);const c=st.cards[id]||{n:0};c.box=0;c.due=day;c.o=e.o;if(e.c)c.f=e.c;st.cards[id]=c;delete st.jv[id];}
+  else if(e.k==="qm"){/* question ratée au quiz ou au mini-contrôle mélangé : une carte « q:question », à revoir le jour même */const id="q:"+e.q;if(!st.cards[id])neuve(day);const c=st.cards[id]||{n:0};c.box=0;c.due=e.nsp?addDays(day,1):day;c.o=e.o;if(e.c)c.f=e.c;st.cards[id]=c;delete st.jv[id];}
   else if(e.k==="pq"){/* QCM d'une page (variation de la constante…) : réponses gardées ; ratée au premier essai = carte « p:page#question » */
     if(e.reset)st.pq[e.p]={};
     else{const P=st.pq[e.p]||(st.pq[e.p]={}),R=P[e.q]||(P[e.q]={bad:[],ok:false});
@@ -901,7 +901,7 @@ let qS={run:null};
 /* les réponses changent de place à chaque passage : on ne peut pas retenir « c'est la deuxième » */
 const perm=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 /* à la fin d'un quiz : la liste des erreurs, avec la bonne réponse et l'explication */
-const missHTML=L=>L.length?`<h2 style="font-size:1.15rem;margin:8px 0 0">Tes erreurs (${L.length})</h2><p class="muted" style="margin:0">Relis chaque correction, puis recommence : les réponses changent de place à chaque fois.</p>${L.map(m=>`<div class="expl no"><p class="qtxt" style="font-size:1rem;margin:0 0 4px">${m.q.q}</p>${m.q.code?W.code(m.q.code,m.q.lang||SUBJ[m.sid].lang):""}<p style="margin:0"><span class="r">Ta réponse : ${m.q.o[m.a]}</span><br><span style="color:var(--vert);font-weight:700">La bonne réponse : ${m.q.o[m.q.a]}</span></p><p class="muted" style="margin:4px 0 0">${m.q.e||""}${m.q.link&&SUBJ[m.sid].BY[m.q.link]?` <a href="#/${m.sid}/c/${m.q.link}">Voir la fiche</a>`:""}</p></div>`).join("")}`:"";
+const missHTML=L=>L.length?`<h2 style="font-size:1.15rem;margin:8px 0 0">Tes erreurs (${L.length})</h2><p class="muted" style="margin:0">Relis chaque correction, puis recommence : les réponses changent de place à chaque fois.</p>${L.map(m=>`<div class="expl no"><p class="qtxt" style="font-size:1rem;margin:0 0 4px">${m.q.q}</p>${m.q.code?W.code(m.q.code,m.q.lang||SUBJ[m.sid].lang):""}<p style="margin:0"><span class="r">${m.a>=0?"Ta réponse : "+m.q.o[m.a]:"Tu ne savais pas"}</span><br><span style="color:var(--vert);font-weight:700">La bonne réponse : ${m.q.o[m.q.a]}</span></p><p class="muted" style="margin:4px 0 0">${m.q.e||""}${m.q.link&&SUBJ[m.sid].BY[m.q.link]?` <a href="#/${m.sid}/c/${m.q.link}">Voir la fiche</a>`:""}</p></div>`).join("")}`:"";
 function quiz(sid,neuf){
   const S=SUBJ[sid],tq=S.tasks.find(t=>t.quiz),goal=tq?quizGoal(S,tq):null;
   $("#main").innerHTML=`<div class="page"><div class="title-row"><h1>Quiz de cours</h1></div>${enBref(`${S.quizIntro||"Des questions dans le style des questions de cours du CC."}${goal?` Objectif du plan : au moins ${goal} sur ${activeQuiz(S).length}.`:""}`)}<div class="qbox" id="qbox" aria-live="polite"></div></div>`;
@@ -1021,7 +1021,7 @@ function niveau(sid){
     const o=e.target.closest("[data-o]"),ns=e.target.closest("#dqs");
     if((o||ns)&&DG.ans===null){const it=DG.L[DG.i];DG.ans=o?+o.dataset.o:-1;if(DG.ans===it.q.a)DG.ok++;
       emit({k:"diag",s:DG.sid,th:it.th,ok:DG.ans===it.q.a?1:0,n:1,run:DG.run});
-      logRep(Object.assign({o:"mini-contrôle de la matière",s:DG.sid,th:it.th,fiche:it.q.link||null,ok:DG.ans===it.q.a?1:0,ms:Date.now()-(DG.t0||Date.now())},repQ(it.q,DG.ans)));seanceRep("niv:"+DG.sid,DG,()=>DG.L.map(x=>({th:x.th,k:hq(x.q)})),DG.i,DG.ans);diagDraw();const nx=$("#dqn");if(nx)nx.focus();return;}
+      logRep(Object.assign({o:"mini-contrôle de la matière",s:DG.sid,th:it.th,fiche:it.q.link||null,ok:DG.ans===it.q.a?1:0,ms:Date.now()-(DG.t0||Date.now())},repQ(it.q,DG.ans)));seanceRep("niv:"+DG.sid,DG,()=>DG.L.map(x=>({th:x.th,k:hq(x.q)})),DG.i,DG.ans);diagDraw();const nx=$("#nsp-f")||$("#dqn");if(nx)nx.focus();return;}
     if(e.target.closest("#dqn")){DG.i++;DG.ans=null;DG.repris=false;diagDraw();}});
   if(DG&&DG.sid===sid)diagDraw();
   else{DG=null;const sv=seanceGet("niv:"+sid);
@@ -1033,11 +1033,12 @@ function diagDraw(){
   const D=DG,S=SUBJ[D.sid],box=$("#dq"),n=D.L.length;if(!box)return;
   if(D.i>=n){const ok=D.ok;seanceFin("niv:"+D.sid,D.run);DG=null;niveau(D.sid);renderSide();
     const b=$("#dq");if(b)b.insertAdjacentHTML("afterbegin",`<p><b>Mini-contrôle fait : ${ok} sur ${n}.</b> Les thèmes au-dessus sont rangés avec tes résultats, et ton planning est refait.</p>`);return;}
-  const q=D.L[D.i].q,ord=D.ord[D.i]||(D.ord[D.i]=perm(q.o.length));if(D.ans===null)D.t0=Date.now();
+  const q=D.L[D.i].q,ord=D.ord[D.i]||(D.ord[D.i]=perm(q.o.length)),nspA=D.ans===-1?aideNsp(D.sid,D.L[D.i].th,q):null;if(D.ans===null)D.t0=Date.now();
   box.innerHTML=`<p class="muted">Question ${D.i+1} sur ${n}${D.repris?REPRISE+` · <button type="button" class="linkbtn" id="dgnew">recommencer</button>`:""}</p><div class="bar"><i style="width:${D.i/n*100}%;background:var(--cobalt)"></i></div><p class="qtxt">${q.q}</p>${q.code?W.code(q.code,q.lang||S.lang):""}
    <div class="opts">${ord.map(i=>{let c="";if(D.ans!==null){if(i===q.a)c="good";else if(i===D.ans)c="bad";}return `<button data-o="${i}" class="${c}" ${D.ans!==null?"disabled":""}>${q.o[i]}</button>`;}).join("")}</div>
-   ${D.ans!==null?`<div class="expl${D.ans===q.a?"":" no"}"><b>${D.ans===q.a?"Exact.":D.ans===-1?"La réponse :":"Non."}</b> ${D.ans===-1?q.o[q.a]+". ":""}${q.e||""}${D.ans===q.a?"":motsHTML(D.sid,q)}</div><button class="btn pri" id="dqn" style="justify-self:start">${D.i<n-1?"Question suivante":"Voir le résultat"}</button>`:`<button class="btn" id="dqs" style="justify-self:start">Je ne sais pas</button>`}`;
+   ${D.ans!==null?`<div class="expl${D.ans===q.a?"":" no"}"><b>${D.ans===q.a?"Exact.":D.ans===-1?"La réponse :":"Non."}</b> ${D.ans===-1?q.o[q.a]+". ":""}${q.e||""}${D.ans===q.a?"":motsHTML(D.sid,q)}</div>${nspA?aideHTML(D.sid,nspA)+`<div id="dq-fac"></div>`:""}<button class="btn${nspA?"":" pri"}" id="dqn" style="justify-self:start">${D.i<n-1?"Question suivante":"Voir le résultat"}</button>`:`<button class="btn" id="dqs" style="justify-self:start">Je ne sais pas</button>`}`;
   motsClic(D.sid,box.querySelector(".qtxt"));
+  if(nspA){aideFacile($("#dq-fac"),D.sid,q,nspA,D.run,"mini-contrôle de la matière",()=>{const b=$("#dqn");if(b){b.classList.add("pri");b.focus();}});if(!$("#dq-fac").innerHTML)$("#dqn").classList.add("pri");}
 }
 
 /* ---------- pages propres à une matière ---------- */
@@ -1063,6 +1064,35 @@ function seanceArrivee(){const p=CUR.page,sid=CUR.sid;
 function trouveQ(sid,cle){const S=SUBJ[sid];if(!S)return null;let q=S.quiz.find(x=>hq(x)===cle);if(q)return q;
   for(const L of LES[sid]||[]){q=L.steps.find(s=>s.k==="qcm"&&hq(s)===cle);if(q)return q;}return null;}
 const REPRISE=`<span class="muted"> · tu reprends où tu t'étais arrêté</span>`;
+/* SE1a (sa réponse du 30/11) : après « Je ne sais pas », une leçon courte de la notion, puis une question plus facile de la même notion.
+   Une question ratée ne revient pas au mini-contrôle avant 7 jours ; après un « Je ne sais pas », sa notion attend le lendemain. */
+function rates(){const n=Date.now()+TOFF,t0=today(),q={},th={};J.forEach(e=>{if(e.k!=="qm"||n-e.t>7*864e5)return;q[e.s+"/"+e.q]=1;if(e.nsp&&e.th&&ymd(new Date(e.t))===t0)th[e.s+"/"+e.th]=1;});return {q,th};}
+function aideNsp(sid,th,q){const S=SUBJ[sid],T=(S.themes||[]).find(x=>x.id===th),G0=window.GEN||{};if(!T)return null;
+  const L=(T.les||[]).map(l=>(LES[sid]||[]).find(x=>x.id===l)).filter(Boolean),lq=L.find(x=>x.steps.includes(q))||null;
+  const G=((G0.defs||{})[sid]||[]).filter(d=>d.th===th&&!d.fixe&&inScope(S,d)),g=(lq&&G.find(d=>(d.lecons||[]).includes(lq.id)))||G[0]||null;
+  const X=(window.EXPRESS||{})[sid]||{},e0=exam(S).id,N=[];
+  Object.keys(X).sort((a,b)=>(b===e0)-(a===e0)).forEach(ep=>((X[ep]&&X[ep].notions)||[]).forEach(n=>{const d=n.exo&&(G0.par||{})[n.exo.g];if(n.ess&&d&&d.th===th)N.push(n);}));
+  const n=(g&&N.find(x=>x.exo.g===g.id))||N[0]||null,f=n?null:S.BY[q.link]||(T.fiches||[]).map(id=>S.BY[id]).find(Boolean)||null;
+  return {T,n,f,lecon:lq||L[0]||null,g};}
+const piegeHTML=p=>`<div class="piege"><b>Le piège.</b>${/^\s*<(p|ul|ol)[ >]/.test(p)?p:`<p>${p}</p>`}</div>`;
+function aideHTML(sid,a){if(!a)return "";const{n,f,lecon}=a;let h="";
+  if(n)h=`<p class="prekick">Une leçon courte · ${String(Math.max(1,n.lect||1)).replace(".",",")} min</p><h3>${n.t}</h3>${n.ess}${n.piege?piegeHTML(n.piege):""}${n.meth?`<details class="ex"><summary><span><span class="h">La méthode, sur un exemple corrigé</span></span></summary><div class="body">${n.meth}</div></details>`:""}`;
+  else if(f)h=`<p class="prekick">Une leçon courte</p><h3>${f.t}</h3>${f.plain?`<p>${f.plain}</p>`:""}${f.formal||""}${f.trap?piegeHTML(f.trap):""}`;
+  if(lecon)h+=`<p class="muted">Pour tout reprendre : la leçon <a href="#/lecon/${sid}/${lecon.id}">${lecon.t}</a>.</p>`;
+  h+=`<p class="muted">Cette notion revient dans un prochain mini-contrôle, à partir de demain. Cette question-là, pas avant une semaine.</p>`;
+  return `<section class="nsp-aide">${window.W&&W.tx?W.tx(h):h}</section>`;}
+/* la question plus facile : le premier palier du générateur de la notion, sinon une autre question de la même notion */
+function aideFacile(host,sid,q,a,run,orig,suite){if(!host||!a)return;const th=a.T.id,fin=ok=>{emit({k:"diag",s:sid,th,ok:ok?0.5:0,n:1,run});if(suite)suite();};
+  if(a.g&&window.ENT&&ENT.exoDans){host.innerHTML=`<button class="btn pri" type="button" id="nsp-f">Une question plus facile sur la même notion</button>`;
+    host.querySelector("#nsp-f").addEventListener("click",()=>{host.innerHTML=`<p class="prekick">Plus facile · la même notion</p><div class="nsp-facile"></div>`;
+      if(!ENT.exoDans(host.querySelector(".nsp-facile"),{g:a.g.id,lv:0,gr:Math.floor(Math.random()*2e9)},r=>fin(r.ok),{origine:orig+" : question plus facile"}))host.innerHTML="";});return;}
+  const R=rates(),P=diagPool(sid,a.T).filter(x=>x!==q&&!R.q[sid+"/"+hq(x)]),alt=P.find(x=>!x.link)||P[0];if(!alt)return;
+  const ord=perm(alt.o.length);
+  host.innerHTML=`<p class="prekick">Une autre question · la même notion</p><p class="qtxt">${alt.q}</p>${alt.code?W.code(alt.code,alt.lang||SUBJ[sid].lang):""}<div class="opts">${ord.map(i=>`<button type="button" data-f="${i}">${alt.o[i]}</button>`).join("")}</div><div class="nsp-r"></div>`;
+  host.querySelector(".opts").addEventListener("click",ev=>{const b=ev.target.closest("[data-f]");if(!b||host.dataset.fait)return;host.dataset.fait="1";const c=+b.dataset.f,ok=c===alt.a;
+    host.querySelectorAll("[data-f]").forEach(x=>{x.disabled=true;const i=+x.dataset.f;if(i===alt.a)x.className="good";else if(i===c)x.className="bad";});
+    host.querySelector(".nsp-r").innerHTML=`<div class="expl${ok?"":" no"}"><b>${ok?"Exact.":"Non."}</b> ${alt.e||""}</div>`;
+    logRep(Object.assign({o:orig+" : question plus facile",s:sid,th,fiche:alt.link||null,ok:ok?1:0},repQ(alt,c)));fin(ok);});}
 let mx={q:[],i:0,score:0,ans:null};
 const mixDebut=()=>mx.q.map(it=>({sid:it.sid,th:it.th||null,k:hq(it.q),ord:it.ord}));
 function mix(neuf){
@@ -1071,15 +1101,16 @@ function mix(neuf){
   const sv=neuf===true?null:seanceGet("mix");
   if(sv&&Array.isArray(sv.q)){const Q0=sv.q.map(x=>{const q=trouveQ(x.sid,x.k);return q&&Array.isArray(x.ord)&&x.ord.length===q.o.length?{sid:x.sid,th:x.th||undefined,q,ord:x.ord}:null;});
     if(Q0.length&&Q0.every(Boolean)){const nb=Math.min(faites(sv),Q0.length);mx={q:Q0,i:nb,score:0,ans:null,miss:[],par:{},run:sv.run,debute:true,repris:nb>0&&nb<Q0.length};
-      for(let j=0;j<nb;j++){const it=Q0[j],r=sv.rep[j],p=mx.par[it.sid]||(mx.par[it.sid]={ok:0,n:0});p.n++;if(r===it.q.a){mx.score++;p.ok++;}else if(r>=0)mx.miss.push({sid:it.sid,q:it.q,a:r});}
+      for(let j=0;j<nb;j++){const it=Q0[j],r=sv.rep[j],p=mx.par[it.sid]||(mx.par[it.sid]={ok:0,n:0});p.n++;if(r===it.q.a){mx.score++;p.ok++;}else mx.miss.push({sid:it.sid,q:it.q,a:r});}
       return mixPage();}}
   const n=NOW(),t0=today(),jr=id=>(examStart(SUBJ[id])-n)/864e5,act=SIDS.filter(id=>examStart(SUBJ[id])>n).sort((x,y)=>jr(x)-jr(y));
   /* poids d'un thème : poids du CC, proximité, points du thème, ce qui n'est pas maîtrisé, ancienneté du dernier test */
-  const pool=[];act.forEach(id=>{const S=SUBJ[id],st=ST[id],j=jr(id),u=weight(S)*4/(1+j)*(j<=21?1:0.3),TH=themesOf(S);
-    if(TH.length)TH.forEach(T=>{const d=st.diag[T.id]||{},m=maitrise(id,T),age=d.ton?(toD(t0,0)-toD(d.ton,0))/864e5:9,P=diagPool(id,T);if(!P.length||T.pts<1)return;/* pas de question sur un thème qui ne tombe presque jamais */
+  const R=rates(),pool=[];act.forEach(id=>{const S=SUBJ[id],st=ST[id],j=jr(id),u=weight(S)*4/(1+j)*(j<=21?1:0.3),TH=themesOf(S);
+    if(TH.length)TH.forEach(T=>{const d=st.diag[T.id]||{},m=maitrise(id,T),age=d.ton?(toD(t0,0)-toD(d.ton,0))/864e5:9,P=diagPool(id,T).filter(q=>!R.q[id+"/"+hq(q)]);if(!P.length||T.pts<1)return;/* pas de question sur un thème qui ne tombe presque jamais */
+      if(R.th[id+"/"+T.id])return;/* SE1a : après « Je ne sais pas », la notion revient plus tard, pas le même jour */
       if(window.ENT&&ENT.couvre&&ENT.couvre(id,T.id))return;/* thème déjà travaillé à l'entraînement : son exercice à taper est dans l'entretien du jour */
       const w=u*Math.max(T.pts,0.5)*(1.5-(m==null?0.5:m))*(1+Math.min(1,age/3))/P.length;P.forEach(q=>pool.push({sid:id,th:T.id,q,w}));});
-    else{const Q=activeQuiz(S),w0=q=>!q.link?1:st.review[q.link]?4:st.known[q.link]?1:2,tot=Q.reduce((s,q)=>s+w0(q),0);Q.forEach(q=>pool.push({sid:id,q,w:u*20*w0(q)/tot}));}});
+    else{const Q=activeQuiz(S).filter(q=>!R.q[id+"/"+hq(q)]),w0=q=>!q.link?1:st.review[q.link]?4:st.known[q.link]?1:2,tot=Q.reduce((s,q)=>s+w0(q),0);Q.forEach(q=>pool.push({sid:id,q,w:u*20*w0(q)/tot}));}});
   const pick=[],vu={};
   const tire=L=>{let t=Math.random()*L.reduce((s,x)=>s+x.w,0),k=0;for(;k<L.length-1;k++){t-=L[k].w;if(t<=0)break;}const it=L[k];pick.push(it);
     if(it.th)vu[it.sid+"/"+it.th]=(vu[it.sid+"/"+it.th]||0)+1;
@@ -1096,8 +1127,8 @@ function mixPage(){const Q=mx.q;
     if((o||ns)&&mx.ans===null){const it=mx.q[mx.i],ok=o&&+o.dataset.o===it.q.a,p=mx.par[it.sid]||(mx.par[it.sid]={ok:0,n:0});mx.ans=o?+o.dataset.o:-1;p.n++;
       logRep(Object.assign({o:"mini-contrôle mélangé",s:it.sid,th:it.th||null,fiche:it.q.link||null,ok:ok?1:0,ms:Date.now()-(mx.t0||Date.now()),passage:mx.run},repQ(it.q,mx.ans)));
       if(it.th)emit({k:"diag",s:it.sid,th:it.th,ok:ok?1:0,n:1,run:mx.run});
-      if(ok){mx.score++;p.ok++;}else{if(mx.ans>=0)mx.miss.push({sid:it.sid,q:it.q,a:mx.ans});emit({k:"qm",s:it.sid,q:hq(it.q),c:it.q.link||null,o:"mix"});if(it.q.link&&SUBJ[it.sid].BY[it.q.link]){setStatus(it.sid,it.q.link,"review");renderSide();}}
-      seanceRep("mix",mx,mixDebut,mx.i,mx.ans);drawMix();$("#mxn")?.focus();return;}
+      if(ok){mx.score++;p.ok++;}else{mx.miss.push({sid:it.sid,q:it.q,a:mx.ans});emit(Object.assign({k:"qm",s:it.sid,q:hq(it.q),c:it.q.link||null,o:"mix"},it.th?{th:it.th}:{},mx.ans<0?{nsp:1}:{}));if(it.q.link&&SUBJ[it.sid].BY[it.q.link]){setStatus(it.sid,it.q.link,"review");renderSide();}}
+      seanceRep("mix",mx,mixDebut,mx.i,mx.ans);drawMix();($("#nsp-f")||$("#mxn"))?.focus();return;}
     const id=e.target.closest("button")?.id;if(id==="mxn"){mx.i++;mx.ans=null;mx.repris=false;drawMix();}if(id==="mxre"||id==="mxnew")mix(true);});
 }
 function drawMix(){
@@ -1105,11 +1136,13 @@ function drawMix(){
   if(!n){box.innerHTML=`<p>Aucune question : tous tes CC sont passés.</p>`;return;}
   if(mx.i>=n){emit({k:"mix",n:mx.score,sur:n});seanceFin("mix",mx.run);
     box.innerHTML=`<p class="muted">Résultat</p><p class="score">${mx.score} sur ${n}</p><p>${Object.entries(mx.par).map(([s,p])=>`${themesOf(SUBJ[s]).length?`<a href="#/${s}/niveau">${SUBJ[s].name}</a>`:SUBJ[s].name} : ${p.ok} sur ${p.n}`).join(" · ")}.</p><p>${mx.score===n?"Tout est juste : les thèmes vérifiés passent en « si tu as le temps ».":"Les thèmes ratés remontent dans ton planning, et leurs fiches sont en rouge."}</p><div class="acts"><a class="btn pri" href="#/">Voir le programme du jour</a><button class="btn" id="mxre">${n} autres questions</button></div>${missHTML(mx.miss||[])}`;return;}
-  const it=mx.q[mx.i],q=it.q,S=SUBJ[it.sid];if(mx.ans===null)mx.t0=Date.now();
+  const it=mx.q[mx.i],q=it.q,S=SUBJ[it.sid],nspA=mx.ans===-1&&it.th?aideNsp(it.sid,it.th,q):null;if(mx.ans===null)mx.t0=Date.now();
   box.innerHTML=`<p class="muted"><i class="sdot" style="background:${S.color}"></i> ${S.name}. Question ${mx.i+1} sur ${n}, score : ${mx.score}${mx.repris?REPRISE+` · <button type="button" class="linkbtn" id="mxnew">recommencer avec d'autres questions</button>`:""}</p><div class="bar"><i style="width:${mx.i/n*100}%;background:${S.color}"></i></div><p class="qtxt">${q.q}</p>${q.code?W.code(q.code,q.lang||S.lang):""}
    <div class="opts">${(it.ord||q.o.map((_,i)=>i)).map(i=>{const o=q.o[i];let c="";if(mx.ans!==null){if(i===q.a)c="good";else if(i===mx.ans)c="bad";}return `<button data-o="${i}" class="${c}" ${mx.ans!==null?"disabled":""}>${o}</button>`;}).join("")}</div>
-   ${mx.ans!==null?`<div class="expl${mx.ans===q.a?"":" no"}"><b>${mx.ans===q.a?"Exact.":mx.ans===-1?"La réponse :":"Non."}</b> ${mx.ans===-1?q.o[q.a]+". ":""}${q.e||""}${q.link&&S.BY[q.link]?` <a href="#/${it.sid}/c/${q.link}">Voir la fiche</a>`:""}${mx.ans===q.a?"":motsHTML(it.sid,q)}</div><button class="btn pri" id="mxn" style="justify-self:start">${mx.i<n-1?"Question suivante":"Voir le score"}</button>`:`<button class="btn" id="mxs" style="justify-self:start">Je ne sais pas</button>`}`;
+   ${mx.ans!==null?`<div class="expl${mx.ans===q.a?"":" no"}"><b>${mx.ans===q.a?"Exact.":mx.ans===-1?"La réponse :":"Non."}</b> ${mx.ans===-1?q.o[q.a]+". ":""}${q.e||""}${q.link&&S.BY[q.link]?` <a href="#/${it.sid}/c/${q.link}">Voir la fiche</a>`:""}${mx.ans===q.a?"":motsHTML(it.sid,q)}</div>${nspA?aideHTML(it.sid,nspA)+`<div id="mx-fac"></div>`:""}<button class="btn${nspA?"":" pri"}" id="mxn" style="justify-self:start">${mx.i<n-1?"Question suivante":"Voir le score"}</button>`:`<button class="btn" id="mxs" style="justify-self:start">Je ne sais pas</button>`}`;
   motsClic(it.sid,box.querySelector(".qtxt"));
+  if(nspA)aideFacile($("#mx-fac"),it.sid,q,nspA,mx.run,"mini-contrôle mélangé",()=>{const b=$("#mxn");if(b){b.classList.add("pri");b.focus();}});
+  if(nspA&&!$("#mx-fac").innerHTML)$("#mxn").classList.add("pri");
 }
 /* ---------- lexique : les mots techniques en mots simples (lexique.js), et les mots d'une question ratée ---------- */
 const lexDe=sid=>{const S=SUBJ[sid];return ((window.LEX||{})[sid]||[]).filter(x=>inScope(S,{ex:x.x}));};
@@ -1242,7 +1275,7 @@ function route(){
   /* pendant le volet, l'adresse a pu changer encore : on affiche la page demandée en dernier */
   wipe(TABS.indexOf(tab)<TABS.indexOf(prev),()=>{const cur=(location.hash||"#/").slice(2).split("/").filter(Boolean);LASTTAB=tabOf(cur);render(cur);if(cur[0]!=="lecon")deal();});
 }
-const APP={$,bilanSeance,coucheTxt,SUBJ,SIDS,ST,hub,genreTache,tempsCarte,neuvesParJour,coursJour,epreuvesDu,mm,creneauxDu,dansCreneau,cadreCren,lierCren,lierSeances,poseBoite,ajuste,sansDu,fantome,boiteCren,LES,lesOf,annOf,sujetsDe,themesOf,themeDe,maitrise,gainTheme,prioDe,marge,diagPool,diagAFaire,miniDu,logRep,allReps,repsPropres,importReps,seanceGet,seanceRep,seanceFin,seanceArrivee,faites,nouvRun,repQ,brut,lexDe,motsHTML,motsClic,examsOf,examAt,inScope,emit,work,factor,measured,doneTodayMin,stamp:()=>Date.now()+TOFF,mergeEvents,journal:()=>J,device:()=>DEV,today,NOW,ymd,addDays,dayName,exam,examStart,jx,hm,hh,sec,weight,poids0,epreuves,bilan,estime,notesHTML,plan,isDone,doneOn,taskHTML,blockHTML,bindTicks,renderSide,topInfo,fixLinks,mount,status,setStatus,activeQuiz,quizGoal,cardIds,hq,CLASSES,HOLIDAY,cur:()=>CUR,route:()=>route(),onChange:null,ext:{}};
+const APP={$,bilanSeance,coucheTxt,SUBJ,SIDS,ST,hub,mixCourant:()=>mx.q[mx.i],mixQuestions:()=>mx.q,mixNeuf:()=>mix(true),genreTache,tempsCarte,neuvesParJour,coursJour,epreuvesDu,mm,creneauxDu,dansCreneau,cadreCren,lierCren,lierSeances,poseBoite,ajuste,sansDu,fantome,boiteCren,LES,lesOf,annOf,sujetsDe,themesOf,themeDe,maitrise,gainTheme,prioDe,marge,diagPool,diagAFaire,miniDu,logRep,allReps,repsPropres,importReps,seanceGet,seanceRep,seanceFin,seanceArrivee,faites,nouvRun,repQ,brut,lexDe,motsHTML,motsClic,examsOf,examAt,inScope,emit,work,factor,measured,doneTodayMin,stamp:()=>Date.now()+TOFF,mergeEvents,journal:()=>J,device:()=>DEV,today,NOW,ymd,addDays,dayName,exam,examStart,jx,hm,hh,sec,weight,poids0,epreuves,bilan,estime,notesHTML,plan,isDone,doneOn,taskHTML,blockHTML,bindTicks,renderSide,topInfo,fixLinks,mount,status,setStatus,activeQuiz,quizGoal,cardIds,hq,CLASSES,HOLIDAY,cur:()=>CUR,route:()=>route(),onChange:null,ext:{}};
 Object.assign(APP,{pendingTasks,tempsPrevu});
 if(window.EXT)try{APP.ext=window.EXT.init(APP)||{};}catch(err){console.error(err);APP.ext={};noteErr(err,"démarrage");}
 (window.PANNES||[]).forEach(m=>noteErr(m,"chargement"));
