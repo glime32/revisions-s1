@@ -1303,7 +1303,17 @@ function route(){
   wipe(TABS.indexOf(tab)<TABS.indexOf(prev),()=>{const cur=(location.hash||"#/").slice(2).split("/").filter(Boolean);LASTTAB=tabOf(cur);render(cur);if(cur[0]!=="lecon")deal();});
 }
 const APP={$,bilanSeance,coucheTxt,SUBJ,SIDS,ST,hub,mixCourant:()=>mx.q[mx.i],mixQuestions:()=>mx.q,mixNeuf:()=>mix(true),genreTache,tempsCarte,neuvesParJour,coursJour,epreuvesDu,mm,creneauxDu,dansCreneau,cadreCren,lierCren,lierSeances,poseBoite,ajuste,sansDu,fantome,boiteCren,LES,lesOf,annOf,sujetsDe,themesOf,themeDe,maitrise,gainTheme,prioDe,marge,diagPool,diagAFaire,miniDu,logRep,allReps,repsPropres,importReps,seanceGet,seanceRep,seanceFin,seanceArrivee,faites,nouvRun,repQ,brut,lexDe,motsHTML,motsClic,examsOf,examAt,inScope,emit,work,factor,measured,doneTodayMin,stamp:()=>Date.now()+TOFF,mergeEvents,journal:()=>J,device:()=>DEV,today,NOW,ymd,addDays,dayName,exam,examStart,jx,hm,hh,sec,weight,poids0,epreuves,bilan,estime,notesHTML,plan,isDone,doneOn,taskHTML,blockHTML,bindTicks,renderSide,topInfo,fixLinks,mount,status,setStatus,activeQuiz,quizGoal,cardIds,hq,CLASSES,HOLIDAY,cur:()=>CUR,route:()=>route(),onChange:null,ext:{}};
-Object.assign(APP,{pendingTasks,tempsPrevu});
+/* SE6a (1/12, « oui je mets moi-même, propose quand même ») : le soir n'est plus placé d'office quand il n'y travaille pas,
+   mais Aujourd'hui propose une séance du soir en option (20 h, 1 h). Acceptée d'un toucher, elle devient un de ses créneaux
+   (rempli en entier) ; ignorée, rien n'est compté. Mise en avant les 3 jours avant une épreuve. */
+function soirPropose(){const n=NOW(),day=today(),now=n.getHours()*60+n.getMinutes(),h=habitudes();
+  if(!h.win||h.win.some(([a,b])=>b>1200)||SANS_REVISION[day])return null;
+  const a=Math.max(1200,Math.ceil((now+10)/5)*5),b=Math.min(a+60,COUCHER);if(b-a<45)return null;
+  if(creneauxDu(day).some(c=>c.b>1140)||busyOf(day).some(([x,y])=>x<b&&y>a))return null;
+  if(!SIDS.some(id=>examStart(SUBJ[id])>n&&pendingTasks(id).length))return null;
+  const proches=[];for(let k=1;k<=3;k++)epreuvesDu(addDays(day,k)).forEach(({S,e})=>proches.push({S,e,k}));
+  return {day,a,b,proches,prends:()=>{emit({k:"set",key:"cren:"+nouvRun(),v:{d:day,a:hhmm(a),b:hhmm(b)}});route();}};}
+Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose});
 if(window.EXT)try{APP.ext=window.EXT.init(APP)||{};}catch(err){console.error(err);APP.ext={};noteErr(err,"démarrage");}
 (window.PANNES||[]).forEach(m=>noteErr(m,"chargement"));
 addEventListener("error",e=>{if(e.message)noteErr(e.error||e.message,"page "+location.hash);});

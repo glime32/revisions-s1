@@ -188,10 +188,10 @@ function carte(){const main=$("#main");if(!main)return;const pg0=main.querySelec
    et une ligne vers « Tes parcours » ; les notes estimées et le temps gagné sous le programme du jour */
 const nomCourt=sid=>({algo:"Algo",rai:"Raisonnement",lin:"Algèbre",geo:"Géométrie",calc:"Calculus",ana:"Analyse",pf:"PF",usi:"USI",aut:"Automates"})[sid]||SUBJ[sid].name;
 const quandEp=x=>x.E.report?"reporté":A.dayName(x.E.day,false,true);
-function accueilJour(pg){const L=proche(),S0=seance(),G=gagne(),BL=aBilanner(),XB=window.ENT&&ENT.blancs?ENT.blancs().filter(x=>x.j===2):[];
+function accueilJour(pg){const L=proche(),S0=seance(),G=gagne(),BL=aBilanner(),XB=window.ENT&&ENT.blancs?ENT.blancs().filter(x=>x.j===2):[],SO=A.soirPropose?A.soirPropose():null;
   const edt=[...pg.querySelectorAll(".tiroir")].find(t=>/^Emploi du temps/.test((t.querySelector(".tiroir__title")||{}).textContent||"")),pr=pg.querySelector(".tiroir.prog");
-  const ici=edt||pr;if(!ici||!L.length&&!S0&&!BL.length&&!XB.length)return;
-  ici.insertAdjacentHTML("afterend",(BL.length?carteBilan(BL[0]):"")+XB.map(carteBlanc).join("")+(S0?carteSeance(S0):"")+(L.length?`<p class="gomore xp-vers"><a href="#/express">Tes parcours : ${L.map(x=>nomCourt(x.sid)+" "+quandEp(x)).join(" · ")}</a></p>`:""));
+  const ici=edt||pr;if(!ici||!L.length&&!S0&&!BL.length&&!XB.length&&!SO)return;
+  ici.insertAdjacentHTML("afterend",(BL.length?carteBilan(BL[0]):"")+XB.map(carteBlanc).join("")+(SO?carteSoir(SO):"")+(S0?carteSeance(S0):"")+(L.length?`<p class="gomore xp-vers"><a href="#/express">Tes parcours : ${L.map(x=>nomCourt(x.sid)+" "+quandEp(x)).join(" · ")}</a></p>`:""));
   if(G){const nt=pg.querySelector(".xp-notes")||pr;if(nt)nt.insertAdjacentHTML("afterend",`<p class="el-pt xp-gagne"><b>Temps gagné cette semaine : ${hm(G.g)}.</b> Le planning prévoyait ${hm(G.prevu)} de leçons pour ce que tu as réussi en ${hm(G.p)} dans les parcours.</p>`);}}
 /* la page « Tes parcours » (#/express) : un parcours par épreuve à venir, de la plus proche à la plus lointaine */
 function pageParcours(){const L=A.SIDS.flatMap(sid=>aVenir(sid)).sort((a,b)=>a.j-b.j);
@@ -268,6 +268,12 @@ function aRevoir(sid){const S=SUBJ[sid],E=S&&A.exam(S),C=E&&X(sid,E.id),out={};i
 /* SE3a : 2 ou 3 jours avant une épreuve, l'examen blanc comme le vrai (jamais la veille ni le jour même) */
 function carteBlanc(x){const S=SUBJ[x.sid],E=A.exam(S),h=x.min>=60?Math.floor(x.min/60)+" h"+(x.min%60?" "+String(x.min%60).padStart(2,"0"):""):x.min+" min";
   return `<section class="el-recap xp-carte xp-blanc"><p class="prekick">${E.label} ${deNom(x.sid)}${nomCourt(x.sid)} · ${x.j===2?"après-demain":"dans 3 jours"}</p><p><b>L'examen blanc, comme le vrai : ${h} chrono.</b> Un sujet neuf au format du ${E.label}, corrigé à la fin, avec ta note prévue et ce qu'il faut revoir d'abord. ${x.j===2?"C'est le bon jour : demain, ce sera la veille.":"Aujourd'hui ou demain, pas la veille."}</p><div class="acts"><a class="btn pri" href="#/entrainer/examen/une/${x.sid}">Faire l'examen blanc</a></div></section>`;}
+/* SE6a : la séance du soir, en option ; une carte les 3 jours avant une épreuve, sinon une ligne discrète */
+const hSoir=m=>Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"");
+function carteSoir(so){const p=so.proches[0],quand=`${hSoir(so.a)} à ${hSoir(so.b)}`,btn=`<button type="button" class="btn${p?" pri":""}" id="xp-soir">Je la prends</button>`;
+  setTimeout(()=>{const b=$("#xp-soir");if(b)b.addEventListener("click",()=>{const s=A.soirPropose();if(s)s.prends();});},0);
+  if(!p)return `<p class="gomore xp-vers xp-soir">Ce soir, ${quand} : une séance en plus, si tu veux. ${btn}</p>`;
+  return `<section class="el-recap xp-carte xp-soir"><p class="prekick">Ce soir · en option</p><p><b>Une séance de plus, ${quand} ?</b> Le ${p.e.label||"CC"} ${deNom(p.S.id)}${nomCourt(p.S.id)} est ${p.k===1?"demain":p.k===2?"après-demain":"dans 3 jours"}. Si tu la prends, le planning la remplit ; sinon, rien ne compte.</p><div class="acts">${btn}</div></section>`;}
 function carteBilan(x){const quand=x.j===0?"aujourd'hui":x.j===1?"hier":A.dayName(x.E.day,false,true);
   return `<section class="el-recap xp-carte xp-bilan"><p class="prekick">${x.E.label} ${deNom(x.sid)}${nomCourt(x.sid)} · ${quand}</p><p><b>Qu'est-ce qui est tombé ?</b> Coche les notions tombées et comment ça s'est passé : 2 minutes, et le site adapte la suite.</p><div class="acts"><a class="btn pri" href="#/bilan/${x.sid}/${x.ep}">Faire le bilan</a></div></section>`;}
 function pageBilan(sid,ep){const E=epDe(sid,ep),I=E?itemsBilan(sid,ep):[];if(!E||!I.length){location.replace("#/");return;}
