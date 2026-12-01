@@ -56,7 +56,8 @@ function jauge(C,pts,cls,court){const P=prochainPalier(C,pts),R=palier(C,pts),re
 function accueil(sid,ep){arrete();const C=X(sid,ep),S=SUBJ[sid],B=bilan(sid,ep),p=posDe(sid,ep),N=C.notions.length,min=prevu(C),passe=Math.round(p.ms/60e3);
   const ou=p.i<N?`Reprendre : ${C.notions[p.i].t}`:"Reprendre : le sujet express";
   const neuf=!p.ms&&!Object.keys(B.essais).length&&!B.blancs.length;
-  const lignes=C.notions.map((n,k)=>`<div${B.ok[n.id]?"":` class="zero"`}><span>${k+1}. ${n.t}<small>${n.ou} · ${Math.round(minNotion(n))} min</small></span><b>${B.ok[n.id]?"✓ ":""}${virg(n.pts)} pt${n.pts>1?"s":""}</b></div>`).join("")+
+  const R=A.exam(S).id===ep?aRevoir(sid):{};
+  const lignes=C.notions.map((n,k)=>`<div${B.ok[n.id]?"":` class="zero"`}><span>${k+1}. ${n.t}<small>${n.ou} · ${Math.round(minNotion(n))} min${R[n.id]?` · à revoir d'après ton bilan ${duEp(R[n.id])}`:""}</small></span><b>${B.ok[n.id]?"✓ ":""}${virg(n.pts)} pt${n.pts>1?"s":""}</b></div>`).join("")+
     `<div${B.blancs.length?"":` class="zero"`}><span>${N+1}. Le sujet express, noté sur 20<small>${C.blanc.length} questions comme ${C.au} · ${minBlanc(C)} min</small></span><b>${B.meilleur!=null?virg(B.meilleur)+" / 20":"—"}</b></div>`;
   $("#main").className="s-"+sid;
   $("#main").innerHTML=`<div class="page s-${sid}"><a class="back" href="#/${sid}">‹ ${S.name}</a><h1 class="stitle">${C.t}</h1>
@@ -187,10 +188,10 @@ function carte(){const main=$("#main");if(!main)return;const pg0=main.querySelec
    et une ligne vers « Tes parcours » ; les notes estimées et le temps gagné sous le programme du jour */
 const nomCourt=sid=>({algo:"Algo",rai:"Raisonnement",lin:"Algèbre",geo:"Géométrie",calc:"Calculus",ana:"Analyse",pf:"PF",usi:"USI",aut:"Automates"})[sid]||SUBJ[sid].name;
 const quandEp=x=>x.E.report?"reporté":A.dayName(x.E.day,false,true);
-function accueilJour(pg){const L=proche(),S0=seance(),G=gagne();
+function accueilJour(pg){const L=proche(),S0=seance(),G=gagne(),BL=aBilanner();
   const edt=[...pg.querySelectorAll(".tiroir")].find(t=>/^Emploi du temps/.test((t.querySelector(".tiroir__title")||{}).textContent||"")),pr=pg.querySelector(".tiroir.prog");
-  const ici=edt||pr;if(!ici||!L.length&&!S0)return;
-  ici.insertAdjacentHTML("afterend",(S0?carteSeance(S0):"")+(L.length?`<p class="gomore xp-vers"><a href="#/express">Tes parcours : ${L.map(x=>nomCourt(x.sid)+" "+quandEp(x)).join(" · ")}</a></p>`:""));
+  const ici=edt||pr;if(!ici||!L.length&&!S0&&!BL.length)return;
+  ici.insertAdjacentHTML("afterend",(BL.length?carteBilan(BL[0]):"")+(S0?carteSeance(S0):"")+(L.length?`<p class="gomore xp-vers"><a href="#/express">Tes parcours : ${L.map(x=>nomCourt(x.sid)+" "+quandEp(x)).join(" · ")}</a></p>`:""));
   if(G){const nt=pg.querySelector(".xp-notes")||pr;if(nt)nt.insertAdjacentHTML("afterend",`<p class="el-pt xp-gagne"><b>Temps gagné cette semaine : ${hm(G.g)}.</b> Le planning prévoyait ${hm(G.prevu)} de leçons pour ce que tu as réussi en ${hm(G.p)} dans les parcours.</p>`);}}
 /* la page « Tes parcours » (#/express) : un parcours par épreuve à venir, de la plus proche à la plus lointaine */
 function pageParcours(){const L=A.SIDS.flatMap(sid=>aVenir(sid)).sort((a,b)=>a.j-b.j);
@@ -204,8 +205,8 @@ const SEKEY="rev-s1-seance",SEANCE=25;
 const seLit=()=>{try{const o=JSON.parse(localStorage.getItem(SEKEY)||"null");return o&&o.jour===A.today()?o:null;}catch(x){return null;}};
 const seEcrit=o=>{try{localStorage.setItem(SEKEY,JSON.stringify(o));}catch(x){}};
 const rouges=sid=>{const S=SUBJ[sid],st=A.ST&&A.ST[sid];return S&&st&&st.review&&S.ORDER?S.ORDER.filter(c=>st.review[c.id]).length:0;};
-function seance(){const x=proche()[0];if(!x)return null;const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),r=Math.min(rouges(x.sid),10),ids=[];let t=r*0.5;
-  for(const n of C.notions){if(B.ok[n.id])continue;const m=minNotion(n);if(ids.length&&t+m>SEANCE)break;ids.push(n.id);t+=m;}
+function seance(){const x=proche()[0];if(!x)return null;const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),r=Math.min(rouges(x.sid),10),ids=[],R=aRevoir(x.sid);let t=r*0.5;
+  for(const n of C.notions.slice().sort((a,b)=>!!R[b.id]-!!R[a.id])){if(B.ok[n.id])continue;const m=minNotion(n);if(ids.length&&t+m>SEANCE)break;ids.push(n.id);t+=m;}
   if(!ids.length&&!r)return null;return {sid:x.sid,ep:x.ep,x,C,B,ids,rouges:r,min:Math.max(5,Math.round(t))};}
 function carteSeance(S0){const {x,C,B,ids,rouges:r}=S0,quand=x.j===0?"aujourd'hui":x.j===1?"demain":A.dayName(x.E.day,false,true),fait=(seLit()||{}).fin;
   const de=/^[aeiouyéèêàâîôûh]/i.test(nomCourt(x.sid))?"d'":"de ",quoi=ids.length?`${ids.length} ${ids.length>1?"exercices":"exercice"} du ${x.E.label} ${de}${nomCourt(x.sid)} (${quand}) que tu ne sais pas encore faire${r?`, puis ${r} carte${r>1?"s":""} en rouge`:""}.`:`Le parcours du ${x.E.label} ${de}${nomCourt(x.sid)} est réussi : il reste ${r} carte${r>1?"s":""} en rouge.`;
@@ -243,13 +244,66 @@ function encadreLecon(main,sid,lid){if(LVU===location.hash||main.querySelector("
   const html=`<section class="el-recap xp-lecon"><p class="prekick">Elle prépare ${virg(pts)} point${pts>1?"s":""} du ${D.E.label}</p><p>Dans le parcours : ${D.NS.map(n=>n.t.charAt(0).toLowerCase()+n.t.slice(1)).join(", ")}. La leçon, puis <b>un exercice du niveau du CC</b> à faire avant de voir la correction.</p>${jauge(D.C,B.pts)}</section>`;
   const h1=pg.querySelector("h1");if(h1)h1.insertAdjacentHTML("afterend",html);else pg.insertAdjacentHTML("afterbegin",html);}
 
+/* SE4a (sa réponse du 30/11) : le soir d'une épreuve, matin envoie une notif qui ouvre #/bilan, et Aujourd'hui garde une carte
+   jusqu'au bilan (7 jours au plus). Il coche les notions tombées et comment ça s'est passé : événement bil {s, ep, n:{id:"r"|"m"|"x"}, autre, res}.
+   Ensuite, chaque notion tombée compte comme une réponse sur son thème (diag), et à l'épreuve suivante de la matière, les notions
+   qui ont le même exercice ou le même thème qu'une notion ratée ou à moitié passent en tête de la séance du jour. */
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const deNom=sid=>/^[aeiouyéèêàâîôûh]/i.test(nomCourt(sid))?"d'":"de ";
+const duEp=b=>{const E=epDe(b.s,b.ep);return E?"du "+E.label:"";};
+const bils=()=>{const m={};A.journal().forEach(e=>{if(e.k==="bil")m[e.s+"/"+e.ep]=e;});return m;};
+const epDe=(sid,ep)=>{const S=SUBJ[sid],i=(A.examsOf(S)||[]).findIndex(e=>e.id===ep);return i>=0?A.examAt(S,i):null;};
+function aBilanner(){const n=A.NOW(),t0=A.today(),B=bils(),L=[];
+  A.SIDS.forEach(sid=>{const S=SUBJ[sid];(A.examsOf(S)||[]).forEach((e0,i)=>{const E=A.examAt(S,i);if(!E||E.off||E.report||!E.day||!/^\d\d:\d\d$/.test(E.start||"")||B[sid+"/"+E.id])return;
+    const fin=new Date(E.day+"T"+E.start);fin.setMinutes(fin.getMinutes()+90);const j=Math.round((new Date(t0+"T12:00")-new Date(E.day+"T12:00"))/864e5);
+    if(n>=fin&&j<=7&&itemsBilan(sid,E.id).length)L.push({sid,ep:E.id,E,j});});});
+  return L.sort((a,b)=>a.j-b.j);}
+function itemsBilan(sid,ep){const C=X(sid,ep);
+  if(C)return C.notions.filter(n=>n.t).map(n=>{const g=n.exo&&n.exo.g,d=g&&GEN.par[g];return {id:n.id,t:n.t,ou:n.ou||"",g:d?g:null,th:d?d.th:null};});
+  const S=SUBJ[sid],e1=((A.examsOf(S)||[])[0]||{}).id;return (S.themes||[]).filter(T=>(T.ex||e1)===ep).map(T=>({id:T.id,t:T.t,ou:T.src||"",g:null,th:T.id}));}
+/* les notions de l'épreuve à venir qui reprennent ce qui a été raté ou à moitié réussi à une épreuve passée de la matière */
+function aRevoir(sid){const S=SUBJ[sid],E=S&&A.exam(S),C=E&&X(sid,E.id),out={};if(!C)return out;const rg={},rt={};
+  Object.values(bils()).forEach(b=>{if(b.s!==sid||b.ep===E.id)return;itemsBilan(sid,b.ep).forEach(x=>{const v=(b.n||{})[x.id];if(v!=="x"&&v!=="m")return;if(x.g)rg[x.g]=b;if(x.th)rt[x.th]=b;});});
+  C.notions.forEach(n=>{const g=n.exo&&n.exo.g,th=g&&GEN.par[g]&&GEN.par[g].th,b=(g&&rg[g])||(th&&rt[th]);if(b)out[n.id]=b;});return out;}
+function carteBilan(x){const quand=x.j===0?"aujourd'hui":x.j===1?"hier":A.dayName(x.E.day,false,true);
+  return `<section class="el-recap xp-carte xp-bilan"><p class="prekick">${x.E.label} ${deNom(x.sid)}${nomCourt(x.sid)} · ${quand}</p><p><b>Qu'est-ce qui est tombé ?</b> Coche les notions tombées et comment ça s'est passé : 2 minutes, et le site adapte la suite.</p><div class="acts"><a class="btn pri" href="#/bilan/${x.sid}/${x.ep}">Faire le bilan</a></div></section>`;}
+function pageBilan(sid,ep){const E=epDe(sid,ep),I=E?itemsBilan(sid,ep):[];if(!E||!I.length){location.replace("#/");return;}
+  const deja=bils()[sid+"/"+ep],v=deja&&deja.n||{},res=deja&&deja.res!=null?String(deja.res):"";
+  const choix=(id,L,cur)=>`<div class="filters" data-n="${id}">${L.map(([k,l])=>`<button class="btn" type="button" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
+  $("#main").className="s-"+sid;
+  $("#main").innerHTML=tx(`<div class="page"><a class="back" href="#/">‹ Aujourd'hui</a><h1>Ton ${E.label} ${deNom(sid)}${nomCourt(sid)} : qu'est-ce qui est tombé ?</h1>
+   <p class="lead">Pour chaque notion de ton parcours, dis si elle est tombée et comment ça s'est passé. Ce n'est pas une note : ça sert à savoir quoi retravailler pour la suite.${deja?" Tu peux corriger ton bilan : le dernier enregistré compte.":""}</p>
+   ${I.map(x=>`<section class="check"><div><b>${x.t}</b>${x.ou?` <span class="muted">· ${x.ou}</span>`:""}</div>${choix(x.id,[["","Pas tombé"],["r","Tombé : réussi"],["m","À moitié"],["x","Raté"]],v[x.id]||"")}</section>`).join("")}
+   <section class="check"><div><b>Autre chose est tombé ?</b> <span class="muted">· ce qui n'est pas dans la liste, en quelques mots</span></div><input type="text" id="bil-autre" autocomplete="off" value="${esc(deja&&deja.autre)}" aria-label="Autre chose tombé, en quelques mots"></section>
+   <section class="check"><div><b>Dans l'ensemble, tu t'es senti comment ?</b></div>${choix("_res",[["2","Bien"],["1","Moyen"],["0","Mal"]],res)}</section>
+   <div class="acts"><button class="btn pri big" id="bil-ok">Enregistrer</button></div><div id="bil-fin" aria-live="polite"></div></div>`);
+  const pg=$("#main .page");
+  pg.querySelectorAll(".filters[data-n] button").forEach(b=>b.addEventListener("click",()=>{b.parentNode.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed",y===b));}));
+  $("#bil-ok").addEventListener("click",()=>{const n={},lu=id=>{const b=pg.querySelector(`.filters[data-n="${id}"] [aria-pressed="true"]`);return b?b.dataset.v:"";};
+    I.forEach(x=>{const k=lu(x.id);if(k)n[x.id]=k;});const r=lu("_res"),autre=$("#bil-autre").value.trim().slice(0,300);
+    A.emit(Object.assign({k:"bil",s:sid,ep,n},autre?{autre}:{},r!==""?{res:+r}:{}));
+    const vus={};I.forEach(x=>{const k=n[x.id];if(!k||!x.th||vus[x.th])return;vus[x.th]=1;A.emit({k:"diag",s:sid,th:x.th,ok:k==="r"?1:k==="m"?0.5:0,n:1});});
+    $("#bil-fin").innerHTML=tx(suiteBilan(sid,ep,n));$("#bil-ok").textContent="Enregistré : corriger";$("#bil-fin").scrollIntoView({behavior:"smooth",block:"nearest"});});
+  window.scrollTo(0,0);}
+function suiteBilan(sid,ep,n){const S=SUBJ[sid],E=A.exam(S),fut=!!E&&E.id!==ep&&A.examStart(S)>A.NOW(),R=fut?aRevoir(sid):{},C=fut&&X(sid,E.id);
+  const tombe=Object.keys(n).length,rates=Object.values(n).filter(k=>k!=="r").length;
+  let h=`<div class="verdict ok">Bilan enregistré : ${tombe} ${tombe>1?"notions tombées":"notion tombée"}${tombe?`, dont ${rates} à retravailler`:""}.</div>`;
+  if(!fut)h+=`<p>C'était la dernière épreuve ${deNom(sid)}${nomCourt(sid)} : ce bilan reste dans ton journal.</p>`;
+  else if(C&&Object.keys(R).length)h+=`<p>Pour ton ${E.label} (le ${A.dayName(E.day,false)}), ces notions passent en tête de ta séance du jour : ${C.notions.filter(m=>R[m.id]).map(m=>m.t.charAt(0).toLowerCase()+m.t.slice(1)).join(" ; ")}.</p>`;
+  else h+=`<p>Ton ${E.label} ${deNom(sid)}${nomCourt(sid)} (le ${A.dayName(E.day,false)}) porte sur d'autres notions : rien ne change dans son parcours. Ce bilan reste dans ton journal.</p>`;
+  const autre=aBilanner()[0];h+=`<div class="acts">${autre?`<a class="btn pri" href="#/bilan/${autre.sid}/${autre.ep}">Bilan : ${autre.E.label} ${deNom(autre.sid)}${nomCourt(autre.sid)}</a>`:""}<a class="btn${autre?"":" pri"}" href="#/">Aujourd'hui</a></div>`;
+  return h;}
+function routeBilan(parts){arrete();if(parts[0]&&parts[1])return pageBilan(parts[0],parts[1]);const L=aBilanner();if(L.length)return pageBilan(L[0].sid,L[0].ep);
+  const B=Object.values(bils()).sort((a,b)=>b.t-a.t);
+  $("#main").className="";$("#main").innerHTML=`<div class="page"><a class="back" href="#/">‹ Aujourd'hui</a><h1>Bilans des épreuves</h1><p class="lead">Aucun bilan à faire : le site en propose un le soir de chaque épreuve.</p>${B.length?`<ul>${B.map(b=>{const E=epDe(b.s,b.ep);return E?`<li><a href="#/bilan/${b.s}/${b.ep}">${E.label} ${deNom(b.s)}${nomCourt(b.s)}</a> (${A.dayName(E.day,false,true)})</li>`:"";}).join("")}</ul>`:""}</div>`;}
+
 const init0=EXT.init;
 EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;
-  try{ext.routes=ext.routes||{};ext.routes.express=parts=>parts[0]?route(parts[0],parts[1],parts.slice(2)):pageParcours();
+  try{ext.routes=ext.routes||{};ext.routes.express=parts=>parts[0]?route(parts[0],parts[1],parts.slice(2)):pageParcours();ext.routes.bilan=routeBilan;
     window.addEventListener("hashchange",()=>{LVU=null;if(!/^#\/express\//.test(location.hash))arrete();});
     window.addEventListener("pagehide",()=>{try{tic();envoie();}catch(e){}});
     document.addEventListener("visibilitychange",()=>{if(document.hidden){if(CH)tic();envoie();}else if(CH)CH.t=Date.now();},true);
     setTimeout(()=>{try{new MutationObserver(carte).observe($("#main"),{childList:true});carte();}catch(e){console.error(e);}},0);}catch(e){console.error(e);}
   return ext;};
-window.EXPRESS_OUTILS={bilan,prevu,minNotion,minBlanc,surBlanc,posDe,proche,seance,aVenir,notionsDeLecon:(s,l)=>notionsDeLecon(s,l),leconsReussies:s=>leconsReussies(s),gagne:()=>gagne()};/* pour les essais */
+window.EXPRESS_OUTILS={aBilanner,aRevoir,bilan,prevu,minNotion,minBlanc,surBlanc,posDe,proche,seance,aVenir,notionsDeLecon:(s,l)=>notionsDeLecon(s,l),leconsReussies:s=>leconsReussies(s),gagne:()=>gagne()};/* pour les essais */
 })();
