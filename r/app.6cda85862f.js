@@ -209,11 +209,20 @@ function diagAFaire(){const n=NOW(),out=[];
     if(j<=10&&depuis>=2)out.push({sid,need:false,j,min,why:`à refaire : ${depuis} leçons faites depuis`});});
   return out.sort((x,y)=>(y.need-x.need)||(x.j-y.j)||(weight(SUBJ[y.sid])-weight(SUBJ[x.sid])));}
 /* le mini-contrôle mélangé : à refaire chaque jour à moins de 3 jours d'un CC, tous les 2 jours à moins de 10 jours, tous les 4 jours à moins de 3 semaines */
-function miniDu(){const n=NOW(),t0=today(),fait=hub.mixOn===t0,noms=[];let need=false,proch=null;
-  SIDS.slice().sort((x,y)=>examStart(SUBJ[x])-examStart(SUBJ[y])).forEach(sid=>{const S=SUBJ[sid],TH=themesOf(S);if(!TH.length||examStart(S)<=n)return;const j=(examStart(S)-n)/864e5;if(j>21)return;
+/* KM1a : la matière du prochain contrôle, les deux si deux contrôles sont proches, et seulement une matière
+   vue en cours ou révisée la veille ou le jour même (« sinon c'est inutile ») */
+function vueRecemment(sid){const n=NOW(),t0=today(),hier=addDays(t0,-1),nm=n.getHours()*60+n.getMinutes();
+  if([hier,t0].some(d=>coursJour(d).some(c=>c.sid===sid&&!c.skip&&(d===hier||mm(c.start)<=nm))))return true;
+  return J.some(e=>e.s===sid&&ACTIFS.has(e.k)&&e.k!=="mix"&&e.o!=="mix"&&e.t<=n.getTime()&&[hier,t0].includes(ymd(new Date(e.t))));}
+function prochainsCC(){const n=NOW(),act=SIDS.filter(id=>{const S=SUBJ[id];return examStart(S)>n&&(examStart(S)-n)/864e5<=21&&(themesOf(S).length||activeQuiz(S).length);}).sort((x,y)=>examStart(SUBJ[x])-examStart(SUBJ[y]));
+  if(!act.length)return [];const e0=examStart(SUBJ[act[0]]);
+  return act.filter((id,k)=>k===0||(examStart(SUBJ[id])-e0<=2*864e5&&examStart(SUBJ[id])-n<=7*864e5));}
+function miniDu(){const n=NOW(),t0=today(),fait=hub.mixOn===t0,cibles=[];let need=false;
+  prochainsCC().filter(vueRecemment).forEach(sid=>{const S=SUBJ[sid],TH=themesOf(S),j=(examStart(S)-n)/864e5;
     const st=ST[sid],der=TH.map(T=>(st.diag[T.id]||{}).ton||"").sort().pop(),pas=j<=3?1:j<=10?2:4,age=der?Math.round((toD(t0,0)-toD(der,0))/864e5):99;
-    if(age>=pas){noms.push(S.name);if(j<=10)need=true;}else{const d=addDays(der,pas);if(!proch||d<proch)proch=d;}});
-  return {du:!fait&&noms.length>0,need:!fait&&need,noms,proch:noms.length?(fait?addDays(t0,1):t0):proch};}
+    if(age>=pas){cibles.push(sid);if(j<=10)need=true;}});
+  return {du:!fait&&cibles.length>0,need:!fait&&need,cibles,noms:cibles.map(s=>SUBJ[s].name),proch:!fait&&cibles.length?t0:null};}
+const miniNom=M=>"Mini-contrôle"+(M.noms.length?" · "+M.noms.join(" + "):"");
 /* points à gagner par minute d'une étape : sert à choisir quoi garder quand tout ne tient pas */
 function valeur(sid,t){const S=SUBJ[sid];if(!diagFait(sid))return 0;if(t.first)return 9;const T=S.TH[t.id];if(!T||themeEx(S,T)!==exam(S).id)return (t.base<=20?1.5:Math.min(2,0.3*themesOf(S).reduce((s,X)=>s+gainTheme(sid,X),0)))/Math.max(t.min,10);/* feuille autorisée : 1,5 point ; examen blanc ou TD : 30 % de ce qu'il reste à gagner dans la matière, 2 points au plus (les leçons des thèmes faibles passent avant) */
   const mins=(T.les||[]).map(l=>"L-"+l).concat(T.tasks||[]).reduce((s,x)=>s+((S.TB[x]||{}).min||0),0);return gainTheme(sid,T)/Math.max(mins,10);}
@@ -464,7 +473,7 @@ function rituels(day){const X=APP.ext,L=[];
   if(day===today()){const D=diagAFaire().find(x=>x.need),E=window.ENT&&ENT.jour?ENT.jour():null,M=miniDu();
     if(D)L.push({t:"Où j'en suis en "+SUBJ[D.sid].name,min:D.min,href:`#/${D.sid}/niveau`});
     if(E)L.push({t:"Entretien du jour",min:E.min,href:"#/entrainer/jour"});
-    if(M.du)L.push({t:"Mini-contrôle mélangé",min:10,href:"#/mix"});}
+    if(M.du)L.push({t:miniNom(M),min:10,href:"#/mix"});}
   const n=X&&X.cartesDu?X.cartesDu(day):0;
   if(n)L.push({t:n+(n>1?" cartes":" carte"),min:Math.min(45,Math.max(1,Math.round(n*tempsCarte().ms/60000))),href:"#/reviser"});
   return L.length?{L,min:L.reduce((s,x)=>s+x.min,0)}:null;}
@@ -628,7 +637,8 @@ function hubHome(){
   const exToday=SIDS.map(id=>SUBJ[id]).filter(S=>exam(S).day===t0&&!exam(S).report);
   let body="";
   if(exToday.length)body+=`<div class="examday">${exToday.map(S=>`<p><b>${exW(S)} ${W.de(S.name)} aujourd'hui à ${exam(S).start.replace(":","h")}</b>, <span class="nf">${exam(S).place}</span>. ${S.examMorning||"Relis seulement tes fiches en rouge."}</p>`).join("")}</div>`;
-  body+=`<div class="examcard" style="--sc:var(--cobalt)"><div><b>Mini-contrôle mélangé</b> : 12 questions de toutes tes matières, surtout tes prochains CC et ce que tu rates, environ 10 minutes. ${hub.mixOn===t0?`Fait aujourd'hui : ${hub.mixScore} sur ${hub.mixSur}.`:"Pas encore fait aujourd'hui."}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="#/mix">Commencer</a><a class="btn" href="#/methode">Pourquoi ça marche</a></div></div>`;
+  const MD=miniDu();
+  if(MD.du||hub.mixOn===t0)body+=`<div class="examcard" style="--sc:var(--cobalt)"><div><b>${hub.mixOn===t0?"Mini-contrôle":miniNom(MD)}</b> : une dizaine de questions sur ${MD.noms.length>1?"tes deux prochains contrôles":"ton prochain contrôle"}, ce que tu as eu en cours ou révisé hier ou aujourd'hui, environ 10 minutes. ${hub.mixOn===t0?`Fait aujourd'hui : ${hub.mixScore} sur ${hub.mixSur}.`:"Pas encore fait aujourd'hui."}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="#/mix">Commencer</a><a class="btn" href="#/methode">Pourquoi ça marche</a></div></div>`;
   body+=sec(1,"Aujourd'hui",tb.length?`<p class="muted">${tb.length} créneau(x), environ ${hm(tb.reduce((s,b)=>s+b.end-b.start,0))} de révision, placés autour de tes cours. Les étapes de fiches se cochent toutes seules quand tu marques les fiches « Je sais ».</p>${tb.map(b=>blockHTML(b,true)).join("")}`:`<p class="muted">Aucun créneau de révision prévu aujourd'hui. ${P.blocks.length?"Regarde les jours suivants.":"Tout est fait, ou tous les CC sont passés."}</p>`);
   const days=[...new Set(P.blocks.map(b=>b.day))].filter(d=>d>t0);
   if(days.length)body+=sec(2,"Les jours suivants",days.map(d=>{const L=P.blocks.filter(b=>b.day===d);const ex=SIDS.map(id=>SUBJ[id]).filter(S=>exam(S).day===d&&!exam(S).report);
@@ -1130,7 +1140,7 @@ function mix(neuf){
     if(Q0.length&&Q0.every(Boolean)){const nb=Math.min(faites(sv),Q0.length);mx={q:Q0,i:nb,score:0,ans:null,miss:[],par:{},run:sv.run,debute:true,repris:nb>0&&nb<Q0.length};
       for(let j=0;j<nb;j++){const it=Q0[j],r=sv.rep[j],p=mx.par[it.sid]||(mx.par[it.sid]={ok:0,n:0});p.n++;if(r===it.q.a){mx.score++;p.ok++;}else mx.miss.push({sid:it.sid,q:it.q,a:r});}
       return mixPage();}}
-  const n=NOW(),t0=today(),jr=id=>(examStart(SUBJ[id])-n)/864e5,act=SIDS.filter(id=>examStart(SUBJ[id])>n).sort((x,y)=>jr(x)-jr(y));
+  const n=NOW(),t0=today(),jr=id=>(examStart(SUBJ[id])-n)/864e5,c0=miniDu().cibles,act=(c0.length?c0:prochainsCC()).sort((x,y)=>jr(x)-jr(y));
   /* poids d'un thème : poids du CC, proximité, points du thème, ce qui n'est pas maîtrisé, ancienneté du dernier test */
   const R=rates(),pool=[];act.forEach(id=>{const S=SUBJ[id],st=ST[id],j=jr(id),u=weight(S)*4/(1+j)*(j<=21?1:0.3),TH=themesOf(S);
     if(TH.length)TH.forEach(T=>{const d=st.diag[T.id]||{},m=maitrise(id,T),age=d.ton?(toD(t0,0)-toD(d.ton,0))/864e5:9,P=diagPool(id,T).filter(q=>!R.q[id+"/"+hq(q)]);if(!P.length||T.pts<1)return;/* pas de question sur un thème qui ne tombe presque jamais */
@@ -1148,7 +1158,7 @@ function mix(neuf){
   const Q=perm(pick.length).map(i=>pick[i]);Q.forEach(it=>{it.ord=perm(it.q.o.length);});
   mx={q:Q,i:0,score:0,ans:null,miss:[],par:{},run:nouvRun()};mixPage();}
 function mixPage(){const Q=mx.q;
-  $("#main").innerHTML=`<div class="page"><div class="title-row"><h1>Mini-contrôle mélangé</h1></div>${enBref(`${Q.length} questions de toutes tes matières : surtout les CC les plus proches, les thèmes qui valent le plus de points et ceux que tu n'as pas testés depuis longtemps. Chaque réponse met à jour « Où j'en suis » dans sa matière, et le planning se refait. Si tu ne sais pas, dis-le : deviner fausse le résultat. Les thèmes que tu travailles déjà à l'entraînement n'ont pas de question ici : leur exercice à taper est dans l'entretien du jour.`,`${Q.length} questions de toutes tes matières, pour savoir quoi réviser.`)}<div class="qbox" id="mxbox" aria-live="polite"></div></div>`;
+  $("#main").innerHTML=`<div class="page"><div class="title-row"><h1>${miniNom({noms:[...new Set(Q.map(x=>SUBJ[x.sid].name))]})}</h1></div>${enBref(`${Q.length} questions sur ton prochain contrôle (les deux prochains s'ils sont à moins de deux jours d'écart), si tu as eu la matière en cours ou en révision hier ou aujourd'hui : surtout les thèmes qui valent le plus de points et ceux que tu n'as pas testés depuis longtemps. Chaque réponse met à jour « Où j'en suis » dans sa matière, et le planning se refait. Si tu ne sais pas, dis-le : deviner fausse le résultat. Les thèmes que tu travailles déjà à l'entraînement n'ont pas de question ici : leur exercice à taper est dans l'entretien du jour.`,`${Q.length} questions sur ton prochain contrôle, pour savoir quoi réviser.`)}<div class="qbox" id="mxbox" aria-live="polite"></div></div>`;
   drawMix();
   $("#mxbox").addEventListener("click",e=>{const o=e.target.closest("[data-o]"),ns=e.target.closest("#mxs");
     if((o||ns)&&mx.ans===null){const it=mx.q[mx.i],ok=o&&+o.dataset.o===it.q.a,p=mx.par[it.sid]||(mx.par[it.sid]={ok:0,n:0});mx.ans=o?+o.dataset.o:-1;p.n++;
@@ -1313,7 +1323,7 @@ function soirPropose(){const n=NOW(),day=today(),now=n.getHours()*60+n.getMinute
   if(!SIDS.some(id=>examStart(SUBJ[id])>n&&pendingTasks(id).length))return null;
   const proches=[];for(let k=1;k<=3;k++)epreuvesDu(addDays(day,k)).forEach(({S,e})=>proches.push({S,e,k}));
   return {day,a,b,proches,prends:()=>{emit({k:"set",key:"cren:"+nouvRun(),v:{d:day,a:hhmm(a),b:hhmm(b)}});route();}};}
-Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose});
+Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose,miniNom});
 if(window.EXT)try{APP.ext=window.EXT.init(APP)||{};}catch(err){console.error(err);APP.ext={};noteErr(err,"démarrage");}
 (window.PANNES||[]).forEach(m=>noteErr(m,"chargement"));
 addEventListener("error",e=>{if(e.message)noteErr(e.error||e.message,"page "+location.hash);});
