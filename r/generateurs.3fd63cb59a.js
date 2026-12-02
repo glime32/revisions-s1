@@ -130,8 +130,16 @@ function predicat(src,vars){let s=String(src==null?"":src).replace(/f\s*\(\s*x\s
 const GEN=window.GEN={defs:{},par:{},
   outils:{alea,hache,Q,q,add,sub,mul,div,egal,nul,entier,nb,brut,par,comb,aff,f,fx,sys,mat,ligne,trou,rang,dansLignes,propre,nombre,suiteNb,liste,affine,calcule,predicat},
   /* un tirage : la graine suffit à retrouver l'exercice */
-  tire(d,palier,graine){const R=alea(graine),e=d.paliers[palier].gen(R);e.g=d.id;e.palier=palier;e.gr=graine;e.cle=hache(d.id+"|"+palier+"|"+e.sig);return e;},
-  add(sid,defs){const S=SUBJ[sid];GEN.defs[sid]=(GEN.defs[sid]||[]).concat(defs);
+  tire(d,palier,graine){if(GEN.vide(d)){const v=GEN.par[d.id];if(GEN.vide(v)){GEN.charge([v.sid]);throw new Error("générateur "+d.id+" pas encore chargé");}d=v;}
+    const R=alea(graine),e=d.paliers[palier].gen(R);e.g=d.id;e.palier=palier;e.gr=graine;e.cle=hache(d.id+"|"+palier+"|"+e.sig);return e;},
+  /* version en ligne : la page n'a d'abord que l'index des générateurs (tools/index-generateurs.js) ; le vrai fichier
+     arrive à la demande et prend la place de chaque entrée de l'index, sans reposer son étape dans le planning */
+  vide:d=>!!(d&&d.indexe),
+  indexe(f,sid,defs){defs.forEach(d=>Object.defineProperty(d,"indexe",{value:f}));GEN.add(sid,defs);},
+  charge(sids){const P=window.PARESSEUX;return P?P.charge(sids.filter(s=>(GEN.defs[s]||[]).some(GEN.vide)).map(s=>"gen-"+s+".js")):Promise.resolve();},
+  add(sid,defs){const S=SUBJ[sid],old=GEN.defs[sid]||[];
+    defs=defs.filter(d=>{const v=GEN.par[d.id];if(!GEN.vide(v))return true;d.sid=sid;GEN.par[d.id]=d;old[old.indexOf(v)]=d;return false;});
+    GEN.defs[sid]=old.concat(defs);
     defs.forEach(d=>{d.sid=sid;GEN.par[d.id]=d;if(!S||!S.tasks||d.fixe)return;/* une récitation a déjà son étape dans le planning de la matière */
       const T=(S.themes||[]).find(x=>x.id===d.th),t={id:"en-"+d.id,t:"Entraînement : "+(d.tache||d.t.charAt(0).toLowerCase()+d.t.slice(1)),min:15,p:1,train:d.id,links:[["#/entrainer/"+sid+"/"+d.id,"S'entraîner"]],why:"Des exercices tirés au hasard, du plus simple au niveau du CC, jusqu'à 3 justes de suite."};
       if(d.ex)t.ex=d.ex;S.tasks.push(t);if(T)(T.tasks=T.tasks||[]).push(t.id);});}};

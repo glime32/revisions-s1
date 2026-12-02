@@ -56,7 +56,9 @@ function cardOf(sid,cid){
     return {f:`${q.q}${q.code?W.code(q.code,lang):""}`,b:`<p><b>${q.o[q.a]}</b></p>${q.e?`<p>${q.e}</p>`:""}${F?`<p><b>La fiche « ${F.short||F.t} » :</b> ${F.plain||""}</p>`:""}`,
       src:`Question ratée · ${o==="mix"?"mini-contrôle mélangé":r.L?"leçon : "+r.L.t:"quiz de cours"}${F?" · fiche : "+(F.short||F.t):""}`,link:F?`#/${sid}/c/${F.id}`:r.L?`#/lecon/${sid}/${r.L.id}`:`#/${sid}/quiz`};}
   if(cid.indexOf("e:")===0){/* l'idée clé d'un exercice raté (choix 20b) : le même exercice, retiré par sa graine ; au dos, le chemin de la correction */
-    const c=ST[sid].cards[cid],G=window.GEN,d=c&&G&&G.par[c.g];if(!d||!d.paliers[c.lv]||!A.inScope(SUBJ[sid],d))return null;let e;try{e=G.tire(d,c.lv,c.gr);}catch(x){return null;}if(e.cle!==cid.slice(2))return null;
+    const c=ST[sid].cards[cid],G=window.GEN,d=c&&G&&G.par[c.g];if(!d||!d.paliers[c.lv]||!A.inScope(SUBJ[sid],d))return null;
+    /* générateur pas encore chargé (version en ligne) : la carte compte ; la page Réviser charge le vrai et la retire */
+    if(G.vide&&G.vide(d))return {f:"",b:"",src:`Exercice raté · ${d.t}`,link:"#/entrainer/erreurs",attend:1};let e;try{e=G.tire(d,c.lv,c.gr);}catch(x){return null;}if(e.cle!==cid.slice(2))return null;
     const ty=ST[sid].err[e.cle],nom=ty&&window.ENT?(ENT.genres.find(x=>x[0]===ty)||[0,""])[1]:"",corps=String(e.corpsPapier!=null?e.corpsPapier:e.corps||"").replace(/<input[^>]*>/g,"<span class=\"trou\">…</span>");
     return {f:W.tx(`${e.q}${corps?`<div>${corps}</div>`:""}<p class="muted">L'idée clé ? Dis de tête les étapes, puis retourne la carte.</p>`),b:W.tx(`<p><b>${esc(d.t)}</b></p><ol class="carte-r__l">${e.etapes.map(x=>`<li>${x.w}</li>`).join("")}</ol>`),
       src:`Exercice raté · ${d.t}${nom?" · "+nom:""}`,link:"#/entrainer/erreurs"};}

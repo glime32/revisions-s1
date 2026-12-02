@@ -32,11 +32,17 @@ SIDS.forEach(id=>{const S=SUBJ[id];S.TH={};if(!S.themes)return;
   S.tasks.forEach(t=>{const T=S.TH[t.id];if(!T)return;const p0=t.p;Object.defineProperty(t,"p",{get(){return prioTheme(S,T,p0);},enumerable:true,configurable:true});});});
 
 /* ---------- dates ---------- */
-function NOW(){const q=new URLSearchParams(location.search);const f=q.get("date"),t=q.get("heure");if(f&&/^\d{4}-\d\d-\d\d$/.test(f)){const[y,m,d]=f.split("-").map(Number);const[h,mi]=(t||"08:00").split(":").map(Number);return new Date(y,m-1,d,h,mi);}return new Date();}
+/* NOW, toD et mm sont appelées des dizaines de milliers de fois à chaque ouverture : l'adresse n'est relue que si elle a changé,
+   et les dates et heures déjà lues sont gardées (chaque appel rend toujours une date neuve) */
+let NOWS=null,NOWT=null;
+function NOW(){if(location.search!==NOWS){NOWS=location.search;NOWT=null;const q=new URLSearchParams(NOWS);const f=q.get("date"),t=q.get("heure");
+  if(f&&/^\d{4}-\d\d-\d\d$/.test(f)){const[y,m,d]=f.split("-").map(Number);const[h,mi]=(t||"08:00").split(":").map(Number);NOWT=new Date(y,m-1,d,h,mi).getTime();}}
+  return NOWT!=null?new Date(NOWT):new Date();}
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>ymd(NOW());
-const toD=(day,min)=>{const[y,m,d]=day.split("-").map(Number);return new Date(y,m-1,d,Math.floor(min/60),min%60);};
-const mm=s=>{const[h,m]=s.split(":").map(Number);return h*60+m;};
+const TOD=new Map(),MM=new Map();
+const toD=(day,min)=>{const k=day+"|"+min;let t=TOD.get(k);if(t===undefined){const[y,m,d]=day.split("-").map(Number);t=new Date(y,m-1,d,Math.floor(min/60),min%60).getTime();TOD.set(k,t);}return new Date(t);};
+const mm=s=>{let v=MM.get(s);if(v===undefined){const[h,m]=s.split(":").map(Number);v=h*60+m;MM.set(s,v);}return v;};
 const hh=min=>`${Math.floor(min/60)}h${String(min%60).padStart(2,"0")}`.replace(/h00$/,"h");
 const hm=min=>{min=Math.round(min/5)*5;const h=Math.floor(min/60),m=min%60;return h?`${h} h${m?" "+String(m).padStart(2,"0"):""}`:`${m} min`;};
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -175,7 +181,14 @@ function examAt(S,i){const L=examsOf(S),b=L[i],h=hub.exams[examKey(S,i)]||{},e=O
   return Object.assign(e,{day:d,jour0:b.day});}
 const quandEp=(e,court)=>e.report?"reporté, date à venir":`${dayName(e.day,false,court)} à ${e.start.replace(":","h")}`;
 /* une épreuve qu'il a enlevée (réglage exam:<clé>:off) ne compte plus : la suivante de la matière devient l'épreuve courante */
-function exam(S){const L=examsOf(S),n=NOW();let d=null;for(let i=0;i<L.length;i++){const e=examAt(S,i);if(e.off)continue;d=e;if(toD(e.day,mm(e.end||e.start))>n)return e;}return d||examAt(S,L.length-1);}
+/* gardée tant que ses réglages (hub.exams) n'ont pas changé, jusqu'à la fin de l'épreuve rendue ou minuit (épreuve reportée) */
+const EXM=new Map();
+function exam(S){const L=examsOf(S),n=NOW(),t=n.getTime(),H=L.map((x,i)=>hub.exams[examKey(S,i)]),c=EXM.get(S);
+  if(c&&c.ex===hub.exams&&t>=c.t0&&t<c.t1&&c.H.every((h,i)=>h===H[i]))return c.e;
+  let d=null,r=null;for(let i=0;i<L.length;i++){const e=examAt(S,i);if(e.off)continue;d=e;if(toD(e.day,mm(e.end||e.start))>n){r=e;break;}}
+  if(!r)r=d||examAt(S,L.length-1);if(!r||!r.day)return r;
+  const minuit=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1).getTime(),fin=toD(r.day,mm(r.end||r.start)).getTime();
+  EXM.set(S,{ex:hub.exams,H,t0:t,t1:fin>t?Math.min(fin,minuit):minuit,e:r});return r;}
 const exW=S=>{const l=(exam(S)||{}).label||"CC";return /^CC/.test(l)?"CC":l;};
 const exId=(S,x)=>x.ex||examsOf(S)[0].id;
 const inScope=(S,x)=>{const e=exam(S);return (e.covers||[e.id]).includes(exId(S,x));};
@@ -1309,8 +1322,20 @@ function render(parts){
   renderSide();topInfo();window.scrollTo(0,0);
   const h1=$("#main h1");document.title=(h1?h1.textContent+" · ":"")+"Mes révisions";
 }
-function route(){
+/* version en ligne : les générateurs d'une matière et le niveau Débutant n'arrivent que pour une page qui s'en sert
+   (window.PARESSEUX, posé par construire-version-telephone.py ; absent de la page des sources, qui charge tout) */
+const SANS_GEN=["edt","examens","synchro","plus","methode"];
+function aCharger(parts){const P=window.PARESSEUX;if(!P)return [];const f=parts[0]||"";if(!f||SANS_GEN.includes(f))return [];
+  const s=SIDS.includes(f)?f:SIDS.includes(parts[1])?parts[1]:null,L=(s?[s]:SIDS).map(x=>"gen-"+x+".js");
+  if(f==="lecon")L.push("lecons-debutant.js");return L.filter(n=>!P.ok(n));}
+let ATTENTE=0;
+function route(force){
   const parts=(location.hash||"#/").slice(2).split("/").filter(Boolean),tab=tabOf(parts),lesson=parts[0]==="lecon";
+  const manque=force===true?[]:aCharger(parts);
+  if(manque.length){const n=++ATTENTE,lent=setTimeout(()=>{if(n===ATTENTE)$("#main").innerHTML='<div class="page" id="charge"><p class="muted">Chargement…</p></div>';},300);
+    const a=$("#attente");if(a)a.id="charge";
+    window.PARESSEUX.charge(manque).then(()=>true,()=>false).then(ok=>{clearTimeout(lent);if(n===ATTENTE)route(!ok);});return;}
+  ATTENTE++;
   const prev=LASTTAB;LASTTAB=tab;
   if(VIAZOOM){VIAZOOM=false;render(parts);deal();fadeZoom();FIRST=false;return;}
   closeZoom();
