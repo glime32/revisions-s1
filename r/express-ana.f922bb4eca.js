@@ -163,17 +163,17 @@ cc2:{
   {t:"La tangente en un point",ou:"exercice 3",pts:5,g:"AN13",lv:0}]
 },
 /* L'examen d'Analyse en 2 h (session 1, entre le 4 et le 15/01, 50 % de la note, tout le cours). Date supposée.
-   Aucun ancien examen sur Moodle : points estimés par moi, d'après les CC1 de 2024 et 2025, les exercices « d'après examen » des TD 4 et 5
-   et le poids de chaque chapitre. Chapitres lus : 1 à 4 et 6 ; le chapitre 5 (fonctions usuelles) n'est pas encore lisible, et les chapitres
-   suivants ne sont pas encore en ligne. Exemples refaits par tools/verif/express/ana-ct.js. Exercices de gen-ana.js. */
+   Points recalés le 2/12 sur les examens de janvier 2025 et 2026 (Moodle, avec corrigés ; dans les annales du site), en plus des CC1,
+   des exercices « d'après examen » des TD 4 et 5 et du poids de chaque chapitre. Les notions sont triées par points à la fin du fichier.
+   Exemples refaits par tools/verif/express/ana-ct.js. Exercices de gen-ana.js. */
 ct:{
  t:"L'examen d'Analyse en 2 h",du:"de l'examen",au:"à l'examen",duree:120,
- lead:"L'examen porte sur tout le cours, et il n'y a aucun ancien examen sur Moodle. Les notions sont rangées dans l'ordre de ce qui devrait rapporter le plus, d'après les CC1, les exercices « d'après examen » des feuilles de TD 4 et 5, et le poids de chaque chapitre : les points sont estimés par moi. Ce parcours couvre les chapitres 1 à 4 et 6. Il n'a pas encore les fonctions usuelles (chapitre 5, pas encore lisible) ni les chapitres qui suivront la dérivation : je les ajouterai quand ils seront sur Moodle. Pour chaque notion : l'essentiel, la méthode, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20.",
+ lead:"L'examen porte sur tout le cours. Les notions sont rangées dans l'ordre de ce qui devrait rapporter le plus, d'après les examens de janvier 2025 et 2026 (une suite récurrente, deux suites adjacentes, une borne sup, Rolle, une étude de fonction jusqu'à sa réciproque), les CC1 et les exercices « d'après examen » des feuilles de TD 4 et 5. Les points sont estimés par moi. Ce parcours couvre les chapitres 1 à 4 et 6, pas encore les fonctions usuelles (chapitre 5) ni les chapitres qui suivront la dérivation. Les deux examens, avec leur corrigé officiel, sont dans les annales. Pour chaque notion : l'essentiel, la méthode, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20.",
  carte:"tout le cours en 2 h, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
- blancLead:"Sept questions comme un examen de 2 h : la question de cours, une suite récurrente rédigée sur papier, le tableau inf, min, max, sup, une rédaction avec le TVI sur papier, a et b pour qu'elle soit dérivable, la tangente, puis le c des accroissements finis. La forme est supposée : il n'y a aucun ancien examen sur Moodle. Fais-les sans revenir aux notions : la note qui sort est une estimation de la tienne.",
+ blancLead:"Sept questions comme aux examens de janvier 2025 et 2026 : la question de cours, une suite récurrente rédigée sur papier, deux suites adjacentes sur papier, a et b pour qu'elle soit dérivable, la tangente, le c des accroissements finis, puis le tableau inf, min, max, sup. Fais-les sans revenir aux notions : la note qui sort est une estimation de la tienne.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
- {id:"cours",t:"Le cours à savoir par cœur",pts:2,ou:"question de cours, à chaque CC",lect:2,
+ {id:"cours",t:"Le cours à savoir par cœur",pts:2,ou:"question de cours, à chaque CC ; examen 2026, ex. 1 (sup et inf)",lect:2,
   rappel:{min:3,q:`Écris de mémoire : la caractérisation de sup A ; la définition de « (uₙ) converge vers ℓ » ; la définition, avec ε et δ, de « f est continue en x₀ » ; l'énoncé du théorème des valeurs intermédiaires et celui des accroissements finis.`,
    r:`<p>A non vide et majorée : m = sup(A) ⇔ m majore A et $∀ε &gt; 0, ∃a ∈ A, m − ε &lt; a$.</p><p>$uₙ → ℓ ⇔ ∀ε &gt; 0, ∃N ∈ ℕ, ∀n ≥ N, |uₙ − ℓ| ≤ ε$.</p><p>f définie sur I, x₀ ∈ I : f est continue en x₀ ⇔ $∀ε &gt; 0, ∃δ &gt; 0, ∀x ∈ I, |x − x₀| &lt; δ ⇒ |f(x) − f(x₀)| &lt; ε$.</p><p>TVI : f continue sur [a ; b] et y compris entre f(a) et f(b) ⇒ ∃c ∈ [a ; b], f(c) = y.</p><p>Accroissements finis : f continue sur [a ; b], dérivable sur ]a ; b[ ⇒ ∃c ∈ ]a ; b[, $f(b) − f(a) = f′(c)(b − a)$.</p>`},
   ess:`<ul><li><b>Borne sup</b> (A non vide et majorée) : m = sup(A) ⇔ m majore A et $∀ε &gt; 0, ∃a ∈ A, m − ε &lt; a$.</li>
@@ -184,7 +184,7 @@ ct:{
   piege:`Un théorème cité sans ses hypothèses est faux : |x| sur [−1 ; 1] prend la même valeur aux deux bouts, mais sa dérivée ne s'annule jamais (elle n'existe pas en 0). Écris toujours les hypothèses.`,
   meth:`<p>Souvent, la question b) applique une définition. Exemple : montrer avec ε et δ que $f(x) = 2x + 5$ est continue en 1.</p>
 <ol><li>$|f(x) − f(1)| = |2x + 5 − 7| = 2|x − 1|$.</li><li>Soit ε &gt; 0. On pose δ = ε/2. Si $|x − 1| &lt; δ$, alors $|f(x) − f(1)| &lt; 2δ = ε$.</li><li>Donc f est continue en 1.</li></ol>`},
- {id:"recurrente",t:"Suite récurrente : encadrer, sens, limite",pts:2,ou:"exercice 2 du CC1 2024",lect:2,exo:{g:"AN6",lv:2},
+ {id:"recurrente",t:"Suite récurrente : encadrer, sens, limite",pts:3,ou:"examen 2025, ex. 1 (6 points) ; CC1 2024, ex. 2",lect:2,exo:{g:"AN6",lv:2},
   ess:`<p>Pour $uₙ₊₁ = f(uₙ)$, toujours le même plan :</p>
 <ol><li>les premiers termes ;</li><li>un encadrement $a ≤ uₙ ≤ b$, par récurrence (initialisation, hérédité, conclusion) ;</li><li>le signe de $uₙ₊₁ − uₙ$ ;</li><li>croissante et majorée (ou décroissante et minorée) : elle converge ;</li><li>sa limite ℓ vérifie ℓ = f(ℓ) (si f est continue), et l'encadrement choisit la bonne solution.</li></ol>`,
   piege:`On n'écrit ℓ = f(ℓ) qu'après avoir prouvé que la suite converge.`,
@@ -193,7 +193,7 @@ ct:{
 <li>Sens : pour $0 ≤ u ≤ 3$, $(u − 3)(u + 2) ≤ 0$, c'est-à-dire $u² ≤ u + 6$, donc $u ≤ √(u + 6)$. Ainsi $uₙ ≤ uₙ₊₁$ : la suite est croissante.</li>
 <li>Croissante et majorée par 3 : elle converge vers un ℓ de [0 ; 3].</li>
 <li>$ℓ = √(ℓ + 6)$ donne $ℓ² − ℓ − 6 = 0$, soit $(ℓ − 3)(ℓ + 2) = 0$. Comme ℓ ≥ 0, ℓ = 3.</li></ol>`},
- {id:"prolong",t:"Continuité : prolongement et raccord",pts:2,ou:"TD 4, ex. 6, 9 et 15 (d'après CC et examen)",lect:2,exo:{g:"AN9",lv:0},
+ {id:"prolong",t:"Continuité : prolongement et raccord",pts:1.5,ou:"TD 4, ex. 6, 9 et 15 (d'après CC et examen)",lect:2,exo:{g:"AN9",lv:0},
   ess:`<ul><li>Les polynômes, les quotients (là où le bas ne s'annule pas), √, exp, ln, sin et cos sont continus là où ils sont définis, ainsi que leurs sommes, produits, quotients et composées.</li>
 <li>f n'est pas définie en x₀ mais a une <b>limite finie ℓ</b> en x₀ : on la <b>prolonge par continuité</b> en posant f(x₀) = ℓ.</li>
 <li>Par morceaux : f est continue en x₀ si et seulement si la limite à gauche, la limite à droite et f(x₀) sont égales.</li></ul>`,
@@ -203,7 +203,7 @@ ct:{
 <li>En 1 : à gauche, 2x − 1 tend vers 1 ; h(1) = 1² = 1. Raccord.</li>
 <li>En 4 : h(4) = 4² = 16 ; à droite, 8√x tend vers 8 × 2 = 16. Raccord.</li>
 <li>h est continue sur ℝ.</li></ol>`},
- {id:"tvi",t:"Le TVI : une solution, puis une seule",pts:2,ou:"TD 4, ex. 10 et 11",lect:2,exo:{g:"AN10",lv:0},
+ {id:"tvi",t:"Le TVI : une solution, puis une seule",pts:1,ou:"TD 4, ex. 10 et 11",lect:2,exo:{g:"AN10",lv:0},
   ess:`<p><b>TVI</b> : f continue sur [a ; b], y compris entre f(a) et f(b) ⇒ il existe c ∈ [a ; b] tel que f(c) = y. En pratique : f(a) et f(b) de signes contraires, donc f s'annule sur ]a ; b[.</p>
 <p><b>Une seule</b> solution : f est en plus strictement monotone.</p>`,
   piege:`Le TVI dit qu'une solution existe, pas qu'elle est seule : l'unicité vient de la stricte monotonie. Et il faut la continuité sur tout l'intervalle.`,
@@ -212,7 +212,7 @@ ct:{
 <li>$f(1) = e − 4 &lt; 0$ et $f(2) = e² + 3 &gt; 0$ : d'après le TVI, il existe α ∈ ]1 ; 2[ tel que f(α) = 0.</li>
 <li>f est strictement croissante : α est la seule solution sur ℝ.</li>
 <li>Dichotomie : $f(1,5) = e^{1,5} + 3,375 − 5 ≈ 2,86 &gt; 0$, donc α ∈ ]1 ; 1,5[.</li></ol>`},
- {id:"derpoint",t:"Dérivable en un point, a et b",pts:2,ou:"TD 5, ex. 5, 7 et 17 (d'après examen)",lect:2,exo:{g:"AN12",lv:0},
+ {id:"derpoint",t:"Dérivable en un point, a et b",pts:1.5,ou:"examen 2026, ex. 3 (dérivable en 0) ; TD 5, ex. 5, 7 et 17",lect:2,exo:{g:"AN12",lv:0},
   ess:`<ul><li>f est dérivable en x₀ si le taux $(f(x) − f(x₀))/(x − x₀)$ a une limite finie : f′(x₀). La tangente : $y = f′(x₀)(x − x₀) + f(x₀)$.</li>
 <li>Dérivable si et seulement si dérivable à gauche et à droite, avec $f′_{g}(x₀) = f′_{d}(x₀)$.</li>
 <li>Dérivable ⇒ continue. La réciproque est fausse : |x| en 0.</li></ul>`,
@@ -221,7 +221,7 @@ ct:{
 <ol><li>Continuité en 1 : f(1) = 1, et à droite $ax² + bx + 1$ tend vers a + b + 1. Donc a + b = 0.</li>
 <li>À gauche, la dérivée de √x en 1 vaut 1/(2√1) = 1/2. À droite, celle de $ax² + bx + 1$ vaut 2a + b.</li>
 <li>Dérivable en 1 : 2a + b = 1/2. Avec a + b = 0, on trouve a = 1/2 et b = −1/2.</li></ol>`},
- {id:"tableau",t:"Le tableau inf, min, max, sup",pts:1.5,ou:"partie 2 des CC1 2024 et 2025",lect:1.5,exo:{g:"AN1",lv:4},
+ {id:"tableau",t:"Le tableau inf, min, max, sup",pts:1,ou:"partie 2 des CC1 2024 et 2025",lect:1.5,exo:{g:"AN1",lv:4},
   ess:`<ul><li><b>Max</b> : un majorant qui est <b>dans</b> A. <b>Sup</b> : le plus petit des majorants ; il existe dès que A est non vide et majorée, mais il n'est pas forcément dans A.</li>
 <li>Pareil par en dessous : min et inf.</li><li>Pas de majorant : « non » dans la case du sup, jamais « +∞ ».</li></ul>`,
   piege:`Un sup n'est un max que s'il est atteint. Et une réponse fausse peut enlever des points : ne remplis pas au hasard.`,
@@ -230,27 +230,27 @@ ct:{
 <li>Rangs pairs : 1 + 1/n ≤ 3/2, atteint pour n = 2. Rangs impairs : −1 + 1/n ≤ 0. Donc max B = sup B = 3/2.</li>
 <li>Tous les termes sont &gt; −1, et les rangs impairs −1 + 1/n descendent vers −1 sans l'atteindre : inf B = −1, pas de min.</li>
 <li>B n'est pas un intervalle : 0 et 3/2 sont dans B, mais pas 1.</li></ol>`},
- {id:"lim-suite",t:"Limite d'une suite avec ε",pts:1.5,ou:"exercice 1 du CC1 2024",lect:1.5,exo:{g:"AN2",lv:2},
+ {id:"lim-suite",t:"Limite d'une suite avec ε",pts:1,ou:"exercice 1 du CC1 2024",lect:1.5,exo:{g:"AN2",lv:2},
   ess:`<p>$uₙ → ℓ ⇔ ∀ε &gt; 0, ∃N ∈ ℕ, ∀n ≥ N, |uₙ − ℓ| ≤ ε$. N dépend de ε.</p><p>Au brouillon, majore $|uₙ − ℓ|$ par quelque chose de simple, comme c/n.</p>`,
   piege:`N doit être un entier : d'où le « E(…) + 1 ». Et c'est une majoration de |uₙ − ℓ| qu'il faut, pas une minoration.`,
   meth:`<p>Exemple : $uₙ = (2n + 1)/(n + 3)$ tend vers 2.</p>
 <ol><li>$uₙ − 2 = (2n + 1 − 2n − 6)/(n + 3) = −5/(n + 3)$, donc $|uₙ − 2| = 5/(n + 3) &lt; 5/n$ pour n ≥ 1.</li>
 <li>Soit ε &gt; 0. On pose $N = E(5/ε) + 1$ : N est un entier et N &gt; 5/ε.</li>
 <li>Pour tout n ≥ N : $|uₙ − 2| &lt; 5/n ≤ 5/N &lt; ε$. Donc uₙ → 2.</li></ol>`},
- {id:"calcul",t:"Calculer une limite",pts:1.5,ou:"CC1, TD 3 et TD 5, ex. 9 et 14",lect:1.5,exo:{g:"AN4",lv:4},
+ {id:"calcul",t:"Calculer une limite",pts:1.5,ou:"limites et asymptotes des examens 2025 et 2026 ; CC1, TD 3 et TD 5, ex. 9 et 14",lect:1.5,exo:{g:"AN4",lv:4},
   ess:`<ul><li>Quotient : factorise par le terme de plus haut degré.</li><li>Racines : la quantité conjuguée.</li><li>Terme borné (sin, cos, (−1)ⁿ) : encadre, puis les gendarmes.</li>
 <li>Une forme 0/0 en un point : simplifie, ou reconnais un <b>taux d'accroissement</b>. $sin(x)/x → sin′(0) = 1$ et $(cos(x) − 1)/x → cos′(0) = 0$ en 0 (TD 5, ex. 9 et 14).</li></ul>`,
   piege:`« ∞/∞ », « 0/0 » ou « ∞ − ∞ » ne sont pas des résultats : transforme l'écriture d'abord.`,
   meth:`<ol><li>$√(n² + n) − n = n/(√(n² + n) + n) = 1/(√(1 + 1/n) + 1)$, qui tend vers 1/2.</li>
 <li>$sin(3x)/x = 3 × sin(3x)/(3x)$, qui tend vers 3 × 1 = 3 en 0.</li></ol>`},
- {id:"adjacentes",t:"Suites adjacentes",pts:1.5,ou:"exercice 2 du CC1 2025",lect:1.5,exo:{g:"AN5",lv:2},
+ {id:"adjacentes",t:"Suites adjacentes",pts:3,ou:"examen 2026, ex. 2 (8 points) ; CC1 2025, ex. 2",lect:1.5,exo:{g:"AN5",lv:2},
   ess:`<p>(uₙ) croissante, (vₙ) décroissante, $uₙ ≤ vₙ$ pour tout n, et $vₙ − uₙ → 0$ : elles sont adjacentes, et convergent vers la même limite ℓ, avec $uₙ ≤ ℓ ≤ vₙ$ pour tout n.</p>`,
   piege:`Cite les quatre conditions du cours. « L'écart tend vers 0 » seul ne suffit pas : uₙ = n et vₙ = n + 1/n tendent vers +∞.`,
   meth:`<p>Exemple : $uₙ = 1 + 1/2² + … + 1/n²$ et $vₙ = uₙ + 1/n$ (n ≥ 1).</p>
 <ol><li>$uₙ₊₁ − uₙ = 1/(n + 1)² &gt; 0$ : (uₙ) est croissante.</li>
 <li>$vₙ₊₁ − vₙ = 1/(n + 1)² + 1/(n + 1) − 1/n = −1/(n(n + 1)²) &lt; 0$ : (vₙ) est décroissante.</li>
 <li>$vₙ − uₙ = 1/n$ : il est positif, donc uₙ ≤ vₙ, et il tend vers 0. Elles sont adjacentes et ont la même limite.</li></ol>`},
- {id:"bijection",t:"Bijection et réciproque",pts:1.5,ou:"TD 5, ex. 10 ; TD 4, ex. 19",lect:2,exo:{g:"AN15",lv:0},
+ {id:"bijection",t:"Bijection et réciproque",pts:2,ou:"examens 2025 et 2026, ex. 3 ; TD 5, ex. 10 ; TD 4, ex. 19",lect:2,exo:{g:"AN15",lv:0},
   ess:`<ul><li>f <b>continue et strictement croissante</b> sur un intervalle I : f est une bijection de I sur J = f(I), un intervalle dont les bornes sont les limites de f aux bornes de I. Sa réciproque est continue et strictement croissante.</li>
 <li>Si f est dérivable en x₀ et $f′(x₀) ≠ 0$, la réciproque est dérivable en y₀ = f(x₀), et $(f⁻¹)′(y₀) = 1/f′(x₀)$.</li></ul>`,
   piege:`$(f⁻¹)′(y₀)$ se calcule avec f′ au point x₀ = f⁻¹(y₀), pas au point y₀.`,
@@ -259,7 +259,7 @@ ct:{
 <li>f(1) = −1 et f tend vers +∞ en +∞ : f est une bijection de [1 ; +∞[ sur [−1 ; +∞[.</li>
 <li>$f(e) = e − e = 0$, donc g(0) = e.</li>
 <li>$f′(e) = ln(e) = 1 ≠ 0$, donc $g′(0) = 1/f′(e) = 1$.</li></ol>`},
- {id:"taf",t:"Accroissements finis : une inégalité",pts:1.5,ou:"TD 5, ex. 3, 4 et 11",lect:2,exo:{g:"AN14",lv:1},
+ {id:"taf",t:"Accroissements finis : une inégalité",pts:1.5,ou:"examen 2025, ex. 2 (Rolle, 4 points) ; TD 5, ex. 3, 4 et 11",lect:2,exo:{g:"AN14",lv:1},
   ess:`<ul><li><b>Rolle</b> : f continue sur [a ; b], dérivable sur ]a ; b[, f(a) = f(b) ⇒ ∃c ∈ ]a ; b[, f′(c) = 0.</li>
 <li><b>Accroissements finis</b> : mêmes hypothèses, sans f(a) = f(b) ⇒ ∃c ∈ ]a ; b[, $f(b) − f(a) = f′(c)(b − a)$.</li>
 <li><b>Inégalité</b> : si $|f′| ≤ M$ sur ]a ; b[, alors $|f(b) − f(a)| ≤ M|b − a|$.</li></ul>`,
@@ -276,10 +276,11 @@ ct:{
 <li>Pas continue : $∃ε &gt; 0, ∀δ &gt; 0, ∃x ∈ I, |x − b| &lt; δ$ et $|f(x) − f(b)| ≥ ε$.</li></ol>`}],
  blanc:[
   {t:"Question de cours : définition et théorème",ou:"connaissance du cours",pts:2,g:"AQ3",lv:0},
-  {t:"Une suite récurrente, rédigée sur papier",ou:"exercice 1",pts:5,g:"AN6",lv:3},
-  {t:"Le tableau inf, min, max, sup",ou:"exercice 2",pts:2,g:"AN1",lv:3},
-  {t:"Une unique solution : la rédaction avec le TVI",ou:"exercice 3, sur papier",pts:4,g:"AN10",lv:1},
-  {t:"Trouver a et b pour qu'elle soit dérivable",ou:"exercice 4",pts:3,g:"AN12",lv:1},
-  {t:"La tangente en un point",ou:"exercice 4",pts:2,g:"AN13",lv:0},
-  {t:"Le c des accroissements finis",ou:"exercice 5",pts:2,g:"AN14",lv:0}]
+  {t:"Une suite récurrente, rédigée sur papier",ou:"comme l'ex. 1 de 2025",pts:5,g:"AN6",lv:3},
+  {t:"Deux suites adjacentes, sur papier",ou:"comme l'ex. 2 de 2026",pts:5,g:"AN5",lv:3},
+  {t:"Trouver a et b pour qu'elle soit dérivable",ou:"comme l'ex. 3 de 2026",pts:3,g:"AN12",lv:1},
+  {t:"La tangente en un point",ou:"comme l'ex. 3 de 2025",pts:2,g:"AN13",lv:0},
+  {t:"Le c des accroissements finis",ou:"comme l'ex. 2 de 2025",pts:2,g:"AN14",lv:0},
+  {t:"Le tableau inf, min, max, sup",ou:"comme aux CC1",pts:1,g:"AN1",lv:3}]
 }};
+EXPRESS.ana.ct.notions.sort((a,b)=>b.pts-a.pts);

@@ -103,7 +103,7 @@
 const C2=window.EXPRESS.geo.cc2.notions,prend=(id,o)=>Object.assign({},C2.find(n=>n.id===id),o);
 window.EXPRESS.geo.ccf={
  t:"Le CC final de Géométrie en 2 h",du:"du CC final",au:"au CC final",duree:120,
- lead:"Le CC final porte sur tout le cours. Sa date et son programme ne sont pas encore annoncés. Le site suit le CC3 du 6 janvier 2026 (2 h) et les examens de janvier 2024 et 2025 : des questions de cours, un exercice de figure, la trigonométrie et un gros exercice en nombres complexes. Les notions viennent dans l'ordre de ce qui a rapporté le plus à ces trois sujets. Les points sont estimés : seul le CC3 donnait un barème. Pour chaque notion : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Pas dans les 2 h, faute de temps : les équations de cercles (§6.2) et les symétries axiales en complexes (§7.4).",
+ lead:"Le CC final porte sur tout le cours. Moodle l'annonce ainsi : toutes les feuilles de TD, des questions de cours pour 5 à 7 points, des exercices pour 13 à 15 points ; date provisoire le lundi 11 janvier, de 9 h à 11 h. Le site suit le CC3 du 6 janvier 2026 (2 h) et les examens de janvier 2024 et 2025 : des questions de cours, un exercice de figure, la trigonométrie et un gros exercice en nombres complexes. Les notions viennent dans l'ordre de ce qui a rapporté le plus à ces trois sujets. Les points sont estimés : seul le CC3 donnait un barème. Pour chaque notion : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Pas dans les 2 h, faute de temps : les équations de cercles (§6.2) et les symétries axiales en complexes (§7.4).",
  carte:"tout le cours en 2 h, les nombres complexes d'abord, puis un sujet express noté sur 20.",
  blancLead:"Six questions dans l'ordre du CC3 de l'an dernier : les définitions du cours, l'angle inscrit, une rotation, les triangles isométriques, Al-Kashi, puis une distance en nombres complexes. Fais-les sans revenir aux notions : la note qui sort est une estimation de la tienne.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
@@ -141,8 +141,8 @@ window.EXPRESS.geo.ccf={
  prend("iso",{pts:2,ou:"janvier 2024, ex. 1 ; seconde session 2024, ex. 2 ; CC2 2024, ex. 2",
   meth:C2.find(n=>n.id==="iso").meth+`<p>Janvier 2024, ex. 1 (a) : ABCD est un parallélogramme et AC = BD. Les triangles DAC et ADB ont le côté [AD] en commun, DC = AB (côtés opposés du parallélogramme) et AC = DB : ils sont isométriques (CCC). Donc ${ab("ADC")} = ${ab("DAB")}, deux angles qui font π ensemble : chacun vaut π/2.</p>`}),
  {id:"centre",t:"Angle inscrit et rotation : le CC3 de 2026",pts:2,ou:"CC3 2026, ex. 1 (6 points) et question de cours (4)",lect:2.5,exo:{g:"GE4",lv:1},
-  ess:`<ul><li>Angle au centre (théorème 5.2.2) : un angle inscrit qui intercepte l'arc AB vaut la moitié de l'angle au centre ${an("AOB")}.</li>
-<li>Points cocycliques (corollaire 5.2.7) : A, B, C, M sont sur un même cercle exactement quand ${an("ACB")} = ${an("AMB")} [π], en angles orientés de droites.</li>
+  ess:`<ul><li>Angle au centre (théorème 5.2.1) : un angle inscrit qui intercepte l'arc AB vaut la moitié de l'angle au centre ${an("AOB")}.</li>
+<li>Points cocycliques (corollaire 5.2.7) : quatre points distincts A, B, C, M sont sur un même cercle ou alignés exactement quand ${an("ACB")} = ${an("AMB")} [π], en angles orientés de droites.</li>
 <li>Un triangle rectangle est inscrit dans le cercle de diamètre son hypoténuse. L'ensemble des points M tels que MA = MB est la médiatrice de [AB].</li></ul>`,
   meth:`<p>CC3 2026, ex. 1 : C est l'image de B par la rotation de centre A et d'angle π/2.</p>
 <ol><li>(1) AC = AB et ${ab("BAC")} = π/2 : ABC est rectangle isocèle en A, ses angles en B et C valent π/4, donc ${an("ACB")} = π/4.</li>
