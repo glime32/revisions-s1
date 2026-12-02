@@ -697,7 +697,10 @@ function bouton(){const p=(location.hash||"").slice(2).split("/"),main=$("#main"
       acts.querySelectorAll(".btn.pri").forEach(b=>b.classList.remove("pri","big"));}
     else if(D.length&&main.querySelector("#lsc")){acts.insertAdjacentHTML("beforebegin",`<section class="el-recap en-encore"><p class="prekick">Encore 5 minutes ?</p><p>Un exercice du niveau ${duCC(SUBJ[p[1]])} sur ce que tu viens d'apprendre, pendant que c'est frais : +5 points, et ta série tient.</p><div class="acts"><a class="btn pri big en-lien" href="#/entrainer/${D[0].sid}/${D[0].id}">Un exercice tout de suite</a></div></section>`);
       acts.querySelectorAll(".btn.pri").forEach(b=>b.classList.remove("pri","big"));D.shift();}
-    D.forEach(d=>acts.insertAdjacentHTML("beforeend",`<a class="btn en-lien" href="#/entrainer/${d.sid}/${d.id}">${D.length>1||main.querySelector(".en-encore")?"M'entraîner : "+(d.tache||d.t.charAt(0).toLowerCase()+d.t.slice(1)):"M'entraîner sur cette méthode"}</a>`));}}
+    /* FB1a : les « M'entraîner » vont dans « Autres choix », dont le nombre suit */
+    const ou=main.querySelector(".lp-autres .acts")||acts;
+    D.forEach(d=>ou.insertAdjacentHTML("beforeend",`<a class="btn en-lien" href="#/entrainer/${d.sid}/${d.id}">${D.length>1||main.querySelector(".en-encore")?"M'entraîner : "+(d.tache||d.t.charAt(0).toLowerCase()+d.t.slice(1)):"M'entraîner sur cette méthode"}</a>`));
+    const nb=main.querySelector(".lp-autres summary span");if(nb)nb.textContent=ou.children.length;}}
 function brancher(A0,ext){A=A0;
   ext.routes.progres=()=>{stop();pageElan();};
   const liste=ext.routes.entrainer;LISTE=liste;ext.routes.entrainer=parts=>parts&&parts.length?route(parts):(stop(),liste());

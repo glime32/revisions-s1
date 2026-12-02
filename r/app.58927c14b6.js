@@ -458,6 +458,8 @@ function bilanSeance(host,ctx){if(!host)return;
   host.className="fin-bil";host.innerHTML=`<p><b>Ton bilan, en deux lignes</b> <span class="muted">(gardé dans ton rapport)</span></p><label>Ce que je retiens<input class="en-in" data-b="r" type="text" maxlength="300" autocomplete="off"></label><label>Ce qui a coincé<input class="en-in" data-b="c" type="text" maxlength="300" autocomplete="off"></label><div class="acts"><button class="btn" data-b="ok">Garder dans mon rapport</button><span class="muted" data-b="msg"></span></div>`;
   const v=k=>host.querySelector(`[data-b="${k}"]`).value.trim(),ok=host.querySelector('[data-b="ok"]');
   host.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ok.click();}}));
+  /* FB1a : le bouton n'apparaît qu'une fois une ligne écrite */
+  const zone=ok.parentNode;zone.hidden=true;host.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{zone.hidden=!v("r")&&!v("c");}));
   ok.addEventListener("click",()=>{const r=v("r"),c=v("c");if(!r&&!c){host.querySelector('[data-b="msg"]').textContent="Écris au moins une des deux lignes.";return;}
     emit(Object.assign({k:"bil",r,c},ctx));
     host.innerHTML=`<p><b>Ton bilan est gardé dans ton rapport.</b></p>${r?`<p>Ce que je retiens : ${W.esc(r)}</p>`:""}${c?`<p>Ce qui a coincé : ${W.esc(c)}</p>`:""}`;});}
