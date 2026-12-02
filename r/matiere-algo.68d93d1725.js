@@ -2375,6 +2375,107 @@ Début
 Fin`)}<p>Que doit mettre John à la place de ❶ et ❷ pour que l'algorithme fonctionne ?</p>`,
   sol:`<p><b>❶ : i-1</b> et <b>❷ : j+1</b>.</p><p>C'est le tri par insertion (cours, diapo 114 : « T[k] est inséré parmi T[0] à T[k-1] »). À l'itération i, les cases T[0] à T[i-1] sont déjà triées.</p><ul><li>a garde la valeur de T[i].</li><li>j part de la case juste à gauche : i-1. Tant que T[j] est plus grand que a, on le décale d'une case vers la droite (T[j+1] ← T[j]) et on recule.</li><li>La boucle s'arrête quand j = −1 ou quand T[j] ≤ a : la place libre est juste à droite de j, donc T[j+1] ← a.</li></ul><p>Vérifié par programme sur 1000 tableaux tirés au hasard. Remarque : le sujet écrit « E T » dans la signature ; pour que le tableau soit modifié, il faudrait ES.</p>`});
 
+const RECHLIN=`FONCTION : RechLin(E e : nombre, E T : tableau de nombres) : entier
+SPÉCIFICATIONS : Si T contient e, renvoie le premier indice de T qui
+                 contient e. Sinon, renvoie -1.
+Variable : i : entier
+DÉBUT
+    i ← 0
+    tant que i<taille(T) et T[i]≠e faire
+        i ← i+1
+    fin tq;
+    si i=taille(T) alors
+        Renvoyer -1
+    sinon
+        Renvoyer i
+    fin si;
+FIN`;
+ann.push(
+ {src:"Sujet blanc du CC3 (écrit par moi, comme un CC3, 1 h, sur 20) · Ex. 1 · Questions de cours · 4 pts · pour le CC3",t:"Combien d'essais, quel tri choisir, vrai ou faux sur les tris",go:"a-recherche",who:BL2,
+  en:`<p><i>Le sujet entier : 5 exercices, 1 h, sur 20. Seul document : ta feuille A5. Compte environ 8 minutes pour l'exercice 1, 16 pour le 2, 6 pour le 3, 16 pour le 4 et 14 pour le 5. Le programme du CC3 n'est pas encore annoncé : ce sujet suppose la recherche et les tris (TD 9 et 10).</i></p><p><b>1.</b> (1 point) Kim range 5 000 cartes numérotées par ordre croissant dans un tableau. Pour trouver une carte, elle utilise la recherche dichotomique : il lui faut au plus 13 essais. Combien d'essais lui faut-il au plus avec 20 000 cartes ? Justifier.</p><p><b>2.</b> (1,5 point) Quel tri du cours faut-il choisir dans chacun des deux cas ? Justifier et donner sa complexité.</p><ul><li>(a) Nora doit trier les notes de 600 étudiants. Chaque note est un entier de 0 à 20.</li><li>(b) Elle doit ensuite trier les 600 numéros d'étudiant, tous différents et quelconques. La mémoire ne manque pas.</li></ul><p><b>3.</b> (1,5 point) n est la taille du tableau à trier. Cocher la ou les affirmations vraies.</p><ul><li>☐ Sur un tableau déjà trié, le tri par insertion fait θ(n) opérations ;</li><li>☐ le tri fusion est un tri en place ;</li><li>☐ un tri par comparaison peut trier n'importe quel tableau en θ(n) ;</li><li>☐ sur un tableau déjà trié, le tri par sélection fait moins de comparaisons ;</li><li>☐ le tri à bulles est stable ;</li><li>☐ aucune des précédentes.</li></ul>`,
+  sol:`<p><b>1. 15 essais.</b> Après le premier essai, il reste 10 000 cartes où chercher. Après le deuxième, il en reste 5 000, et pour 5 000 cartes il faut au plus 13 essais. En tout : 2 + 13 = <b>15</b>. Chaque essai divise par 2 le nombre de cartes : doubler le nombre de cartes n'ajoute qu'un essai, c'est ce que veut dire θ(log n). La réponse 4 × 13 = 52 est fausse : elle compterait une recherche linéaire.</p><p>Vérification par programme : la recherche dichotomique du cours fait au plus 13 tours pour 5 000 cases, 14 pour 10 000 et 15 pour 20 000.</p><p><b>Barème</b> : 0,5 point pour 15, 0,5 point pour la justification.</p><p><b>2.</b></p><ul><li>(a) Le <b>tri par valeurs</b> : les notes sont des entiers d'un petit intervalle, ⟦0 ; 20⟧, donc p = 21 valeurs possibles, bien plus petit que n = 600. On compte les 0, les 1… jusqu'aux 20, puis on les remet dans l'ordre. Complexité θ(n + p) = <b>θ(n)</b>.</li><li>(b) Les numéros sont tous différents et quelconques : pas de petit intervalle, il faut un tri par comparaison, en Ω(n log n). Le plus efficace du cours est le <b>tri fusion</b>, en <b>θ(n log n)</b>. Il n'est pas en place (il lui faut deux tableaux pour la fusion), mais la mémoire ne manque pas.</li></ul><p><b>Barème</b> : 0,75 point par cas (0,5 point pour le tri justifié, 0,25 point pour la complexité).</p><p><b>3. Deux cases : la première et la cinquième.</b></p><ol><li><b>Vrai.</b> Sur un tableau trié, le tant que du tri par insertion ne fait aucun tour (tab[k − 1] n'est jamais plus grand que a) : n − 1 itérations à coût constant, θ(n).</li><li><b>Faux.</b> La fusion recopie les deux moitiés dans T1 et T2 : le tri fusion a besoin d'espace supplémentaire, il n'est pas en place (diapo 112).</li><li><b>Faux.</b> Un tri par comparaison est en Ω(n log n) (diapo 113). Seul le tri par valeurs fait θ(n), et ce n'est pas un tri par comparaison.</li><li><b>Faux.</b> Le tri par sélection fait toujours (n − 1) + (n − 2) + … + 1 = n(n − 1)/2 comparaisons, même sur un tableau trié.</li><li><b>Vrai.</b> Le cours le dit (diapo 105) : il n'échange deux voisins que si le second est strictement plus petit, donc deux valeurs égales ne se croisent jamais.</li></ol><p><b>Barème</b> : 0,25 point par ligne bien traitée (cochée si elle est vraie, laissée vide si elle est fausse), sur les six lignes.</p>`},
+ {src:"Sujet blanc du CC3 · Ex. 2 · Recherche linéaire et recherche dichotomique · 5 pts · pour le CC3",t:"RechLin et RechDic : tours, trace, pire cas, dernier indice",go:"a-recherche",who:BL2,
+  en:`<p>On rappelle les deux algorithmes de recherche du cours :</p>${C(RECHLIN)}${C(RECHDIC)}<p>Dans tout l'exercice, T = [3, 8, 8, 8, 11, 14, 20, 25].</p><ol><li>(1 point) Combien de tours la boucle tant que de RechLin(11, T) fait-elle, et que renvoie l'appel ? Même question pour RechLin(9, T).</li><li>(2 points) Faire une trace de RechDic(8, T) : les valeurs de deb, mil et fin à la fin de chaque itération. Que renvoie l'appel ?</li><li>(1 point) Combien de tours la boucle tant que de RechDic(26, T) fait-elle ? Et pour un tableau trié de 1024 cases toutes plus petites que e ?</li><li>(1 point) Modifier RechDic pour qu'elle renvoie le <b>plus grand</b> indice i tel que T[i] = e, ou -1 si e n'est pas dans T. Que renvoie ta version pour e = 8 ?</li></ol>`,
+  sol:`<p><b>1.</b> RechLin(11, T) : T[0] = 3, T[1] = 8, T[2] = 8 et T[3] = 8 sont différents de 11, donc i passe de 0 à 4 : <b>4 tours</b>. Au test suivant, T[4] = 11 : la boucle s'arrête et l'appel <b>renvoie 4</b>.</p><p>RechLin(9, T) : aucune case ne vaut 9, donc i passe de 0 à 8 : <b>8 tours</b>. Le test est fait 9 fois : la neuvième fois, i = 8 = taille(T) et il est faux. Comme i = taille(T), l'appel <b>renvoie -1</b>.</p><p>RechLin n'utilise pas le fait que T est trié : elle aurait pu s'arrêter dès T[4] = 11 &gt; 9, mais elle ne le fait pas.</p><p><b>Barème</b> : 0,25 point par nombre de tours, 0,25 point par valeur renvoyée.</p><p><b>2.</b></p>${TRL(["itération","deb","mil","fin","pourquoi"],[[0,0,"",7,"au départ"],[1,0,3,2,"T[3] = 8 n'est pas &lt; 8 : fin ← 2"],[2,0,1,0,"T[1] = 8 n'est pas &lt; 8 : fin ← 0"],[3,1,0,0,"T[0] = 3 &lt; 8 : deb ← 1"]])}<p>Après l'itération 3, deb = 1 &gt; fin = 0 : la boucle s'arrête. deb = 1 &lt; taille(T) et T[1] = 8 : l'appel <b>renvoie 1</b>, le plus petit indice qui contient 8.</p><p>Le piège : dès l'itération 1, T[mil] = 8 = e, mais la boucle ne s'arrête pas. Elle fait fin ← mil − 1 et continue à gauche, jusqu'à deb &gt; fin.</p><p><b>Barème</b> : 0,5 point par ligne juste de l'itération 1 à 3 (1,5 point), 0,5 point pour 1.</p><p><b>3.</b> Les 8 cases sont plus petites que 26 : à chaque tour, deb ← mil + 1. (deb, fin) vaut (0, 7), puis (4, 7), (6, 7), (7, 7) et (8, 7) : <b>4 tours</b>, et l'appel renvoie -1 (deb = 8 = taille(T)).</p><p>C'est le pire cas du cours (diapo 97) : pour n = 2<sup>k</sup> cases toutes plus petites que e, la boucle fait k + 1 tours, car elle continue jusqu'à 0 case. 8 = 2<sup>3</sup> donne 4 tours, et 1024 = 2<sup>10</sup> donne <b>11 tours</b> (vérifié par programme).</p><p><b>Barème</b> : 0,5 point pour 4, 0,5 point pour 11.</p><p><b>4.</b> Quand on tombe sur e, on continue à <b>droite</b> au lieu de la gauche, et c'est fin qui s'arrête sur le dernier e (diapo 98) :</p>${C(`DÉBUT
+    deb, fin ← 0, taille(T)-1
+    tant que deb≤fin faire
+        mil ← (deb+fin) div 2
+        si T[mil]≤e alors
+            deb ← mil+1
+        sinon
+            fin ← mil-1
+        fin si;
+    fin tq;
+    Renvoyer cond(fin≥0 et T[fin]=e, fin, -1)
+FIN`)}<p>Pour e = 8 : (deb, fin) vaut (0, 7), puis mil = 3, T[3] = 8 ≤ 8 donc deb = 4 ; mil = 5, T[5] = 14 &gt; 8 donc fin = 4 ; mil = 4, T[4] = 11 &gt; 8 donc fin = 3. deb = 4 &gt; fin = 3 : fin de la boucle. fin = 3 ≥ 0 et T[3] = 8 : ta version <b>renvoie 3</b>.</p><p><b>Barème</b> : 0,25 point pour le test T[mil] ≤ e, 0,5 point pour la ligne Renvoyer (avec fin ≥ 0, sinon on lit T[-1]), 0,25 point pour 3.</p>`},
+ {src:"Sujet blanc du CC3 · Ex. 3 · Chercher une fois ou k fois · 2 pts · pour le CC3",t:"k recherches dans un tableau non trié : trier d'abord, ou pas ?",go:"a-recherche",who:BL2,
+  en:`<p>On dispose d'un tableau <b>non trié</b> de n entiers, dans lequel on doit faire k recherches.</p><ol><li>(1 point) Quel est l'ordre de complexité de k recherches linéaires (RechLin) ? Et celui de trier d'abord le tableau par le tri fusion, puis de faire k recherches dichotomiques (RechDic) ?</li><li>(1 point) On prend n = 1 000 000 (log<sub>2</sub>(n) vaut environ 20). En ordre de grandeur, sans les constantes, quelle méthode choisir pour k = 1 ? Et pour k = 1 000 ?</li></ol><p>(D'après le TD 9, ex. 37, question 2, et le TD 10, ex. 40.)</p>`,
+  sol:`<p><b>1.</b> Une recherche linéaire est en θ(n) dans le pire des cas, donc k recherches linéaires : <b>θ(k × n)</b>. Le tri fusion est en θ(n log n), et une recherche dichotomique en θ(log n), donc k recherches en θ(k log n). En tout : <b>θ(n log n + k log n)</b>.</p><p><b>Barème</b> : 0,5 point par complexité.</p><p><b>2.</b></p><ul><li>k = 1 : la recherche linéaire fait de l'ordre de 1 000 000 d'opérations. Trier d'abord en fait de l'ordre de 1 000 000 × 20 = 20 000 000, plus 20 pour la recherche. <b>La recherche linéaire</b> gagne : trier pour une seule recherche ne vaut pas le coup.</li><li>k = 1 000 : la recherche linéaire fait de l'ordre de 1 000 × 1 000 000 = 1 000 000 000 d'opérations. Trier d'abord : 20 000 000 + 1 000 × 20 = 20 020 000, environ 50 fois moins. <b>Trier d'abord</b> gagne.</li></ul><p>La règle du TD 10 : trier d'abord devient intéressant dès que k grandit plus vite que log n. Ici, à partir de quelques dizaines de recherches.</p><p><b>Barème</b> : 0,5 point par cas, avec les deux ordres de grandeur.</p>`},
+ {src:"Sujet blanc du CC3 · Ex. 4 · Trois tris sur le même tableau · 5 pts · pour le CC3",t:"Insertion, sélection, et reconnaître le tri à bulles",go:"a-tri-insertion",who:BL2,
+  en:`<p>On rappelle deux tris du cours :</p>${C(`PROCÉDURE : TriInsertion (ES tab : tableau de nombres de taille n)
+SPÉCIFICATIONS : Trie le tableau tab par ordre croissant.
+Variable : a : nombre
+           j : entier
+DÉBUT
+    pour k de 1 à n-1 faire
+        a ← tab[k]
+        j ← k-1
+        tant que j ≥ 0 et tab[j] > a faire
+            tab[j+1] ← tab[j]
+            j ← j-1
+        fin tq;
+        tab[j+1] ← a
+    fin pour;
+FIN`)}${C(`PROCÉDURE : TriSelection (ES tab : tableau de nombres de taille n)
+SPÉCIFICATIONS : Trie le tableau tab par ordre croissant.
+Variable : m : entier
+DÉBUT
+    pour i de 0 à n-2 faire
+        m ← i
+        pour j de i+1 à n-1 faire
+            si tab[j] < tab[m] alors
+                m ← j
+            fin si;
+        fin pour;
+        échanger tab[i] et tab[m]
+    fin pour;
+FIN`)}<p>Dans tout l'exercice, A = [7, 3, 9, 2, 6].</p><ol><li>(2 points) On applique TriInsertion à A. Donner le tableau à la fin de chaque itération k de la boucle pour. Combien de décalages (tab[j+1] ← tab[j]) sont faits en tout ?</li><li>(1,5 point) On applique TriSelection à A. Donner le tableau à la fin de chaque itération i de la boucle extérieure. Combien de comparaisons « tab[j] &lt; tab[m] » sont faites en tout ?</li><li>(1,5 point) Un autre tri du cours, appliqué à A, donne [2, 7, 3, 9, 6] à la fin de la première itération de sa boucle extérieure. Lequel ? Justifier.</li></ol>`,
+  sol:`<p><b>1.</b></p>${TRL(["k","a","décalages","tableau"],[[1,3,"7","[3, 7, 9, 2, 6]"],[2,9,"aucun","[3, 7, 9, 2, 6]"],[3,2,"9, 7, 3","[2, 3, 7, 9, 6]"],[4,6,"9, 7","[2, 3, 6, 7, 9]"]])}<p>En tout : 1 + 0 + 3 + 2 = <b>6 décalages</b>. À k = 2, tab[1] = 7 n'est pas plus grand que 9 : le tant que ne fait aucun tour et le tableau ne change pas. Il faut quand même écrire la ligne.</p><p><b>Barème</b> : 0,375 point par ligne juste (1,5 point), 0,5 point pour 6.</p><p><b>2.</b></p>${TRL(["i","plus petit de tab[i..4]","tableau"],[[0,"2, en case 3 : échange avec 7","[2, 3, 9, 7, 6]"],[1,"3, déjà en case 1","[2, 3, 9, 7, 6]"],[2,"6, en case 4 : échange avec 9","[2, 3, 6, 7, 9]"],[3,"7, déjà en case 3","[2, 3, 6, 7, 9]"]])}<p>Comparaisons : 4 + 3 + 2 + 1 = <b>10</b> = n(n − 1)/2 avec n = 5, quel que soit le tableau.</p><p><b>Barème</b> : 0,25 point par ligne juste (1 point), 0,5 point pour 10.</p><p><b>3. Le tri à bulles.</b> Dans la première itération (i = 0), j part de la fin et recule jusqu'à 1 :</p><ol><li>j = 4 : 6 n'est pas &lt; 2, rien ne change.</li><li>j = 3 : 2 &lt; 9, on échange : [7, 3, 2, 9, 6].</li><li>j = 2 : 2 &lt; 3, on échange : [7, 2, 3, 9, 6].</li><li>j = 1 : 2 &lt; 7, on échange : [2, 7, 3, 9, 6].</li></ol><p>La plus petite valeur, 2, est remontée en case 0 en passant de voisin en voisin : 7, 3 et 9 ont chacun avancé d'une case. Ce n'est pas le tri par sélection, qui aurait échangé directement 7 et 2 ([2, 3, 9, 7, 6], question 2), ni le tri par insertion, qui aurait donné [3, 7, 9, 2, 6] (question 1).</p><p><b>Barème</b> : 0,5 point pour le nom, 1 point pour la justification (les échanges de voisins, ou la comparaison avec les deux autres tris).</p>`},
+ {src:"Sujet blanc du CC3 · Ex. 5 · Tri fusion et tri par valeurs · 4 pts · pour le CC3",t:"Le tri fusion, puis le tri par valeurs",go:"a-tri-fusion",who:BL2,
+  en:`<p>On rappelle le tri fusion du cours. La procédure fusion(T, deb1, fin1, fin2) range dans T[deb1..fin2] les deux parties déjà triées T[deb1..fin1] et T[fin1+1..fin2].</p>${C(`PROCÉDURE : triFusionAux (ES T : tableau de nombre; E deb, fin : entier)
+SPÉCIFICATIONS : Trie T entre les indices deb et fin.
+Variable : mil : entier
+DÉBUT
+    si deb<fin alors
+        mil ← (deb+fin) div 2
+        triFusionAux(T,deb,mil)
+        triFusionAux(T,mil+1,fin)
+        fusion(T,deb,mil,fin)
+    fin si;
+FIN`)}<ol><li>(2 points) On appelle triFusionAux(B, 0, 5) avec B = [8, 4, 5, 1, 7, 2]. Donner le tableau B après chaque appel à fusion, dans l'ordre où ils sont faits. Combien d'appels à triFusionAux sont faits en tout, le premier compris ?</li></ol><p>On rappelle maintenant le tri par valeurs du cours :</p>${C(`PROCÉDURE : TriValeurs (ES T : tableau d'entier de taille n, E p : entier)
+SPÉCIFICATIONS : Les valeurs de T sont dans ⟦0 ; p−1⟧. Trie T.
+Variable : Cpt : tableau d'entier de taille p
+           j, k : entier
+DÉBUT
+    Initialiser Cpt avec des 0
+    pour i de 0 à n-1 faire
+        Cpt[T[i]] ← Cpt[T[i]] + 1
+    fin pour;
+    j,k ← 0,0
+    tant que j<n faire
+        si Cpt[k]=0 alors
+            k ← k+1
+        sinon
+            T[j] ← k
+            j ← j+1
+            Cpt[k] ← Cpt[k]-1
+        fin si;
+    fin tq;
+FIN`)}<ol start="2"><li>(2 points) On appelle TriValeurs(C, 5) avec C = [2, 4, 0, 2, 1, 4, 2]. Donner le tableau Cpt à la fin de la boucle pour, puis le nombre de tours de la boucle tant que, et le tableau C à la fin.</li></ol>`,
+  sol:`<p><b>1.</b> L'ordre des appels : triFusionAux(B, 0, 5) coupe en mil = 2. Il trie d'abord toute la moitié gauche B[0..2], puis la droite B[3..5], puis les fusionne. Les fusions sont, dans l'ordre : fusion(B, 0, 0, 1), fusion(B, 0, 1, 2), fusion(B, 3, 3, 4), fusion(B, 3, 4, 5) et fusion(B, 0, 2, 5).</p>${TRL(["n°","on fusionne","B après"],[[1,"[8] et [4]","[4, 8, 5, 1, 7, 2]"],[2,"[4, 8] et [5]","[4, 5, 8, 1, 7, 2]"],[3,"[1] et [7]","[4, 5, 8, 1, 7, 2]"],[4,"[1, 7] et [2]","[4, 5, 8, 1, 2, 7]"],[5,"[4, 5, 8] et [1, 2, 7]","[1, 2, 4, 5, 7, 8]"]])}<p>La troisième fusion ne change rien ([1] et [7] sont déjà dans l'ordre), mais elle est faite : il faut écrire sa ligne.</p><p>Appels à triFusionAux (deb, fin) : (0, 5), (0, 2), (0, 1), (0, 0), (1, 1), (2, 2), (3, 5), (3, 4), (3, 3), (4, 4), (5, 5) : <b>11 appels</b>, soit 2n − 1 pour n = 6 cases, et 5 = n − 1 fusions. Les 6 appels sur une seule case ne font rien (deb = fin).</p><p><b>Barème</b> : 0,3 point par tableau juste (1,5 point), 0,5 point pour 11.</p><p><b>2.</b> Le comptage : un 0, un 1, trois 2, aucun 3, deux 4 : <b>Cpt = [1, 1, 3, 0, 2]</b>.</p><p>Le tant que fait un tour par case écrite (7 tours), plus un tour à chaque k ← k + 1. k passe de 0 à 4, la plus grande valeur de C : 4 tours, dont celui où Cpt[3] = 0. En tout <b>11 tours</b>. À la fin, <b>C = [0, 1, 2, 2, 2, 4, 4]</b>.</p><p>Le piège : compter seulement 7 tours (une case écrite par tour), ou oublier le passage par k = 3, qui ne fait rien écrire.</p><p><b>Barème</b> : 0,5 point pour Cpt, 1 point pour 11, 0,5 point pour le tableau trié.</p>`});
+/* un tableau ou un couple ne se coupe pas en fin de ligne (choix R5a) */
+ann.slice(-5).forEach(x=>{const nb=s=>s.replace(/\[-?\d+(, -?\d+)+\]|\(\d+, \d+\)/g,m=>`<span class="en-nb">${m}</span>`);x.en=nb(x.en);x.sol=nb(x.sol);});
+
 ann.forEach(x=>{const k=/pour le (CC[23])$/.exec(x.src);if(k)x.ex=k[1].toLowerCase();});
 
 /* ---------- quiz ---------- */
@@ -2447,7 +2548,8 @@ SUBJ.algo={name:"Algorithmique 1",code:"HAI101I",color:"#3BE8F0",coef:5,share:0.
  get ann(){const e=window.APP&&window.APP.exam?window.APP.exam(this).id:"cc2",r=x=>/^Sujet blanc/.test(x.src)?0:/^Examen/.test(x.src)?1:2;
   return [...ann.filter(x=>x.ex===e).sort((x,y)=>r(x)-r(y)),...ann.filter(x=>x.ex!==e)];},set ann(v){},
  get annIntro(){const e=window.APP&&window.APP.exam?window.APP.exam(this).id:"cc2";
-  return e==="cc2"?"Pour le CC2, commence par le sujet blanc du CC2 : il est écrit pour le site et corrigé pas à pas avec un barème sur 20. Viennent ensuite l'examen de janvier 2023 (corrigé officiel) et l'examen PEIP de mai 2023 (corrigé écrit par moi), qui ont le programme du CC2 : preuves et complexité. Les CC de 2022 et de 2024 n'ont que quelques questions de ce programme. Les sujets du CC1 (CC PEIP 2023) sont en bas, car le CC2 peut reprendre ce qui précède.":this.annIntroCC1;},tdPrefix:"TD, ex.",
+  return e==="cc2"?"Pour le CC2, commence par le sujet blanc du CC2 : il est écrit pour le site et corrigé pas à pas avec un barème sur 20. Viennent ensuite l'examen de janvier 2023 (corrigé officiel) et l'examen PEIP de mai 2023 (corrigé écrit par moi), qui ont le programme du CC2 : preuves et complexité. Les CC de 2022 et de 2024 n'ont que quelques questions de ce programme. Les sujets du CC1 (CC PEIP 2023) sont en bas, car le CC2 peut reprendre ce qui précède."
+   :e==="cc3"?"Pour le CC3, commence par le sujet blanc du CC3 : il est écrit pour le site, d'après le programme supposé (recherche et tris, TD 9 et 10), et corrigé pas à pas avec un barème sur 20. Viennent ensuite les questions 2 et 3 du CC1 de 2024, l'exercice 4 de janvier 2023 et le tri de John de mai 2023. Le reste de la liste reprend les CC1 et CC2, que le CC3 peut aussi reprendre.":this.annIntroCC1;},tdPrefix:"TD, ex.",
  tdIntro:"Les exercices des TD 1 à 5 et des TP, corrigés par moi en pseudo-code, dans la forme du cours (pas de corrigé officiel sur Moodle). Les ★★★ ressemblent le plus aux CC. Écris ta réponse sur une feuille avant d'ouvrir le corrigé, puis compare la forme ligne par ligne. Pour le CC2 : les TD 6 à 8 en entier (exercices 24 à 36), corrigés avec la méthode de preuve et le comptage du cours. Pour le CC3 : les TD 9 et 10 en entier (exercices 37 à 43).",
  annIntroCC1:"Le CC PEIP 2023 a exactement le programme de cette année : ses quatre sujets sont là (corrigés par moi). Le sujet 1 sert d'examen blanc ; prends dans les trois autres les exercices du type que tu rates. Pour le CC1 2024 et le CC 2022, j'ai gardé les exercices de ton programme (corrigés officiels, réécrits). En bas de la liste, pour les CC2 et CC3 : le CC de 2022 et l'examen de janvier 2023 (corrigés officiels), l'examen PEIP de mai 2023 (corrigés écrits par moi).",quizIntro:"Des questions de cours des CC 2022, 2023 et 2024, et des questions sur la forme du pseudo-code.",
  pages:[{id:"infos23",t:"Les CC2 et CC3 en bref",html:infos23},{id:"rappel2",t:"Rappel CC2 : prouver et compter (20 min)",html:rappel2},{id:"feuille",t:"Ma feuille à recopier",html:feuille},{id:"aucasou",t:"Questions de cours déjà tombées",html:aucasou},{id:"recettes",t:"Recettes pas à pas",html:recettes},{id:"infos",t:"Le CC1 en bref (passé le 12/11)",html:infos}],
@@ -2496,5 +2598,6 @@ SUBJ.algo={name:"Algorithmique 1",code:"HAI101I",color:"#3BE8F0",coef:5,share:0.
  {id:"td910",ex:"cc3",t:"TD 9 et 10 : dichotomie, tri par sélection, tri par insertion, sur papier",min:60,p:1,td:["37","42","43"],links:[["td","Exercices de TD"]]},
  {id:"td910b",ex:"cc3",t:"TD 9 et 10 : médiane, k recherches, tri d'une liste, recherche aléatoire",min:45,p:2,td:["39","40","41","38"],links:[["td","Exercices de TD"]]},
  {id:"ann3",ex:"cc3",t:"Annales : questions 2 et 3 du CC1 2024, tri de chiffres (janvier 2023), tri de John (mai 2023)",min:25,p:1,manual:true,links:[["annales","Annales et chrono"]]},
+ {id:"blanc3",ex:"cc3",suj:"Sujet blanc du CC3",t:"Sujet blanc du CC3 en 1 h, sur papier et chronométré, puis correction et note sur 20",min:75,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"Un sujet neuf, écrit pour le site : les questions de cours, les deux recherches, chercher une fois ou k fois, trois tris sur le même tableau, le tri fusion et le tri par valeurs. De préférence après les annales du CC3, pour voir ce que tu sais vraiment."},
  {id:"review3",ex:"cc3",t:"Veille du CC3 : « Réviser » jusqu'à 0 carte, puis les fiches en rouge",min:25,p:1,manual:true,review:true,last:true,links:[["#/reviser","Réviser"]]}]};
 })();

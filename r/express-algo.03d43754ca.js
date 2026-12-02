@@ -161,11 +161,13 @@ window.EXPRESS.algo.cc3={
  blancLead:"Cinq questions comme celles des anciens sujets et des TD 9 et 10 : la question de cours, la recherche linéaire, la recherche dichotomique qui renvoie le dernier indice, reconnaître un tri, le tri fusion. Le barème du CC3 n'est pas annoncé : celui-ci est le mien. Fais-les sans revenir aux notions : la note qui sort est une estimation de celle que tu aurais eue.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
- {id:"dicho",t:"La recherche dichotomique : la trace et l'arrêt",pts:3,ou:"TD 9, diapos 91 à 98",lect:2,exo:{g:"AG9",lv:1},
-  ess:`<ul><li>RechDic cherche e dans un tableau <b>trié</b>. À chaque tour : mil = (deb + fin) div 2 ; si T[mil] &lt; e, deb ← mil + 1, sinon fin ← mil − 1.</li>
+ {id:"dicho",t:"Les deux recherches : la trace et l'arrêt",pts:3,ou:"TD 9, diapos 88 à 98",lect:2,exo:{g:"AG9",lv:1},
+  ess:`<ul><li><b>La recherche linéaire</b> RechLin (diapo 88) avance de case en case tant que T[i] ≠ e : elle renvoie le premier indice qui contient e, ou −1 si elle arrive au bout. θ(n).</li>
+<li>RechDic cherche e dans un tableau <b>trié</b>. À chaque tour : mil = (deb + fin) div 2 ; si T[mil] &lt; e, deb ← mil + 1, sinon fin ← mil − 1.</li>
 <li>Quand deb &gt; fin, elle renvoie deb si T[deb] = e, sinon −1 : c'est le plus petit indice qui contient e.</li>
 <li><b>L'arrêt</b> : fin − deb + 1, le nombre de cases où on cherche encore, est un entier qui décroît strictement à chaque tour. La boucle s'arrête quand il vaut 0 ou moins.</li>
-<li><b>La complexité</b> : θ(log n), contre θ(n) pour la recherche linéaire.</li></ul>`,
+<li><b>La complexité</b> : θ(log n), contre θ(n) pour la recherche linéaire.</li>
+<li><b>Le dernier indice</b> (diapo 98) : le test devient T[mil] ≤ e (sur e, on continue à droite), et on renvoie cond(fin ≥ 0 et T[fin] = e, fin, −1).</li></ul>`,
   piege:`Quand T[mil] = e, la boucle ne s'arrête pas : elle fait fin ← mil − 1 et continue à gauche, pour trouver le plus petit indice. Dans ta trace, ne t'arrête pas à la première case égale à e.`,
   meth:`<pre class="code">deb, fin ← 0, taille(T)-1
 tant que deb≤fin faire
@@ -179,11 +181,13 @@ Renvoyer cond(deb&lt;taille(T) et T[deb]=e, deb, -1)</pre>
 <li>Tour 1 : mil = 3, T[3] = 9 &lt; 12, donc deb = 4.</li>
 <li>Tour 2 : mil = 5, T[5] = 15 n'est pas &lt; 12, donc fin = 4.</li>
 <li>Tour 3 : mil = 4, T[4] = 12 n'est pas &lt; 12, donc fin = 3.</li>
-<li>deb = 4 &gt; fin = 3 : la boucle s'arrête, et RechDic renvoie 4, après 3 tours.</li></ol>`},
- {id:"essais",t:"Combien de mesures, combien de tours",pts:2,ou:"CC1 2024, question 3 ; diapo 97",lect:1.5,exo:{g:"AG9",lv:2},
+<li>deb = 4 &gt; fin = 3 : la boucle s'arrête, et RechDic renvoie 4, après 3 tours.</li></ol>
+<p>Le dernier indice, sur [1, 4, 4, 4, 6] avec e = 4 : deb passe à 3, puis à 4, puis fin à 3. La variante renvoie 3, le dernier 4 ; RechDic renvoie 1, le premier.</p>`},
+ {id:"essais",t:"Combien d'essais, et faut-il trier d'abord ?",pts:2,ou:"CC1 2024, question 3 ; diapo 97 ; TD 9, ex. 37 ; TD 10, ex. 40",lect:1.5,exo:{g:"AG9",lv:2},
   ess:`<ul><li>Chaque essai divise par 2 le nombre de cases où chercher : doubler le nombre de cases n'ajoute qu'<b>un</b> essai. C'est ce que veut dire θ(log n).</li>
 <li><b>Les mesures</b> (corrigé du CC1 2024) : le nombre de fois qu'on divise n par 2 pour arriver à 1. 128 = 2⁷ : 7 mesures pour les 128 chevaux de Sarah.</li>
-<li><b>Les tours de RechDic</b> (diapo 97) : quand toutes les valeurs sont plus petites que e, la boucle continue jusqu'à 0 case, d'où k + 1 tours pour n = 2ᵏ. 32 cases : 6 tours ; 128 cases : 8 tours.</li></ul>`,
+<li><b>Les tours de RechDic</b> (diapo 97) : quand toutes les valeurs sont plus petites que e, la boucle continue jusqu'à 0 case, d'où k + 1 tours pour n = 2ᵏ. 32 cases : 6 tours ; 128 cases : 8 tours.</li>
+<li><b>k recherches</b> dans un tableau non trié (TD 10, ex. 40) : θ(kn) en linéaire, θ(n log n + k log n) en triant d'abord. Trier vaut le coup quand k grandit plus vite que log n, jamais pour une seule recherche.</li></ul>`,
   piege:`Lis ce qu'on te demande : des mesures (7 pour 128 chevaux) ou des tours de la boucle de RechDic (8 pour 128 cases). Et deux fois plus de légos, ce n'est pas deux fois plus d'essais : 24 000 légos demandent 15 essais, pas 28.`,
   meth:`<p>CC1 2024 : les 12 000 légos de Mr Bricks sont rangés par taille, il lui faut au plus 14 essais. Combien avec 24 000 ?</p>
 <ol><li>Après le premier essai, il reste 12 000 légos où chercher.</li>
