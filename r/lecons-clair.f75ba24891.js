@@ -402,7 +402,21 @@ ana:{
   "Limites infinies, limites d'un seul côté":`<p>Près de 0, 1/x devient énorme : 1/0,001 = 1000. Mais d'un côté il part vers +∞ (x positif), et de l'autre vers −∞ (x négatif). C'est pour cela qu'on regarde parfois un seul côté.</p><p>« Tendre vers +∞ en x₀ » : on te donne une hauteur A, et tu cherches à quelle distance η de x₀ il faut se placer pour que f(x) dépasse A.</p>`},
  "a-lim-calc":{
   "Les mêmes règles que pour les suites":`<p>Pour calculer une limite de fonction, on utilise les mêmes règles que pour les suites. Pour se débarrasser des racines, on multiplie en haut et en bas par l'expression « conjuguée » (avec le signe opposé).</p><p>Exemple : (√a − √b)(√a + √b) = a − b, il n'y a plus de racine.</p>`,
-  "Limites et suites":`<p>Si f a une limite en x₀, alors f(xₙ) tend vers cette limite pour n'importe quelle suite xₙ qui s'approche de x₀.</p><p>Donc, si deux chemins vers x₀ donnent deux résultats différents, la limite n'existe pas.</p>`}},
+  "Limites et suites":`<p>Si f a une limite en x₀, alors f(xₙ) tend vers cette limite pour n'importe quelle suite xₙ qui s'approche de x₀.</p><p>Donc, si deux chemins vers x₀ donnent deux résultats différents, la limite n'existe pas.</p>`},
+ "a2-raccord":{
+  "Continue en un point":`<p>Continue en a : on peut tracer la courbe à travers a sans lever le crayon. Pour deux morceaux, les deux bouts doivent arriver à la même hauteur, et ce point doit être celui de la courbe.</p><p>Exemple : x² à gauche de 1 et 2x − 1 à droite arrivent tous les deux à 1, et f(1) = 1 : pas de saut.</p>`,
+  "Dérivable en un point":`<p>Dérivable en a : la courbe a une vraie tangente en a, sans pointe. Pour deux morceaux, il faut d'abord qu'ils se touchent, puis qu'ils arrivent avec la même pente.</p><p>Exemple : |x| en 0 fait une pointe, pente −1 à gauche et 1 à droite : pas dérivable.</p>`},
+ "a2-derivees":{
+  "La dérivée d'une composée":`<p>Pour dériver « une fonction d'une fonction », on dérive l'extérieur en gardant l'intérieur, puis on multiplie par la dérivée de l'intérieur.</p><p>Exemple : e<sup>3x</sup> a pour dérivée 3e<sup>3x</sup>.</p>`,
+  "Le domaine de dérivation":`<p>Les règles marchent presque partout. Aux points délicats (une racine qui vaut 0, une valeur absolue qui change de signe), on fait le calcul à la main avec le taux d'accroissement.</p><p>Exemple : √x n'a pas de dérivée en 0, car sa courbe y monte à la verticale.</p>`},
+ "a2-taux":{
+  "Une limite qui est une dérivée":`<p>Certaines limites en 0/0 sont des dérivées cachées : (g(x) − g(a))/(x − a) tend vers g′(a). Il suffit de reconnaître g et a.</p><p>Exemple : (eˣ − 1)/x, c'est le taux de exp en 0 : la limite vaut e⁰ = 1.</p>`},
+ "a2-rolle":{
+  "Le théorème de Rolle":`<p>Si tu pars d'une hauteur et que tu reviens à la même hauteur, sans saut ni pointe, tu es passé au moins une fois par un endroit plat.</p><p>Exemple : f(x) = x(1 − x) vaut 0 en 0 et en 1, et sa dérivée s'annule en 1/2.</p>`,
+  "Les accroissements finis":`<p>Si tu as fait 100 km en 1 h, ton compteur a affiché 100 km/h au moins une fois : à un moment, la vitesse instantanée égale la vitesse moyenne.</p><p>Et si ta vitesse ne dépasse jamais 90 km/h, tu ne peux pas avoir fait plus de 90 km en 1 h : c'est l'inégalité.</p>`},
+ "a2-bijection":{
+  "Le théorème de la bijection":`<p>Une fonction continue qui ne fait que monter (ou que descendre) prend chaque valeur entre son départ et son arrivée, et une seule fois.</p><p>Exemple : x³ + x monte tout le temps, de −∞ à +∞ : chaque réel a un seul antécédent.</p>`,
+  "Trouver la réciproque, et sa dérivée":`<p>La réciproque fait le chemin inverse : elle part de y et retrouve le x de départ. Sa courbe est le symétrique de celle de f, donc sa pente est l'inverse de la pente de f au point correspondant.</p><p>Exemple : si f a une pente 4 au point (1, 2), alors f⁻¹ a une pente 1/4 au point (2, 1).</p>`}},
 rai:{
  "r-logique":{
   "Les connecteurs":`<p>« et » demande que les deux soient vrais ; « ou » se contente d'un des deux (ou des deux). « Si P alors Q » est une promesse : elle n'est rompue que si P arrive et que Q ne suit pas.</p><p>Exemple : « s'il pleut, je prends mon parapluie ». S'il ne pleut pas, la promesse n'est pas rompue, quoi que je fasse.</p>`,
