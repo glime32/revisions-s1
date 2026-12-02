@@ -1684,7 +1684,27 @@ let rec estMersenneRec p n =
 let estMersenne p = estMersenneRec p 1
 
 let rec listeMersenne n =
-  if n <= 0 then [] else nbMersenne n :: listeMersenne (n - 1)`}<p>Même schéma que les nombres de Fermat de janvier 2022.</p>`});
+  if n <= 0 then [] else nbMersenne n :: listeMersenne (n - 1)`}<p>Même schéma que les nombres de Fermat de janvier 2022.</p>`},
+ {src:"Examen juin 2022 (session 2) · Ex. 3 · 8 pts",t:"Le type chaine : des chaînes maison",en:"type chaine = Vide | Cons of char * chaine. (1) stringVersChaine s : la valeur de type chaine qui correspond à la chaîne s (avec String.length, String.get, String.sub) ; stringVersChaine \"L1\" s'évalue en Cons ('L', Cons ('1', Vide)). (2) chaineVersString ch : l'inverse (avec Char.escaped). (3) longChaine ch : le nombre de caractères de ch. (4) iemeCar ch i : le caractère d'indice i (le premier est d'indice 0) ; s'il n'y en a pas, lever l'exception Invalid_argument avec le message de votre choix.",go:"pf-rectype",who:MOI_PF,sol:`${ML`type chaine =
+  | Vide
+  | Cons of char * chaine
+
+let rec stringVersChaine s =
+  if String.length s = 0 then Vide
+  else Cons (String.get s 0,
+             stringVersChaine (String.sub s 1 (String.length s - 1)))
+
+let rec chaineVersString ch = match ch with
+  | Vide -> ""
+  | Cons (c, r) -> Char.escaped c ^ chaineVersString r
+
+let rec longChaine ch = match ch with
+  | Vide -> 0
+  | Cons (_, r) -> 1 + longChaine r
+
+let rec iemeCar ch i = match ch with
+  | Vide -> invalid_arg "iemeCar"
+  | Cons (c, r) -> if i = 0 then c else iemeCar r (i - 1)`}<p>invalid_arg "iemeCar" lève Invalid_argument "iemeCar" : on y arrive quand la chaîne est finie avant l'indice i. Les exemples du sujet donnent bien Vide, Cons ('L', Cons ('1', Vide)), "", "L1", 0, 2, '1' et une exception pour iemeCar … 4. C'est l'exercice 2 de janvier 2022 avec d'autres noms.</p>`});
 
 /* ---------- quiz de l'examen de janvier (cachées avant le CC : elles visent des fiches de l'examen) ---------- */
 quiz.push(
@@ -1757,7 +1777,7 @@ const infosCT=({sec})=>`<div class="title-row"><h1>L'examen de janvier en bref</
 SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:0.30,key:"rev-pf-v1",lang:"ml",
  exams:[{id:"cc1",label:"CC",day:"2026-11-13",start:"09:45",end:"10:45",place:"amphi 5.01 si ton nom commence par A à M, 5.03 sinon",dur:"1 h",share:0.30,unsure:""},
         {id:"ct",label:"Examen",day:"2027-01-11",start:"09:00",end:"11:00",place:"salle à confirmer",dur:"2 h",share:0.67,covers:["cc1","ct"],from:"2026-11-14",pace:{until:"2026-12-18",perDay:25},docs:"une feuille A4 recto-verso (seul document autorisé)",unsure:"Date supposée (l'examen était le 11 janvier en 2024) : je la corrigerai quand elle sera dans Prose.",prog:"Tout le cours : en plus du programme du CC, le filtrage, le polymorphisme, les types somme (dont récursifs), les enregistrements, les exceptions, l'ordre supérieur et les itérateurs de List, la récursivité terminale (TD ex. 32 à 59)."}],
- docs:"une feuille A4 recto-verso, écrite comme tu veux (seul document autorisé)",examMinutes:60,examMorning:"Refais l'entraînement « types et valeurs » une fois, relis ta feuille A4, puis les erreurs classiques.",
+ docs:"une feuille A4 recto-verso, écrite comme tu veux (seul document autorisé)",get examMinutes(){const e=window.APP&&window.APP.exam?window.APP.exam(this):null;return e&&e.id==="ct"?120:60;},examMorning:"Refais l'entraînement « types et valeurs » une fois, relis ta feuille A4, puis les erreurs classiques.",
  prog:"Sur papier. D'après le mail du prof (5/11) : tout ce qui a été vu jusqu'aux listes incluses, sans le filtrage (TD ex. 1 à 31). Types, fonctions et signatures, récursivité sur les entiers et les listes. Le mail ne parlait pas du polymorphisme ; le CC d'octobre 2025 avait des types 'a.",
  chapters:{1:"1. Expressions et types",2:"2. Fonctions et signatures",3:"3. Récursivité sur les entiers",4:"4. Listes (TD ex. 22 à 31)",5:"5. À relire avant le contrôle",6:"6. nbOcc et listes de listes",7:"7. Le filtrage",8:"8. Polymorphisme et types",9:"9. Exceptions",10:"10. Ordre supérieur et itérateurs",11:"11. Récursivité terminale et fonctions utiles"},
  concepts,quiz,td,ann,tdTitle:"Exercices de TD corrigés",tdPrefix:"Exercice",
