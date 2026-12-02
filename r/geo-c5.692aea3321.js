@@ -5,7 +5,7 @@
 const {V,D,R,d,dpx,fl,fa,fr,ang,absang,mid,proj,rot,unit,perp,add,sub,mul,PI}=G;
 const an=s=>`<span class="ang">${s}</span>`, hl=s=>`<span class="hl">${s}</span>`, vc=s=>`<span class="vec">${s}</span>`;
 const C=window.CONCEPTS;
-const push=(ch,o)=>{o.ch=ch;o.ex="cc2";C.push(o);};
+const push=(ch,o)=>{o.ch=ch;o.ex=o.ex||"cc2";C.push(o);};
 const tri=(A,B,Cc,cl,fill)=>(fill?D.poly([A,B,Cc],fill):"")+D.pline([A,B,Cc,A],cl||"l-ink");
 const mod2pi=x=>{x=x%(2*PI);if(x>PI)x-=2*PI;if(x<=-PI)x+=2*PI;return x;};
 const modpi=x=>{x=x%PI;if(x>PI/2)x-=PI;if(x<=-PI/2)x+=PI;return x;};
@@ -107,8 +107,15 @@ push(5,{id:"g-scalaire",type:"def",ref:"Définition 4.6.2, proposition 4.6.3",t:
  trap:`xx′ + yy′ n'est valable que dans un repère orthonormé.`,
  q:"Produit scalaire de (2, 1) et (−1, 2) dans un repère orthonormé ?",a:"2 × (−1) + 1 × 2 = 0 : les vecteurs sont orthogonaux.",rel:["g-alkashi"]});
 
+push(5,{id:"g-complexes",type:"th",ref:"Propositions 6.1.3, 6.1.4, 7.1.1, 7.2.1 et 7.3.1",t:"Les complexes en géométrie : distance, angle, transformations",short:"Complexes et transformations",cc:"au programme du CC2 2026 (jamais tombé)",
+ plain:`Dans un repère orthonormé, chaque point a une affixe. ${hl("AB = |z<sub>B</sub> − z<sub>A</sub>|")}, et l'angle orienté ${an("BAC")} est un argument de (z<sub>C</sub> − z<sub>A</sub>)/(z<sub>B</sub> − z<sub>A</sub>). Une translation s'écrit z ↦ z + w, une homothétie z ↦ λz + w (λ réel ≠ 1), une rotation z ↦ e<sup>iα</sup>z + w.`,
+ formal:`<p><b>Prop. 6.1.3 et 6.1.4.</b> AB = |z<sub>B</sub> − z<sub>A</sub>| et ${an("BAC")} = arg((z<sub>C</sub> − z<sub>A</sub>)/(z<sub>B</sub> − z<sub>A</sub>)) mod 2π.</p><p><b>Prop. 7.1.1.</b> La translation de vecteur d'affixe w s'écrit t(z) = z + w.</p><p><b>Prop. 7.2.1.</b> L'homothétie de rapport λ ≠ 1 s'écrit h(z) = λz + w ; son centre a pour affixe w/(1 − λ).</p><p><b>Prop. 7.3.1.</b> La rotation d'angle α ≢ 0 s'écrit r(z) = e<sup>iα</sup>z + w ; son centre a pour affixe w/(1 − e<sup>iα</sup>).</p><p><b>Démonstration de 7.3.1.</b> r(M) = M′ équivaut à CM′ = CM et ${an("MCM′")} = α, soit |(z′ − z<sub>C</sub>)/(z − z<sub>C</sub>)| = 1 et arg((z′ − z<sub>C</sub>)/(z − z<sub>C</sub>)) = α : (z′ − z<sub>C</sub>)/(z − z<sub>C</sub>) = e<sup>iα</sup>, d'où z′ = e<sup>iα</sup>z + (1 − e<sup>iα</sup>)z<sub>C</sub>.</p>`,
+ use:`<p>Pour reconnaître f(z) = az + w : a = 1, translation ; a réel ≠ 1, homothétie de rapport a ; |a| = 1 et a ≠ 1, rotation d'angle arg(a). Le centre a pour affixe w/(1 − a) : vérifie que f le laisse fixe. Voir la leçon « Les complexes en géométrie ».</p>`,
+ trap:`Le centre est w/(1 − a), pas w ni w/(a − 1). Pour l'angle ${an("BAC")}, le point C est en haut du quotient et B en bas.`,
+ q:"Quelle est l'expression complexe de la rotation de centre C, d'affixe z<sub>C</sub>, et d'angle α ?",a:"r(z) = e<sup>iα</sup>z + (1 − e<sup>iα</sup>)z<sub>C</sub> : r(M) = M′ équivaut à (z′ − z<sub>C</sub>)/(z − z<sub>C</sub>) = e<sup>iα</sup> (Prop. 7.3.1).",rel:["g-rotation","g-homothetie"]});
+
 /* ---------------- Cercle et droite ---------------- */
-push(6,{id:"g-cercle-droite",type:"th",ref:"Théorèmes 5.1.1 et 5.1.2",t:"Cercle et droite, tangentes",short:"Cercle et droite",
+push(6,{id:"g-cercle-droite",ex:"ccf",type:"th",ref:"Théorèmes 5.1.1 et 5.1.2",t:"Cercle et droite, tangentes",short:"Cercle et droite",
  plain:`On compare la distance OM du centre à la droite (M est le projeté de O) au rayon r : ${hl("OM > r")} pas d'intersection, ${hl("OM = r")} tangente, ${hl("OM < r")} deux points, dont M est le milieu.`,
  fig:()=>({w:560,h:300,P:{O:[260,150],P1:[60,250],P2:[520,180]},S:{r:2.6},labels:{O:"O",P1:"",P2:"Δ"},
    sliders:[{k:"r",label:"Rayon r :",min:0.8,max:3.6,step:0.05,fmt:v=>fr(v)}],
@@ -124,7 +131,7 @@ push(6,{id:"g-cercle-droite",type:"th",ref:"Théorèmes 5.1.1 et 5.1.2",t:"Cercl
  q:"C est un cercle de centre O, et M un point de C. Quelle droite est la tangente à C en M ?",a:"C'est l'unique droite passant par M et perpendiculaire à (OM).",rel:["g-angle-centre"]});
 
 /* ---------------- Angle au centre ---------------- */
-push(6,{id:"g-angle-centre",type:"th",ref:"Théorème 5.2.1",t:"Théorème de l'angle au centre",short:"Angle au centre",cc:"3 points en 2025 (la démonstration)",
+push(6,{id:"g-angle-centre",ex:"ccf",type:"th",ref:"Théorème 5.2.1",t:"Théorème de l'angle au centre",short:"Angle au centre",cc:"3 points en 2025 (la démonstration)",
  plain:`Sur un cercle de centre O, pour A et B fixés : ${hl("l'angle au centre AOB est le double de l'angle inscrit AMB")}, quel que soit M sur le cercle (en angles orientés, modulo 2π). Déplace M sur le cercle.`,
  fig:()=>({w:560,h:320,P:{O:[280,165],A:[180,240],B:[390,250],M:[300,40]},labels:{O:"O"},
    con:{A:(p,P)=>onCircle(P.O,125)(p),B:(p,P)=>onCircle(P.O,125)(p),M:(p,P)=>onCircle(P.O,125)(p)},
@@ -138,7 +145,7 @@ push(6,{id:"g-angle-centre",type:"th",ref:"Théorème 5.2.1",t:"Théorème de l'
  q:"A, B et M sont sur un cercle de centre O. Quels triangles utilise la preuve du théorème de l'angle au centre (AOB = 2 AMB) ?",a:"Les triangles AMO et BMO, isocèles en O (OA = OM = OB) : la somme de leurs angles donne AOM = π − 2·OMA et BOM = π − 2·OMB.",rel:["g-cocycliques","g-cercle-droite"]});
 
 /* ---------------- Cocycliques ---------------- */
-push(6,{id:"g-cocycliques",type:"th",ref:"Corollaires 5.2.5 et 5.2.7",t:"Cercle de diamètre et points cocycliques",short:"Cocycliques",
+push(6,{id:"g-cocycliques",ex:"ccf",type:"th",ref:"Corollaires 5.2.5 et 5.2.7",t:"Cercle de diamètre et points cocycliques",short:"Cocycliques",
  plain:`M est sur le cercle de diamètre [AB] ${hl("si et seulement si")} AMB est rectangle en M. Et quatre points A, B, C, D sont cocycliques (ou alignés) si et seulement si ((CA), (CB)) = ((DA), (DB)) modulo π. Déplace D.`,
  fig:()=>({w:560,h:320,P:{O:[280,165],A:[170,230],B:[400,240],C:[250,45],Dd:[420,90]},labels:{O:"O",Dd:"D"},
    con:{A:(p,P)=>onCircle(P.O,125)(p),B:(p,P)=>onCircle(P.O,125)(p),C:(p,P)=>onCircle(P.O,125)(p)},
@@ -163,7 +170,10 @@ push(6,{id:"g-cocycliques",type:"th",ref:"Corollaires 5.2.5 et 5.2.7",t:"Cercle 
  {q:"Le produit scalaire ⟨u, v⟩ de deux vecteurs non nuls vaut 0. Cela signifie…",o:["u et v orthogonaux","u et v colinéaires","u = v"],a:0,e:"⟨u, v⟩ = ‖u‖ ‖v‖ cos(angle). Les longueurs ne sont pas nulles : c'est le cosinus qui vaut 0, donc l'angle est droit.",link:"g-scalaire"},
  {q:"Un cercle a pour centre O et pour rayon r. M est le projeté orthogonal de O sur une droite Δ, et OM = r. Alors…",o:["Δ est tangente","Δ ne coupe pas le cercle","Δ coupe en deux points"],a:0,e:"La distance de O à la droite est exactement le rayon : Δ touche le cercle en un seul point, M (théorème 5.1.1).",link:"g-cercle-droite"},
  {q:"A, B et M sont sur un cercle de centre O. Quel est le lien entre l'angle au centre AOB et l'angle inscrit AMB ?",o:["AOB = 2 AMB [2π]","AMB = 2 AOB","AOB = AMB"],a:0,e:"L'angle au centre est le double de l'angle inscrit (théorème 5.2.1).",link:"g-angle-centre"},
- {q:"M est un point différent de A et de B. « M est sur le cercle de diamètre [AB] » équivaut à…",o:["AMB rectangle en M","AMB isocèle en M","M milieu de [AB]"],a:0,e:"Corollaire 5.2.5 : un angle inscrit dans un demi-cercle est droit.",link:"g-cocycliques"});
+ {q:"M est un point différent de A et de B. « M est sur le cercle de diamètre [AB] » équivaut à…",o:["AMB rectangle en M","AMB isocèle en M","M milieu de [AB]"],a:0,e:"Corollaire 5.2.5 : un angle inscrit dans un demi-cercle est droit.",link:"g-cocycliques"},
+ {q:"Dans un repère orthonormé, A et B ont pour affixes z<sub>A</sub> et z<sub>B</sub>. Que vaut la distance AB ?",o:["|z<sub>B</sub> − z<sub>A</sub>|","|z<sub>B</sub>| − |z<sub>A</sub>|","|z<sub>B</sub> + z<sub>A</sub>|"],a:0,e:"Prop. 6.1.3 : AB est le module de z<sub>B</sub> − z<sub>A</sub>, l'affixe du vecteur AB. On retranche les affixes avant de prendre le module.",link:"g-complexes"},
+ {q:"Quelle est l'application f définie par f(z) = −2z + 3 ?",o:["L'homothétie de centre 1 et de rapport −2","L'homothétie de centre 3 et de rapport −2","La rotation de centre 1 et d'angle π"],a:0,e:"−2 est réel et différent de 1 : c'est une homothétie de rapport −2 (Prop. 7.2.1). Son centre a pour affixe w/(1 − λ) = 3/(1 + 2) = 1. Vérification : f(1) = −2 + 3 = 1. Le nombre ajouté, 3, n'est pas le centre ; et |−2| ≠ 1, donc ce n'est pas une rotation.",link:"g-complexes"},
+ {q:"Quelle est l'expression complexe de la rotation de centre O (d'affixe 0) et d'angle π/2 ?",o:["z ↦ iz","z ↦ −iz","z ↦ z + i"],a:0,e:"Prop. 7.3.1 : r(z) = e<sup>iα</sup>z + (1 − e<sup>iα</sup>)z<sub>C</sub>, avec z<sub>C</sub> = 0 et e<sup>iπ/2</sup> = i. −iz tourne de −π/2 ; z + i est une translation.",link:"g-complexes"});
 
 /* ---------------- annales du CC2 ---------------- */
 (window.ANN=window.ANN||[]).push(
