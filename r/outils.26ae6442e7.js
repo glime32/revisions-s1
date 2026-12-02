@@ -216,7 +216,7 @@ function plotter(w,h,xmin,xmax,ymin,ymax){
    tout = false : seulement les titres en police Gloock.
 ------------------------------------------------------------------ */
 const FORT=/[=+−×÷<>≤≥≠≈±⇒⇔→←↔⟶↦∈∉⊂⊆∪∩∀∃∞∫√′″∑∏∘∖∅ℝℕℤℚℂα-ωΑ-Ω⁰¹²³⁴-⁹ⁿˣʸᵘᵉⁱᵏᵗᵃᵇ⁺⁻₀-₉ₐₑₙₚₓₖ]/;
-const FONC=/^(ln|log|exp|cos|sin|tan|lim|arg|max|min|det|ker|im|Re|Im|Vect|Card|dx|dt|du|dy|dθ)$/;
+const FONC=/^(ln|log|exp|cos|sin|tan|arccos|arcsin|arctan|cotan|lim|arg|max|min|det|ker|im|Re|Im|Vect|Card|dx|dt|du|dy|dθ)$/;
 const FR2=new Set("et ou si on en de du la le il un ne se ce te me je tu au ça où or ni va as es eu lu vu su pu dû né ma ta sa là ah oh eh ex cf vs no ok km cm mm kg id tp td cc".split(" "));
 const SUJET=new Set(["on","il","elle","qui","y","ça","cela","ceci","l'on","qu'on","qu'il","n'y","l’on","qu’on","qu’il","n’y"]);
 const HORS=".nf,pre,code,kbd,svg,select,textarea,input,script,style,.vec,.mi,.badge,.tag,.btn,.w-ctrl,.console,.blankcode,.bugs,.mono,.lp-kicker,.kicker";
@@ -225,10 +225,10 @@ function genre(brut,avant,apres){
   if(!t)return "x";
   if((!avant&&/^[a-z]\)$/.test(brut))||/^\([a-z]\)[.,:]?$/.test(brut)||brut==="p."||/^\d+h\d*$/.test(t)||/^\d+(e|er|re|nd|de|ème|ʳᵉ|ᵉʳ|ᵉ|ᵈᵉ|ⁿᵈ)$/.test(t))return "x";
   avant=avant.replace(/^[«(\[]+/,"");
-  if(/[A-Za-zÀ-ÿ]{3,}/.test(t.replace(/\b(ln|log|exp|cos|sin|tan|lim|arg|max|min|det|ker|Vect|Card)\b/g,""))&&!/^[A-Za-z]′*\(/.test(t))return "x";
+  if(/[A-Za-zÀ-ÿ]{3,}/.test(t.replace(/\b(ln|log|exp|cos|sin|tan|arccos|arcsin|arctan|cotan|lim|arg|max|min|det|ker|Vect|Card)\b/g,""))&&!/^[A-Za-z]′*\(/.test(t))return "x";
   if(t==="a")return SUJET.has(avant.toLowerCase())?"x":"f";
   if(t==="y")return /^(il|ils|on|nous|vous|elle|elles|tu|je|pour|faut|peut|va|qu'il|qu’il|s'il|s’il)$/i.test(avant)&&!FORT.test(apres)?"x":"L";
-  if(FORT.test(t)||/^[A-Za-z]′*\(/.test(t)||/^[−-]?\d+[a-zA-Z]{1,2}$/.test(t)||/^(ln|log|exp|cos|sin|tan|arg|det|ker|Vect|Card)\(/.test(t))return "F";
+  if(FORT.test(t)||/^[A-Za-z]′*\(/.test(t)||/^[−-]?\d+[a-zA-Z]{1,2}$/.test(t)||/^(ln|log|exp|cos|sin|tan|arccos|arcsin|arctan|cotan|arg|det|ker|Vect|Card)\(/.test(t))return "F";
   if(/^\(?[A-Za-z0-9]{1,2}(\/\(?[A-Za-z0-9]{1,2}\)?)+$/.test(t)&&/[A-Za-z]/.test(t)&&!t.toLowerCase().split("/").some(x=>FR2.has(x)))return "F";
   if(/[()]/.test(t)&&/[A-Za-z0-9]/.test(t))return "F";
   if(/^[A-Za-z]$/.test(t))return /^\d/.test(avant)&&/^[hsmg]$/.test(t)?"x":"L";
