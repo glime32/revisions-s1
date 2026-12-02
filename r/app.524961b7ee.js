@@ -349,7 +349,7 @@ const CLASSES={
  "2026-12-11":[["08:00","09:30","Automates","TD 2.09","aut"],["09:45","11:15","Géométrie","CC2, amphi Dumontet","geo"],["13:15","14:45","Calculus","CC2, amphi 5.02","calc"]],
  "2026-12-14":[["09:45","11:15","Algèbre","TD 2.02","lin"],["15:00","16:30","Algorithmique 1","CM","algo"]],
  "2026-12-15":[["08:00","09:30","Analyse","TD 5.206","ana"],["09:45","11:15","Algèbre","CM, amphi 5.03","lin"]],
- "2026-12-16":[["15:00","16:30","Analyse","CC2, salle à confirmer","ana"]],
+ "2026-12-16":[["15:00","16:30","Analyse","CC2, amphi 5.02","ana"]],
  "2026-12-17":[["08:00","09:30","Géométrie","TD 5.211","geo"],["11:30","13:00","Algèbre","CC2, amphi 5.03","lin"]],
  "2026-12-18":[]};
 const HOLIDAY={"2026-11-11":"11 novembre, férié"};
