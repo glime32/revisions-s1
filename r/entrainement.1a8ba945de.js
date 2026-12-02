@@ -69,7 +69,7 @@ function entretien(tout){const t0=A.today(),n=A.NOW(),L=[];let fait=0;
      réussie, pour les épreuves à moins de 3 semaines. Ces thèmes n'ont plus de QCM au mini-contrôle mélangé. */
   const M=[];A.SIDS.forEach(sid=>{const j=(A.examStart(SUBJ[sid])-n)/864e5,vus={};if(j<=0)return;
     /* un exercice raté à un examen blanc (xk) revient ici jusqu'à sa première réponse juste, même une récitation, même loin de l'épreuve */
-    defs(sid).forEach(d=>{const g=etat(d.id),jr=g.jour[t0],th=g.xk&&d.fixe?d.id:d.th;if(g.val||!g.n||(!g.xk&&(j>21||d.fixe))||vus[th])return;vus[th]=1;if(jr&&jr.n&&!(g.fx&&jr.n<2))return;M.push({d,g,du:t0,suite:true});});});
+    defs(sid).sort((a,b)=>!!etat(b.id).xk-!!etat(a.id).xk).forEach(d=>{const g=etat(d.id),jr=g.jour[t0],th=g.xk&&d.fixe?d.id:d.th;if(g.val||!g.n||(!g.xk&&(j>21||d.fixe))||vus[th])return;vus[th]=1;if(jr&&jr.n&&!(g.fx&&jr.n<2))return;M.push({d,g,du:t0,suite:true});});});
   M.sort((a,b)=>sc(b)-sc(a));M.forEach(x=>L.push(x));
   let reste=MAXJOUR-fait/60000;const out=[];
   L.forEach(x=>{x.min=ccMin(x.d,x.suite?x.g.lv:dernier(x.d))*rythme(x.g);if(tout||(!x.suite&&x.g.ek>0)||reste>=x.min||(!out.length&&!fait)){out.push(x);reste-=x.min;}});
@@ -134,7 +134,9 @@ function debut(mode,d,tout,force){stop();P={mode,d:d||null,force:force||null,ses
   if(d)P.sess.avant[d.id]=Object.assign({},etat(d.id));prochain();}
 
 const versFormule=t=>esc(String(t).replace(/\$/g,"")).replace(/\^\(([^()]*)\)/g,"^{$1}").replace(/\^(-?[A-Za-z0-9α-ω]+)/g,"^{$1}").replace(/sqrt|racine|rac/g,"√").replace(/\*/g," × ").replace(/-/g,"−").replace(/&lt;=/g,"≤").replace(/&gt;=/g,"≥").replace(/!=/g,"≠");
-const longues=r=>{if(r)r.querySelectorAll(".mx").forEach(m=>{if(m.textContent.length>40&&!m.parentElement.closest(".mx,.en-nb"))m.classList.add("en-coupe");});};
+const longues=r=>{if(!r)return;r.querySelectorAll(".mx").forEach(m=>{if(m.textContent.length>40&&!m.parentElement.closest(".mx,.en-nb"))m.classList.add("en-coupe");});
+  /* au barème, la place à côté de la case est étroite : une formule plus courte peut aussi ne pas tenir */
+  r.querySelectorAll(".pcheck label>span").forEach(s=>{const R=s.getBoundingClientRect().right;s.querySelectorAll(".mx").forEach(m=>{if(m.getBoundingClientRect().right>R+1)m.classList.add("en-coupe");});});};
 const symHTML=c=>c.sym?`<div class="filters en-sym">${c.sym.map(x=>{const[l,v]=Array.isArray(x)?x:[x,x];return `<button type="button" class="btn" data-ins="${esc(v)}">${esc(l)}</button>`;}).join("")}</div>`:"";
 const rangTrace=(c,r)=>c.rangs?(c.serre?String(r+1):"ligne "+(r+1)):r?"fin du tour "+r:"avant la boucle";
 const ligneTrace=(c,r)=>`<tr><td>${rangTrace(c,r)}</td>${c.vars.map((v,k)=>`<td><input class="en-in${c.rangs&&!c.serre?" en-large":""}" data-r="${r}" data-k="${k}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(v)}, ${rangTrace(c,r)}"></td>`).join("")}</tr>`;
@@ -530,9 +532,10 @@ function xSauveK(k){const z=$(`#xb-voile .xb-exo[data-k="${k}"]`);if(!X||X.phase
 function xSauve(){if(!X||X.phase!=="sujet"||!$("#xb-voile .xb-exo"))return;xTemps();X.Q.forEach((q,k)=>xSauveK(k));xGarde();}
 /* le temps passé va à l'exercice qu'on regarde (ou dans lequel on écrit) */
 function xVoit(k){if(k===X.cur)return;xTemps();X.cur=k;document.querySelectorAll("#xb-nav [data-k]").forEach(b=>b.toggleAttribute("aria-current",+b.dataset.k===k));xGarde();}
-function xVa(k,net){const c=$("#xb-corps"),z=c&&c.querySelector(`.xb-exo[data-k="${k}"]`);if(!z)return;c.scrollTo({top:z.offsetTop-12,behavior:net?"auto":"smooth"});xVoit(k);}
-let XR=0;
-function xSuit(c){const L=c.querySelectorAll(".xb-exo"),lim=c.getBoundingClientRect().top+c.clientHeight*0.35;let k=0;L.forEach(z=>{if(z.getBoundingClientRect().top<=lim)k=+z.dataset.k;});xVoit(k);}
+function xVa(k,net){const c=$("#xb-corps"),z=c&&c.querySelector(`.xb-exo[data-k="${k}"]`);if(!z)return;XV=Date.now()+(net?500:1500);c.scrollTo({top:z.offsetTop-12,behavior:net?"auto":"smooth"});xVoit(k);}
+/* XV : après un saut voulu (liste des exercices, copie rouverte), le défilement qu'il cause ne change pas l'exercice choisi */
+let XR=0,XV=0;
+function xSuit(c){if(Date.now()<XV)return;const L=c.querySelectorAll(".xb-exo"),lim=c.getBoundingClientRect().top+c.clientHeight*0.35;let k=0;L.forEach(z=>{if(z.getBoundingClientRect().top<=lim)k=+z.dataset.k;});xVoit(k);}
 function xTic(){const c=$("#en-chrono");if(!c||!X||X.phase!=="sujet")return stop();const r=xReste();
   if(r<=0){xSauve();xCorrige(true);return xMontre();}
   xTemps();c.textContent=horloge(r);const f=c.closest(".xb-fen");
