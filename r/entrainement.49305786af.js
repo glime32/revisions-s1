@@ -687,7 +687,7 @@ function route(parts){const a=parts[0],b=parts[1];
 /* « M'entraîner sur cette méthode » à la fin des pages méthode et des leçons du thème */
 function bouton(){const p=(location.hash||"").slice(2).split("/"),main=$("#main");if(!main||main.querySelector(".en-lien"))return;
   if(SUBJ[p[0]]&&p[1]==="p"){const d=defs(p[0]).find(x=>(x.pages||[]).includes(p[2])),pg=main.querySelector(".page");if(d&&pg)pg.insertAdjacentHTML("beforeend",`<p class="en-lien"><a class="btn pri" href="#/entrainer/${d.sid}/${d.id}">M'entraîner sur cette méthode</a></p>`);}
-  else if(p[0]==="lecon"&&SUBJ[p[1]]){const acts=main.querySelector(".lp-end .acts");if(!acts)return;
+  else if(p[0]==="lecon"&&SUBJ[p[1]]){const acts=main.querySelector(".lp-end > .acts");if(!acts)return;/* pas les .acts du bilan, placé avant */
     const D=defs(p[1]).filter(x=>{const T=theme(x),L=x.lecons||(T&&T.les?T.les.slice(-1):[]);return L.includes(p[2])&&!x.fixe;});
     /* choix 71a : à la fin d'une leçon, un exercice tout de suite, pendant que c'est frais */
     /* choix 74a : la leçon finit sur l'exercice de sa notion du parcours, qui compte dans la jauge du CC */
