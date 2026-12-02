@@ -429,13 +429,16 @@ const xMontre=()=>X.phase==="sujet"?xDessine():X.phase==="papier"?xPapier():xRes
 function xTire(d,lv,base,evite){const g=etat(d.id);let autre=null,der=null;
   for(let k=0;k<60;k++){const gr=parseInt(GEN.outils.hache(base+"|"+d.id+"|"+k),36),e=GEN.tire(d,lv,gr);der={e,gr};if(evite[e.cle])continue;if(!g.vu[e.cle]){evite[e.cle]=1;return der;}if(!autre)autre=der;}
   const r=autre||der;evite[r.e.cle]=1;return r;}
+/* un exercice tiré au hasard dont tous les énoncés sont déjà faits (un palier à énoncé unique) ne revient que si son chapitre n'a rien d'autre */
+function xUse(d,base){if(d.fixe)return false;const g=etat(d.id);if(!Object.keys(g.vu).length)return false;const lv=dernier(d);
+  for(let k=0;k<60;k++)if(!g.vu[GEN.tire(d,lv,parseInt(GEN.outils.hache(base+"|"+d.id+"|"+k),36)).cle])return false;return true;}
 /* le sujet d'une matière : les chapitres de sa prochaine épreuve, chacun avec un temps à la mesure de ses points au vrai sujet.
    On sert toujours le chapitre le plus en retard sur son temps ; une méthode ne revient une 2e fois que si son chapitre en a encore besoin. */
 function xCompose(sid,court,base,evite){const S=SUBJ[sid],R=GEN.outils.alea(parseInt(GEN.outils.hache(base+"|"+sid),36)),D=Math.round(dureeEp(S)*(court?0.5:1)),G={},m=d=>ccMin(d,dernier(d));
   defs(sid).filter(d=>d.blanc!==false).forEach(d=>{const T=theme(d),k=T?T.id:"-"+d.id;(G[k]=G[k]||{pts:(T&&T.pts)||d.pts||1,L:[],u:0}).L.push(d);});
   const TH=Object.values(G),tot=TH.reduce((s,x)=>s+x.pts,0),nb={},pris=[];let libre=D;
   /* les rédactions les moins travaillées passent d'abord : d'un sujet à l'autre, ce ne sont pas les mêmes */
-  TH.forEach(x=>{x.b=D*x.pts/tot;x.L=R.mel(x.L).sort((a,b)=>(a.fixe?etat(a.id).n:0)-(b.fixe?etat(b.id).n:0));});
+  TH.forEach(x=>{x.b=D*x.pts/tot;x.L=R.mel(x.L).sort((a,b)=>(a.fixe?etat(a.id).n:0)-(b.fixe?etat(b.id).n:0));const n=x.L.filter(d=>!xUse(d,base));if(n.length)x.L=n;});
   for(let tour=1;tour<=4;tour++)for(;;){
     const C=TH.map(x=>({x,d:x.L.find(d=>(nb[d.id]||0)<tour&&m(d)<=libre&&(tour===1||(!d.fixe&&x.b-x.u>=m(d)/2)))})).filter(c=>c.d).sort((a,b)=>(b.x.b-b.x.u)-(a.x.b-a.x.u))[0];
     if(!C)break;nb[C.d.id]=(nb[C.d.id]||0)+1;C.x.u+=m(C.d);libre-=m(C.d);pris.push(C.d);}
