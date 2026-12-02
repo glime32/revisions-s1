@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+<head>
+<script src="../tools/essai-paresseux.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Mes révisions</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23000'/%3E%3Cpath fill='%23D980FF' d='M12 3c.6 5 3.4 7.8 8.4 8.4v.2c-5 .6-7.8 3.4-8.4 8.4h-.2c-.6-5-3.4-7.8-8.4-8.4v-.2C8.4 10.8 11.2 8 11.8 3z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="r/style.a108b4b525.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Révisions">
+</head>
+<body>
+<div class="topwrap">
+ <header class="topbar">
+  <a class="brand" href="#/" aria-label="Mes révisions : aujourd'hui"><span class="brand__tile" aria-hidden="true"><svg class="ico"><use href="#i-star"/></svg></span><span class="brand__name">Mes révisions</span></a>
+  <nav class="topnav" id="topnav" aria-label="Navigation principale">
+   <a href="#/" data-tab="today">Aujourd'hui</a>
+   <a href="#/apprendre" data-tab="apprendre">Apprendre</a>
+   <a href="#/reviser" data-tab="reviser">Réviser<span class="tab-n" data-due hidden>0</span></a>
+   <a href="#/entrainer" data-tab="entrainer">S'entraîner</a>
+   <a href="#/plus" data-tab="plus">Plus</a>
+  </nav>
+  <div class="search"><button class="btn loupe" id="loupe" type="button" aria-label="Chercher une notion" aria-expanded="false"><svg width="20" height="20" aria-hidden="true"><use href="#i-loupe"/></svg></button><input id="q" type="search" placeholder="Chercher : Thalès, filtrage, IPP…" aria-label="Chercher une notion" autocomplete="off"><div class="results" id="res" hidden></div></div>
+  <a class="el-p" id="elan" href="#/progres" hidden></a>
+  <span class="jx" id="jx"></span>
+  <a class="syncb" id="syncb" href="#/synchro" hidden>Synchro</a>
+ </header>
+</div>
+<main id="main"><div class="page" id="attente"><p class="muted">Chargement…</p></div></main>
+<script>
+/* tant que le site n'a rien affiché : une erreur, ou une page arrivée à moitié, s'écrit ici au lieu de laisser une page vide */
+(function(){var P=[];window.PANNES=P;
+ window.addEventListener("error",function(e){if(e.message)P.push(e.message+" (ligne "+(e.lineno||"?")+")");});
+ window.addEventListener("load",function(){setTimeout(function(){var a=document.getElementById("attente");if(!a)return;
+  a.innerHTML='<h1>Le site n\u2019a pas démarré</h1><p></p><p class="muted"></p><p><button class="btn" type="button">Recharger la page</button></p>';
+  a.children[1].textContent=P.length?"Une erreur l\u2019a arrêté. Recharge la page ; si ça recommence, dis-le à Claude avec la ligne grise du dessous.":"La page est arrivée incomplète : le réseau a sans doute coupé. Recharge-la.";
+  a.children[2].textContent=P.join(" · ");a.querySelector("button").onclick=function(){location.reload();};},800);});
+})();
+</script>
+<nav class="tabbar" id="tabbar" aria-label="Navigation principale">
+ <a href="#/" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15l2.2 2.2 4.8-4.7"/></svg>Aujourd'hui</a>
+ <a href="#/apprendre" data-tab="apprendre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.8-1.2 5.6-1.2 8 .8 2.4-2 5.2-2 8-.8v13c-2.8-1.2-5.6-1.2-8 .8-2.4-2-5.2-2-8-.8z"/><path d="M12 6.3v13"/></svg>Apprendre</a>
+ <a href="#/reviser" data-tab="reviser"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="13" height="13" rx="2.2"/><path d="M8 4h10.3A2.2 2.2 0 0 1 20.5 6.2V16"/></svg>Réviser<span class="tab-n" id="tab-due" data-due hidden>0</span></a>
+ <a href="#/entrainer" data-tab="entrainer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>S'entraîner</a>
+ <a href="#/plus" data-tab="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg>Plus</a>
+</nav>
+<!-- le volet joué entre deux rubriques -->
+<div class="wipe" id="wipe" aria-hidden="true"><span style="--h:13"></span><span style="--h:21"></span><span style="--h:8"></span><span style="--h:17"></span><span style="--h:11"></span><span style="--h:19"></span><span style="--h:11"></span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.75 6.6 5.4 11.25 12 12-6.6.75-11.25 5.4-12 12-.75-6.6-5.4-11.25-12-12C6.6 11.25 11.25 6.6 12 0z"/></symbol>
+ <symbol id="i-star8" viewBox="0 0 100 100"><polygon points="50,3 54.2,39.8 68.4,31.6 60.2,45.8 97,50 60.2,54.2 68.4,68.4 54.2,60.2 50,97 45.8,60.2 31.6,68.4 39.8,54.2 3,50 39.8,45.8 31.6,31.6 45.8,39.8" style="fill:var(--s8-fill,#C5F9FC);stroke:var(--s8-stroke,#1B2CC1);stroke-width:3.5;stroke-linejoin:round"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/></symbol>
+ <symbol id="i-cards" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="7" width="13" height="14" rx="2.5"/><path d="M8 4h10.5A2.5 2.5 0 0 1 21 6.5V17"/></g></symbol>
+ <symbol id="i-loupe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></g></symbol><symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></g></symbol>
+ <symbol id="i-mix" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></g></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+ <symbol id="i-sync" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></g></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></g></symbol>
+ <symbol id="d-algo" viewBox="0 0 120 64"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="3" width="32" height="12" rx="6"/><path d="M60 15v6M60 21l12 10-12 10-12-10zM48 31H30v13M72 31h18v13"/><rect x="18" y="44" width="24" height="14" rx="2"/><rect x="78" y="44" width="24" height="14" rx="2"/><path d="M26 40l4 4 4-4M86 40l4 4 4-4" opacity=".7"/></g></symbol>
+ <symbol id="d-lambda" viewBox="0 0 120 64"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8q-11 24 0 48M88 8q11 24 0 48"/><path d="M46 9q8-3 12 7l16 38M61 25 46 54"/><path d="M76 54h6" opacity=".7"/></g></symbol>
+ <symbol id="d-triangle" viewBox="0 0 120 64"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M60 6l34 50H26z"/><path d="M60 6v50" stroke-dasharray="3 4"/><path d="M60 50h6v6"/><path d="M37 56a11 11 0 0 0-4.3-9.6"/><path d="M40 33l3 3M80 33l-3 3" opacity=".8"/></g></symbol>
+ <symbol id="d-integrale" viewBox="0 0 120 64"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 54h96M18 60V6"/><path d="M20 44c22-30 52-32 82-12"/><path d="M40 54V25.4M80 54V21.3"/><path d="M48 54V21.7M56 54V19.6M64 54V18.9M72 54V19.5" stroke-width="1.4" opacity=".7"/></g></symbol>
+ <symbol id="d-matrice" viewBox="0 0 120 64"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 6h-8v52h8M84 6h8v52h-8"/></g><g fill="currentColor"><circle cx="44" cy="17" r="3.2"/><circle cx="60" cy="17" r="3.2"/><circle cx="76" cy="17" r="3.2"/><circle cx="44" cy="32" r="3.2" opacity=".55"/><circle cx="60" cy="32" r="3.2"/><circle cx="76" cy="32" r="3.2"/><circle cx="44" cy="47" r="3.2" opacity=".55"/><circle cx="60" cy="47" r="3.2" opacity=".55"/><circle cx="76" cy="47" r="3.2"/></g></symbol>
+ <symbol id="d-courbe" viewBox="0 0 120 64"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 20h104" stroke-dasharray="4 5" opacity=".7"/><path d="M8 13h104M8 27h104" opacity=".35"/></g><g fill="currentColor"><circle cx="14" cy="56" r="3"/><circle cx="26" cy="9" r="3"/><circle cx="38" cy="38" r="3"/><circle cx="50" cy="13" r="3"/><circle cx="62" cy="28" r="3"/><circle cx="74" cy="17" r="3"/><circle cx="86" cy="23" r="3"/><circle cx="98" cy="19" r="3"/><circle cx="110" cy="21" r="3"/></g></symbol>
+ <symbol id="d-ensembles" viewBox="0 0 120 64"><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="48" cy="32" r="22"/><circle cx="72" cy="32" r="22"/></g><path fill="currentColor" opacity=".35" d="M60 13.6a22 22 0 0 1 0 36.8 22 22 0 0 1 0-36.8z"/></symbol>
+ <symbol id="d-terminal" viewBox="0 0 120 64"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="6" width="76" height="52" rx="7"/><path d="M22 17h76"/><path d="M33 29l8 6-8 6"/><path d="M47 42h14"/><path d="M33 51h34" opacity=".45"/></g><g fill="currentColor"><circle cx="30" cy="11.5" r="1.6"/><circle cx="36" cy="11.5" r="1.6"/><circle cx="42" cy="11.5" r="1.6"/></g></symbol>
+ <symbol id="d-etoile" viewBox="0 0 120 64"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M60 4c1.6 14 10.4 22.4 24 24-13.6 1.6-22.4 10.4-24 24-1.6-13.6-10.4-22.4-24-24 13.6-1.6 22.4-10 24-24z"/></symbol>
+</svg>
+<script src="r/geo.fcd10db6b6.js"></script>
+<script src="r/outils.c299d4f6f6.js"></script>
+<script>window.CONCEPTS=[];</script>
+<script src="r/geo-c1.22b0f9c5ff.js"></script>
+<script src="r/geo-c2.705d0324c4.js"></script>
+<script src="r/geo-c3.53394caef9.js"></script>
+<script src="r/geo-entrainement.df0847e559.js"></script>
+<script src="r/geo-c5.692aea3321.js"></script>
+<script src="r/geo-couleurs.2c0627ca1d.js"></script>
+<script src="r/matiere-geo.04e48bd65e.js"></script>
+<script src="r/matiere-algo.68d93d1725.js"></script>
+<script src="r/matiere-pf.7ce1c832dd.js"></script>
+<script src="r/matiere-calc.8771862595.js"></script>
+<script src="r/matiere-lin.e37ded62dc.js"></script>
+<script src="r/matiere-ana.23fc4bbe3c.js"></script>
+<script src="r/matiere-rai.8a7e4c72dd.js"></script>
+<script src="r/matiere-usi.a713b8b746.js"></script>
+<script src="r/matiere-aut.fadd500810.js"></script>
+<script src="r/exos-cc2-api.73cf814a3b.js"></script>
+<script src="r/lecons-geo.d549fb0ace.js"></script>
+<script src="r/lecons-algo.98a98c0622.js"></script>
+<script src="r/lecons-pf.0e53878626.js"></script>
+<script src="r/lecons-calc.a4f0ef6024.js"></script>
+<script src="r/lecons-lin.bd638f8942.js"></script>
+<script src="r/lecons-ana.f48de422ff.js"></script>
+<script src="r/lecons-rai.9b95948355.js"></script>
+<script src="r/lecons-usi.f86ddfeed7.js"></script>
+<script src="r/lecons-clair.f75ba24891.js"></script>
+<script src="r/lexique.de1aa1cfc8.js"></script>
+<script src="r/generateurs.3fd63cb59a.js"></script>
+<script>window.PARESSEUX=(function(){const R={"gen-lin.js": "r/gen-lin.a4285cf9da.js", "gen-ana.js": "r/gen-ana.a77e45c7de.js", "gen-algo.js": "r/gen-algo.19e89ba6f4.js", "gen-rai.js": "r/gen-rai.1b01630a2d.js", "gen-geo.js": "r/gen-geo.d2fab7e4dc.js", "gen-calc.js": "r/gen-calc.b0b0c90779.js", "gen-pf.js": "r/gen-pf.969655262c.js", "gen-usi.js": "r/gen-usi.5e3be3a01b.js", "lecons-debutant.js": "r/lecons-debutant.e3d88991ab.js"},P={};
+return {ok:n=>!R[n]||P[n]===1,charge:L=>Promise.all(L.filter(n=>R[n]&&P[n]!==1).map(n=>P[n]||(P[n]=new Promise((ok,non)=>{
+  const s=document.createElement("script");s.src=R[n];s.async=false;
+  s.onload=()=>{P[n]=1;ok();};s.onerror=()=>{delete P[n];s.remove();non(new Error("pas chargé : "+n));};document.head.appendChild(s);}))))};})();</script>
+<script src="r/gen-index.185e8f0025.js"></script>
+<script src="r/gen-aut.7245637439.js"></script>
+<script src="r/lecons-aut.65b6278ed0.js"></script>
+<script src="r/apprendre.efc16689b5.js"></script>
+<script src="r/entrainement.df7e648fd2.js"></script>
+<script src="r/express-ana.f922bb4eca.js"></script>
+<script src="r/express-algo.03d43754ca.js"></script>
+<script src="r/express-rai.ab9e3c577d.js"></script>
+<script src="r/express-geo.7a2a00ce3e.js"></script>
+<script src="r/express-calc.9682632082.js"></script>
+<script src="r/express-pf.99c6bf68c7.js"></script>
+<script src="r/express-usi.531ae9b488.js"></script>
+<script src="r/express-lin.945a21c623.js"></script>
+<script src="r/express-aut.c7404666e4.js"></script>
+<script src="r/express-cc2-api.d6caede049.js"></script>
+<script src="r/express.1236bcdf18.js"></script>
+<script src="r/app.e66a73312b.js"></script>
+</body>
+</html>

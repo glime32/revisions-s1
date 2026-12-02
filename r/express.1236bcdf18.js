@@ -190,7 +190,7 @@ const nomCourt=sid=>({algo:"Algo",rai:"Raisonnement",lin:"Algèbre",geo:"Géomé
 const quandEp=x=>x.E.report?"reporté":A.dayName(x.E.day,false,true);
 function accueilJour(pg){const L=proche(),S0=seance(),G=gagne(),BL=aBilanner(),XB=window.ENT&&ENT.blancs?ENT.blancs().filter(x=>x.j===2):[],SO=A.soirPropose?A.soirPropose():null;
   const edt=[...pg.querySelectorAll(".tiroir")].find(t=>/^Emploi du temps/.test((t.querySelector(".tiroir__title")||{}).textContent||"")),pr=pg.querySelector(".tiroir.prog");
-  const ici=edt||pr;if(!ici||!L.length&&!S0&&!BL.length&&!XB.length&&!SO)return;
+  const ici=edt||pr;if(ici)lignePhotos(ici);if(!ici||!L.length&&!S0&&!BL.length&&!XB.length&&!SO)return;
   ici.insertAdjacentHTML("afterend",(BL.length?carteBilan(BL[0]):"")+XB.map(carteBlanc).join("")+(SO?carteSoir(SO):"")+(S0?carteSeance(S0):"")+(L.length?`<p class="gomore xp-vers"><a href="#/express">Tes parcours : ${L.map(x=>nomCourt(x.sid)+" "+quandEp(x)).join(" · ")}</a></p>`:""));
   if(G){const nt=pg.querySelector(".xp-notes")||pr;if(nt)nt.insertAdjacentHTML("afterend",`<p class="el-pt xp-gagne"><b>Temps gagné cette semaine : ${hm(G.g)}.</b> Le planning prévoyait ${hm(G.prevu)} de leçons pour ce que tu as réussi en ${hm(G.p)} dans les parcours.</p>`);}}
 /* la page « Tes parcours » (#/express) : un parcours par épreuve à venir, de la plus proche à la plus lointaine */
@@ -275,7 +275,7 @@ function carteSoir(so){const p=so.proches[0],quand=`${hSoir(so.a)} à ${hSoir(so
   if(!p)return `<p class="gomore xp-vers xp-soir">Ce soir, ${quand} : une séance en plus, si tu veux. ${btn}</p>`;
   return `<section class="el-recap xp-carte xp-soir"><p class="prekick">Ce soir · en option</p><p><b>Une séance de plus, ${quand} ?</b> Le ${p.e.label||"CC"} ${deNom(p.S.id)}${nomCourt(p.S.id)} est ${p.k===1?"demain":p.k===2?"après-demain":"dans 3 jours"}. Si tu la prends, le planning la remplit ; sinon, rien ne compte.</p><div class="acts">${btn}</div></section>`;}
 function carteBilan(x){const quand=x.j===0?"aujourd'hui":x.j===1?"hier":A.dayName(x.E.day,false,true);
-  return `<section class="el-recap xp-carte xp-bilan"><p class="prekick">${x.E.label} ${deNom(x.sid)}${nomCourt(x.sid)} · ${quand}</p><p><b>Qu'est-ce qui est tombé ?</b> Coche les notions tombées et comment ça s'est passé : 2 minutes, et le site adapte la suite.</p><div class="acts"><a class="btn pri" href="#/bilan/${x.sid}/${x.ep}">Faire le bilan</a></div></section>`;}
+  return `<section class="el-recap xp-carte xp-bilan"><p class="prekick">${x.E.label} ${deNom(x.sid)}${nomCourt(x.sid)} · ${quand}</p><p><b>Qu'est-ce qui est tombé ?</b> Coche les notions tombées et comment ça s'est passé, et ajoute la photo du sujet si tu l'as : 2 minutes, et le site adapte la suite.</p><div class="acts"><a class="btn pri" href="#/bilan/${x.sid}/${x.ep}">Faire le bilan</a></div></section>`;}
 function pageBilan(sid,ep){const E=epDe(sid,ep),I=E?itemsBilan(sid,ep):[];if(!E||!I.length){location.replace("#/");return;}
   const deja=bils()[sid+"/"+ep],v=deja&&deja.n||{},res=deja&&deja.res!=null?String(deja.res):"";
   const choix=(id,L,cur)=>`<div class="filters" data-n="${id}">${L.map(([k,l])=>`<button class="btn" type="button" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
@@ -284,6 +284,7 @@ function pageBilan(sid,ep){const E=epDe(sid,ep),I=E?itemsBilan(sid,ep):[];if(!E|
    <p class="lead">Pour chaque notion de ton parcours, dis si elle est tombée et comment ça s'est passé. Ce n'est pas une note : ça sert à savoir quoi retravailler pour la suite.${deja?" Tu peux corriger ton bilan : le dernier enregistré compte.":""}</p>
    ${I.map(x=>`<section class="check"><div><b>${x.t}</b>${x.ou?` <span class="muted">· ${x.ou}</span>`:""}</div>${choix(x.id,[["","Pas tombé"],["r","Tombé : réussi"],["m","À moitié"],["x","Raté"]],v[x.id]||"")}</section>`).join("")}
    <section class="check"><div><b>Autre chose est tombé ?</b> <span class="muted">· ce qui n'est pas dans la liste, en quelques mots</span></div><input type="text" id="bil-autre" autocomplete="off" value="${esc(deja&&deja.autre)}" aria-label="Autre chose tombé, en quelques mots"></section>
+   <section class="check"><div><b>Photo du sujet</b> <span class="muted">· si tu l'as : gardée sur ce téléphone seulement, jamais en ligne</span></div><div id="bil-ph"></div><label class="btn">Ajouter une photo<input type="file" accept="image/*" multiple id="bil-phf" hidden></label><p class="muted" id="bil-phm" aria-live="polite"></p></section>
    <section class="check"><div><b>Dans l'ensemble, tu t'es senti comment ?</b></div>${choix("_res",[["2","Bien"],["1","Moyen"],["0","Mal"]],res)}</section>
    <div class="acts"><button class="btn pri big" id="bil-ok">Enregistrer</button></div><div id="bil-fin" aria-live="polite"></div></div>`);
   const pg=$("#main .page");
@@ -293,7 +294,35 @@ function pageBilan(sid,ep){const E=epDe(sid,ep),I=E?itemsBilan(sid,ep):[];if(!E|
     A.emit(Object.assign({k:"bep",s:sid,ep,n},autre?{autre}:{},r!==""?{res:+r}:{}));
     const vus={};I.forEach(x=>{const k=n[x.id];if(!k||!x.th||vus[x.th])return;vus[x.th]=1;A.emit({k:"diag",s:sid,th:x.th,ok:k==="r"?1:k==="m"?0.5:0,n:1});});
     $("#bil-fin").innerHTML=tx(suiteBilan(sid,ep,n));$("#bil-ok").textContent="Enregistré : corriger";$("#bil-fin").scrollIntoView({behavior:"smooth",block:"nearest"});});
-  window.scrollTo(0,0);}
+  blocPhoto(sid,ep);window.scrollTo(0,0);}
+/* AC1a (2/12) : la photo du sujet reste sur l'appareil, dans une base à part : ni le journal, ni le carnet des réponses, ni l'export, ni la synchro ne la voient */
+let PHB=null,PHU=[];
+const phDb=()=>PHB||(PHB=new Promise((ok,ko)=>{const r=indexedDB.open("rev-s1-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("ph");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);}).catch(e=>{PHB=null;throw e;}));
+const phOp=(m,f)=>phDb().then(db=>new Promise((ok,ko)=>{const t=db.transaction("ph",m),q=f(t.objectStore("ph"));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ko(t.error);}));
+const photos=k=>phOp("readonly",s=>s.get(k)).then(L=>L||[]).catch(()=>[]);
+const metPhotos=(k,L)=>phOp("readwrite",s=>L.length?s.put(L,k):s.delete(k));
+const libere=()=>{PHU.forEach(u=>URL.revokeObjectURL(u));PHU=[];};
+function reduit(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(u);const w=im.naturalWidth,h=im.naturalHeight,r=Math.min(1,2000/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*r);c.height=Math.round(h*r);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):ko(new Error("jpeg")),"image/jpeg",0.85);};
+  im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("image"));};im.src=u;});}
+function blocPhoto(sid,ep){const k=sid+"/"+ep,z=$("#bil-ph"),msg=$("#bil-phm"),inp=$("#bil-phf");if(!z||!inp)return;
+  const dessine=()=>photos(k).then(L=>{libere();if(!document.body.contains(z))return;
+    z.innerHTML=L.map((p,i)=>{const u=URL.createObjectURL(p.b);PHU.push(u);return `<figure style="margin:.6em 0"><a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Photo ${i+1} du sujet" style="display:block;max-width:100%;height:auto"></a><button class="btn" type="button" data-i="${i}">Retirer cette photo</button></figure>`;}).join("");
+    z.querySelectorAll("button[data-i]").forEach(b=>b.addEventListener("click",()=>{L.splice(+b.dataset.i,1);metPhotos(k,L).then(dessine,()=>{msg.textContent="Ce téléphone n'a pas pu retirer la photo.";});}));});
+  inp.addEventListener("change",()=>{const fs=[...inp.files];inp.value="";if(!fs.length)return;msg.textContent="Enregistrement de la photo…";
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+    Promise.all(fs.map(reduit)).then(B=>photos(k).then(L=>metPhotos(k,L.concat(B.map(b=>({b,t:Date.now()})))).then(()=>{msg.textContent=fs.length>1?"Photos gardées sur ce téléphone.":"Photo gardée sur ce téléphone.";dessine();},
+        ()=>{msg.textContent="Ce téléphone refuse de garder la photo dans le site : elle reste dans ta galerie. Le reste du bilan marche.";})),
+      ()=>{msg.textContent="Cette image ne se lit pas : reprends la photo, ou choisis-la dans ta galerie.";});});
+  dessine();}
+/* sur Aujourd'hui, une semaine après une épreuve, un lien vers la photo de son sujet */
+function lignePhotos(ici){const n=A.NOW(),t0=A.today(),R=[];
+  A.SIDS.forEach(sid=>{const S=SUBJ[sid];(A.examsOf(S)||[]).forEach((e0,i)=>{const E=A.examAt(S,i);if(!E||E.off||!E.day)return;
+    const j=Math.round((new Date(t0+"T12:00")-new Date(E.day+"T12:00"))/864e5);if(j>=0&&j<=7&&n>=new Date(E.day+"T"+(/^\d\d:\d\d$/.test(E.start||"")?E.start:"00:00")))R.push({sid,E});});});
+  if(!R.length)return;
+  Promise.all(R.map(x=>photos(x.sid+"/"+x.E.id).then(L=>L.length?x:null))).then(V=>{V=V.filter(Boolean);if(!V.length||!document.body.contains(ici))return;
+    ici.insertAdjacentHTML("afterend",`<p class="gomore xp-vers xp-photo">${V.map(x=>`<a href="#/bilan/${x.sid}/${x.E.id}">Photo du sujet : ${x.E.label} ${deNom(x.sid)}${nomCourt(x.sid)}</a>`).join(" · ")}</p>`);});}
 function suiteBilan(sid,ep,n){const S=SUBJ[sid],E=A.exam(S),fut=!!E&&E.id!==ep&&A.examStart(S)>A.NOW(),R=fut?aRevoir(sid):{},C=fut&&X(sid,E.id);
   const tombe=Object.keys(n).length,rates=Object.values(n).filter(k=>k!=="r").length;
   let h=`<div class="verdict ok">Bilan enregistré : ${tombe} ${tombe>1?"notions tombées":"notion tombée"}${tombe?`, dont ${rates} à retravailler`:""}.</div>`;
@@ -309,7 +338,7 @@ function routeBilan(parts){arrete();if(parts[0]&&parts[1])return pageBilan(parts
 const init0=EXT.init;
 EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;
   try{ext.routes=ext.routes||{};ext.routes.express=parts=>parts[0]?route(parts[0],parts[1],parts.slice(2)):pageParcours();ext.routes.bilan=routeBilan;
-    window.addEventListener("hashchange",()=>{LVU=null;if(!/^#\/express\//.test(location.hash))arrete();});
+    window.addEventListener("hashchange",()=>{LVU=null;if(!/^#\/bilan/.test(location.hash))libere();if(!/^#\/express\//.test(location.hash))arrete();});
     window.addEventListener("pagehide",()=>{try{tic();envoie();}catch(e){}});
     document.addEventListener("visibilitychange",()=>{if(document.hidden){if(CH)tic();envoie();}else if(CH)CH.t=Date.now();},true);
     setTimeout(()=>{try{new MutationObserver(carte).observe($("#main"),{childList:true});carte();}catch(e){console.error(e);}},0);}catch(e){console.error(e);}
