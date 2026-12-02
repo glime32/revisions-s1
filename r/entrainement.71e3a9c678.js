@@ -180,7 +180,7 @@ function ecoute(b,e,fige,ok){
     if(on)g.querySelectorAll("button").forEach(y=>{if(y!==x&&(x.dataset.v===seul||y.dataset.v===seul))y.setAttribute("aria-pressed","false");});}));
   b.querySelectorAll("[data-plus]").forEach(x=>x.addEventListener("click",()=>{if(fige())return;const g=x.closest("[data-ch]"),c=e.champs.find(z=>z.id===g.dataset.ch),tb=g.querySelector("tbody");tb.insertAdjacentHTML("beforeend",ligneTrace(c,tb.children.length));const i=tb.lastElementChild.querySelector("input");if(i)i.focus();}));
   b.querySelectorAll("[data-moins]").forEach(x=>x.addEventListener("click",()=>{if(fige())return;const tb=x.closest("[data-ch]").querySelector("tbody");if(tb.children.length>1)tb.lastElementChild.remove();}));
-  b.addEventListener("input",ev=>{const g=ev.target.closest&&ev.target.closest("[data-ch]"),ap=g&&g.querySelector(".mq-apercu");if(!ap)return;const v=ev.target.value.trim();ap.hidden=!v;if(v)ap.innerHTML=tx("Ce que tu as écrit : $"+versFormule(v)+"$");});
+  b.addEventListener("input",ev=>{const g=ev.target.closest&&ev.target.closest("[data-ch]"),ap=g&&g.querySelector(".mq-apercu");if(!ap)return;const v=ev.target.value.trim();ap.hidden=!v;if(v){ap.innerHTML=tx("Ce que tu as écrit : $"+versFormule(v)+"$");longues(ap);}});
   let dernier=null;b.addEventListener("focusin",ev=>{if(ev.target.tagName==="INPUT"||ev.target.tagName==="TEXTAREA")dernier=ev.target;});
   b.querySelectorAll("textarea.en-code").forEach(t=>t.addEventListener("keydown",ev=>{if(ev.key==="Tab"&&!ev.shiftKey&&!ev.ctrlKey&&!ev.altKey){ev.preventDefault();t.setRangeText("  ",t.selectionStart,t.selectionEnd,"end");}else if(ev.key==="Enter"&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();if(!fige())ok();}}));
   b.querySelectorAll(".en-sym button").forEach(x=>{x.addEventListener("pointerdown",ev=>ev.preventDefault());
@@ -419,7 +419,8 @@ const plein=v=>v==null?false:typeof v==="string"?v.trim()!=="":typeof v==="objec
 const hmin=m=>{m=Math.round(m);return m>=60?`${Math.floor(m/60)} h${m%60?" "+String(m%60).padStart(2,"0"):""}`:`${m} min`;};
 const xDuree=ms=>ms>=3600e3?hmin(ms/60e3):duree(ms),quart=x=>Math.round(x*4)/4;
 const ptsTxt=p=>`${virg(p)} ${p>=2?"points":"point"}`;
-const dureeEp=S=>{const e=A.exam(S),m=e.end&&e.start?A.mm(e.end)-A.mm(e.start):0;return m>0?m:60;};
+/* minutes : la vraie durée quand le créneau de Prose est plus long que l'épreuve (CC2 de Calculus : 1 h dans un créneau de 1 h 30) */
+const dureeEp=S=>{const e=A.exam(S);if(e.minutes>0)return e.minutes;const m=e.end&&e.start?A.mm(e.end)-A.mm(e.start):0;return m>0?m:60;};
 const xNoms=x=>x.sids.map(s=>SUBJ[s].name).join(", ");
 const xMontre=()=>X.phase==="sujet"?xDessine():X.phase==="papier"?xPapier():xResultat();
 
