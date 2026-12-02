@@ -34,6 +34,10 @@ geo:{
  "g2-rotation-scalaire":{
   "Rotations":`<p>Une rotation fait tourner toute la figure autour d'un point fixe, d'un même angle. Les longueurs et les angles ne changent pas.</p>`,
   "Produit scalaire":`<p>Le produit scalaire de deux vecteurs est un nombre qui mesure à quel point ils vont dans la même direction : positif s'ils vont dans le même sens, nul s'ils sont perpendiculaires, négatif s'ils sont opposés.</p>`},
+ "g2-complexes":{
+  "Affixe, distance, angle":`<p>Chaque point du plan devient un nombre complexe : son abscisse est la partie réelle, son ordonnée la partie imaginaire. Une longueur se lit alors comme le module d'une différence, et un angle comme l'argument d'un quotient.</p><p>Exemple : A d'affixe 1 et B d'affixe 4 + 4i. z<sub>B</sub> − z<sub>A</sub> = 3 + 4i, donc AB = √(9 + 16) = 5.</p>`,
+  "Les transformations en complexes":`<p>Déplacer, agrandir ou tourner une figure, c'est faire un calcul simple sur les affixes : ajouter un nombre (translation), multiplier par un réel (homothétie), multiplier par un nombre de module 1 (rotation), puis ajouter de quoi garder le centre fixe.</p><p>Exemple : multiplier par i fait tourner d'un quart de tour autour de 0 : 1 devient i, et i devient −1.</p>`,
+  "Les démonstrations à savoir écrire":`<p>Pour démontrer la formule d'une transformation, on écrit sa définition (avec des distances, des angles ou des vecteurs), puis on traduit chaque morceau avec les affixes : distance = module, angle = argument, vecteur = différence d'affixes.</p>`},
  "g2-cercle":{
   "Les trois cas":`<p>Une droite peut passer loin d'un cercle, le toucher en un seul point, ou le traverser. Tout se décide en comparant la distance du centre à la droite avec le rayon.</p>`,
   "Les tangentes depuis un point extérieur":`<p>Depuis un point à l'extérieur d'un cercle, on peut tracer exactement deux tangentes, de la même longueur. Le rayon qui arrive au point de contact est perpendiculaire à la tangente : c'est ce qui permet d'utiliser Pythagore.</p>`},

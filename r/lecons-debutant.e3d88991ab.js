@@ -1928,6 +1928,24 @@ geo:{
 <tr><td>$(1, 0)$</td><td>$(−3, 1)$</td><td>$−3$</td><td>négatif : angle obtus</td></tr></tbody></table></div>
 <p><b>La longueur (norme)</b> d'un vecteur : $‖(x, y)‖ = √(x² + y²)$. Exemple : $‖(3, 4)‖ = √(9 + 16) = 5$.</p>
 <p><b>À retenir :</b> deux vecteurs non nuls sont orthogonaux exactement quand leur produit scalaire vaut $0$.</p>`},
+ "g2-complexes":{
+  "Affixe, distance, angle":`<p><b>Un point, un nombre.</b> Dans un repère, le point $M(x, y)$ a pour <b>affixe</b> le nombre complexe $z = x + iy$. Exemple : $M(3, −2)$ a pour affixe $3 − 2i$.</p>
+<p><b>Les mots.</b> Le <b>module</b> $|z|$ est la distance de $M$ à l'origine : $|x + iy| = √(x² + y²)$. Un <b>argument</b> de $z$ est l'angle entre l'axe des abscisses et $OM$, connu à $2π$ près. $e^{iα}$ est le point du cercle de rayon $1$ à l'angle $α$ : $e^{iα} = cos(α) + i sin(α)$.</p>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>$z$</th><th>$|z|$</th><th>un argument</th></tr></thead><tbody>
+<tr><td>$2$</td><td>$2$</td><td>$0$</td></tr><tr><td>$3i$</td><td>$3$</td><td>$π/2$</td></tr><tr><td>$1 + i$</td><td>$√2$</td><td>$π/4$</td></tr><tr><td>$−4$</td><td>$4$</td><td>$π$</td></tr></tbody></table></div>
+<p><b>Distance.</b> On retranche les affixes, puis on prend le module : $AB = |z_{B} − z_{A}|$. Exemple : $z_{A} = 1$, $z_{B} = 4 + 4i$ : $z_{B} − z_{A} = 3 + 4i$, donc $AB = √(9 + 16) = 5$.</p>
+<p><b>Angle.</b> Pour l'angle en $A$, de $B$ vers $C$ : on divise $z_{C} − z_{A}$ par $z_{B} − z_{A}$ et on prend l'argument. Exemple : $z_{A} = 0$, $z_{B} = 2$, $z_{C} = 3i$ : le quotient vaut $3i/2$, d'argument $π/2$ : l'angle est droit.</p>`,
+  "Les transformations en complexes":`<p><b>L'idée.</b> Une transformation du plan devient une formule : on donne l'affixe $z$ d'un point, elle rend l'affixe de son image.</p>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Transformation</th><th>Formule</th><th>Exemple</th></tr></thead><tbody>
+<tr><td>translation de vecteur d'affixe $w$</td><td>$z + w$</td><td>$w = 2 + i$ : $1$ va en $3 + i$</td></tr>
+<tr><td>homothétie de centre $0$, rapport $λ$</td><td>$λz$</td><td>$λ = 3$ : $1 + i$ va en $3 + 3i$</td></tr>
+<tr><td>rotation de centre $0$, angle $α$</td><td>$e^{iα}z$</td><td>$α = π/2$, $e^{iπ/2} = i$ : $1$ va en $i$</td></tr></tbody></table></div>
+<p><b>Avec un autre centre $C$</b>, on ajoute ce qu'il faut pour que $C$ ne bouge pas : $h(z) = λz + (1 − λ)z_{C}$ et $r(z) = e^{iα}z + (1 − e^{iα})z_{C}$. Vérification toujours possible : remplacer $z$ par $z_{C}$ doit redonner $z_{C}$.</p>
+<p><b>Dans l'autre sens</b>, devant $z ↦ az + w$ : $a = 1$, translation ; $a$ réel autre que $1$, homothétie ; $|a| = 1$ et $a ≠ 1$, rotation. Le centre est le point qui ne bouge pas : $z_{C} = w/(1 − a)$.</p>`,
+  "Les démonstrations à savoir écrire":`<p><b>La recette des trois démonstrations</b> : écrire la définition de la transformation, puis traduire chaque morceau en complexes.</p>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Dans la définition</th><th>En complexes</th></tr></thead><tbody>
+<tr><td>une distance $CM$</td><td>un module $|z − z_{C}|$</td></tr><tr><td>un angle $MCM′$</td><td>un argument $arg((z′ − z_{C})/(z − z_{C}))$</td></tr><tr><td>un vecteur $CM$</td><td>une différence $z − z_{C}$</td></tr></tbody></table></div>
+<p><b>Pour la rotation</b> : même distance au centre et angle $α$, cela fait un quotient de module $1$ et d'argument $α$, donc égal à $e^{iα}$. On isole $z′$ : $z′ = e^{iα}(z − z_{C}) + z_{C}$.</p>`},
  "g2-cercle":{
   "Les trois cas":`<p><b>Une droite et un cercle :</b> tout dépend de la distance $d$ entre le centre et la droite, comparée au rayon $r$.</p>
 <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Cas</th><th>Exemple, $r = 4$</th><th>Points communs</th></tr></thead><tbody>
