@@ -1424,6 +1424,23 @@ List.nth [5; 6; 7] 1           (* 6 *)`}`,
 /* ---------- exercices de TD 33 à 59 (corrigés écrits pour le site) ---------- */
 td.push(
  CT({id:"33",s:1,note:"filtrage",t:"z1, z2, z3",en:"Comparer : let z1 = function x -> if x = 0 then true else false ; let z2 = function x -> match x with 0 -> true | _ -> false ; let z3 = function 0 -> true | _ -> false.",link:"pf-match",sol:`<p>Les trois sont la même fonction ${kc`int -> bool`} : true pour 0, false sinon. z3 est l'écriture la plus courte : ${kc`function`} filtre directement le paramètre, sans le nommer.</p>`}),
+ CT({id:"34",s:2,note:"filtrage",t:"implication, f, exiPairs, liPairs avec le filtrage",en:`<p>En utilisant le filtrage, redéfinissez les fonctions implication et f vues aux exercices 11 et 12, ainsi que les fonctions exiPairs et liPairs de l'exercice 27.</p><p>Rappels : implication a b vaut false seulement pour a = true et b = false. f(n) = 5 si n = 0, 2n + f(n − 1) sinon. exiPairs teste si une liste d'entiers contient au moins un élément pair ; liPairs extrait d'une liste d'entiers la liste des nombres pairs (liPairs [5;8;1;2] = [8;2]).</p>`,link:"pf-match-ecrire",hint:"implication : filtre le couple (a, b), un seul cas donne false. Listes : un cas [] et un cas e :: tl ; pour liPairs, une garde when e mod 2 = 0.",sol:`${ML`let implication a b =
+  match a, b with
+  | true, false -> false
+  | _ -> true
+
+let rec f = function
+  | 0 -> 5
+  | n -> 2 * n + f (n - 1)
+
+let rec exiPairs = function
+  | [] -> false
+  | e :: tl -> e mod 2 = 0 || exiPairs tl
+
+let rec liPairs = function
+  | [] -> []
+  | e :: tl when e mod 2 = 0 -> e :: liPairs tl
+  | _ :: tl -> liPairs tl`}<p>Les quatre fonctions ont été essayées (f 3 = 17, liPairs [5;8;1;2] = [8;2]…). Pour implication, le motif ${kc`_`} attrape les trois autres cas. Pour f, le motif ${kc`n`} attrape tout entier non nul : l'ordre des cas compte, 0 doit venir avant.</p>`}),
  CT({id:"37",s:2,note:"polymorphisme",t:"Inférer des types",en:"Types de : id x = x ; f e l = e :: l ; g c x l = if fst c then snd c :: l else [x] ; h c x y = function [] -> [] | e :: tl as l -> if c then (x, y) :: l else e :: (x, y) :: tl ; let rec j x = j x ; let rec k a = function [] -> a | e :: tl -> if e mod 2 = 0 then k a tl else failwith \"stop\".",link:"pf-poly",sol:`${ML`id : 'a -> 'a
 f : 'a -> 'a list -> 'a list
 g : bool * 'a -> 'a -> 'a list -> 'a list
@@ -1500,6 +1517,44 @@ let rec is_balanced = function
   | Empty -> true
   | Node (_, g, d) ->
      height g = height d && is_balanced g && is_balanced d`}`}),
+ CT({id:"45",s:2,note:"types sommes",t:"Un petit langage d'expressions : syntaxe abstraite et eval_expr",en:`<p>On considère un petit langage des expressions arithmétiques et booléennes avec variables, défini par la grammaire (BNF) :</p>${ML`k   ::= n | true | false                    (constantes)
+uop ::= - | not                             (opérateurs unaires)
+bop ::= + | - | × | / | and | or
+      | < | ≤ | = | ≠ | ≥ | >               (opérateurs binaires)
+e   ::= k | x | uop e | e bop e             (expressions)`}<ol><li>Écrire la syntaxe abstraite correspondant à cette grammaire en utilisant uniquement les types sommes et les types primitifs (entiers, chaînes de caractères, produit cartésien, etc.). On utilisera un type somme par entrée de la grammaire.</li><li>Les environnements d'évaluation sont des listes de couples (nom de variable, valeur). L'évaluation peut échouer (opérateur arithmétique appliqué à des booléens et inversement, variable non définie dans l'environnement, etc.). Écrire le type (somme) des valeurs des expressions.</li><li>Écrire la fonction eval_expr qui, étant donnés un environnement d'évaluation et une expression, rend le résultat de l'évaluation de cette expression dans l'environnement.</li><li>Donner quelques exemples d'utilisation de eval_expr.</li></ol>`,link:"pf-somme",hint:"Quatre types : constante, unop, binop, expr. Dans eval_expr, évalue d'abord les sous-expressions, puis filtre le triplet (opérateur, valeur 1, valeur 2) ; un dernier cas _ lève l'erreur.",sol:`<p><b>1. Syntaxe abstraite</b> (un type par entrée de la grammaire) :</p>${ML`type constante = Int of int | Bool of bool
+type unop = Neg | Not
+type binop = Add | Sub | Mul | Div | And | Or | Lt | Le | Eq | Neq | Ge | Gt
+type expr =
+  | Const of constante
+  | Var of string
+  | Unop of unop * expr
+  | Binop of expr * binop * expr`}<p><b>2. Valeurs</b> : un résultat est un entier ou un booléen.</p>${ML`type valeur = VInt of int | VBool of bool`}<p><b>3. Évaluation.</b> L'environnement a le type ${kc`(string * valeur) list`} ; ${kc`List.assoc`} y cherche une variable et lève ${kc`Not_found`} si elle n'y est pas. Les erreurs lèvent ${kc`Failure`}.</p>${ML`let rec eval_expr env = function
+  | Const (Int n) -> VInt n
+  | Const (Bool b) -> VBool b
+  | Var x ->
+     (try List.assoc x env
+      with Not_found -> failwith ("variable non définie : " ^ x))
+  | Unop (op, e) ->
+     (match op, eval_expr env e with
+      | Neg, VInt n -> VInt (- n)
+      | Not, VBool b -> VBool (not b)
+      | _ -> failwith "opérateur unaire mal employé")
+  | Binop (e1, op, e2) ->
+     (match op, eval_expr env e1, eval_expr env e2 with
+      | Add, VInt a, VInt b -> VInt (a + b)
+      | Sub, VInt a, VInt b -> VInt (a - b)
+      | Mul, VInt a, VInt b -> VInt (a * b)
+      | Div, VInt _, VInt 0 -> failwith "division par zéro"
+      | Div, VInt a, VInt b -> VInt (a / b)
+      | And, VBool a, VBool b -> VBool (a && b)
+      | Or, VBool a, VBool b -> VBool (a || b)
+      | Lt, VInt a, VInt b -> VBool (a < b)
+      | Le, VInt a, VInt b -> VBool (a <= b)
+      | Ge, VInt a, VInt b -> VBool (a >= b)
+      | Gt, VInt a, VInt b -> VBool (a > b)
+      | Eq, a, b -> VBool (a = b)
+      | Neq, a, b -> VBool (a <> b)
+      | _ -> failwith "opérateur binaire mal employé")`}<p>Son type : ${kc`(string * valeur) list -> expr -> valeur`}. Choix fait ici : = et ≠ comparent deux entiers ou deux booléens ; les autres comparaisons ne prennent que des entiers.</p><p><b>4. Exemples</b>, avec ${kc`let env = [("x", VInt 3); ("b", VBool true)]`} :</p><ul><li>${kc`eval_expr env (Binop (Var "x", Mul, Const (Int 2)))`} vaut ${kc`VInt 6`} (x × 2) ;</li><li>${kc`eval_expr env (Binop (Binop (Var "x", Add, Const (Int 1)), Le, Const (Int 4)))`} vaut ${kc`VBool true`} (x + 1 ≤ 4) ;</li><li>${kc`eval_expr env (Unop (Not, Binop (Var "b", And, Const (Bool false))))`} vaut ${kc`VBool true`} ;</li><li>${kc`eval_expr env (Binop (Var "x", Add, Var "b"))`} lève ${kc`Failure "opérateur binaire mal employé"`} ;</li><li>${kc`eval_expr env (Var "y")`} lève ${kc`Failure "variable non définie : y"`}.</li></ul><p>Code et exemples essayés avec OCaml.</p>`}),
  CT({id:"46",s:1,note:"enregistrements",t:"Le type personne",en:"type personne = {nom : string; prenom : string; age : int}. afficher_personne, changer_nom, plus_age ; un type personne2 avec le sexe (type somme) et les conversions.",link:"pf-record",sol:`${ML`let afficher_personne p =
   print_endline (p.prenom ^ " " ^ p.nom ^ " a "
                  ^ string_of_int p.age ^ " ans")
@@ -1571,6 +1626,19 @@ let securiser_fonction f = fun x -> try Some (f x) with _ -> None
 (* ('a -> 'b) -> 'a -> 'b option *)
 
 let fact_securisee2 = securiser_fonction fact`}<p>Pas pour une arité quelconque en une seule fonction : le nombre d'arguments fait partie du type. On écrit une version par arité, ou on regroupe les arguments dans un tuple pour revenir à l'arité 1.</p>`}),
+ CT({id:"55",s:1,note:"ordre supérieur (approfondissement)",t:"Les itérateurs de Church",en:`<p>Dans le λ-calcul pur (uniquement des fonctions), Alonzo Church encode l'entier n par une fonction qui applique n fois une certaine fonction :</p><ul><li>0 ≡ ${kc`fun f x -> x`}</li><li>1 ≡ ${kc`fun f x -> f x`}</li><li>2 ≡ ${kc`fun f x -> f (f x)`}</li><li>n ≡ ${kc`fun f x -> f (f (… (f x)))`}, avec f appliquée n fois.</li></ul><ol><li>Écrire la fonction make_church qui, étant donné un entier n, rend l'itérateur de Church correspondant à n.</li><li>Écrire la fonction succ qui, étant donné un itérateur de Church n, rend l'itérateur de Church de n + 1. Donner les deux solutions : ajouter une application de f en tête, ou en queue.</li></ol>`,link:"pf-ordre-sup",hint:"make_church : récursion sur n ; pour n non nul, applique f au résultat de make_church (n − 1) f x. succ : f (n f x) en tête, n f (f x) en queue.",sol:`${ML`let rec make_church n =
+  if n = 0 then (fun f x -> x)
+  else (fun f x -> f (make_church (n - 1) f x))
+
+let succ_tete n = fun f x -> f (n f x)
+let succ_queue n = fun f x -> n f (f x)`}<p>${kc`make_church : int -> ('a -> 'a) -> 'a -> 'a`}. En tête : on applique n fois f, puis encore une fois. En queue : on applique f une première fois à x, puis n fois. Les deux donnent f appliquée n + 1 fois.</p><p>Pour vérifier, on retrouve l'entier en itérant « + 1 » à partir de 0 : ${kc`let vers_int c = c (fun k -> k + 1) 0`}. Alors ${kc`vers_int (make_church 4)`} vaut 4 et ${kc`vers_int (succ_tete (make_church 4))`} vaut 5. (Essayé avec OCaml pour n de 0 à 20 ; on a évité le nom succ, qui existe déjà en OCaml : ${kc`succ : int -> int`}.)</p>`}),
+ CT({id:"56",s:1,note:"ordre supérieur (approfondissement)",t:"Le combinateur de point fixe fix",en:`<p>Le code suivant permet d'écrire des fonctions récursives sans ${kc`let rec`}, avec un combinateur de point fixe :</p>${ML`type 'a mu = Roll of ('a mu -> 'a)
+let unroll (Roll x) = x
+let fix f = (fun x a -> f (unroll x x) a) (Roll (fun x a -> f (unroll x x) a))`}<p>Pour l'appliquer, on écrit la fonctionnelle de la fonction récursive, paramétrée par une fonction qui représente les appels récursifs. Pour la factorielle :</p>${ML`let fact f n =
+  if n = 0 then 1
+  else n * f (n - 1);;`}<ol><li>Quels sont les types des fonctions unroll, fix et fact ?</li><li>Quel est le résultat de l'évaluation de ${kc`fix fact 3`} ?</li></ol>`,link:"pf-ordre-sup",hint:"Pour fact : f reçoit n − 1 et son résultat est multiplié par n. Pour fix fact : montre que fix fact a = fact (fix fact) a.",sol:`<p><b>1. Types</b> (donnés par OCaml) :</p>${ML`unroll : 'a mu -> 'a mu -> 'a
+fix : (('a -> 'b) -> 'a -> 'b) -> 'a -> 'b
+fact : (int -> int) -> int -> int`}<p>unroll rend la fonction rangée dans ${kc`Roll`}, qui prend un ${kc`'a mu`}. fact prend la fonction des appels récursifs (int → int) puis n.</p><p><b>2. fix fact 3 vaut 6.</b> Notons R = ${kc`Roll (fun x a -> fact (unroll x x) a)`}. Alors ${kc`fix fact a`} = ${kc`fact (unroll R R) a`}, et ${kc`unroll R R`} = ${kc`fun a -> fact (unroll R R) a`}, c'est-à-dire ${kc`fix fact`} lui-même. Donc ${kc`fix fact = fact (fix fact)`} : fix fact est un point fixe de fact. D'où fix fact 3 = 3 × fix fact 2 = 3 × 2 × fix fact 1 = 3 × 2 × 1 × fix fact 0 = 3 × 2 × 1 × 1 = <b>6</b>. (Essayé avec OCaml : fix fact 5 vaut 120.)</p>`}),
  CT({id:"57",s:3,note:"itérateurs",t:"Que font ces fonctions ?",en:"f l = List.fold_left (fun a e -> a ^ Char.escaped e) \"\" l ; g l = List.fold_right (fun e a -> e :: a) l [] ; h l = List.for_all (fun e -> e) (List.map (fun e -> e >= 0) l) ; i e l = List.length (List.filter (fun x -> x = e) l) ; j l = let l1, l2 = List.partition (fun e -> e >= 0) l in List.length l1 >= List.length l2.",link:"pf-iter",sol:`<ul><li>f : ${kc`char list -> string`}, colle les caractères : f ['a'; 'b'] = "ab".</li><li>g : ${kc`'a list -> 'a list`}, recopie la liste à l'identique.</li><li>h : ${kc`int list -> bool`}, tous les éléments sont-ils ≥ 0 ?</li><li>i : ${kc`'a -> 'a list -> int`}, le nombre d'occurrences de e (c'est nbOcc).</li><li>j : ${kc`int list -> bool`}, au moins autant d'éléments ≥ 0 que d'éléments négatifs ?</li></ul>`}),
  CT({id:"58",s:2,note:"itérateurs",t:"tousPairs, exiPairs, liPairs, oterPairs avec des itérateurs",en:"Réécrire les fonctions de l'exercice 27 uniquement avec des itérateurs.",link:"pf-iter",sol:`${ML`let tousPairs l = List.for_all (fun x -> x mod 2 = 0) l
 let exiPairs l = List.exists (fun x -> x mod 2 = 0) l
@@ -1811,6 +1879,7 @@ SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:
  {id:"review",t:"Veille du CC : « Réviser » jusqu'à 0 carte, puis les fiches en rouge",min:25,p:1,manual:true,review:true,last:true,links:[["#/reviser","Réviser"]]},
  {id:"ctfiltre",ex:"ct",t:"TD ★★★ du filtrage et du polymorphisme, sur papier",min:40,p:1,td:["39","40","41"],links:[["td","Exercices de TD"]]},
  {id:"cttypes",ex:"ct",t:"TD ★★★ des types somme et des arbres, sur papier",min:45,p:1,td:["42","43","44"],links:[["td","Exercices de TD"]]},
+ {id:"ctlangage",ex:"ct",apres:"cttypes",t:"TD : le filtrage (ex. 34) et le petit langage d'expressions (ex. 45, types somme et eval_expr), sur papier",min:50,p:2,td:["34","45"],links:[["td","Exercices de TD"]],why:"L'exercice 45 mélange types somme, filtrage d'un triplet et exceptions, comme les gros exercices de janvier."},
  {id:"ctexc",ex:"ct",t:"TD ★★★ des exceptions, sur papier",min:45,p:1,td:["47","48","50","51"],links:[["td","Exercices de TD"]]},
  {id:"ctiter",ex:"ct",t:"TD ★★★ de l'ordre supérieur et des itérateurs, sur papier",min:50,p:1,td:["53","57","58","59"],links:[["td","Exercices de TD"]]},
  {id:"ctblanc1",ex:"ct",t:"Examen blanc : janvier 2024 en 2 h, puis correction",min:130,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"Exceptions, type nombre, fold_right, ensembles : la forme exacte de l'examen."},
