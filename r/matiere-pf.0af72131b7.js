@@ -705,7 +705,7 @@ const quiz=[
  {q:"Que vaut let a = 1 and b = 1 and c = 2 in a = b = c ?",o:["true","false","erreur de type","1"],a:2,e:"(a = b) = c compare un bool à un int.",link:"pf-let"},
  {q:"On écrit une fonction récursive queDesUn n : elle renvoie true si tous les chiffres de l'entier n sont des 1 (comme 111), false sinon (comme 2312). Elle regarde le dernier chiffre, n mod 10, puis se rappelle sur n / 10. Quel est le cas de base ?",o:["n = 0 : renvoyer true","n < 10 : renvoyer n = 1","n = 1 : renvoyer true, et rien d'autre","n mod 10 = 1 : renvoyer true"],a:1,e:"Quand n < 10, il ne reste qu'un chiffre : la réponse est true s'il vaut 1 et false sinon, c'est-à-dire la valeur de n = 1. Avec « n mod 10 = 1 : renvoyer true », 21 serait accepté alors qu'il contient un 2.",link:"pf-rec-ex"}];
 
-const recettes=({sec})=>`<div class="title-row"><h1>Recettes pas à pas</h1></div><p class="lead">Le contrôle est sur papier : pas d'OCaml pour te signaler une erreur. Applique ces étapes dans l'ordre, pour chaque fonction.</p>
+const recettes=({sec})=>`<div class="title-row"><h1>Recettes pas à pas</h1></div><details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Le contrôle est sur papier : pas d'OCaml pour te signaler une erreur. Applique ces étapes dans l'ordre, pour chaque fonction.</p></details>
  ${sec(1,"Écrire une fonction récursive en 5 étapes",`<div class="recipe"><ol>
   <li><b>La signature d'abord.</b> Quels paramètres, de quels types, et quel résultat ? Écris-la dans la définition, comme dans le cours : <code>let rec somElem : int list -> int = function li -></code>. Plusieurs paramètres : forme curryfiée, <code>fun n i -></code>.</li>
   <li><b>Le cas de base.</b> Que vaut la fonction pour la liste vide (ou pour n = 0, i = 0) ? Sers-toi d'un exemple de l'énoncé : somElem [] = 0.</li>
@@ -725,7 +725,7 @@ const recettes=({sec})=>`<div class="title-row"><h1>Recettes pas à pas</h1></di
  ${sec(3,"Trouver un type ou une valeur",`<div class="recipe"><ol><li>Regarde les opérateurs : + - * / mod veulent des int, +. -. *. /. des float, && || not des bool, ^ des string.</li><li>Les deux branches d'un if ont le même type ; la condition est un bool.</li><li>À droite de ::, une liste ; à gauche, un élément du même type que ceux de la liste.</li><li>Calcule la valeur étape par étape, en écrivant chaque résultat intermédiaire.</li></ol><p>Entraîne-toi avec <a href="#/p/types">l'entraînement types et valeurs</a>.</p></div>`)}
  ${sec(4,"Avant de rendre ta copie",`<div class="paper"><b>Pour chaque fonction, vérifie :</b><ul><li>le mot <code>rec</code> si la fonction s'appelle elle-même ;</li><li>la signature écrite (et cohérente : int list, pas int) ;</li><li>la forme curryfiée dès qu'il y a deux paramètres ;</li><li>des parenthèses autour de chaque argument calculé : <code>f (List.tl li)</code>, <code>f (n - 1)</code> ;</li><li>un <code>else</code> pour chaque <code>if</code>, et le même type dans les deux branches ;</li><li>pas de List.hd sans avoir testé que la liste n'est pas vide ;</li><li>les opérateurs à point pour les float : <code>+.</code>, <code>*.</code>.</li></ul></div>`)}`;
 const feuille=({sec})=>`<div class="title-row"><h1>Ma feuille à recopier</h1></div>
-<p class="lead">Pas d'imprimante : cette feuille est faite pour être recopiée à la main, en écrivant gros. Chaque ligne du modèle est une ligne de ta feuille. Ce que veut dire chaque ligne, avec des exemples : <a href="#/pf/p/feuille2">Ma feuille expliquée</a>.</p>
+<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Pas d'imprimante : cette feuille est faite pour être recopiée à la main, en écrivant gros. Chaque ligne du modèle est une ligne de ta feuille. Ce que veut dire chaque ligne, avec des exemples : <a href="#/pf/p/feuille2">Ma feuille expliquée</a>.</p></details>
 ${sec(1,"Quel format",`<p>Le mail du prof (5 novembre) le dit : « Le seul document autorisé est une feuille A4 recto-verso. » Donc une feuille <b>A4</b>, écrite des deux côtés, tenue en hauteur. Ce n'est pas A5 : tu as deux fois plus de place qu'en algo.</p>`)}
 ${sec(2,"Recto : les règles (36 lignes)",W.code(`TYPES
 int: + - * / mod      7/2 = 3
@@ -813,7 +813,7 @@ const F2E=(titre,ligne,sens,corps)=>`<h3>${titre}</h3><p class="muted">Sur ta fe
 const F2Z=(...q)=>`<p><b>Mini-quiz.</b> Écris ta réponse, puis « Valider ».</p><div style="display:grid;gap:12px;grid-template-columns:minmax(0,1fr)">${q.join("")}</div>`;
 const feuille2=({sec})=>[
 `<div class="title-row"><h1>Ma feuille expliquée</h1></div>
-<p class="lead">Ta feuille A4, morceau par morceau. Pour chaque morceau : la ligne de ta feuille, ce qu'elle veut dire, beaucoup d'exemples, le piège, puis un mini-quiz pour vérifier que tu as compris. Cette page n'est pas à recopier : tu recopies <a href="#/pf/p/feuille">Ma feuille à recopier</a>.</p>
+<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Ta feuille A4, morceau par morceau. Pour chaque morceau : la ligne de ta feuille, ce qu'elle veut dire, beaucoup d'exemples, le piège, puis un mini-quiz pour vérifier que tu as compris. Cette page n'est pas à recopier : tu recopies <a href="#/pf/p/feuille">Ma feuille à recopier</a>.</p></details>
 <p>Dans les quiz, écris la réponse comme OCaml l'écrirait : <code>[1; 2]</code> pour une liste, <code>3.</code> pour un float, <code>int -> bool</code> pour une signature. Les espaces ne comptent pas.</p>`,
 
 sec(1,"Les règles d'OCaml à connaître avant tout",`<ol>
@@ -1216,7 +1216,7 @@ sec(9,"Au CC : écrire une fonction en 5 étapes",`<ol><li><b>Lis les exemples d
 = 1 + 1 + 0
 = 2`)+`<p>On trouve 2, comme l'énoncé. La fonction est bonne.</p>`)
 ].join("\n");
-const types=({sec})=>`<div class="title-row"><h1>Entraînement : types et valeurs</h1></div><p class="lead">27 expressions tirées du TD et du partiel. Choisis le type, lis la valeur et l'explication. Refais-le jusqu'à ne plus te tromper : c'est 3 points faciles au contrôle.</p><div id="drill"></div>`;
+const types=({sec})=>`<div class="title-row"><h1>Entraînement : types et valeurs</h1></div><details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">27 expressions tirées du TD et du partiel. Choisis le type, lis la valeur et l'explication. Refais-le jusqu'à ne plus te tromper : c'est 3 points faciles au contrôle.</p></details><div id="drill"></div>`;
 const infos=({sec})=>`<div class="title-row"><h1>Le contrôle de programmation fonctionnelle en bref</h1></div>
  ${sec(1,"Quand et où",`<p>Vendredi 13 novembre à 9h45, d'après le mail de David Delahaye du 5 novembre. Amphi 5.01 si ton nom de famille commence par une lettre de A à M, amphi 5.03 de N à Z. L'épreuve dure 1 h (1 h 20 avec un tiers-temps).</p>`)}
  ${sec(2,"Le poids",`<p>Note finale = 0,30 × contrôle écrit + 0,03 × TP noté + 0,67 × examen de janvier. Coefficient 5 dans le semestre.</p>`)}
@@ -1794,7 +1794,7 @@ quiz.push(
 
 const repP=(q,r)=>`<p>${q}</p><details class="ex"><summary><span>Voir la réponse</span></summary><div class="redac">${r}</div></details>`;
 const rappelEx=({sec})=>`<div class="title-row"><h1>Rappel examen : la PF en 40 min</h1></div>
-<p class="lead">L'examen de janvier, sur le modèle de la feuille « Rappel géométrie », dans l'ordre de ce qui rapporte le plus aux sujets de janvier 2022, juin 2022 et janvier 2024 : le type somme, l'arithmétique avec une fonction auxiliaire, puis la fonction « de trois façons ». Tout le code de cette page a été exécuté dans OCaml. Pour chaque notion : la règle, un exemple, le piège, puis une question à faire sur papier avant d'ouvrir la réponse.</p>
+<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">L'examen de janvier, sur le modèle de la feuille « Rappel géométrie », dans l'ordre de ce qui rapporte le plus aux sujets de janvier 2022, juin 2022 et janvier 2024 : le type somme, l'arithmétique avec une fonction auxiliaire, puis la fonction « de trois façons ». Tout le code de cette page a été exécuté dans OCaml. Pour chaque notion : la règle, un exemple, le piège, puis une question à faire sur papier avant d'ouvrir la réponse.</p></details>
 ${sec(1,"Le type somme : écrire une valeur, la filtrer",`<p>Un type somme donne la liste de ses cas, chacun avec son constructeur (une majuscule) et, après <code>of</code>, ce qu'il contient. Une fonction sur ce type est un <code>match</code> avec une branche par constructeur ; le motif nomme ce que contient le constructeur.</p>${M(`type nombre = Ent of int | Rat of (int * int)
 
 let inverse_nombre x = match x with

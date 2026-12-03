@@ -522,7 +522,7 @@ window.QUIZ=QUIZ;window.TDX=TDX;window.ANN=ANN;
 /* Page « Bien rédiger » : d'après le guide de rédaction du prof et les corrigés 2024-2025 */
 window.REDAC=`
 <div class="title-row"><h1>Bien rédiger</h1></div>
-<p class="lead">Consigne du prof sur Moodle : « La qualité de la rédaction sera un critère très important de la notation. » Voici ce que ses corrigés sanctionnent, et des phrases toutes prêtes pour l'éviter.</p>
+<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Consigne du prof sur Moodle : « La qualité de la rédaction sera un critère très important de la notation. » Voici ce que ses corrigés sanctionnent, et des phrases toutes prêtes pour l'éviter.</p></details>
 <section class="block" style="max-width:none"><h2>Les fautes relevées dans les corrigés</h2>
 <div class="tips">
  <div class="tip"><b>Diviser des segments</b><span>Écrire [AM]/[AB] est une « faute grave » : [AB] est un ensemble de points. Écris AM/AB, un rapport de longueurs.</span></div>
