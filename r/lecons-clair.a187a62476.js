@@ -479,7 +479,7 @@ usi:{
   "La forme de find":`<p>find, c'est « fouille à partir d'ici, dans tous les sous-dossiers, et montre-moi ce qui porte tel nom ». On lui dit où commencer, ce qu'on cherche, et éventuellement quoi faire de chaque fichier trouvé.</p>`},
  "u-regex":{
   "Les briques":`<p>Une expression régulière est un modèle de texte. Chaque symbole est une petite règle : « un chiffre », « n'importe quel caractère », « répété plusieurs fois ».</p><p>Exemple : [0-9]+ veut dire « un ou plusieurs chiffres », donc 7, 42 ou 2026.</p>`,
-  "Ancrer avec ^ et $":`<p>Sans ^ ni $, le modèle peut se cacher au milieu du texte. ^ veut dire « dès le début », $ « jusqu'à la fin ».</p><p>Exemple : ^[0-9]+$ refuse « a12 », car le texte doit commencer et finir par des chiffres.</p>`},
+  "Ancrer avec ^ et $":`<p>Sans ^ ni $, le modèle peut se cacher au milieu du texte. ^ veut dire « dès le début », $ « jusqu'à la fin ».</p><p>Exemple : ^[0-9]+$ refuse « a12 » (et aussi « 1a2 »), car le texte doit être fait seulement de chiffres, du début à la fin.</p>`},
  "u-bash1":{
   "Les variables":`<p>Une variable est une boîte qui porte un nom. On range avec nom=valeur (tout collé), on ressort avec $nom.</p><p>Les guillemets laissent bash remplacer $nom par son contenu ; les apostrophes l'en empêchent.</p>`,
   "Un script et ses paramètres":`<p>Un script est une liste de commandes dans un fichier, qu'on lance comme une commande. Les mots tapés après son nom arrivent dans $1, $2… et $# dit combien il y en a.</p>`},

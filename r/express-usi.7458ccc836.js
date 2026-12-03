@@ -125,7 +125,7 @@ mkdir d`}
 <ol><li>${K`chmod 750 projet`} : 7 = rwx, 5 = r-x, 0 = --- ; projet devient rwxr-x---.</li>
 <li>${K`chmod g-w tp`} : le groupe perd w ; tp passe de rwxrwx--- à rwxr-x--- (750). Les autres droits ne bougent pas.</li>
 <li>Avec umask 027 : le fichier f naît en 640 (rw-r-----), le répertoire d en 750 (rwxr-x---).</li>
-<li>Avec umask 033 : un fichier naît en 644. 6 = 110 et 3 = 011 : on barre le dernier bit, il reste 100 = 4.</li></ol>`},
+<li>Avec umask 033 : un fichier naît en 644. 6 = 110 et 3 = 011 : on éteint dans 110 les bits allumés dans 011, donc celui du milieu (le dernier est déjà 0), il reste 100 = 4.</li></ol>`},
  {id:"regex",t:"Les expressions régulières avec grep -E",pts:1.5,ou:"Pompidor, question 1 (2024, 2025, 2026)",lect:2,exo:{g:"US6",lv:2},
   ess:`<ul><li>${K`^`} colle au début, ${K`$`} à la fin. ${K`.`} est n'importe quel caractère, ${K`\.`} un vrai point.</li>
 <li>${K`[0-9]`} un chiffre, ${K`[a-z]`} une minuscule, ${K`[^/]`} n'importe quel caractère <b>sauf</b> / (la classe niée).</li>

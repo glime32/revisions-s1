@@ -308,7 +308,7 @@ do
     fi
 done
 echo $n`}<p>Le test ${k`-f`} évite de compter le motif lui-même quand il n'y a aucun .py.</p>`,["for f in $1/*.py (le dossier du paramètre)","Un compteur initialisé à 0","n=$((n+1)) dans la boucle","echo après done"],6),
- K("En Bash, comment écrire une boucle qui traite chaque fichier .txt du dossier courant ?","for f in *.txt (ou $1/*) ; do ; commandes avec \"$f\" ; done"),
+ K("En Bash, comment écrire une boucle qui traite chaque fichier .txt du dossier courant ?","for f in *.txt (ou $1/*) ; do commandes avec \"$f\" ; done"),
  K("En Bash, comment tester qu'un nom est un fichier régulier, un répertoire, ou qu'il existe ?","[[ -f f ]] fichier régulier ; [[ -d d ]] répertoire ; [[ -e x ]] existe ; [[ $f == *.txt ]] motif. Espaces obligatoires.")]},
 
 /* ------------------------------------------------------------------ */
@@ -500,7 +500,7 @@ parcours(sys.argv[1])`}<p>Le corrigé officiel teste ${k`os.path.isdir(fichier)`
  L("Interpréter ou compiler",`<ul><li><b>Interpréteur</b> (bash, python3) : il lit le source et l'exécute, à chaque lancement. Le cycle d'essai est rapide, l'exécution plus lente.</li><li><b>Compilateur</b> (gcc, g++) : il traduit le source une fois pour toutes en code machine.</li></ul><p>Les étapes de gcc (une seule commande les enchaîne : ${k`gcc monprog.c -o monprog`}) :</p><ol><li><b>prétraitement</b> (le préprocesseur) : il traite ${k`#include`} et ${k`#define`} (${k`gcc -E`}) ;</li><li><b>compilation</b> : après les analyses (c'est là qu'apparaissent les « syntax error »), le C devient du langage d'assemblage (${k`gcc -S`}) ;</li><li><b>assemblage</b> : fichier objet ${k`.o`} (${k`gcc -c`}) ;</li><li><b>édition des liens</b> : les objets et les bibliothèques donnent le fichier binaire exécutable.</li></ol>${SH`gcc -o fact -Wall fact.c
 ./fact 12`}`),
  Q("Quelle étape traite #include ?",["Le préprocesseur","L'édition de liens","L'assemblage"],0,"Il recopie le fichier d'en-tête à la place de la ligne #include."),
- Q("gcc -c prog.c produit…",["un fichier objet prog.o","un exécutable prog","un fichier assembleur prog.s"],0,"gcc fait plusieurs étapes : compilation, assemblage, édition de liens. -c s'arrête après l'assemblage et produit un fichier objet prog.o, sans exécutable. -S s'arrêterait plus tôt, avec le code assembleur prog.s."),
+ Q("gcc -c prog.c produit…",["un fichier objet prog.o","un exécutable prog","un fichier assembleur prog.s"],0,"gcc fait quatre étapes : prétraitement, compilation, assemblage, édition de liens. -c s'arrête après l'assemblage et produit un fichier objet prog.o, sans exécutable. -S s'arrêterait plus tôt, avec le code assembleur prog.s."),
  L("main, argc, argv",`${CC`#include <stdio.h>
 #include <stdlib.h>
 

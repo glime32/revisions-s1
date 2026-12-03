@@ -2357,7 +2357,7 @@ echo 'Je dis $ville'       # entre apostrophes : affiche Je dis $ville
 n=5
 n=$((n + 1))               # calcul : n vaut 6
 fichiers=$(ls)             # le résultat d'une commande
-read nom                   # lit un mot tapé au clavier`,"sh")}
+read nom                   # lit une ligne tapée au clavier`,"sh")}
 <p><b>Les trois pièges :</b></p>
 <ul><li>pas d'espace autour du = : ville = Montpellier est une erreur ;</li><li>entre guillemets " ", la variable est remplacée ; entre apostrophes ' ', non ;</li><li>une variable contient du texte : pour calculer, il faut $(( … )).</li></ul>`,
   "Un script et ses paramètres":`<p><b>Un script</b> est un fichier qui contient des commandes bash, exécutées l'une après l'autre.</p>
