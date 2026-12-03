@@ -700,7 +700,7 @@ function bouton(){const p=(location.hash||"").slice(2).split("/"),main=$("#main"
     /* FB1a : les « M'entraîner » vont dans « Autres choix », dont le nombre suit */
     const ou=main.querySelector(".lp-autres .acts")||acts;
     D.forEach(d=>ou.insertAdjacentHTML("beforeend",`<a class="btn en-lien" href="#/entrainer/${d.sid}/${d.id}">${D.length>1||main.querySelector(".en-encore")?"M'entraîner : "+(d.tache||d.t.charAt(0).toLowerCase()+d.t.slice(1)):"M'entraîner sur cette méthode"}</a>`));
-    const nb=main.querySelector(".lp-autres summary span");if(nb)nb.textContent=ou.children.length;}}
+    const nb=main.querySelector(".lp-autres summary span");if(nb&&nb.textContent!==String(ou.children.length))nb.textContent=ou.children.length;}}/* sans ce test, l'observateur se relance sans fin */
 function brancher(A0,ext){A=A0;
   ext.routes.progres=()=>{stop();pageElan();};
   const liste=ext.routes.entrainer;LISTE=liste;ext.routes.entrainer=parts=>parts&&parts.length?route(parts):(stop(),liste());
