@@ -44,7 +44,7 @@ const Z="0<sub>ℝⁿ</sub>",V=s=>`<span class="vec">${s}</span>`,M=A=>`<span cl
   ess:`<p>La <b>définition 36</b> du poly. Soit F un sous-ensemble de ℝⁿ. On dit que F est un sous-espace vectoriel de ℝⁿ si :</p>
 <ul><li>${Z} ∈ F ;</li><li>∀x, y ∈ F, x + y ∈ F ;</li><li>∀x ∈ F, ∀λ ∈ ℝ, λx ∈ F.</li></ul>
 <p>La <b>proposition 37</b> : si v₁, …, vₖ ∈ ℝⁿ (k ≥ 1), alors Vect(v₁, …, vₖ) est un sous-espace vectoriel de ℝⁿ. Vect(v₁, …, vₖ) est l'ensemble des combinaisons linéaires λ₁v₁ + … + λₖvₖ. On la démontre en vérifiant les trois conditions de la définition.</p>`,
-  piege:`Sans les « ∀ », la définition ne dit rien. Dans la démonstration, x et y ont chacun leurs coefficients (λᵢ pour x, μᵢ pour y). Et le poly écrit « λx » au point 3 : c'est une coquille, le nombre s'appelle α.`,
+  piege:`Sans les « ∀ », la définition ne dit rien. Dans la démonstration, x et y ont chacun leurs coefficients (λᵢ pour x, μᵢ pour y). Au point 3, les λᵢ sont déjà les coefficients de x : appelle α le nombre (αx), pour ne pas confondre. Dans la définition, écrire λx est juste.`,
   meth:`<p>La démonstration de la proposition 37, à écrire telle quelle :</p>
 <ol><li>${Z} = 0v₁ + … + 0vₖ : c'est une combinaison linéaire de v₁, …, vₖ, donc ${Z} ∈ Vect(v₁, …, vₖ).</li>
 <li>Soient x, y ∈ Vect(v₁, …, vₖ). Il existe des réels λ₁, …, λₖ et μ₁, …, μₖ tels que x = λ₁v₁ + … + λₖvₖ et y = μ₁v₁ + … + μₖvₖ. Alors x + y = (λ₁ + μ₁)v₁ + … + (λₖ + μₖ)vₖ, donc x + y ∈ Vect(v₁, …, vₖ).</li>
