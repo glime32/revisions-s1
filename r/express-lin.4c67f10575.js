@@ -185,12 +185,12 @@ cc2:{
 },
 ct:{
  t:"L'examen d'Algèbre en 2 h",du:"de l'examen",au:"à l'examen",duree:120,
- lead:"Tout le cours, d'après les examens de janvier 2024 et janvier 2026, dans l'ordre de ce qui y a rapporté le plus (points estimés par moi : aucun barème n'est connu). Les polynômes sont aussi au programme (deux exercices sur sept en janvier 2026), mais le prof ne les a pas encore faits cette année : ils seront ajoutés ici quand ils auront été vus en cours, et les 20 points ci-dessous ne comptent que l'algèbre linéaire. Les nombres complexes de janvier 2024 ne sont pas dans le programme de la fiche de l'UE. Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
- carte:"l'algèbre linéaire de l'examen en 2 h, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20 (les polynômes viendront après leur cours).",
+ lead:"Tout le cours, d'après les examens de janvier 2024 et janvier 2026, dans l'ordre de ce qui y a rapporté le plus (points estimés par moi : aucun barème n'est connu). Les polynômes sont au programme (deux exercices sur sept en janvier 2026) : le prof ne les a pas encore faits cette année, leurs deux notions suivent son poly de 2025-2026 (chapitre 1). Les nombres complexes de janvier 2024 ne sont pas dans le programme de la fiche de l'UE. Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
+ carte:"l'examen en 2 h, algèbre linéaire et polynômes, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
  blancLead:"Sept questions de calcul, comme aux examens de janvier 2024 et 2026 : une relation, une famille liée, le noyau et l'image, un sous-espace, une projection, puis une inverse. Fais-les sans revenir aux notions. Les démonstrations de cours ne sont pas dans ce sujet : refais-les sur papier avec leurs notions. La note qui sort est une estimation (barème estimé par moi), sur l'algèbre linéaire seulement.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
- {id:"kerim",t:"Noyau, image, injective, surjective",pts:4,ou:"examens de janvier 2024 et 2026, ex. 6",lect:2,exo:{g:"AL13",lv:2},
+ {id:"kerim",t:"Noyau, image, injective, surjective",pts:3.5,ou:"examens de janvier 2024 et 2026, ex. 6",lect:2,exo:{g:"AL13",lv:2},
   ess:`<ul><li>Quand f est donnée par sa matrice A, on écrit d'abord f(x, y, z) : la ligne i de A donne la i-ème coordonnée.</li>
 <li><b>ker f</b>, ce sont les X tels que AX = 0 : on résout ce système homogène et on l'écrit Vect(…).</li>
 <li><b>im f</b> est le Vect des colonnes de A. Pour une équation, on fait le pivot sur (A | a b c) : chaque ligne nulle à gauche donne une équation entre a, b, c.</li>
@@ -202,7 +202,7 @@ ct:{
 <li>L₃ ← 2L₃ − L₂ : (0 0 0 | a − b + 2c).</li>
 <li>Noyau (a = b = c = 0) : 4y − 4z = 0, donc y = z, puis −x + 3y − 3z = 0 donne x = 0. ker f = Vect((0, 1, 1)) : f n'est pas injective.</li>
 <li>Image : (a, b, c) ∈ im f ⇔ a − b + 2c = 0. (1, 0, 0) n'y est pas, car 1 ≠ 0 : f n'est pas surjective.</li></ol>`},
- {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:3,ou:"janvier 2026, ex. 1",lect:2,
+ {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"janvier 2026, ex. 1",lect:2,
   rappel:{min:6,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que ker f est un sous-espace vectoriel de ℝⁿ ; (4) montre que si ker f = {${Z}}, alors f est injective.`,
    r:`<ol><li>f est linéaire si, pour tous x, x′ ∈ ℝⁿ et tout λ ∈ ℝ : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x).</li>
 <li>g ∘ f(x + x′) = g(f(x) + f(x′)) (f linéaire) = g(f(x)) + g(f(x′)) (g linéaire) = g ∘ f(x) + g ∘ f(x′). De même, g ∘ f(λx) = g(λf(x)) = λg(f(x)) = λ g ∘ f(x).</li>
@@ -217,7 +217,37 @@ ct:{
 <ol><li>g ∘ f est linéaire : g ∘ f(x + x′) = g(f(x + x′)) = g(f(x) + f(x′)) par linéarité de f, = g(f(x)) + g(f(x′)) par linéarité de g. Même chose pour g ∘ f(λx) = λ g ∘ f(x).</li>
 <li>ker f = {x ∈ ℝⁿ | f(x) = 0} est un sous-espace : ${Z} ∈ ker f car f(${Z}) = 0 ; si x, x′ ∈ ker f, f(x + x′) = f(x) + f(x′) = 0, donc x + x′ ∈ ker f ; si x ∈ ker f et λ ∈ ℝ, f(λx) = λf(x) = 0, donc λx ∈ ker f.</li>
 <li>Si ker f = {${Z}} : soient x, x′ avec f(x) = f(x′). Alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f, x − x′ = ${Z} et x = x′. f est injective.</li></ol>`},
- {id:"abab",t:"AB = A + B : deux matrices inverses l'une de l'autre",pts:2.5,ou:"janvier 2024, ex. 5 et janvier 2026, ex. 4",lect:1,
+ {id:"polyeq",t:"Polynômes : les P qui vérifient une équation",pts:2.5,ou:"janvier 2026, ex. 2 (pas encore vu en cours cette année)",lect:2,
+  rappel:{min:6,q:`Feuille 1 de 2025-2026, ex. 6 : trouver tous les polynômes P ∈ ℝ[X] tels que P(P) = P.`,
+   r:`<ol><li>P constant, P = c : P(P) = c = P. Tous les polynômes constants conviennent.</li>
+<li>P de degré d ≥ 1 : le terme aₙPⁿ de P(P) est le seul de degré d · d, donc deg P(P) = d² ; d² = d donne d = 1.</li>
+<li>P = aX + b, a ≠ 0 : P(P) = a(aX + b) + b = a²X + ab + b ; a² = a donne a = 1, et ab + b = b donne b = 0.</li>
+<li>Solutions : les polynômes constants et X.</li></ol>`},
+  ess:`<ul><li>Un polynôme est P = a₀ + a₁X + ⋯ + aₙXⁿ ; si aₙ ≠ 0, n est son degré (le polynôme nul est de degré −∞).</li>
+<li>deg(PQ) = deg(P) + deg(Q), et deg(P(X²)) = 2 deg(P) : remplacer X par X² double chaque puissance.</li>
+<li>Méthode : les constantes à part ; puis le degré, en comparant les degrés des deux côtés ; puis P écrit avec ses coefficients inconnus, et on identifie les coefficients.</li>
+<li>On vérifie les solutions trouvées, et on regroupe les cas si possible.</li></ul>`,
+  piege:`P(X + 1) ou P(X²) est une composée : on remplace X dans P. Ce n'est pas le produit de P par X + 1. Et le cas « P constant » se traite à part, car le calcul de degré suppose deg P ≥ 1.`,
+  meth:`<p>Janvier 2026, ex. 2 (corrigé du prof) : les P ∈ ℝ[X] tels que P(X²) = (X² − X + 1)P(X).</p>
+<ol><li>P constant, P = a : a = a(X² − X + 1) ⟺ a(X² − X) = 0 ⟺ a = 0.</li>
+<li>P non constant : 2 deg P = 2 + deg P, donc deg P = 2, P = aX² + bX + c avec a ≠ 0.</li>
+<li>aX⁴ + bX² + c = (X² − X + 1)(aX² + bX + c) = aX⁴ + (b − a)X³ + (c − b + a)X² + (b − c)X + c.</li>
+<li>Identification : b − a = 0, b = c − b + a, b − c = 0, soit a = b = c.</li>
+<li>Avec le cas constant : ℰ = {a(X² + X + 1) | a ∈ ℝ}. Vérification : (X² − X + 1)(X² + X + 1) = X⁴ + X² + 1.</li></ol>`},
+ {id:"polydiv",t:"Polynômes : division euclidienne, reste et racines multiples",pts:2.5,ou:"janvier 2026, ex. 3 (pas encore vu en cours cette année)",lect:2,
+  rappel:{min:5,q:`Feuille 1 de 2025-2026, ex. 16 : soit n ∈ ℕ*. Montrer que X² divise (X + 1)ⁿ − nX − 1.`,
+   r:`<p>P = (X + 1)ⁿ − nX − 1. P(0) = 1 − 0 − 1 = 0 ; P′ = n(X + 1)ⁿ⁻¹ − n, donc P′(0) = 0. 0 est racine multiple de P, donc (X − 0)² = X² divise P.</p>`},
+  ess:`<ul><li>Pour B ≠ 0, il existe un unique couple (Q, R) tel que A = BQ + R et deg(R) &lt; deg(B) : c'est la division euclidienne.</li>
+<li>Le reste de la division de P par X − a est P(a). Donc a est racine de P ⟺ X − a divise P.</li>
+<li>a est racine multiple de P ⟺ P(a) = P′(a) = 0 ⟺ (X − a)² divise P.</li>
+<li>Pour trouver un reste sans diviser : écrire sa forme (degré &lt; deg B), puis évaluer, et dériver si besoin, en a.</li></ul>`,
+  piege:`Par (X − a)², le reste est de degré ≤ 1 : R = αX + β, pas une constante. Il faut donc deux équations, P(a) et P′(a).`,
+  meth:`<p>Janvier 2026, ex. 3 (corrigé du prof) : P ∈ ℝ[X], a ∈ ℝ. Le reste R de la division de P par (X − a)².</p>
+<ol><li>B = (X − a)² ≠ 0 : il existe Q, R uniques avec P = (X − a)²Q + R et deg R &lt; 2, donc R = αX + β.</li>
+<li>En a : P(a) = 0 × Q(a) + R(a), donc P(a) = αa + β.</li>
+<li>En dérivant : P′ = 2(X − a)Q + (X − a)²Q′ + R′, et en a : P′(a) = R′(a) = α.</li>
+<li>Donc α = P′(a), β = P(a) − aP′(a), et R = P′(a)(X − a) + P(a).</li></ol>`},
+ {id:"abab",t:"AB = A + B : deux matrices inverses l'une de l'autre",pts:2,ou:"janvier 2024, ex. 5 et janvier 2026, ex. 4",lect:1,
   rappel:{min:4,q:`Janvier 2024, ex. 5 : A et B sont deux matrices carrées n × n telles que AB = A + B. (1) Montre que (A − Iₙ)(B − Iₙ) = Iₙ. (2) Qu'en déduis-tu sur A − Iₙ et B − Iₙ ? (3) Montre que A et B commutent.`,
    r:`<ol><li>(A − Iₙ)(B − Iₙ) = AB − A − B + Iₙ = (A + B) − A − B + Iₙ = Iₙ.</li>
 <li>A − Iₙ et B − Iₙ sont inversibles, et inverses l'une de l'autre.</li>
@@ -232,7 +262,7 @@ ct:{
 <li>I − A et I − B sont donc inverses l'une de l'autre : (I − A)⁻¹ = I − B.</li>
 <li>Alors (I − B)(I − A) = I aussi, soit I − A − B + BA = I : BA = A + B.</li>
 <li>Comme AB = A + B, on a AB = BA.</li></ol>`},
- {id:"proj",t:"Projection et symétrie par rapport à un plan",pts:2.5,ou:"janvier 2026, ex. 7 ; CC2 2024-2025, ex. 4",lect:2.5,exo:{g:"AL15",lv:2},
+ {id:"proj",t:"Projection et symétrie par rapport à un plan",pts:2,ou:"janvier 2026, ex. 7 ; CC2 2024-2025, ex. 4",lect:2.5,exo:{g:"AL15",lv:2},
   ess:`<ul><li>P a pour équation ax + by + cz = 0, et D = Vect(u) n'est pas dans P. Tout v s'écrit <b>v = w + λu</b>, avec w ∈ P.</li>
 <li>On trouve λ en écrivant que w = v − λu vérifie l'équation de P : λ = (ax + by + cz)/(au₁ + bu₂ + cu₃).</li>
 <li>La <b>projection</b> sur P parallèlement à D : p(v) = v − λu. La <b>symétrie</b> : s(v) = v − 2λu = 2p(v) − v, donc Mat(s) = 2Mat(p) − I₃.</li>
@@ -246,7 +276,7 @@ ct:{
 <li>Pour tout X : (2x − y + z) − (3x − 2y + 3z) + (x − y + 2z) = 0, donc f(X) ∈ P ; et f(X) − X = (x − y + z)(1, 3, 1) ∈ D. f est la projection sur P parallèlement à D.</li>
 <li>La symétrie σ = 2f − Id a pour matrice 2A − I₃ = ${M([[3,-2,2],[6,-5,6],[2,-2,3]])}</li></ol>
 <p>La projection orthogonale sur le même plan (CC2 2024-2025, ex. 4) : u = n = (1, −1, 1), donc λ = (x − y + z)/3, car 1² + (−1)² + 1² = 3. Alors p(v) = v − λn = ⅓(2x + y − z, x + 2y + z, −x + y + 2z), Mat(p) = ⅓ ${M([[2,1,-1],[1,2,1],[-1,1,2]])} et Mat(s) = 2Mat(p) − I₃ = ⅓ ${M([[1,2,-2],[2,1,2],[-2,2,1]])}</p>`},
- {id:"relation",t:"Inverser grâce à une relation",pts:2,ou:"janvier 2024, ex. 4 ; CC2 2022 à 2024",lect:1.5,exo:{g:"AL10",lv:2},
+ {id:"relation",t:"Inverser grâce à une relation",pts:1.5,ou:"janvier 2024, ex. 4 ; CC2 2022 à 2024",lect:1.5,exo:{g:"AL10",lv:2},
   ess:`<ul><li>On calcule A², puis A² − kA, et on reconnaît un multiple de I.</li>
 <li>On factorise par A : par exemple A² − 3A = 4I donne A(A − 3I) = 4I, donc A × ¼(A − 3I) = I.</li>
 <li>Conclusion : A est inversible et A⁻¹ = ¼(A − 3I).</li>
@@ -257,7 +287,7 @@ ct:{
 <li>A² a des 4 sur la diagonale et des 3 ailleurs : A² = 3A + 4I₅.</li>
 <li>A² − 3A = 4I₅, donc A(A − 3I₅) = 4I₅ et A × ¼(A − 3I₅) = I₅.</li>
 <li>A est inversible et A⁻¹ = ¼(A − 3I₅) = ¼A − ¾I₅.</li></ol>`},
- {id:"vect",t:"Deux Vect égaux, un vecteur dans une intersection",pts:2,ou:"janvier 2024, ex. 3 ; CC2 2022 à 2024, ex. 1",lect:2,exo:{g:"AL14",lv:1},
+ {id:"vect",t:"Deux Vect égaux, un vecteur dans une intersection",pts:1,ou:"janvier 2024, ex. 3 ; CC2 2022 à 2024, ex. 1",lect:2,exo:{g:"AL14",lv:1},
   ess:`<ul><li>Vect(u₁, u₂, u₃) = Vect(a, b), ce sont deux inclusions : a et b sont des combinaisons de u₁, u₂, u₃, et chaque uᵢ est une combinaison de a et b.</li>
 <li>w ∈ F ∩ G : w est une combinaison des vecteurs de F, et aussi une combinaison des vecteurs de G. On cherche les coefficients (pivot, ou à vue), puis on vérifie.</li>
 <li>Quand F est donné par des équations, ce sont les vecteurs de G qui doivent les vérifier (la méthode du CC2).</li></ul>`,
@@ -267,7 +297,7 @@ ct:{
 <li>Dans l'autre sens : u₁ = ½(a + b), u₂ = ½(a − b), et u₃ = 2u₁ + 3u₂ = ½(5a − b). Vrai.</li>
 <li>a ∈ Vect(u₁, u₂) ∩ Vect(u₂, u₃, u₄) ? D'abord a = u₁ + u₂. Puis αu₂ + βu₃ + γu₄ = (α + 3β, 2β, 2α + 2β + γ, −α − β) = (1, 1, 0, 0) donne β = ½, α = −½ et γ = 0.</li>
 <li>a = −½u₂ + ½u₃ : a est dans les deux. Vrai.</li></ol>`},
- {id:"applin",t:"Écrire f avec sa matrice, et f − Id bijective",pts:1.5,ou:"janvier 2024, ex. 6 ; janvier 2026, ex. 6 et 7",lect:1.5,exo:{g:"AL12",lv:2},
+ {id:"applin",t:"Écrire f avec sa matrice, et f − Id bijective",pts:1,ou:"janvier 2024, ex. 6 ; janvier 2026, ex. 6 et 7",lect:1.5,exo:{g:"AL12",lv:2},
   ess:`<ul><li>Avec la matrice A, la ligne i donne la i-ème coordonnée de f(x, y, z). Dans l'autre sens, f(X) = AX prouve que f est linéaire.</li>
 <li>f est linéaire quand chaque coordonnée est une combinaison de x, y, z : pas de constante, pas de produit, pas de carré.</li>
 <li>f − Id a pour matrice A − I₃ : on enlève 1 sur la diagonale.</li>
@@ -279,7 +309,7 @@ ct:{
 <li>f − Id a pour matrice ${M([[0,-1,0],[-2,1,0],[0,0,1]])}, donc (f − Id)(x, y, z) = (−y, −2x + y, z).</li>
 <li>(f − Id)(x, y, z) = (a, b, c) : y = −a, puis −2x + y = b donne x = (−a − b)/2, et z = c.</li>
 <li>Une solution, et une seule, pour chaque (a, b, c) : f − Id est bijective.</li></ol>`},
- {id:"libre",t:"Familles libres et liées, et la démonstration de janvier 2026",pts:1.5,ou:"janvier 2026, ex. 5 ; CC2 2022 et 2023, ex. 6",lect:1.5,exo:{g:"AL11",lv:3},
+ {id:"libre",t:"Familles libres et liées, et la démonstration de janvier 2026",pts:1,ou:"janvier 2026, ex. 5 ; CC2 2022 et 2023, ex. 6",lect:1.5,exo:{g:"AL11",lv:3},
   ess:`<ul><li>(u, v, w) est <b>libre</b> si au + bv + cw = 0 oblige a = b = c = 0 ; sinon elle est <b>liée</b>, et une solution non nulle donne une relation.</li>
 <li>On résout par le pivot, les vecteurs en colonnes : une colonne sans pivot, la famille est liée ; un pivot dans chaque colonne, elle est libre.</li>
 <li>Dans une démonstration, « liée » donne des coefficients pas tous nuls dont la combinaison est nulle ; « libre » dit que la seule combinaison nulle est celle où tout vaut 0.</li></ul>`,
@@ -299,5 +329,5 @@ ct:{
   {t:"Inverser une matrice 3 × 3",ou:"CC2, ex. 2",pts:2,g:"AL8",lv:1}]
 }};
 const L=window.EXPRESS.lin;
-L.ct.notions.push(Object.assign({},L.cc2.notions.find(n=>n.id==="inverse"),{pts:1,ou:"CC2 2022 à 2024, ex. 2 (pas tombé aux examens de 2024 et 2026)",exo:{g:"AL8",lv:2}}));
+L.ct.notions.push(Object.assign({},L.cc2.notions.find(n=>n.id==="inverse"),{pts:0.5,ou:"CC2 2022 à 2024, ex. 2 (pas tombé aux examens de 2024 et 2026)",exo:{g:"AL8",lv:2}}));
 })();
