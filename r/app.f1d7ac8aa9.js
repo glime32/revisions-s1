@@ -34,10 +34,12 @@ SIDS.forEach(id=>{const S=SUBJ[id];S.TH={};if(!S.themes)return;
 /* ---------- dates ---------- */
 /* NOW, toD et mm sont appelées des dizaines de milliers de fois à chaque ouverture : l'adresse n'est relue que si elle a changé,
    et les dates et heures déjà lues sont gardées (chaque appel rend toujours une date neuve) */
-let NOWS=null,NOWT=null;
-function NOW(){if(location.search!==NOWS){NOWS=location.search;NOWT=null;const q=new URLSearchParams(NOWS);const f=q.get("date"),t=q.get("heure");
-  if(f&&/^\d{4}-\d\d-\d\d$/.test(f)){const[y,m,d]=f.split("-").map(Number);const[h,mi]=(t||"08:00").split(":").map(Number);NOWT=new Date(y,m-1,d,h,mi).getTime();}}
-  return NOWT!=null?new Date(NOWT):new Date();}
+let NOWS=null,NOWT=null,NOWF=false;
+function nowT(){if(!NOWF){NOWF=true;queueMicrotask(()=>{NOWF=false;});
+  if(location.search!==NOWS){NOWS=location.search;NOWT=null;const q=new URLSearchParams(NOWS);const f=q.get("date"),t=q.get("heure");
+  if(f&&/^\d{4}-\d\d-\d\d$/.test(f)){const[y,m,d]=f.split("-").map(Number);const[h,mi]=(t||"08:00").split(":").map(Number);NOWT=new Date(y,m-1,d,h,mi).getTime();}}}
+  return NOWT!=null?NOWT:Date.now();}
+function NOW(){return new Date(nowT());}
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>ymd(NOW());
 const TOD=new Map(),MM=new Map();
@@ -183,12 +185,13 @@ const quandEp=(e,court)=>e.report?"reporté, date à venir":`${dayName(e.day,fal
 /* une épreuve qu'il a enlevée (réglage exam:<clé>:off) ne compte plus : la suivante de la matière devient l'épreuve courante */
 /* gardée tant que ses réglages (hub.exams) n'ont pas changé, jusqu'à la fin de l'épreuve rendue ou minuit (épreuve reportée) */
 const EXM=new Map();
-function exam(S){const L=examsOf(S),n=NOW(),t=n.getTime(),H=L.map((x,i)=>hub.exams[examKey(S,i)]),c=EXM.get(S);
-  if(c&&c.ex===hub.exams&&t>=c.t0&&t<c.t1&&c.H.every((h,i)=>h===H[i]))return c.e;
+function exam(S){const t=nowT(),c=EXM.get(S);
+  if(c&&c.ex===hub.exams&&c.X===S.exams&&t>=c.t0&&t<c.t1&&c.K.every((k,i)=>hub.exams[k]===c.H[i]))return c.e;
+  const L=examsOf(S),n=new Date(t),K=L.map((x,i)=>examKey(S,i)),H=K.map(k=>hub.exams[k]);
   let d=null,r=null;for(let i=0;i<L.length;i++){const e=examAt(S,i);if(e.off)continue;d=e;if(toD(e.day,mm(e.end||e.start))>n){r=e;break;}}
   if(!r)r=d||examAt(S,L.length-1);if(!r||!r.day)return r;
   const minuit=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1).getTime(),fin=toD(r.day,mm(r.end||r.start)).getTime();
-  EXM.set(S,{ex:hub.exams,H,t0:t,t1:fin>t?Math.min(fin,minuit):minuit,e:r});return r;}
+  EXM.set(S,{ex:hub.exams,X:S.exams,K,H,t0:t,t1:fin>t?Math.min(fin,minuit):minuit,e:r});return r;}
 const exW=S=>{const l=(exam(S)||{}).label||"CC";return /^CC/.test(l)?"CC":l;};
 const exId=(S,x)=>x.ex||examsOf(S)[0].id;
 const inScope=(S,x)=>{const e=exam(S);return (e.covers||[e.id]).includes(exId(S,x));};
@@ -516,7 +519,7 @@ function buildPlan(){
     const R=rituels(d),lib=R&&freeBlocks(d,from,1e4).find(([a])=>typeCren(d,a)!=="xb");
     if(lib){from=Math.min(lib[1],lib[0]+Math.max(25,Math.ceil(R.min/5)*5));plan.rituels.push({day:d,start:lib[0],end:from,L:R.L});}
     freeBlocks(d,from,d===t0?Math.max(0,dayCap(t0)-Math.max(0,doneTodayMin()-mienAvant(t0,nowMin))):null).forEach(([a,b])=>{if(typeCren(d,a)!=="xb")blocks.push({day:d,start:a,end:b});});}
-  const dl=id=>examStart(SUBJ[id]).getTime();
+  const DL={},dl=id=>id in DL?DL[id]:(DL[id]=examStart(SUBJ[id]).getTime());
   /* 1. Ce qu'on garde, quand tout ne tient pas : le temps est partagé entre les matières en proportion du poids de chaque CC
         dans la moyenne (coefficient × part du CC), de sa proximité (bonus dans les 7 jours) et des points qu'il reste
         à y gagner (page « Où j'en suis »). On remplit d'abord l'essentiel (p = 1,
@@ -525,9 +528,10 @@ function buildPlan(){
   const dls=[...new Set(active.map(dl))].sort((a,b)=>a-b),cap={},load={};
   dls.forEach(D=>{cap[D]=blocks.reduce((s,b)=>toD(b.day,b.end).getTime()<=D?s+work(b.end-b.start):s,0)*0.92;load[D]=0;});
   const lastD=Math.max(...dls);plan.have=blocks.reduce((s,b)=>toD(b.day,b.end).getTime()<=lastD?s+work(b.end-b.start):s,0);plan.need=active.reduce((s,id)=>s+pendingTasks(id).filter(t=>t.p===1).reduce((a,t)=>a+t.min,0),0);
-  const keep=new Set(),first=active.slice().sort((a,b)=>dl(a)-dl(b))[0],urg=id=>1+0.5*Math.max(0,1-(dl(id)-n.getTime())/(7*864e5)),ew=id=>weight(SUBJ[id])*urg(id)*marge(id),got={},qs={};
+  const keep=new Set(),first=active.slice().sort((a,b)=>dl(a)-dl(b))[0],urg=id=>1+0.5*Math.max(0,1-(dl(id)-n.getTime())/(7*864e5)),EW={},ew=id=>id in EW?EW[id]:(EW[id]=weight(SUBJ[id])*urg(id)*marge(id)),got={},qs={};
   /* quand tout ne tient pas, les leçons et les exercices passent avant le quiz et la veille */
-  active.forEach(id=>{got[id]=0;const P=pendingTasks(id);qs[id]=P.filter(t=>!t.last).sort((a,b)=>(pri(b)-pri(a))||(a.p-b.p)||(valeur(id,b)-valeur(id,a))||(a.i-b.i)).concat(P.filter(t=>t.last));});
+  active.forEach(id=>{got[id]=0;const P=pendingTasks(id),V=new Map(),v=t=>{let x=V.get(t);if(x===undefined){x=valeur(id,t);V.set(t,x);}return x;};
+    qs[id]=P.filter(t=>!t.last).sort((a,b)=>(pri(b)-pri(a))||(a.p-b.p)||(v(b)-v(a))||(a.i-b.i)).concat(P.filter(t=>t.last));});
   const tier=t=>t.last||pri(t)?1:t.p;
   [1,2,3].forEach(P=>{const ptr={},L={};active.forEach(id=>{ptr[id]=0;L[id]=qs[id].filter(t=>tier(t)===P);});
     for(;;){let best=null;active.forEach(id=>{if(ptr[id]<L[id].length&&(best===null||got[id]/ew(id)<got[best]/ew(best)))best=id;});if(best===null)break;
@@ -1052,8 +1056,9 @@ function diagPool(sid,T){const S=SUBJ[sid],out=[];S.quiz.forEach(q=>{if(q.link&&
   (T.les||[]).forEach(l=>{const L=(LES[sid]||[]).find(x=>x.id===l);if(L)L.steps.forEach(s=>{if(s.k==="qcm"&&s.diag!==false&&!/ci-dessus|précédent|Dans la preuve|Avec l'invariant|l'exemple|^Et /i.test(s.q)&&(s.code||!/écran|Dans cet|Avec ces|Avec cette|Avec ce /i.test(s.q)))out.push(s);});});
   /* une question de leçon qui s'appuie sur l'écran d'avant (une fonction du TD, « Et pour n = 3 ? ») porte diag:false et ctx:true : hors de sa leçon, on ne peut pas y répondre (ni mini-contrôle, ni carte). diag:false seul : doublon d'une question du quiz, écarté du mini-contrôle seulement */
   /* pas deux questions presque identiques (le quiz et une leçon posent parfois la même) : même code, et textes qui se recouvrent */
-  const gr=q=>{const s=strip(q.q).replace(/[^a-z0-9]/g,""),g=new Set();for(let i=0;i+4<=s.length;i++)g.add(s.slice(i,i+4));return g;},garde=[],vus=[];
-  out.forEach(q=>{const g=gr(q);if(vus.some(v=>{if((v.q.code||"")!==(q.code||""))return false;if(strip(v.q.q)===strip(q.q))return true;let k=0;g.forEach(x=>{if(v.g.has(x))k++;});return k/Math.max(1,g.size+v.g.size-k)>=0.4;}))return;garde.push(q);vus.push({q,g});});return garde;}
+  const gr=t=>{const s=t.replace(/[^a-z0-9]/g,""),g=new Set();for(let i=0;i+4<=s.length;i++)g.add(s.slice(i,i+4));return g;},garde=[],vus=[];
+  out.forEach(q=>{const s=strip(q.q),g=gr(s),c=q.code||"";if(vus.some(v=>{if(v.c!==c)return false;if(v.s===s)return true;const N=g.size+v.g.size,[a,b]=g.size<=v.g.size?[g,v.g]:[v.g,g];
+      if(a.size/Math.max(1,N-a.size)<0.4)return false;let k=0;for(const x of a)if(b.has(x)&&++k/Math.max(1,N-k)>=0.4)return true;return false;}))return;garde.push(q);vus.push({c,s,g});});return garde;}
 function niveau(sid){
   if(APP.ext.sync&&(!DG||DG.sid!==sid))APP.ext.sync();
   const S=SUBJ[sid],TH=themesOf(S),st=ST[sid],X=exW(S)==="CC"?"CC":"examen";
