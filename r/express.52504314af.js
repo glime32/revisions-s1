@@ -227,7 +227,8 @@ function gagne(){const d=new Date(A.today()+"T12:00"),lun=A.ymd(new Date(d.getTi
 const hm=m=>m>=60?Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):""):m+" min";
 /* choix 75a : sur la page d'une matière, un parcours par épreuve à venir */
 function aVenir(sid){const S=SUBJ[sid],t0=A.today(),L=[];if(!S||!window.EXPRESS||!window.EXPRESS[sid])return L;
-  (A.examsOf?A.examsOf(S):S.exams||[]).forEach((e0,i)=>{const E=A.examAt?A.examAt(S,i):e0;if(!E||E.off||!E.day||!window.EXPRESS[sid][E.id])return;const j=(new Date(E.day+"T12:00")-new Date(t0+"T12:00"))/864e5;if(j>=0)L.push({sid,ep:E.id,E,j});});
+  (A.examsOf?A.examsOf(S):S.exams||[]).forEach((e0,i)=>{const E=A.examAt?A.examAt(S,i):e0;if(!E||E.off||!E.day||!window.EXPRESS[sid][E.id])return;const j=(new Date(E.day+"T12:00")-new Date(t0+"T12:00"))/864e5;
+    if(j>0||j===0&&!(/^\d\d:\d\d$/.test(E.end||"")&&A.NOW()>=new Date(E.day+"T"+E.end)))L.push({sid,ep:E.id,E,j});});
   return L.sort((a,b)=>a.j-b.j);}
 /* le reste de la page, replié derrière un bouton (73a, 75a) ; déplié, il le reste jusqu'à la fin de la visite */
 function replie(pg,lib){let dep=false;try{dep=sessionStorage.getItem("rev-s1-deplie")===location.hash;}catch(x){}if(dep||pg.querySelector(".xp-reste"))return;
