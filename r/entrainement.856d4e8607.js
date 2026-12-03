@@ -208,7 +208,7 @@ function dessine(){
    <div class="lp-foot" id="en-pied"></div>
    <p class="kbdhint"><span class="kb">Clavier : Entrée pour valider, puis pour passer à la suite. </span>Si tu fermes, tu retrouveras le même exercice.</p></div>`;
   const b=$("#lpb"),q=jr&&e.qNeutre?e.qNeutre:e.q;
-  const tic=()=>{const c=$("#en-chrono");if(c)c.textContent=horloge(Date.now()-P.t0);else stop();};
+  const tic=()=>{if(document.hidden)return;const c=$("#en-chrono");if(c)c.textContent=horloge(Date.now()-P.t0);else stop();};
   stop();tic();TIC=setInterval(tic,1000);
   if(P.papier){
     b.innerHTML=tx(`${avant}<p class="lq" data-mots="${d.sid}">${q}</p><div>${e.corpsPapier!=null?e.corpsPapier:e.corps}</div><div class="paper"><b>Sur une feuille, sans regarder, comme ${auCC(S)}.</b> Compte environ ${ccMin(d,P.lv)} minutes. ${e.papier?"Écris-la en entier, comme sur ta copie.":"Écris tout ce que tu écrirais sur ta copie : chaque étape, puis la conclusion."}</div><div class="en-rep" id="en-fb" aria-live="polite"></div>`);
@@ -866,7 +866,7 @@ function avantEcran(info,L,suite){stop();clearInterval(AVT);const d=GEN.par[info
   $("#en-pied").innerHTML=`<button class="btn" id="av-nsp">Je ne sais pas encore</button><button class="btn pri big" id="av-ok">${pap?"J'ai essayé":"Valider"}</button>`;
   const i0=b.querySelector("input:not([hidden]),textarea");if(i0){i0.placeholder="Essaie, même sans savoir";if(!matchMedia("(pointer:coarse)").matches)i0.focus();}
   const bar=$(".av-bar"),ch=$("#av-ch");
-  AVT=setInterval(()=>{if(!ch.isConnected){clearInterval(AVT);return;}const ms=Date.now()-t0;ch.textContent=horloge(ms);bar.firstElementChild.style.width=Math.min(100,ms/DUR*100)+"%";bar.setAttribute("aria-valuenow",Math.min(120,Math.round(ms/1000)));
+  AVT=setInterval(()=>{if(!ch.isConnected){clearInterval(AVT);return;}if(document.hidden)return;const ms=Date.now()-t0;ch.textContent=horloge(ms);bar.firstElementChild.style.width=Math.min(100,ms/DUR*100)+"%";bar.setAttribute("aria-valuenow",Math.min(120,Math.round(ms/1000)));
     if(ms>=DUR){clearInterval(AVT);$("#av-msg").textContent="Les 2 minutes sont passées : valide ce que tu as, même incomplet. La leçon s'ouvre ensuite.";}},1000);
   const fini=nsp=>{clearInterval(AVT);let txt="(je ne savais pas encore)";
     if(!nsp&&pap)txt="(essayé sur papier)";else if(!nsp&&([...b.querySelectorAll("input,textarea")].some(i=>i.value.trim())||b.querySelector('#en-rep [aria-pressed="true"]')))txt=repTexte(e,lire(e,b));

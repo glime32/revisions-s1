@@ -269,7 +269,7 @@ main.is-enter :is(.piece,.swatch,.fiche,.task,.blk,details.ex,details.day,.kcard
 @keyframes rise{from{opacity:0;translate:0 14px}}
 @keyframes flip-in{from{opacity:0;transform:perspective(900px) rotateX(-70deg)}}
 @keyframes burst{0%{scale:0;rotate:-90deg;opacity:1}60%{opacity:1}100%{scale:1;rotate:0deg;opacity:0;translate:var(--bx) var(--by)}}
-@keyframes glow{0%,100%{box-shadow:0 4px 0 color-mix(in srgb,var(--sc) 40%,#000)}50%{box-shadow:0 4px 0 color-mix(in srgb,var(--sc) 40%,#000),0 0 22px color-mix(in srgb,var(--sc) 55%,transparent)}}
+@keyframes glow{50%{opacity:1}}
 
 /* ================= boutons, pastilles, puces ================= */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:6px 15px;border-radius:12px;border:2px solid color-mix(in srgb,var(--icy) 24%,transparent);background:color-mix(in srgb,var(--navy) 60%,#000);color:var(--aqua);font:740 .94rem/1.25 var(--f-sans);font-stretch:96%;text-decoration:none;text-align:center;cursor:pointer;transition:translate .25s var(--snap),box-shadow .25s var(--snap),border-color .2s,background .2s,color .2s}
@@ -739,6 +739,7 @@ svg .grid{stroke:var(--trait);stroke-width:1}
 .lp-x:hover{border-color:var(--rouge);color:var(--rouge);rotate:90deg}
 .lp-bar{flex:1;height:14px;border-radius:9px;background:color-mix(in srgb,var(--sc) 10%,#000);border:2px solid color-mix(in srgb,var(--sc) 35%,transparent);overflow:hidden}
 .lp-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 55%,#000),var(--sc));box-shadow:0 0 14px color-mix(in srgb,var(--sc) 70%,transparent);transition:width .55s var(--snap)}
+.av-bar i{transition:none}
 .lp-n{font-size:.85rem;font-weight:800;color:var(--graphite);font-variant-numeric:tabular-nums}
 .lp-kicker{font-weight:850;font-size:.74rem;font-stretch:110%;text-transform:uppercase;letter-spacing:.07em;color:var(--sc)}
 .lp-body{display:grid;gap:16px;min-width:0;animation:step-in .22s var(--snap)}
@@ -752,8 +753,9 @@ svg .grid{stroke:var(--trait);stroke-width:1}
 .lp-foot{position:sticky;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,#000 40%);z-index:5}
 .lp-foot .btn{min-height:54px;border-radius:14px}
 .lp-foot .btn.big{flex:1;max-width:440px}
-.lp-foot .btn.pri:not(:disabled){animation:glow 2.4s ease-in-out infinite}
-.lp-foot .btn.pri:disabled{animation:none}
+.lp-foot .btn.pri{position:relative}
+.lp-foot .btn.pri::after{content:"";position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 22px color-mix(in srgb,var(--sc) 55%,transparent);opacity:0;pointer-events:none}
+.lp-foot .btn.pri:not(:disabled)::after{animation:glow 2.4s ease-in-out infinite}
 .kcard{position:relative;border:2px solid var(--sc);border-radius:18px;padding:18px 20px;display:grid;gap:10px;box-shadow:6px 7px 0 color-mix(in srgb,var(--sc) 35%,#000);
   background:linear-gradient(color-mix(in srgb,var(--sc) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--sc) 7%,transparent) 1px,transparent 1px),#000;background-size:14px 14px}
 .kcard .kk{font-size:.72rem;font-weight:850;text-transform:uppercase;letter-spacing:.07em;color:var(--sc)}
@@ -1052,7 +1054,7 @@ html.xb-ouvert{overflow:hidden}
 .xb-haut .lp-n{margin-left:auto}
 .xb-tps{margin-left:auto;font:800 1.6rem/1 var(--f-sans);font-variant-numeric:tabular-nums;color:#fff}
 .xb-fine{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:color-mix(in srgb,var(--c) 15%,#000)}
-.xb-fine i{display:block;height:100%;width:100%;background:var(--c);transition:width 1s linear}
+.xb-fine i{display:block;height:100%;width:100%;background:var(--c)}
 .xb-amb .xb-tps{color:var(--ambre)}
 .xb-amb .xb-fine i{background:var(--ambre)}
 .xb-rouge .xb-tps{color:var(--rouge)}
