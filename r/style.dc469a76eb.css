@@ -805,9 +805,6 @@ select.blank.bad{border-color:var(--rouge);background:var(--rouge-voile);animati
 .lp-autres>summary{list-style:none;cursor:pointer;width:max-content;margin:0 auto;padding:4px 2px;text-decoration:underline;font-size:.95rem}
 .lp-autres>summary::-webkit-details-marker{display:none}
 .lp-autres[open]>summary{margin-bottom:10px}
-.xd-aide>summary{list-style:none;cursor:pointer;width:max-content;min-width:44px;padding:4px 12px}
-.xd-aide>summary::-webkit-details-marker{display:none}
-.xd-aide[open]>summary{margin-bottom:8px}
 .lp-end .score{font-size:clamp(4rem,3rem + 4vw,6rem);color:var(--sc);text-shadow:0 0 30px color-mix(in srgb,var(--sc) 45%,transparent)}
 .burst{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
 .burst svg{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;animation:burst 1s var(--snap) both;animation-delay:var(--dl,0ms);--s8-fill:var(--aqua);--s8-stroke:var(--persian)}
@@ -1183,6 +1180,19 @@ html.xb-ouvert{overflow:hidden}
 .voir-plus{color:var(--cornflower);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .lead-plus[open] .voir-plus{display:none}
 .lead-plus>.lead{margin:8px 0 0}
+:has(>details.aide){position:relative}
+:has(>details.aide)>:is(:first-child:not(details),.title-row,h1,h2,h3,.stitle,.lq,.today-h){padding-right:44px}
+details.aide{margin:0}
+details.aide:not([open]){position:absolute;top:0;right:0;z-index:2}
+details.aide[open]>summary{position:absolute;top:0;right:0}
+details.aide>summary{width:40px;height:40px;display:grid;place-items:center;list-style:none;cursor:pointer;border-radius:10px;color:var(--graphite);z-index:2}
+details.aide>summary::-webkit-details-marker{display:none}
+details.aide>summary::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .18s}
+details.aide[open]>summary::before{transform:translateY(2px) rotate(-135deg)}
+details.aide>summary:hover,details.aide>summary:focus-visible{color:var(--encre)}
+details.aide[open]>:not(summary){margin-block:0 14px}
+.jlink:has(>details.aide){padding-right:44px}
+.jlink>details.aide[open]{flex-basis:100%}
 details.filtre>summary{list-style:none;cursor:pointer}
 details.filtre>summary::-webkit-details-marker{display:none}
 details.filtre>.filters{margin-top:10px}

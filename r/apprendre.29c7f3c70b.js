@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 window.EXT={init(A){
-const {work,factor,measured,doneTodayMin}=A;
+const {work,factor,measured,doneTodayMin,AIDE}=A;
 const {$,SUBJ,SIDS,ST,LES,lesOf,emit,today,NOW,addDays,dayName,exam,examStart,jx,hm,hh,sec,plan,isDone,doneOn,taskHTML,blockHTML,bindTicks,fixLinks,mount,cardIds}=A;
 const esc=W.esc;
 const exW=S=>{const l=(exam(S)||{}).label||"CC";return /^CC/.test(l)?"CC":l;};
@@ -168,7 +168,7 @@ function feuilleRoute(args){const sid=args[0],lid=args[1],F=feuilleDe(sid,lid),S
   const {L,cartes,choix,plan}=F,lettre=i=>"abcdefgh"[i]||"?",cc=(S.pages||[]).find(p=>/^rappel/.test(p.id));let n=0;
   $("#main").className="s-"+sid;
   $("#main").innerHTML=`<div class="page s-${sid}"><p class="kick">${S.name} · feuille Rappel · environ ${F.min} min</p><div class="title-row"><h1>${esc(L.t)}</h1></div>
-  <p class="lead">${L.goal?L.goal+" ":""}Réponds dans ta tête avant d'ouvrir chaque réponse : se tester fait mieux retenir que relire.</p>
+  ${L.goal?`<p class="lead">${L.goal}</p>`:""}${AIDE(`<p class="lead">Réponds dans ta tête avant d'ouvrir chaque réponse : se tester fait mieux retenir que relire.</p>`)}
   ${cartes.length?sec(++n,"À retenir",cartes.map(c=>cacheRep(c.f,c.b)).join("")):""}
   ${choix.length?sec(++n,"Vérifie-toi",choix.map(q=>cacheRep(`${q.q}<ol class="fr-o" style="list-style:none;padding-left:0;margin:8px 0 0">${q.o.map((o,i)=>`<li><b>${lettre(i)})</b> ${o}</li>`).join("")}</ol>`,`<p><b>${lettre(q.a)})</b> ${q.o[q.a]}</p>${q.e?`<p>${q.e}</p>`:""}`)).join("")):""}
   ${plan.length?sec(++n,"Le plan de la leçon",`<ol>${plan.map(h=>`<li>${h}</li>`).join("")}</ol><p>Une réponse t'a surpris ? Rouvre l'étape dans la leçon.</p>`):""}
@@ -179,7 +179,7 @@ function feuilleRoute(args){const sid=args[0],lid=args[1],F=feuilleDe(sid,lid),S
 let RPT=0;
 function rappel(sid,lid){const L=BYL[sid][lid],S=SUBJ[sid],t0=Date.now(),DUR=180e3;clearInterval(RPT);
   $("#main").className="s-"+sid;
-  $("#main").innerHTML=`<div class="page lp-end s-${sid}"><p class="kick">${S.name} · ${esc(L.t)}</p><h1>De mémoire d'abord</h1><p class="lead">Tu as déjà vu cette leçon. Avant de la rouvrir, écris ce que tu en retiens, sans regarder : définitions, méthodes, pièges. 3 minutes. Chercher dans sa mémoire fait mieux retenir que relire.</p><p class="muted" id="rp-ch">Il reste 3:00</p><textarea class="en-in rp-txt" id="rp-txt" rows="8" maxlength="4000" aria-label="Ce que tu retiens de la leçon, de mémoire" spellcheck="false"></textarea><div class="acts"><button class="btn pri big" id="rp-ok">Ouvrir la leçon</button><button class="btn" id="rp-passe">Passer</button>${aFeuille(sid,lid)?`<a class="btn" href="#/feuille/${sid}/${lid}">Plutôt la feuille Rappel</a>`:""}</div></div>`;
+  $("#main").innerHTML=`<div class="page lp-end s-${sid}"><p class="kick">${S.name} · ${esc(L.t)}</p><h1>De mémoire d'abord</h1>${AIDE(`<p class="lead">Tu as déjà vu cette leçon. Avant de la rouvrir, écris ce que tu en retiens, sans regarder : définitions, méthodes, pièges. 3 minutes. Chercher dans sa mémoire fait mieux retenir que relire.</p>`)}<p class="muted" id="rp-ch">Il reste 3:00</p><textarea class="en-in rp-txt" id="rp-txt" rows="8" maxlength="4000" aria-label="Ce que tu retiens de la leçon, de mémoire" spellcheck="false"></textarea><div class="acts"><button class="btn pri big" id="rp-ok">Ouvrir la leçon</button><button class="btn" id="rp-passe">Passer</button>${aFeuille(sid,lid)?`<a class="btn" href="#/feuille/${sid}/${lid}">Plutôt la feuille Rappel</a>`:""}</div></div>`;
   const ch=$("#rp-ch"),ouvre=()=>{clearInterval(RPT);const txt=$("#rp-txt").value.trim();if(txt)A.emit({k:"mem",s:sid,l:lid,txt,ms:Date.now()-t0});if(LP&&LP.id===lid)LP.rap=2;drawStep();};
   RPT=setInterval(()=>{if(!ch.isConnected){clearInterval(RPT);return;}if(document.hidden)return;const r=Math.max(0,DUR-(Date.now()-t0)),s=Math.ceil(r/1000);ch.textContent=r?`Il reste ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"Les 3 minutes sont passées : ouvre la leçon et compare.";if(!r)clearInterval(RPT);},1000);
   $("#rp-ok").addEventListener("click",ouvre);$("#rp-passe").addEventListener("click",ouvre);$("#rp-txt").focus();}
@@ -249,7 +249,7 @@ const STEP={
     body.querySelector(".lfb").innerHTML=`<div class="prefb"><b>C'est noté.</b> Pas de correction tout de suite : la réponse est dans l'explication qui suit. Lis-la en la cherchant, la question revient juste après.</div>`;
     next.disabled=false;next.focus();});},
  card(s,body){
-  body.innerHTML=`<div class="kcard"><span class="kk">À retenir</span><p class="kq">${s.f}</p><div class="ka">${s.b}</div></div><p class="muted">Cette carte reviendra dans « Réviser » demain, puis quelques jours après : c'est en la retrouvant de mémoire plusieurs fois qu'elle tiendra jusqu'au CC.</p>`;},
+  body.innerHTML=`<div class="kcard"><span class="kk">À retenir</span><p class="kq">${s.f}</p><div class="ka">${s.b}</div></div>${AIDE(`<p class="muted">Cette carte reviendra dans « Réviser » demain, puis quelques jours après : c'est en la retrouvant de mémoire plusieurs fois qu'elle tiendra jusqu'au CC.</p>`)}`;},
  qcm(s,body,next){
   const ord=shuffle(s.o.map((_,i)=>i));
   body.innerHTML=`${s.open?`<p class="prekick">Devine d'abord · ça ne compte pas</p>`:""}<p class="lq">${s.q}</p>${s.code?code(s.code,s.lang):""}<div class="opts">${ord.map(i=>`<button data-o="${i}">${s.o[i]}</button>`).join("")}</div>${s.hint?`<div><button class="btn" id="lhint">Un indice</button><p class="muted" id="lhintt" hidden>${s.hint}</p></div>`:""}<div class="lfb" aria-live="polite"></div>`;
@@ -272,7 +272,7 @@ const STEP={
  order(s,body,next){
   const lines=s.lines,mono=s.lang!=="txt";let pool=shuffle(lines.map((_,i)=>i)),ans=[];
   if(pool.every((v,i)=>lines[v]===lines[i])&&lines.length>1)pool.reverse();
-  body.innerHTML=`<p class="lq">${s.q}</p>${s.show?code(s.show,s.showLang||"txt"):""}<p class="muted">Fais glisser les lignes pour les ranger dans le bon ordre (sur téléphone : garde le doigt appuyé un instant sur la ligne, puis glisse). Tu peux aussi les toucher une par une : une ligne touchée monte dans ta réponse, ou redescend.</p><div class="par-ans" id="pa"></div><div class="par-pool" id="pp"></div><div class="lfb" aria-live="polite"></div>`;
+  body.innerHTML=`<p class="lq">${s.q}</p>${s.show?code(s.show,s.showLang||"txt"):""}${AIDE(`<p class="muted">Fais glisser les lignes pour les ranger dans le bon ordre (sur téléphone : garde le doigt appuyé un instant sur la ligne, puis glisse). Tu peux aussi les toucher une par une : une ligne touchée monte dans ta réponse, ou redescend.</p>`)}<div class="par-ans" id="pa"></div><div class="par-pool" id="pp"></div><div class="lfb" aria-live="polite"></div>`;
   const PA=body.querySelector("#pa"),PP=body.querySelector("#pp");
   const draw=()=>{PA.innerHTML=ans.length?ans.map((i,k)=>`<button class="par-line${mono?" mono":""}" data-a="${k}">${esc(lines[i])}</button>`).join(""):`<span class="muted">Ta réponse s'écrit ici.</span>`;
     PP.innerHTML=pool.length?pool.map((i,k)=>`<button class="par-line${mono?" mono":""}" data-p="${k}">${esc(lines[i])}</button>`).join(""):`<span class="muted">Toutes les lignes sont placées : vérifie.</span>`;
@@ -314,14 +314,14 @@ const STEP={
     mark(ok?1:0,s);next.dataset.mode="";next.textContent="Continuer";next.disabled=false;next.focus();},{once:true});},
  steps(s,body,next){
   const me=LP.i;let k=Math.min((LP.ss[me]||{}).k||0,s.s.length);const n=s.s.length;
-  body.innerHTML=`${s.h?`<h2>${s.h}</h2>`:""}${s.intro?`<div class="enon">${s.intro}</div>`:""}<p class="muted">Avant d'afficher chaque étape, essaie de la trouver toi-même.</p><ol class="wex"></ol><button class="btn pri" id="wnext"></button>${s.after?`<div class="lx" id="wafter" hidden>${s.after}</div>`:""}`;
+  body.innerHTML=`${s.h?`<h2>${s.h}</h2>`:""}${s.intro?`<div class="enon">${s.intro}</div>`:""}${AIDE(`<p class="muted">Avant d'afficher chaque étape, essaie de la trouver toi-même.</p>`)}<ol class="wex"></ol><button class="btn pri" id="wnext"></button>${s.after?`<div class="lx" id="wafter" hidden>${s.after}</div>`:""}`;
   next.disabled=true;
   const draw=()=>{body.querySelector(".wex").innerHTML=s.s.slice(0,k).map(x=>`<li><div>${x.w}</div>${x.why?`<div class="why">${x.why}</div>`:""}</li>`).join("");const b=body.querySelector("#wnext");if(k>=n){b.hidden=true;next.disabled=false;const af=body.querySelector("#wafter");if(af)af.hidden=false;}else b.textContent=`Afficher l'étape ${k+1} sur ${n}`;};
   body.querySelector("#wnext").addEventListener("click",()=>{k++;LP.ss[me]=Object.assign({},LP.ss[me],{k});progSave();draw();fixLinks(body,LP.sid);});draw();},
  demo(s,body,next){
   const c=SUBJ[LP.sid].BY[s.c];if(!c||!c.steps){body.innerHTML=`<p>Démo introuvable.</p>`;return;}
   const me=LP.i;let k=Math.min((LP.ss[me]||{}).k||0,c.steps.length);const n=c.steps.length;
-  body.innerHTML=`<h2>${s.h||"Démo exigible : "+esc(c.ref)}</h2><div class="goal"><b>On suppose</b><span>${c.hyp}</span><b>On montre</b><span>${c.concl}</span></div><p class="idea"><b>L'idée :</b> ${c.idea}</p><div class="lfig"></div><p class="muted">Avant d'afficher chaque étape, essaie de la trouver. Regarde la figure changer.</p><ol class="wex"></ol><button class="btn pri" id="wnext"></button><div class="redac-box" hidden><h3>La preuve rédigée, à savoir refaire</h3><div class="redac">${c.redac||""}</div></div>`;
+  body.innerHTML=`<h2>${s.h||"Démo exigible : "+esc(c.ref)}</h2><div class="goal"><b>On suppose</b><span>${c.hyp}</span><b>On montre</b><span>${c.concl}</span></div><p class="idea"><b>L'idée :</b> ${c.idea}</p><div class="lfig"></div>${AIDE(`<p class="muted">Avant d'afficher chaque étape, essaie de la trouver. Regarde la figure changer.</p>`)}<ol class="wex"></ol><button class="btn pri" id="wnext"></button><div class="redac-box" hidden><h3>La preuve rédigée, à savoir refaire</h3><div class="redac">${c.redac||""}</div></div>`;
   const figs=mount(body.querySelector(".lfig"),c);next.disabled=true;
   const draw=()=>{figs.forEach(F=>{if(F.setStep)F.setStep(Math.max(0,k-1));});body.querySelector(".wex").innerHTML=c.steps.slice(0,k).map(x=>`<li><div>${x.w}</div><div class="why">${x.why}</div></li>`).join("");const b=body.querySelector("#wnext");if(k>=n){b.hidden=true;body.querySelector(".redac-box").hidden=false;next.disabled=false;}else b.textContent=`Afficher l'étape ${k+1} sur ${n}`;};
   body.querySelector("#wnext").addEventListener("click",()=>{k++;LP.ss[me]=Object.assign({},LP.ss[me],{k});progSave();draw();});draw();},
@@ -519,7 +519,7 @@ function journees(P){
       return s;};
     const tete=days.length>1;
     return `<div class="jedt ${cls}"><div class="jhrs">${tete?`<div class="jh"></div>`:""}<div class="jbody" style="height:${H}px">${hrs}</div></div>${days.map((d,i)=>`<div class="jcol${d===t0?" today":""}${d<t0?" past":""}">${tete?`<div class="jh">${d===t0?"Aujourd'hui":d<t0?"Hier":"Demain"}<small>${dayName(d,true,true)}</small></div>`:""}<div class="jbody" data-day="${d}" data-h0="${h0}" data-y="${data}" data-ajuste style="height:${H}px">${col(d,L[i])}</div></div>`).join("")}</div>`;};
-  return tiroir(`Emploi du temps<span class="jedt-date">· ${dayName(t0,true,true)}</span>`,`${grille([addDays(t0,-1),t0,addDays(t0,1)],"jedt-pc")}${grille([t0],"jedt-tel")}<div id="jbox" class="feuille" hidden></div><p class="jlink"><span class="muted">Touche une boîte pour la changer, un trou pour ajouter un créneau.</span> <a href="#" data-cradd>+ Ajouter un créneau</a> <a href="#/edt">Toute la semaine ›</a></p>`,"jours");}
+  return tiroir(`Emploi du temps<span class="jedt-date">· ${dayName(t0,true,true)}</span>`,`${grille([addDays(t0,-1),t0,addDays(t0,1)],"jedt-pc")}${grille([t0],"jedt-tel")}<div id="jbox" class="feuille" hidden></div><div class="jlink">${AIDE(`<p class="muted">Touche une boîte pour la changer, un trou pour ajouter un créneau.</p>`)}<a href="#" data-cradd>+ Ajouter un créneau</a> <a href="#/edt">Toute la semaine ›</a></div>`,"jours");}
 function bindJours(){
   const box=$("#jbox");if(!box)return;const M=$("#main");
   const ouvre=el=>{const[d,h]=el.dataset.cl.split("|"),c=A.coursJour(d).find(x=>x.start===h);if(!c)return;
@@ -585,11 +585,11 @@ function home(){
   const openB=tb.find(b=>b.tasks.some(id=>{const t=SUBJ[b.sid].TB[id];return t&&!isDone(b.sid,t);}));
   const fold=b=>{const S=SUBJ[b.sid],T=b.tasks.map(id=>S.TB[id]).filter(Boolean),left=T.filter(t=>!isDone(b.sid,t)).length;
     return `<details class="day blkfold" style="--sc:${S.color}"><summary><b>${hh(b.start)} – ${hh(b.end)}</b><span class="blk-s">${S.name}</span><span>${left?`${left} ${plural(left,"étape")} à faire`:"fait"} · ${hm(work(b.end-b.start))}</span></summary><div style="padding:0 12px 12px">${blockHTML(b,false)}</div></details>`;};
-  let pg=tb.length?`<p class="muted">Placé autour de tes cours. Il se recalcule chaque fois que tu termines quelque chose : ce qui est fait disparaît, ce qui est en retard est replacé.</p>${tb.map(b=>b===openB?blockHTML(b,false):fold(b)).join("")}`:`<p class="muted">${P.blocks.length?"Plus de créneau de révision aujourd'hui. Regarde les jours suivants, ou avance dans « Apprendre ».":"Tout ce qui était prévu est fait."}</p>`;
+  let pg=tb.length?`${AIDE(`<p class="muted">Placé autour de tes cours. Il se recalcule chaque fois que tu termines quelque chose : ce qui est fait disparaît, ce qui est en retard est replacé.</p>`)}${tb.map(b=>b===openB?blockHTML(b,false):fold(b)).join("")}`:`<p class="muted">${P.blocks.length?"Plus de créneau de révision aujourd'hui. Regarde les jours suivants, ou avance dans « Apprendre ».":"Tout ce qui était prévu est fait."}</p>`;
   const vc=A.coucheTxt(t0);if(vc)pg=`<p class="muted">${vc}</p>`+pg;
   if(doneToday.length)pg+=dayBox("Fait aujourd'hui",`${doneToday.length} ${plural(doneToday.length,"étape")}`,`<ol class="todo" style="padding:0 12px 12px">${doneToday.map(o=>taskHTML(o.sid,o.t,false)).join("")}</ol>`,doneToday.length<=4);
   const fx=String((Math.round(F*10)/10)).replace(".",","),mes=SIDS.some(id=>measured(id)==="mesuré");
-  pg+=`<div class="bilan"><p><b>Ton rythme :</b> une leçon te prend environ <b>${fx} fois</b> le temps que j'avais prévu au départ, ${mes?"mesuré sur tes leçons":"estimé d'après ta première séance (le site le mesure sur tes prochaines leçons)"}. Les durées affichées en tiennent compte.${dt?` Aujourd'hui, tu as déjà travaillé environ <b>${hm(dt)}</b> : c'est retiré de ta journée.`:""}</p>${P.need?`<p>Pour l'essentiel (les leçons et un examen blanc par matière), il faudrait encore environ <b>${hm(P.need)}</b> ; d'ici tes CC, tu as environ <b>${hm(P.have)}</b> de travail possible${P.need>P.have?`. Tout ne tiendra pas : le plan garde, matière par matière, ce qui rapporte le plus de points avant chaque CC ; le reste est dans « Si tu as encore du temps ». Mieux vaut bien comprendre la moitié que survoler le tout.`:"."}</p>`:""}<p class="muted">Pauses comprises : 15 min au milieu de chaque séance de plus d'une heure, 20 min entre deux séances. Rythme et vitesse se règlent dans <a href="#/examens">Examens et rythme</a>.</p></div>`;
+  pg+=`<div class="bilan"><p><b>Ton rythme :</b> une leçon te prend environ <b>${fx} fois</b> le temps que j'avais prévu au départ, ${mes?"mesuré sur tes leçons":"estimé d'après ta première séance (le site le mesure sur tes prochaines leçons)"}. Les durées affichées en tiennent compte.${dt?` Aujourd'hui, tu as déjà travaillé environ <b>${hm(dt)}</b> : c'est retiré de ta journée.`:""}</p>${P.need?`<p>Pour l'essentiel (les leçons et un examen blanc par matière), il faudrait encore environ <b>${hm(P.need)}</b> ; d'ici tes CC, tu as environ <b>${hm(P.have)}</b> de travail possible${P.need>P.have?`. Tout ne tiendra pas : le plan garde, matière par matière, ce qui rapporte le plus de points avant chaque CC ; le reste est dans « Si tu as encore du temps ». Mieux vaut bien comprendre la moitié que survoler le tout.`:"."}</p>`:""}${AIDE(`<p class="muted">Pauses comprises : 15 min au milieu de chaque séance de plus d'une heure, 20 min entre deux séances. Rythme et vitesse se règlent dans <a href="#/examens">Examens et rythme</a>.</p>`)}</div>`;
   const nbC=due.length,mC=nbC*A.tempsCarte().ms/60000;
   if(nbC)pg=`<div class="blk" style="--sc:var(--cornflower)"><div class="blk-h"><b>Cartes de Réviser</b><a href="#/reviser">commencer</a><span class="muted">environ ${dureeTxt(mC)} · ${nbC} ${plural(nbC,"carte")}</span></div></div>`+pg;
   h+=tiroir(`Ton programme d'aujourd'hui${tb.length||nbC?" · "+hm(tot+mC)+" de travail":""}`,pg,"prog");
@@ -748,7 +748,7 @@ function synchro(){
   const on=!!(SY&&SY.token&&SY.gist);
   const tokenUrl="https://github.com/settings/tokens/new?scopes=gist&description=R%C3%A9visions%20S1";
   $("#main").innerHTML=`<div class="page"><h1 class="stitle sm">Synchroniser mes appareils</h1>
-   <p class="lead">Ta progression (leçons, cartes, fiches, étapes cochées) est enregistrée sur cet appareil. Pour la retrouver à la fois sur ton ordinateur et sur ton téléphone, le site la range dans un fichier secret de ton compte GitHub, et fusionne les deux appareils sans rien perdre.</p>
+   ${AIDE(`<p class="lead">Ta progression (leçons, cartes, fiches, étapes cochées) est enregistrée sur cet appareil. Pour la retrouver à la fois sur ton ordinateur et sur ton téléphone, le site la range dans un fichier secret de ton compte GitHub, et fusionne les deux appareils sans rien perdre.</p>`)}
    ${on?`<section class="check"><h2 style="font-size:1.1rem">Cet appareil est synchronisé</h2><p id="systat" class="muted"></p><div class="acts"><button class="btn pri" id="synow">Synchroniser maintenant</button><button class="btn" id="sycode">Ajouter un autre appareil</button><button class="btn" id="syoff">Déconnecter cet appareil</button></div><div id="sybox" hidden></div></section>`:
    `${sec(1,"Sur ton ordinateur (une seule fois)",`<ol class="steps-plain"><li>Ouvre <a href="${tokenUrl}" target="_blank" rel="noopener">cette page de GitHub</a> (connecte-toi avec ton compte glime32 si besoin).</li><li>Laisse cochée seulement la case <b>gist</b>. Choisis une durée, par exemple 30 jours.</li><li>Clique sur <b>Generate token</b> en bas, puis copie le code qui commence par <code>ghp_</code>.</li><li>Colle-le ci-dessous et clique sur <b>Connecter</b>.</li></ol>`)}
     ${sec(2,"Sur ton téléphone",`<p>Une fois l'ordinateur connecté, clique sur « Ajouter un autre appareil » sur l'ordinateur : un code de synchronisation et un QR code s'affichent. Scanne le QR code avec l'appareil photo du téléphone, copie le texte, et colle-le ici, sur le téléphone.</p>`)}
