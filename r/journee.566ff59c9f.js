@@ -102,6 +102,16 @@ function leverDu(d){
   if(a==null||a>=R.midi)return a==null?{m:R.leverSansCours}:{m:R.leverSansCours,cours:a};
   return {m:Math.min(a-R.leverAvant,R.leverMax),cours:a};}
 
+/* Vélo et ménage (ses réponses MN du 4/12), les mêmes que dans son agenda Google (évènements avec rappel) : en semaine,
+   il n'est pas à l'appart le week-end ; rien pendant les vacances de Noël. */
+const TACHES=[
+  {titre:"Vélo : pneus et chaîne",de:"2026-12-07",tous:21,a:18*60+30,dur:15},
+  {titre:"Ménage : balai et salle de bain",de:"2026-12-09",tous:14,a:18*60+30,dur:35},
+  {titre:"Draps dans le sac",de:"2026-12-10",tous:14,a:21*60,dur:10},
+  {titre:"Vélo : chaîne à fond",rentree:true,a:18*60+30,dur:20}];
+const tachesDu=d=>d>="2026-12-19"&&d<="2027-01-03"?[]:TACHES.filter(t=>t.rentree?jsem(d)===1&&d.slice(5,7)==="09"&&+d.slice(8)<=7
+  :d>=t.de&&Math.round((Date.parse(d)-Date.parse(t.de))/864e5)%t.tous===0).map(t=>({t,a:t.a}));
+
 const nJours=d=>1+Math.max(0,Math.round((Date.parse(d)-Date.parse(A.today()))/864e5));
 function journee(d,P){const blocs=(P||A.plan()).blocks||[];
   return {sieste:siesteDu(d,blocs),sport:joursSport(nJours(d),blocs).has(d)?sportDu(d,blocs):null,sportFait:joursFaits().has(d),
@@ -216,6 +226,7 @@ function grille(){const cols=[...document.querySelectorAll(".edt-col[data-day],.
     const si=siesteDu(d,blocs);if(si)ev(si.a,si.a+R.sieste," jr-ev-sieste",`<b>Sieste</b><span class="l2">${hm(si.a)}</span>`);
     const t=(sp.has(d)||fait.has(d))?sportDu(d,blocs):null;
     if(t!=null)ev(t,t+pause(),"",`<b>${fait.has(d)?"Sport fait":"Sport"}</b><span class="l2">${hm(t)} · ${pause()} min</span>`,d===t0&&!fait.has(d)?"#/sport":null);
+    tachesDu(d).forEach(({t,a})=>ev(a,a+t.dur,"",`<b>${t.titre}</b><span class="l2">${hm(a)} · ${t.dur} min</span>`));
     const so=soireeDu(d);if(so!=null)ev(so,1440," jr-ev-soir",`<b>Soirée</b><span class="l2">pas de révision</span>`);});}
 
 const CSS=`.jr-haut{display:flex;justify-content:space-between;align-items:center;gap:10px}
