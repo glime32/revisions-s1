@@ -83,7 +83,7 @@ const presse=(sid,ep)=>ecoule(sid,ep)>presseMin(X(sid,ep))*60e3?`<a class="btn" 
 
 function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(p.i>=N)return sujet(sid,ep);
   const n=C.notions[p.i],B=bilan(sid,ep),S=SUBJ[sid];
-  cadre(sid,ep,`Notion ${p.i+1} sur ${N} · ${virg(n.pts)} point${n.pts>1?"s":""} ${C.du} · ${n.ou}`,B.pts);const b=$("#lpb");
+  cadre(sid,ep,p.st>=2?`${p.i+1}/${N} · ${virg(n.pts)} pt${n.pts>1?"s":""} · ${exoMin(n)} min`:`Notion ${p.i+1} sur ${N} · ${virg(n.pts)} point${n.pts>1?"s":""} ${C.du} · ${n.ou}`,B.pts);const b=$("#lpb");
   const va=st=>{tic();const q=posDe(sid,ep);q.st=st;garde(sid,ep,q);notion(sid,ep);};
   if(p.st===0){b.innerHTML=tx(`<p class="prekick">L'essentiel · ${virg(Math.max(1,n.lect))} min</p><h2>${n.t}</h2>${n.ess}`);
     pied(`${presse(sid,ep)}<button class="btn pri big" id="xp-go">La méthode ${C.du}</button>`);$("#xp-go").addEventListener("click",()=>va(1));return;}
@@ -106,10 +106,10 @@ function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(
     $("#xp-go").addEventListener("click",()=>{if(dansSe){if(kx>=0){const q=posDe(sid,ep);q.i=kx;q.st=0;garde(sid,ep,q);notion(sid,ep);}else{se.fin=1;seEcrit(se);location.hash=se.rouges?"#/"+sid+"/cartes/rouge":"#/";}return;}
       const q=posDe(sid,ep);q.i=p.i+1;q.st=0;garde(sid,ep,q);notion(sid,ep);});
     $("#xp-re").addEventListener("click",()=>{const q=posDe(sid,ep);q.i=p.i;q.st=2;garde(sid,ep,q);notion(sid,ep);});};
-  b.innerHTML=tx(`<p class="prekick">À toi · ${exoMin(n)} min ${C.au}, sans regarder la méthode</p><div id="xp-ex"></div><div id="xp-fb"></div>`);
+  b.innerHTML=`<div id="xp-ex"></div><div id="xp-fb"></div>`;
   pied(presse(sid,ep));
   if(n.rappel)rappel($("#xp-ex"),n.rappel,r=>{$("#xp-fb").innerHTML=`<div class="verdict ${r.ok?"ok":"no"}">${r.ok?"Bien : tu l'as.":"Pas encore : relis-la, puis réécris-la de mémoire."}</div>`;fini(r);},C.t);
-  else{const e=ENT.exoDans($("#xp-ex"),{g:n.exo.g,lv:n.exo.lv,gr:graine(sid,ep,n.id,p.k||0)},r=>{$("#xp-fb").innerHTML=`<div class="verdict ${r.ok?"ok":"no"}">${r.ok?"Notion réussie.":"Notion pas encore réussie."}</div>`;fini(r);},{origine:C.t});
+  else{const e=ENT.exoDans($("#xp-ex"),{g:n.exo.g,lv:n.exo.lv,gr:graine(sid,ep,n.id,p.k||0)},r=>{$("#xp-fb").innerHTML=`<div class="verdict ${r.ok?"ok":"no"}">${r.ok?"Notion réussie.":"Notion pas encore réussie."}</div>`;fini(r);},{origine:C.t,sobre:1});
     if(!e)pied(`<button class="btn pri big" id="xp-go">Passer à la suite</button>`),$("#xp-go").addEventListener("click",()=>{const q=posDe(sid,ep);q.i=p.i+1;q.st=0;garde(sid,ep,q);notion(sid,ep);});}}
 
 /* une question de cours à réécrire de mémoire, puis comparée */
@@ -133,7 +133,7 @@ function sujet(sid,ep,depart){const C=X(sid,ep),N=C.notions.length;let p=posDe(s
   $("#lpb").innerHTML=`<p class="prekick">${q.t} · ${exoMin({exo:q})} min</p><div id="xp-ex"></div><div id="xp-fb"></div>`;pied("");
   ENT.exoDans($("#xp-ex"),{g:q.g,lv:q.lv,gr:graine(sid,ep,"blanc",p.bk||0,p.bq)},r=>{tic();const z=posDe(sid,ep);z.bres[p.bq]=Math.round(r.part*100)/100;z.bq=p.bq+1;garde(sid,ep,z);
     $("#xp-fb").innerHTML=`<div class="verdict ${r.ok?"ok":"no"}">${virg(r.part*q.pts)} sur ${virg(q.pts)}</div>`;
-    pied(`<button class="btn pri big" id="xp-go">${p.bq+1<Q.length?"Question suivante":"Voir ma note"}</button>`);$("#xp-go").addEventListener("click",()=>sujet(sid,ep));},{origine:C.t+" : le sujet express"});}
+    pied(`<button class="btn pri big" id="xp-go">${p.bq+1<Q.length?"Question suivante":"Voir ma note"}</button>`);$("#xp-go").addEventListener("click",()=>sujet(sid,ep));},{origine:C.t+" : le sujet express",sobre:1});}
 
 function note(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),Q=C.blanc,sur=surBlanc(C),B0=bilan(sid,ep);
   const brut=Q.reduce((s,q,k)=>s+(p.bres[k]||0)*q.pts,0),n=Math.round(brut/sur*20*4)/4;

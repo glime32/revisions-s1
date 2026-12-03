@@ -208,7 +208,7 @@ function dessine(){
    <div class="lp-foot" id="en-pied"></div>
    <p class="kbdhint"><span class="kb">Clavier : Entrée pour valider, puis pour passer à la suite. </span>Si tu fermes, tu retrouveras le même exercice.</p></div>`;
   const b=$("#lpb"),q=jr&&e.qNeutre?e.qNeutre:e.q;
-  const tic=()=>{if(document.hidden)return;const c=$("#en-chrono");if(c)c.textContent=horloge(Date.now()-P.t0);else stop();};
+  const tic=()=>{if(document.hidden)return;const c=$("#en-chrono");if(c)c.textContent=horloge(window.ACTIF?ACTIF.depuis(P.t0):Date.now()-P.t0);else stop();};
   stop();tic();TIC=setInterval(tic,1000);
   if(P.papier){
     b.innerHTML=tx(`${avant}<p class="lq" data-mots="${d.sid}">${q}</p><div>${e.corpsPapier!=null?e.corpsPapier:e.corps}</div><div class="paper"><b>Sur une feuille, sans regarder, comme ${auCC(S)}.</b> Compte environ ${ccMin(d,P.lv)} minutes. ${e.papier?"Écris-la en entier, comme sur ta copie.":"Écris tout ce que tu écrirais sur ta copie : chaque étape, puis la conclusion."}</div><div class="en-rep" id="en-fb" aria-live="polite"></div>`);
@@ -880,6 +880,8 @@ function avantEcran(info,L,suite){stop();clearInterval(AVT);const d=GEN.par[info
 function exoDans(host,info,fin,o){o=o||{};const d=GEN.par[info.g];let e;try{e=GEN.tire(d,info.lv,info.gr);}catch(x){host.innerHTML=`<p class="verdict info">Cet exercice n'a pas pu être tiré.</p>`;return null;}
   const pap=!!e.papier,t0=Date.now();let fait=false;
   host.innerHTML=tx(`<p class="lq">${e.q}</p><div>${pap&&e.corpsPapier!=null?e.corpsPapier:e.corps}</div>${pap?`<div class="paper"><p><b>Sur ta feuille</b>, rédige comme ${auCC(SUBJ[d.sid])}, puis compare ligne par ligne.</p></div>`:`<div class="en-rep" id="xd-rep">${champsHTML(e)}</div>`}<div class="acts" id="xd-acts">${pap?`<button class="btn pri" id="xd-p">J'ai fini sur ma feuille</button>`:`<button class="btn pri" id="xd-v">Valider</button>`}<button class="btn" id="xd-c">Je ne sais pas : la correction</button></div><div class="en-rep" id="xd-fb" aria-live="polite"></div>`);
+  if(o.sobre){const aides=[...host.querySelectorAll(".lq+div>p.muted,#xd-rep p.muted")].filter(p=>p.closest("#xd-rep")?/[ÉéEe]cri[st]|[Bb]outon|Tape|[Ss]épar|accolades|intervalles|[Pp]ar exemple/.test(p.textContent):/^\s*Rappel/.test(p.textContent));
+    if(aides.length){const d=document.createElement("details");d.className="aide";d.innerHTML=`<summary aria-label="Aide"></summary>`;d.append(...aides);host.querySelector(".lq").after(d);}}
   const fb=host.querySelector("#xd-fb"),acts=host.querySelector("#xd-acts"),fige=()=>fait;
   const bout=(part,rep,j)=>{fait=true;acts.remove();host.querySelectorAll("#xd-rep input,#xd-rep textarea,#xd-rep button").forEach(x=>{x.disabled=true;});
     const ok=part>=0.8-1e-9,ms=Date.now()-t0;
