@@ -564,7 +564,7 @@ function buildPlan(){
        une étape plus courte de ce CC passe devant */
     const proche=id=>dl(id)-bs<=72*3600e3;
     const choisir=ordre=>{let best=null,bestScore=-1;
-    active.forEach(id=>{if(!Q[id].length||be>dl(id)||B.day<(exam(SUBJ[id]).from||SUBJ[id].from||"")||loin(id,bs,Q))return;
+    active.forEach(id=>{if(!Q[id].length||be>dl(id)||B.day<(exam(SUBJ[id]).from||SUBJ[id].from||"")||(loin(id,bs,Q)&&mB(B)!==id))return;/* la matière qu'il a choisie pour ce créneau passe outre SE2 */
       if(!ordre&&!proche(id))return;
       const room=Math.min(dur,allure(id,B));if(room<=0)return;
       const finalWin=fenetre(id,B,bs);
