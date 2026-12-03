@@ -286,7 +286,7 @@ LES.lin=[
 /* ================== leçons du CC2 (jeudi 17 décembre) ==================
    D'après les CC2 de 2022 à 2024 et le chapitre 5 du poly ; calculs vérifiés en fractions exactes. */
 const mab=(R,k,o)=>{o=o||{};const c=R[0].length;return `<span class="mat" style="--n:${c}">${R.map((r,i)=>r.map((x,j)=>{const cl=[j===k?"au":"",(o.piv||[]).some(p=>p[0]===i&&p[1]===j)?"pv":""].join(" ").trim();return `<span${cl?` class="${cl}"`:""}>${n(x)}</span>`;}).join("")).join("")}</span>`;};
-const C2=o=>Object.assign(o,{ex:"cc2"});
+const C2=o=>Object.assign(o,{ex:"cc2"}),CT=o=>Object.assign(o,{ex:"ct"});
 LES.lin.push(
 /* ------------------------------------------------------------------ */
 C2({id:"l2-inverse",t:"Matrices inversibles",min:15,goal:"Savoir ce qu'est A⁻¹, l'utiliser, et inverser une matrice 2 × 2 de tête (poly 5.4 ; feuille 4, exercice 12).",steps:[
@@ -301,6 +301,7 @@ C2({id:"l2-inverse",t:"Matrices inversibles",min:15,goal:"Savoir ce qu'est A⁻�
   {w:`AB = ${mat([[1,0],[0,1]])} = I₂.`,why:"Ligne 1 de A fois colonne 2 de B : 1 × (−1) + 1 × 1 = 0."},
   {w:"A et B sont carrées : AB = I₂ suffit. Donc A est inversible et A⁻¹ = B.",why:"C'est la phrase de conclusion attendue."}]),
  P("TD 4, exercice 12, sur papier",`On pose A = ${mat([[0,1,-1],[4,-3,4],[3,-3,4]])}. Calcule A². Déduis-en que A est inversible et détermine A⁻¹.`,`<p>Ligne fois colonne. Première ligne de A² : 0 × 0 + 1 × 4 + (−1) × 3 = 1 ; 0 × 1 + 1 × (−3) + (−1) × (−3) = 0 ; 0 × (−1) + 1 × 4 + (−1) × 4 = 0. Deuxième ligne : 0 − 12 + 12 = 0 ; 4 + 9 − 12 = 1 ; −4 − 12 + 16 = 0. Troisième ligne : 0 − 12 + 12 = 0 ; 3 + 9 − 12 = 0 ; −3 − 12 + 16 = 1.</p><p>Donc A² = I₃, c'est-à-dire A × A = I₃. La matrice B = A vérifie AB = BA = I₃ : <b>A est inversible et A⁻¹ = A</b>.</p>`,["Les neuf coefficients de A² calculés, ligne fois colonne","A² = I₃ écrit","La phrase de conclusion : « A × A = I₃, donc A est inversible et A⁻¹ = A »"],10),
+ P("Inverser par la formule, sur papier",`Pour chaque matrice, dis si elle est inversible et, si oui, donne son inverse avec la formule ad − bc : A = ${mat([[2,1],[4,3]])}, B = ${mat([[1,2],[3,4]])}, C = ${mat([[6,3],[4,2]])}.`,`<p><b>A</b> : ad − bc = 2 × 3 − 1 × 4 = 2 ≠ 0, donc A est inversible et A⁻¹ = ½ × ${mat([[3,-1],[-4,2]])}, soit les lignes (3/2, −1/2) et (−2, 1). Vérification : 2 × 3/2 + 1 × (−2) = 1.</p><p><b>B</b> : ad − bc = 4 − 6 = −2 ≠ 0, donc B⁻¹ = −½ × ${mat([[4,-2],[-3,1]])}, soit les lignes (−2, 1) et (3/2, −1/2). Vérification : 1 × (−2) + 2 × 3/2 = 1.</p><p><b>C</b> : ad − bc = 12 − 12 = 0 : C n'est pas inversible (sa ligne 1 vaut 1,5 fois sa ligne 2).</p>`),
  K("Que veut dire « la matrice carrée A est inversible, d'inverse A⁻¹ » ? Que vaut (AB)⁻¹ ?","AB = BA = Iₙ (pour des matrices carrées, AB = Iₙ suffit). A⁻¹ est unique. (AB)⁻¹ = B⁻¹A⁻¹."),
  K("Quand une matrice 2 × 2, de lignes (a b) et (c d), est-elle inversible ? Quel est alors son inverse ?","(a b / c d) est inversible ⇔ ad − bc ≠ 0 ; son inverse est (d −b / −c a) ÷ (ad − bc).")]}),
 
@@ -319,6 +320,7 @@ C2({id:"l2-gauss-inv",t:"Calculer A⁻¹ par le pivot de Gauss",min:15,goal:"Inv
  Q("Une ligne (0 0 0 | 1 −2 1) apparaît. Conclusion ?",["A n'est pas inversible","A⁻¹ a une ligne nulle","Il faut échanger deux colonnes"],0,"La moitié gauche a une ligne de zéros. Aucune opération sur les lignes ne fera réapparaître un pivot à cet endroit : la gauche ne pourra jamais devenir Iₙ. Donc A n'est pas inversible, et on s'arrête là."),
  L("Vérifier son résultat",`<p>Une erreur de signe arrive vite. Avant de rendre, multiplie <b>une ligne de A</b> par les colonnes de ta matrice : tu dois trouver 1, 0, 0 (puis 0, 1, 0…).</p><p>À retenir aussi : A est inversible ⇔ sa forme échelonnée réduite est Iₙ ⇔ AX = 0 n'a que la solution X = 0 ⇔ AX = Y a une unique solution pour tout Y.</p>`),
  P("CC2 2023-2024, ex. 4, sur papier",`Calculer l'inverse de A = ${mat([[0,1,2],[1,1,2],[0,2,3]])}.`,`<p>L₁ ↔ L₂ (il faut un pivot non nul en haut), puis L₃ ← L₃ − 2L₂ donne (0 0 −1 | −2 0 1). L₃ ← −L₃, puis L₂ ← L₂ − 2L₃ et L₁ ← L₁ − L₂ − 2L₃.</p><div class="mrow">A⁻¹ = ${mat([[-1,1,0],[-3,0,2],[2,0,-1]])}</div><p>Vérification : (0 1 2) fois la colonne 1 : 0 − 3 + 4 = 1.</p>`,["(A | I₃) écrit en entier","Chaque opération notée (L₃ ← L₃ − 2L₂…)","Les deux moitiés modifiées à chaque fois","Une vérification d'une ligne"],12),
+ P("CC2 2022-2023, ex. 2, sur papier",`Inverser A = ${mat([[1,0,1],[2,-1,1],[-1,1,1]])}.`,`<p>(A | I₃). L₂ ← L₂ − 2L₁ : (0 −1 −1 | −2 1 0). L₃ ← L₃ + L₁ : (0 1 2 | 1 0 1). L₃ ← L₃ + L₂ : (0 0 1 | −1 1 1).</p><p>On remonte. L₂ ← −L₂ : (0 1 1 | 2 −1 0), puis L₂ ← L₂ − L₃ : (0 1 0 | 3 −2 −1). L₁ ← L₁ − L₃ : (1 0 0 | 2 −1 −1).</p><p>A⁻¹ = ${mat([[2,-1,-1],[3,-2,-1],[-1,1,1]])}. Vérification, ligne 2 de A fois colonne 1 : 2 × 2 + (−1) × 3 + 1 × (−1) = 0, et il faut bien 0 hors de la diagonale.</p>`),
  K("Quelle est la méthode du pivot pour calculer l'inverse d'une matrice A ?","(A | Iₙ) → (Iₙ | A⁻¹) par des opérations sur les lignes, des deux côtés. Ligne nulle à gauche : pas inversible. Vérifier une ligne de AA⁻¹.")]}),
 
 /* ------------------------------------------------------------------ */
@@ -370,7 +372,7 @@ C2({id:"l2-base",t:"Bases de ℝⁿ",min:12,goal:"Montrer qu'une famille est une
  K("Qu'est-ce qu'une base de ℝⁿ ? Comment tester que n vecteurs en forment une ?","n vecteurs tels que tout vecteur s'écrive de façon unique comme combinaison : libre et génératrice. Test : n pivots.")]}),
 
 /* ------------------------------------------------------------------ */
-C2({id:"l2-applin",t:"Applications linéaires et leur matrice",min:14,goal:"Dire si une application est linéaire en le justifiant, et écrire sa matrice (« linéaires ou pas ? » à chaque CC2).",steps:[
+CT({id:"l2-applin",t:"Applications linéaires et leur matrice",min:14,goal:"Dire si une application est linéaire en le justifiant, et écrire sa matrice (« linéaires ou pas ? » à chaque CC2).",steps:[
  Q("f(x, y) = (x + y, 2x − 1) est-elle linéaire ?",["Non : f(0, 0) = (0, −1) ≠ (0, 0)","Oui","Oui, car il n'y a pas de produit"],0,"Une application linéaire envoie toujours le vecteur nul sur le vecteur nul. Ici f(0, 0) = (0 + 0, 2 × 0 − 1) = (0, −1), qui n'est pas (0, 0). Donc f n'est pas linéaire. Le coupable : la constante −1."),
  L("Définition",`<p>f : ℝⁿ → ℝᵐ est <b>linéaire</b> si, pour tous x, x′ ∈ ℝⁿ et λ ∈ ℝ :</p><div class="formula">f(x + x′) = f(x) + f(x′)   et   f(λx) = λf(x)</div><ul><li>Alors f(0) = 0. Donc <b>f(0) ≠ 0 ⇒ pas linéaire</b> (une constante comme « + 1 »).</li><li>En pratique, f est linéaire quand chaque coordonnée est une combinaison des variables : <b>pas de constante, pas de produit xy, pas de carré</b>.</li><li>Pour dire « pas linéaire », un contre-exemple chiffré suffit.</li></ul>`),
  Q("Laquelle est linéaire ?",["(x − 2y, 3z, x)","(x + 1, y)","(xy, z)"],0,"Une application est linéaire quand chaque coordonnée est une combinaison des variables, sans constante ajoutée et sans produit de variables. (x − 2y, 3z, x) convient. (x + 1, y) a une constante, + 1 ; (xy, z) a un produit, xy."),
@@ -385,7 +387,7 @@ C2({id:"l2-applin",t:"Applications linéaires et leur matrice",min:14,goal:"Dire
  K("f est une application linéaire. Que contiennent les colonnes de sa matrice ?","f(e₁), …, f(eₙ). La ligne i contient les coefficients de la i-ème coordonnée. f(X) = AX.")]}),
 
 /* ------------------------------------------------------------------ */
-C2({id:"l2-ker-im",t:"Noyau, image, injective, surjective",min:18,goal:"Calculer le noyau (avec Vect) et l'image (avec des équations), et conclure sur l'injectivité et la surjectivité (un exercice à chaque CC2).",steps:[
+CT({id:"l2-ker-im",t:"Noyau, image, injective, surjective",min:18,goal:"Calculer le noyau (avec Vect) et l'image (avec des équations), et conclure sur l'injectivité et la surjectivité (un exercice à chaque CC2).",steps:[
  Q("ker f, c'est…",["l'ensemble des X tels que f(X) = 0","l'ensemble des f(X), quand X parcourt l'espace de départ","l'ensemble des X tels que f(X) = X","la matrice de f, écrite dans la base canonique"],0,"Le noyau ker f, ce sont les vecteurs X que f envoie sur 0 : f(X) = 0. Ne pas confondre avec l'image im f, qui est l'ensemble de tous les f(X)."),
  L("Noyau et image",`<ul><li><b>ker f</b> = {X ∈ ℝⁿ | f(X) = 0} : un sous-espace du <b>départ</b>. On résout AX = 0 et on écrit Vect(…).</li><li><b>im f</b> = {f(X) | X ∈ ℝⁿ} = Vect(colonnes de A) : un sous-espace de l'<b>arrivée</b>. On le décrit par des équations.</li><li><b>f injective ⇔ ker f = {0}</b>.</li><li><b>f surjective ⇔ im f = ℝᵐ</b> (aucune équation).</li></ul>`),
  S("CC2 2024-2025, ex. 5 : le noyau","f(x, y, z) = (2x + y + z, y − z, x + y).",[
@@ -406,7 +408,7 @@ C2({id:"l2-ker-im",t:"Noyau, image, injective, surjective",min:18,goal:"Calculer
  K("Comment décrire par des équations l'image d'une application linéaire f de matrice A ? Quand f est-elle surjective ?","Pivot sur (A | Y) : chaque ligne nulle à gauche donne une condition sur Y. im f = Vect(colonnes) ; im f = ℝᵐ ⇔ surjective.")]}),
 
 /* ------------------------------------------------------------------ */
-C2({id:"l2-composee",t:"Composer des applications linéaires",min:10,goal:"Dire si f ∘ g existe et calculer sa matrice par un produit (CC2 2022-2023, ex. 5).",steps:[
+CT({id:"l2-composee",t:"Composer des applications linéaires",min:10,goal:"Dire si f ∘ g existe et calculer sa matrice par un produit (CC2 2022-2023, ex. 5).",steps:[
  Q("f ∘ g veut dire…",["g d'abord, puis f","f d'abord, puis g","f × g, coordonnée par coordonnée"],0,"(f ∘ g)(x) = f(g(x)) : on applique d'abord g à x, puis f au résultat. On lit donc de droite à gauche. Exemple : avec g(x) = x + 1 et f(x) = 2x, (f ∘ g)(3) = f(4) = 8."),
  L("Composée et produit de matrices",`<ul><li>f ∘ g existe si <b>g arrive là où f part</b> : g : ℝᵖ → ℝⁿ et f : ℝⁿ → ℝᵐ donnent f ∘ g : ℝᵖ → ℝᵐ.</li><li>f ∘ g est linéaire, de matrice <b>Mat(f) × Mat(g)</b> (taille m × p).</li><li>Preuve : f ∘ g(x + x′) = f(g(x) + g(x′)) = f(g(x)) + f(g(x′)), et pareil pour λx.</li></ul>`),
  S("CC2 2022-2023, ex. 5","f : ℝ² → ℝ³, f(x, y) = (x + y, 2x − y, 3x + 2y) ; g : ℝ³ → ℝ², g(u, v, w) = (u − v + w, 2u + w).",[
@@ -435,7 +437,7 @@ C2({id:"l2-inter",t:"Intersection et égalité de sous-espaces",min:12,goal:"Pro
  K("F est un sous-espace donné par des équations, G un sous-espace donné par des générateurs. Comment montrer que F = G ?","Double inclusion : les générateurs de G vérifient les équations de F (G ⊂ F), et chaque générateur de F est une combinaison de ceux de G (F ⊂ G).")]}),
 
 /* ------------------------------------------------------------------ */
-C2({id:"l2-projection",t:"Projection et symétrie par rapport à un plan",min:14,goal:"Trouver un vecteur normal, décomposer v = w + λn, et écrire les matrices de la projection et de la symétrie orthogonales (CC2 2024-2025, ex. 4).",steps:[
+CT({id:"l2-projection",t:"Projection et symétrie par rapport à un plan",min:14,goal:"Trouver un vecteur normal, décomposer v = w + λn, et écrire les matrices de la projection et de la symétrie orthogonales (CC2 2024-2025, ex. 4).",steps:[
  Q("Le plan P : x − y + z = 0 a pour vecteur normal…",["(1, −1, 1)","(1, 1, 1)","(0, 0, 1)"],0,"Pour un plan d'équation ax + by + cz = 0, le vecteur (a, b, c) est normal (perpendiculaire) au plan. Ici a = 1, b = −1 et c = 1 : le vecteur normal est (1, −1, 1)."),
  L("Vecteur normal et décomposition",`<p>Pour P : ax + by + cz = 0, le vecteur <b>n = (a, b, c)</b> est normal à P. Tout v = (x, y, z) s'écrit de manière unique</p><div class="formula">v = w + λn,  avec w ∈ P  et  λ = (ax + by + cz) / (a² + b² + c²)</div><ul><li>Existence : avec ce λ, w = v − λn vérifie l'équation de P.</li><li>Unicité : si w + λn = w′ + λ′n, alors w − w′ = (λ′ − λ)n est dans P et colinéaire à n ; or n ∉ P, donc λ = λ′ et w = w′.</li></ul>`),
  S("CC2 2024-2025, ex. 4 : la projection orthogonale sur P : x − y + z = 0","n = (1, −1, 1), a² + b² + c² = 3.",[

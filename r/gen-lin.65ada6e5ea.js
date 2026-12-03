@@ -811,15 +811,24 @@ function invPiege(R){for(;;){const A=[0,1,2].map(()=>[0,1,2].map(()=>R.ent(-3,3)
 function invNon(R){for(;;){const u=[0,1,2].map(()=>R.ent(-3,3)),v=[0,1,2].map(()=>R.ent(-3,3)),a=R.choix([1,-1,2,1]),b=R.choix([1,-1,2,-2]);
   const w=u.map((x,i)=>a*x+b*v[i]);if(w.some(x=>Math.abs(x)>7)||u[0]*v[1]-u[1]*v[0]===0&&u[1]*v[2]-u[2]*v[1]===0&&u[0]*v[2]-u[2]*v[0]===0)continue;
   if([u,v,w].some(l=>l.every(x=>!x)))continue;const A=R.mel([u,v,w]);if(doubleMat(A).bas.every(p=>p.M.flat().every(x=>x.d===1&&Math.abs(x.n)<=12)))return A;}}
+function invFormule(R){for(;;){const [a,b,c,d]=[0,0,0,0].map(()=>R.ent(-5,5)),dt=a*d-b*c;
+  if(dt&&Math.abs(dt)<=6&&b&&c&&(a||d))return [[a,b],[c,d]];}}
+function etapesFormule(A,inv){const [[a,b],[c,d]]=A,dt=detEnt(A),B=[[d,-b],[-c,a]];
+  return [{w:`ad − bc = ${par(a)} × ${par(d)} − ${par(b)} × ${par(c)} = ${nb(dt)}`,why:`C'est le nombre qui décide (proposition 84 du poly) : A est inversible si et seulement si ad − bc ≠ 0. Ici ${nb(dt)} ≠ 0 : A est inversible.`,pts:1},
+    {w:`On échange a et d, et on change le signe de b et de c : ${matH(B)}`,why:`La formule : A⁻¹ = 1/(ad − bc) × (d −b / −c a). Seuls b et c changent de signe ; a et d changent de place.`,pts:1},
+    {w:`<b>A⁻¹ = ${formeFormule(A,inv)}</b>`,why:`${dt===1?"Ici ad − bc = 1 : il n'y a rien à diviser.":dt===-1?"Ici ad − bc = −1 : on change tous les signes.":`On peut laisser A⁻¹ sous cette forme. Dans les cases, chaque coefficient est divisé par ${nb(dt)} : ligne 1 = (${inv[0].map(nb).join(", ")}), ligne 2 = (${inv[1].map(nb).join(", ")}).`} Vérification au brouillon : la ligne 1 de A fois la colonne 1 de A⁻¹ donne ${par(a)} × ${par(inv[0][0])} + ${par(b)} × ${par(inv[1][0])} = 1.`,pts:1}];}
+function formeFormule(A,inv){const [[a,b],[c,d]]=A,dt=detEnt(A),B=[[d,-b],[-c,a]];
+  return dt===1?matH(B):dt===-1?`(−1) × ${matH(B)} = ${matH(inv)}`:`${dt<0?"−":""}1/${Math.abs(dt)} × ${matH(B)}`;}
 function inverser(A,o){o=o||{};const n=A.length,J=doubleMat(A),In=n===2?"I₂":"I₃",ok=J.rang===n,inv=ok?J.inv:null;
   const E=[{w:`On écrit la double matrice (A | ${In}) : ${dblH(A.map((r,i)=>r.concat(idn(n)[i])))}`,why:`À gauche A, à droite ${In}. Chaque opération sur les lignes se fait sur la ligne entière, des deux côtés du trait.`,pts:1}];
   J.bas.forEach((p,k)=>E.push({w:`${p.ops.map(fx).join(" ; ")}${dblH(p.M)}`,why:p.ops.every(x=>x.includes("↔"))?`On descend comme dans le pivot de Gauss. Le pivot de la colonne ${p.col+1} serait 0 : on échange deux lignes. Sous le nouveau pivot, il y a déjà des zéros.`:k===0?`On descend comme dans le pivot de Gauss : sous le pivot de la colonne ${p.col+1}, on met des zéros${p.ops.some(x=>x.includes("↔"))?", après avoir échangé deux lignes pour avoir un pivot non nul":""}.`:`Même chose sous le pivot de la colonne ${p.col+1}${p.ops.some(x=>x.includes("↔"))?", après un échange de lignes":""}.`,pts:1}));
-  const iBas=E.length-1;
+  let iBas=E.length-1;
   if(!ok)E.push({w:`<b>La ligne ${J.rang+1} est nulle à gauche du trait : A n'est pas inversible.</b>`,why:`À gauche, il reste une ligne de zéros : on ne pourra jamais obtenir ${In}. Une matrice carrée est inversible si et seulement si la descente donne un pivot dans chaque colonne (ici ${J.rang} pivots pour ${n} colonnes).`,pts:1});
   else{if(J.uns.length)E.push({w:`${J.uns.map(fx).join(" ; ")}${dblH(J.apresUns)}`,why:`On divise chaque ligne par son pivot pour avoir des 1 sur la diagonale. Toujours sur la ligne entière.`,pts:1});
     J.haut.forEach(p=>E.push({w:`${p.ops.map(fx).join(" ; ")}${dblH(p.M)}`,why:`On remonte : avec le 1 de la ligne ${p.col+1}, on met des zéros au-dessus de lui, dans la colonne ${p.col+1}.`,pts:1}));
     const v0=A[0].map((x,k)=>`${par(x)} × ${par(inv[k][0])}`).join(" + ");
     E.push({w:`<b>A est inversible et A⁻¹ = ${matH(inv)}</b>`,why:`À gauche on lit ${In}, donc à droite on lit A⁻¹. Vérification au brouillon : la ligne 1 de A fois la colonne 1 de A⁻¹ donne ${v0} = 1.`,pts:1});}
+  const fo=o.formule&&n===2&&ok;if(fo){E.splice(0,E.length,...etapesFormule(A,inv));iBas=1;}
   const iFin=E.length-1,noms=A.map((_,i)=>"l"+(i+1)),txt=x=>nb(x).replace(/−/g,"-"),rangee=l=>"("+l.map(txt).join(", ")+")";
   function juge(rep){
     if(o.choix){if(!rep.inv)return {incomplet:"Choisis d'abord : A est inversible, ou pas."};
@@ -831,19 +840,19 @@ function inverser(A,o){o=o||{};const n=A.length,J=doubleMat(A),In=n===2?"I₂":"
     const F=noms.filter((_,i)=>X[i].some((x,j)=>!egal(x,inv[i][j])));if(!F.length)return {ok:true};
     const res=`Pas tout à fait : ${F.length>1?"les lignes":"la ligne"} ${et(F.map(k=>k.slice(1)))} ${F.length>1?"sont fausses":"est fausse"}.`;
     if(X.every((l,i)=>l.every((x,j)=>egal(x,inv[j][i]))))return {ok:false,faux:noms,resume:res,diag:{etape:iFin,type:"lignes et colonnes inversées",titre:"Où ça part : la lecture du résultat.",msg:"Tu as écrit les colonnes de A⁻¹ à la place de ses lignes. Lis la partie droite ligne par ligne."}};
-    if(F.every(k=>{const i=+k.slice(1)-1;return X[i].every((x,j)=>egal(x,sub(0,inv[i][j])));}))return {ok:false,faux:F,resume:res,diag:{etape:J.uns.length?iBas+1:iFin,type:"signe d'une ligne",titre:"Où ça part : le signe d'une ligne.",msg:`${F.length>1?"Ces lignes ont":"Cette ligne a"} tous les signes inversés. As-tu oublié de diviser par un pivot égal à −1 ?`}};
+    if(F.every(k=>{const i=+k.slice(1)-1;return X[i].every((x,j)=>egal(x,sub(0,inv[i][j])));}))return {ok:false,faux:F,resume:res,diag:{etape:fo?iFin:J.uns.length?iBas+1:iFin,type:"signe d'une ligne",titre:"Où ça part : le signe d'une ligne.",msg:`${F.length>1?"Ces lignes ont":"Cette ligne a"} tous les signes inversés. ${fo?"As-tu gardé le signe de ad − bc en divisant ?":"As-tu oublié de diviser par un pivot égal à −1 ?"}`}};
     const P=A.map(r=>X[0].map((_,j)=>r.reduce((s,x,k)=>add(s,mul(x,X[k][j])),Q(0))));let ii=0,jj=0;
     outer:for(ii=0;ii<n;ii++)for(jj=0;jj<n;jj++)if(!egal(P[ii][jj],+(ii===jj)))break outer;
-    return {ok:false,faux:F,resume:res,diag:{etape:iBas,type:"calcul dans la double matrice",titre:"Vérifie ta réponse avec A.",msg:`La ligne ${ii+1} de A fois la colonne ${jj+1} de ta matrice donne ${nb(P[ii][jj])}, alors qu'il faut ${ii===jj?1:0} (le produit A × A⁻¹ doit donner ${In}). Refais une à une les opérations, sur toute la ligne, des deux côtés du trait.`}};}
+    return {ok:false,faux:F,resume:res,diag:{etape:iBas,type:"calcul dans la double matrice",titre:"Vérifie ta réponse avec A.",msg:`La ligne ${ii+1} de A fois la colonne ${jj+1} de ta matrice donne ${nb(P[ii][jj])}, alors qu'il faut ${ii===jj?1:0} (le produit A × A⁻¹ doit donner ${In}). ${fo?"Refais ad − bc, puis vérifie que a et d ont changé de place et que seuls b et c ont changé de signe.":"Refais une à une les opérations, sur toute la ligne, des deux côtés du trait."}`}};}
   const champs=[];if(o.choix)champs.push({k:"choix",id:"inv",o:[["oui","A est inversible"],["non","A n'est pas inversible"]]});
   noms.forEach((k,i)=>champs.push({k:"champ",id:k,nom:"ligne "+(i+1),si:o.choix?{inv:"oui"}:undefined,label:`Ligne ${i+1} de A⁻¹ :`,ex:`par exemple (${[1,-2,0].slice(0,n).join(", ")})`}));
   if(o.choix)champs.forEach(c=>{if(!c.si)delete c.si;});else champs.forEach(c=>delete c.si);
   const repBonne=ok?Object.fromEntries(noms.map((k,i)=>[k,rangee(inv[i])])):{},repFausse=ok?Object.fromEntries(noms.map((k,i)=>[k,rangee(i?inv[i]:inv[i].map((x,j)=>j?x:add(x,1)))])):{};
   if(o.choix){repBonne.inv=ok?"oui":"non";repFausse.inv=ok?"non":"oui";}
   const guide=o.guide?`<p>Fais dans l'ordre, sur la double matrice (A | ${In}) : ${[...J.bas.flatMap(p=>p.ops),...J.uns,...J.haut.flatMap(p=>p.ops)].map(x=>`$${x}$`).join(", puis ")}.</p>`:"";
-  return {sig:"IV"+JSON.stringify(A),q:o.choix?`La matrice A est-elle inversible ? Si oui, calcule A⁻¹ par la méthode de la double matrice.`:o.guide?`Calcule l'inverse de A par la méthode de la double matrice, en suivant les opérations données.`:`Montre que A est inversible et calcule A⁻¹ par la méthode de la double matrice.`,
+  return {sig:"IV"+JSON.stringify(A),q:fo?`Montre que A est inversible et calcule A⁻¹ avec la formule des matrices 2 × 2 (proposition 84 : ad − bc).`:o.choix?`La matrice A est-elle inversible ? Si oui, calcule A⁻¹ par la méthode de la double matrice.`:o.guide?`Calcule l'inverse de A par la méthode de la double matrice, en suivant les opérations données.`:`Montre que A est inversible et calcule A⁻¹ par la méthode de la double matrice.`,
     corps:`<p>$A =$ ${matH(A)}</p>${guide}`,texte:`A = ${JSON.stringify(A)}${o.choix?" ; inversible ? si oui, A⁻¹":" ; calculer A⁻¹"}`,
-    champs,juge,etapes:E,bonne:ok?`A⁻¹ = ${matH(inv)}`:"A n'est pas inversible",bonneTxt:ok?"A⁻¹ = "+inv.map(rangee).join(" ; "):"A n'est pas inversible",
+    champs,juge,etapes:E,bonne:fo?"A⁻¹ = "+formeFormule(A,inv):ok?`A⁻¹ = ${matH(inv)}`:"A n'est pas inversible",bonneTxt:ok?"A⁻¹ = "+inv.map(rangee).join(" ; "):"A n'est pas inversible",
     repBonne,repFausse,nature:ok?"inv":"non",ens:{A,inv:ok?inv.map(l=>l.map(x=>[x.n,x.d])):null}};}
 
 /* ---------- AL9 : produit de matrices ---------- */
@@ -1354,7 +1363,8 @@ G.add("lin",[
    {t:"2 × 2, en suivant les opérations données",cc:3,min:180,gen:R=>inverser(inv2(R),{guide:true})},
    {t:"3 × 3, pivots égaux à 1",cc:6,gen:R=>inverser(invUnite(R))},
    {t:"3 × 3, avec un échange de lignes ou un pivot différent de 1",cc:7,gen:R=>inverser(invPiege(R))},
-   {t:"comme au CC2 : inversible ou pas, puis A⁻¹",cc:8,gen:R=>{const r=R();return inverser(r<0.3?invNon(R):r<0.65?invUnite(R):invPiege(R),{choix:true});}}]},
+   {t:"comme au CC2 : inversible ou pas, puis A⁻¹",cc:8,gen:R=>{const r=R();return inverser(r<0.3?invNon(R):r<0.65?invUnite(R):invPiege(R),{choix:true});}},
+   {t:"2 × 2, avec la formule ad − bc (proposition 84)",cc:3,gen:R=>inverser(invFormule(R),{formule:true})}]},
  {id:"AL9",t:"Produit de matrices",tache:"produit de matrices (taille, coefficient, AB et BA)",th:"matrices",ex:"cc2",pts:2,lecons:["l-matrices"],
   paliers:[
    {t:"AB et BA : défini ou pas, et leur taille",cc:1,gen:tailleProduit},
@@ -1373,12 +1383,12 @@ G.add("lin",[
    {t:"trois vecteurs de ℝ³ : libre ou liée",cc:4,gen:R=>famille(tireFamille(R,3,3,R()<0.5),{choix:true})},
    {t:"une famille liée : trouver une relation",cc:5,gen:R=>{const r=R();return famille(r<0.6?tireFamille(R,3,3,false):tireFamille(R,4,3,false),{rel:true});}},
    {t:"comme au CC2 : libre ou liée, et la relation",cc:6,gen:R=>{const r=R();return famille(r<0.45?tireFamille(R,3,3,R()<0.5):r<0.8?tireFamille(R,4,3,R()<0.5):tireFamille(R,3,4,false),{choix:true,rel:true});}}]},
- {id:"AL12",t:"Application linéaire ou pas, et sa matrice",tache:"application linéaire ou pas, et sa matrice",th:"applin",ex:"cc2",pts:3.5,lecons:["l2-applin"],
+ {id:"AL12",t:"Application linéaire ou pas, et sa matrice",tache:"application linéaire ou pas, et sa matrice",th:"applin",ex:"ct",pts:3.5,lecons:["l2-applin"],
   paliers:[
    {t:"linéaire ou pas, et la raison",cc:2,gen:appSeule},
    {t:"la matrice d'une application linéaire",cc:3,gen:matApp},
    {t:"comme au CC2 : trois applications, puis la matrice de celle qui est linéaire",cc:6,gen:appCC}]},
- {id:"AL13",t:"Noyau, image, injective, surjective",tache:"noyau, image, injective, surjective",th:"kerim",ex:"cc2",pts:2.5,apres:["AL12"],lecons:["l2-ker-im"],
+ {id:"AL13",t:"Noyau, image, injective, surjective",tache:"noyau, image, injective, surjective",th:"kerim",ex:"ct",pts:2.5,apres:["AL12"],lecons:["l2-ker-im"],
   paliers:[
    {t:"le noyau : ker f = Vect(v)",cc:4,gen:R=>noyauImage(tireKI(R,R.choix([3,3,4]),2),{k:true})},
    {t:"l'image : à quelle condition (a, b, c) est dans im f",cc:5,gen:R=>{const m=R.choix([3,3,4]);return noyauImage(tireKI(R,m,m===4&&R()<0.5?3:2),{i:true});}},
@@ -1388,7 +1398,7 @@ G.add("lin",[
    {t:"une famille génératrice de F, donné par deux équations",cc:4,gen:fgGen},
    {t:"F = G ? : tester les vecteurs de G dans les équations de F",cc:4,gen:fgTest},
    {t:"comme au CC2 : famille génératrice de F, équations de G, F = G ?",cc:10,gen:fgCC}]},
- {id:"AL15",t:"Projection et symétrie par rapport à un plan",tache:"projection et symétrie par rapport à un plan",th:"projection",ex:"cc2",pts:1,apres:["AL12"],lecons:["l2-projection"],
+ {id:"AL15",t:"Projection et symétrie par rapport à un plan",tache:"projection et symétrie par rapport à un plan",th:"projection",ex:"ct",pts:1,apres:["AL12"],lecons:["l2-projection"],
   paliers:[
    {t:"projection orthogonale : p(v) et s(v) pour un vecteur v",cc:4,gen:R=>projVec(R,true)},
    {t:"projection parallèlement à une droite : p(v) et s(v)",cc:4,gen:R=>projVec(R,false)},

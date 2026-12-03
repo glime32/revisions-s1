@@ -101,12 +101,12 @@ const Z="0<sub>ℝⁿ</sub>",V=s=>`<span class="vec">${s}</span>`,M=A=>`<span cl
 },
 cc2:{
  t:"Le CC2 d'Algèbre en 1 h",du:"du CC",au:"au CC",
- lead:"Le programme du CC2 n'est pas encore annoncé : ce parcours suit ce qui est tombé aux CC2 de 2022 à 2024, dans l'ordre de ce qui y a rapporté le plus (points estimés par moi, aucun barème connu). Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien CC2, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Le CC2 peut aussi reprendre le programme du CC1 : son parcours en 1 h reste là.",
- carte:"les exercices des anciens CC2 en 1 h, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
- blancLead:"Quatre questions dans l'ordre des anciens CC2 : F = G ?, une matrice à inverser, linéaire ou pas, puis un noyau. Fais-les sans revenir aux notions : la note qui sort est celle que tu aurais eue (barème estimé par moi).",
+ lead:"Programme dit à l'oral par le prof au CM du 3/12 (source : oral du prof, 3/12, rapporté par un camarade) : 40 % sur le programme du CC1, 60 % sur le chapitre 5 (matrices), et « matrice inversible, comment calculer son inverse » à bien réviser. Les applications linéaires ne sont pas au CC2 : elles sont dans le parcours de l'examen. Ce parcours suit les exercices des CC2 de 2022 à 2024 qui restent au programme, l'inverse d'abord (points estimés par moi, aucun barème connu). Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien CC2, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Pour les 40 % du CC1 (systèmes, pivot, Vect), refais aussi le parcours « Le CC1 d'Algèbre en 1 h ».",
+ carte:"l'inverse d'une matrice d'abord, puis les autres exercices des anciens CC2 qui restent au programme, en 1 h, et un sujet express noté sur 20.",
+ blancLead:"Quatre questions comme aux anciens CC2, sur le programme annoncé le 3/12 : F = G ?, une matrice 3 × 3 à inverser, une famille libre ou liée, puis une relation entre matrices. Fais-les sans revenir aux notions : la note qui sort est celle que tu aurais eue (barème estimé par moi).",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
- {id:"inverse",t:"Calculer A⁻¹ par la double matrice",pts:3.5,ou:"exercice 2 des CC2 2022 à 2024",lect:1.5,exo:{g:"AL8",lv:1},
+ {id:"inverse",t:"Calculer A⁻¹ par la double matrice",pts:5,ou:"exercice 2 des CC2 2022 à 2024 ; à bien réviser, d'après le prof",lect:1.5,exo:{g:"AL8",lv:1},
   ess:`<ul><li>On écrit la <b>double matrice</b> (A | Iₙ) : A à gauche, la matrice identité à droite.</li>
 <li>On fait le pivot de Gauss sur les lignes entières jusqu'à avoir Iₙ à gauche : des zéros sous les pivots, puis <b>au-dessus</b>, et des pivots égaux à 1.</li>
 <li>À droite, on lit A⁻¹. Si une ligne de zéros apparaît à gauche, A n'est pas inversible.</li>
@@ -118,7 +118,17 @@ cc2:{
 <li>L₂ ← −L₂ : (0 1 0 | −2 −1 0).</li>
 <li>L₁ ← L₁ + 3L₂ : (1 0 0 | −5 −3 0).</li>
 <li>A⁻¹ = ${M([[-5,-3,0],[-2,-1,0],[2,1,1]])}. Vérification, ligne 1 de A fois les colonnes de A⁻¹ : 1 × (−5) − 3 × (−2) = 1, 1 × (−3) − 3 × (−1) = 0, et 0.</li></ol>`},
- {id:"fg",t:"F = G ? Deux sous-espaces de ℝ⁴",pts:3.5,ou:"exercice 1 des CC2 2022 et 2023",lect:2.5,exo:{g:"AL14",lv:1},
+ {id:"inv2",t:"Inverse d'une matrice 2 × 2 : la formule ad − bc",pts:2,ou:"poly, proposition 84 ; l'inverse est à bien réviser, d'après le prof",lect:1,exo:{g:"AL8",lv:4},
+  ess:`<ul><li>A = (a b / c d) est inversible si et seulement si <b>ad − bc ≠ 0</b>.</li>
+<li>Alors A⁻¹ = 1/(ad − bc) × (d −b / −c a) : on échange a et d, on change le signe de b et de c, puis on divise par ad − bc.</li>
+<li>Si ad − bc = 0, A n'est pas inversible : ses deux lignes sont proportionnelles.</li></ul>`,
+  piege:`Seuls b et c changent de signe ; a et d changent de place. Et on divise par ad − bc avec son signe : si ad − bc = −2, on multiplie par −½.`,
+  meth:`<p>A = ${M([[3,1],[5,3]])}</p>
+<ol><li>ad − bc = 3 × 3 − 1 × 5 = 4 ≠ 0 : A est inversible.</li>
+<li>On échange a et d, on change le signe de b et de c : ${M([[3,-1],[-5,3]])}.</li>
+<li>A⁻¹ = ¼ × ${M([[3,-1],[-5,3]])}, soit les lignes (3/4, −1/4) et (−5/4, 3/4).</li>
+<li>Vérification, ligne 1 de A fois les colonnes de A⁻¹ : 3 × 3/4 + 1 × (−5/4) = 1 et 3 × (−1/4) + 1 × 3/4 = 0.</li></ol>`},
+ {id:"fg",t:"F = G ? Deux sous-espaces de ℝ⁴",pts:4.5,ou:"exercice 1 des CC2 2022 et 2023 (programme du CC1)",lect:2.5,exo:{g:"AL14",lv:1},
   ess:`<ul><li><b>Une famille génératrice de F</b>, donné par des équations : on résout le système, on écrit les inconnues principales avec les libres, puis on donne la valeur 1 à une libre et 0 aux autres, pour chaque libre.</li>
 <li><b>Des équations de G = Vect(u, v)</b> : on écrit (x, y, z, t) = au + bv et on fait le pivot avec x, y, z, t en lettres ; chaque ligne nulle à gauche donne une équation (comme au CC1).</li>
 <li><b>F = G</b>, ce sont deux inclusions. G ⊂ F : u et v vérifient les équations de F. F ⊂ G : les vecteurs qui engendrent F vérifient les équations de G.</li>
@@ -129,26 +139,6 @@ cc2:{
 <li>G : le pivot avec x, y, z, t en lettres laisse deux lignes nulles à gauche. G = {(x, y, z, t) | x + 3y − 3z = 0 et y − 2z − t = 0}.</li>
 <li>G ⊂ F : pour (−3, 0, −1, 2), −3 + 0 − 1 + 4 = 0 et −3 + 0 + 1 + 2 = 0 ; pour (0, 1, 1, −1), 0 + 1 + 1 − 2 = 0 et 0 + 2 − 1 − 1 = 0.</li>
 <li>F ⊂ G : pour (−3, 2, 1, 0), −3 + 6 − 3 = 0 et 2 − 2 − 0 = 0 ; pour (−3, 1, 0, 1), −3 + 3 − 0 = 0 et 1 − 0 − 1 = 0. Donc F = G.</li></ol>`},
- {id:"applin",t:"Application linéaire ou pas, et sa matrice",pts:3,ou:"CC2 2022 ex. 4, 2023 ex. 2, 2024 ex. 3",lect:1.5,exo:{g:"AL12",lv:1},
-  ess:`<ul><li>f est <b>linéaire</b> quand chaque coordonnée de f(X) est une combinaison des variables : pas de constante, pas de produit xy, pas de carré.</li>
-<li>Pour prouver « pas linéaire » : avec une constante, f(0) ≠ 0 ; avec un produit ou un carré, un contre-exemple f(2X) ≠ 2f(X), avec X = (1, 1, …).</li>
-<li>La <b>matrice</b> de f : une ligne par coordonnée, les coefficients de x, y, z dans cet ordre, 0 pour une variable absente. Alors f(X) = AX.</li>
-<li>La matrice de f ∘ g est Mat(f) × Mat(g).</li></ul>`,
-  piege:`Avec un produit xy, on a quand même f(0) = 0 : ce test ne prouve rien. Il faut f(2X) ≠ 2f(X).`,
-  meth:`<p>CC2 2023-2024, ex. 2 :</p>
-<ol><li>f(x, y, z) = (2x + y − 3z, −x − 2y + 5z) est linéaire, de matrice ${M([[2,1,-3],[-1,-2,5]])}.</li>
-<li>g(x, y) = (x − y, xy, −2x + 3y) : g(1, 1) = (0, 1, 1) et g(2, 2) = (0, 4, 2) ≠ 2g(1, 1) = (0, 2, 2). g n'est pas linéaire.</li>
-<li>h(x, y, z) = (x − y + 3z, y − z, x, −3x + 2y − z + 1) : h(0, 0, 0) = (0, 0, 0, 1) ≠ 0. h n'est pas linéaire.</li></ol>`},
- {id:"kerim",t:"Noyau, image, injective, surjective",pts:2.5,ou:"CC2 2023 ex. 3, 2024 ex. 5",lect:1.5,exo:{g:"AL13",lv:0},
-  ess:`<ul><li><b>ker f</b>, ce sont les X tels que f(X) = 0 : on résout AX = 0 et on l'écrit Vect(…).</li>
-<li><b>im f</b>, ce sont les vecteurs atteints : pivot sur (A | a b c) ; chaque ligne nulle à gauche donne une équation entre a, b, c.</li>
-<li>Un seul pivot sert pour les deux. f injective ⇔ ker f = {0}. f surjective ⇔ im f est tout l'espace d'arrivée.</li></ul>`,
-  piege:`Le noyau vit au départ, l'image à l'arrivée. De ℝ³ dans ℝ⁴, f n'est jamais surjective.`,
-  meth:`<p>CC2 2024-2025, ex. 5 : f(x, y, z) = (2x + y + z, y − z, x + y).</p>
-<ol><li>(A | a b c), avec L₁ ↔ L₃ pour avoir un pivot 1 : (1 1 0 | c), (0 1 −1 | b), (2 1 1 | a).</li>
-<li>L₃ ← L₃ − 2L₁ : (0 −1 1 | a − 2c). Puis L₃ ← L₃ + L₂ : (0 0 0 | a + b − 2c).</li>
-<li>Noyau (a = b = c = 0) : z est libre, y = z et x = −y = −z. ker f = Vect((−1, 1, 1)) : f n'est pas injective.</li>
-<li>Image : (a, b, c) ∈ im f ⇔ a + b − 2c = 0. Ce n'est pas tout ℝ³ : f n'est pas surjective.</li></ol>`},
  {id:"produit",t:"Le produit de matrices",pts:1.5,ou:"CC1 2024 ex. 5 et feuille 4",lect:1,exo:{g:"AL9",lv:2},
   ess:`<ul><li>AB existe quand A a autant de colonnes que B a de lignes : A de taille n × p et B de taille p × q donnent AB de taille n × q.</li>
 <li>Le coefficient (i, j) de AB : la ligne i de A fois la colonne j de B, terme à terme, puis la somme.</li>
@@ -157,7 +147,7 @@ cc2:{
   meth:`<p>Feuille 4, ex. 3 : A = ${M([[1,-1],[3,1]])} et B = ${M([[2,1],[-1,1]])}.</p>
 <ol><li>AB : ligne 1, 1 × 2 + (−1) × (−1) = 3 et 1 × 1 + (−1) × 1 = 0 ; ligne 2, 3 × 2 + 1 × (−1) = 5 et 3 × 1 + 1 × 1 = 4. AB = ${M([[3,0],[5,4]])}.</li>
 <li>BA = ${M([[5,-1],[2,2]])}. AB ≠ BA : le produit n'est pas commutatif.</li></ol>`},
- {id:"relation",t:"Inverser grâce à une relation",pts:2.5,ou:"CC2 2022 ex. 3, 2023 ex. 5, CC1 2024 ex. 6",lect:1,exo:{g:"AL10",lv:1},
+ {id:"relation",t:"Inverser grâce à une relation",pts:3,ou:"CC2 2022 ex. 3, 2023 ex. 5, CC1 2024 ex. 6",lect:1,exo:{g:"AL10",lv:1},
   ess:`<ul><li>On calcule A², puis A² − kA, et on reconnaît un multiple de I.</li>
 <li>On factorise par A : par exemple A² − 3A = −2I donne A(A − 3I) = −2I, donc A × (−½)(A − 3I) = I.</li>
 <li>Conclusion : A est inversible et A⁻¹ = −½(A − 3I) = ½(3I − A).</li></ul>`,
@@ -175,7 +165,7 @@ cc2:{
 <ol><li>Les vecteurs en colonnes : ${M([[1,2,1],[-1,-1,0],[0,2,1]])}</li>
 <li>L₂ ← L₂ + L₁ : (0 1 1). Puis L₃ ← L₃ − 2L₂ : (0 0 −1).</li>
 <li>Un pivot dans chaque colonne : la seule solution est a = b = c = 0. La famille est libre : c'est une base de ℝ³.</li></ol>`},
- {id:"cours",t:"La question de cours : F ∩ G est un sous-espace",pts:1.5,ou:"CC2 2024 ex. 1",lect:1,
+ {id:"cours",t:"La question de cours : F ∩ G est un sous-espace",pts:2,ou:"CC2 2024 ex. 1 (programme du CC1)",lect:1,
   rappel:{min:3,q:`Sur une feuille, sans regarder : écris la définition d'un sous-espace vectoriel de ℝⁿ. Puis, F et G étant deux sous-espaces vectoriels de ℝⁿ, montre que F ∩ G en est un.`,
    r:`<p>Soit F un sous-ensemble de ℝⁿ. F est un sous-espace vectoriel de ℝⁿ si : ${Z} ∈ F ; ∀x, y ∈ F, x + y ∈ F ; ∀x ∈ F, ∀λ ∈ ℝ, λx ∈ F.</p>
 <p>1. ${Z} ∈ F et ${Z} ∈ G, donc ${Z} ∈ F ∩ G. 2. Soient x, y ∈ F ∩ G : x + y ∈ F car F est un sous-espace, et x + y ∈ G de même, donc x + y ∈ F ∩ G. 3. Soient x ∈ F ∩ G et λ ∈ ℝ : λx ∈ F et λx ∈ G, donc λx ∈ F ∩ G.</p>`},
@@ -189,9 +179,9 @@ cc2:{
 <li>Conclusion : F ∩ G est un sous-espace vectoriel de ℝⁿ.</li></ol>`}],
  blanc:[
   {t:"F = G ?",ou:"exercice 1",pts:5,g:"AL14",lv:1},
-  {t:"Inverser une matrice par la double matrice",ou:"exercice 2",pts:6,g:"AL8",lv:1},
-  {t:"Linéaire ou pas",ou:"exercice 3",pts:4,g:"AL12",lv:0},
-  {t:"Le noyau d'une application linéaire",ou:"exercice 5",pts:5,g:"AL13",lv:0}]
+  {t:"Inverser une matrice 3 × 3 par la double matrice",ou:"exercice 2",pts:7,g:"AL8",lv:1},
+  {t:"Famille libre ou liée, et la relation",ou:"exercice 6 des CC2 2022 et 2023",pts:3,g:"AL11",lv:3},
+  {t:"Calculer A² − kA, la relation qui donne l'inverse",ou:"comme l'exercice 3 de 2022 et le 6 du CC1 2024",pts:5,g:"AL10",lv:1}]
 },
 ct:{
  t:"L'examen d'Algèbre en 2 h",du:"de l'examen",au:"à l'examen",duree:120,
