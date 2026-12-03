@@ -578,6 +578,14 @@ details.day summary span{color:var(--graphite);font-size:.9rem}
 .edt-now{position:absolute;left:0;right:0;height:2px;background:var(--violet-hi);z-index:4;pointer-events:none}
 .edt-now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--violet-hi)}
 .edt-now span{position:absolute;right:4px;top:-18px;font-size:.7rem;font-weight:700;color:var(--violet-hi)}
+.edt-jours{flex-wrap:nowrap;gap:6px}
+.edt-jours .btn{flex:1 1 0;min-width:0;padding-inline:6px;white-space:nowrap}
+.edt.va-suiv>.edt-col,.edt.va-suiv>.edt-h{animation:edt-suiv .2s ease-out}
+.edt.va-prec>.edt-col,.edt.va-prec>.edt-h{animation:edt-prec .2s ease-out}
+@keyframes edt-suiv{from{transform:translateX(48px);opacity:0}}
+@keyframes edt-prec{from{transform:translateX(-48px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.edt.va-suiv>*,.edt.va-prec>*{animation:none}}
+@media (max-width:600px){.edt-wrap{overflow:hidden;touch-action:pan-y}.edt-h{font-size:.95rem;padding:10px 4px}}
 /* boîtes en écrin : bord de 2 px et ombre dure ; cours en pointillés ; CC en rouge avec son étiquette */
 .ev{position:absolute;left:12px;right:6px;border-radius:9px;padding:4px 8px;font-size:.78rem;line-height:1.25;overflow:hidden;display:grid;align-content:start;text-decoration:none;color:var(--encre)}
 .ev b{font-size:.82rem;color:#F4F8FF}
@@ -797,6 +805,9 @@ select.blank.bad{border-color:var(--rouge);background:var(--rouge-voile);animati
 .lp-autres>summary{list-style:none;cursor:pointer;width:max-content;margin:0 auto;padding:4px 2px;text-decoration:underline;font-size:.95rem}
 .lp-autres>summary::-webkit-details-marker{display:none}
 .lp-autres[open]>summary{margin-bottom:10px}
+.xd-aide>summary{list-style:none;cursor:pointer;width:max-content;min-width:44px;padding:4px 12px}
+.xd-aide>summary::-webkit-details-marker{display:none}
+.xd-aide[open]>summary{margin-bottom:8px}
 .lp-end .score{font-size:clamp(4rem,3rem + 4vw,6rem);color:var(--sc);text-shadow:0 0 30px color-mix(in srgb,var(--sc) 45%,transparent)}
 .burst{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
 .burst svg{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;animation:burst 1s var(--snap) both;animation-delay:var(--dl,0ms);--s8-fill:var(--aqua);--s8-stroke:var(--persian)}

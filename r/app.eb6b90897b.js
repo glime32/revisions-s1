@@ -679,10 +679,10 @@ function hubHome(){
 }
 
 /* ---------- emploi du temps ---------- */
-let EDTW=0;/* semaine affichée : 0 = cette semaine, -1 la précédente, 1 la suivante */
-function edt(){
-  const P=plan(),t0=today(),n0=NOW(),[ty,tm,td]=t0.split("-").map(Number),lundi=addDays(t0,-((new Date(ty,tm-1,td).getDay()+6)%7)+7*EDTW);
-  const days=[];for(let i=0;i<7;i++)days.push(addDays(lundi,i));
+let EDTW=0,EDTJ=0;/* semaine affichée : 0 = cette semaine, -1 la précédente, 1 la suivante ; sur téléphone, un seul jour : EDTJ jours après aujourd'hui */
+function edt(sens){
+  const P=plan(),t0=today(),n0=NOW(),tel=matchMedia("(max-width:600px)").matches,[ty,tm,td]=t0.split("-").map(Number),lundi=addDays(t0,-((new Date(ty,tm-1,td).getDay()+6)%7)+7*EDTW);
+  const days=[];if(tel)days.push(addDays(t0,EDTJ));else for(let i=0;i<7;i++)days.push(addDays(lundi,i));
   const nowMin=n0.getHours()*60+n0.getMinutes();
   const H0=7*60+30,H1=23*60,PX=0.78,pos=(a,b,min)=>`top:${(a-H0)*PX+1}px;height:${Math.max(min||22,(b-a)*PX-2)}px`;
   const col=d=>{let s=creneauxDu(d).map(c=>cadreCren(c,P,(c.a-H0)*PX,(c.b-c.a)*PX)).join("");
@@ -698,11 +698,11 @@ function edt(){
   const sautes=d=>coursJour(d).filter(c=>c.skip);
   let hours="";for(let h=8;h<=22;h++)hours+=`<span style="top:${(h*60-H0)*PX}px">${h}h</span>`;
   $("#main").innerHTML=`<div class="page" style="max-width:1280px"><div class="title-row"><h1>Emploi du temps de la semaine</h1></div>
-   <div class="filters" id="edtnav"><button class="btn" data-w="-1">‹ Semaine précédente</button><button class="btn" data-w="0" aria-pressed="${EDTW===0}">Cette semaine</button><button class="btn" data-w="1">Semaine suivante ›</button><span class="muted">Du ${dayName(days[0],false)} au ${dayName(days[6],false)}</span></div>
+   ${tel?`<div class="filters edt-jours" id="edtnav"><button class="btn" data-j="-1">‹ ${dayName(addDays(days[0],-1),true,true)}</button><button class="btn" data-j="0" aria-pressed="${EDTJ===0}">Aujourd'hui</button><button class="btn" data-j="1">${dayName(addDays(days[0],1),true,true)} ›</button></div>`:`<div class="filters" id="edtnav"><button class="btn" data-w="-1">‹ Semaine précédente</button><button class="btn" data-w="0" aria-pressed="${EDTW===0}">Cette semaine</button><button class="btn" data-w="1">Semaine suivante ›</button><span class="muted">Du ${dayName(days[0],false)} au ${dayName(days[6],false)}</span></div>`}
    <p class="lead">Tes cours (en pointillés), tes CC (en rouge) et tes séances de révision (couleur de la matière ; celles qui se suivent sont réunies). <b>Touche un cours</b> si tu n'y vas pas : le créneau devient de la révision, et le cours passe sous le nom du jour. Touche une séance pour l'ouvrir ou l'enlever, <b>un trou</b> pour ajouter un créneau à toi (bande violette), une fois ou chaque semaine.</p>
    <div id="clbox" class="feuille" hidden></div>
    <div class="edt-legend">${SIDS.map(id=>`<span><i class="sdot" style="background:${SUBJ[id].color}"></i>${SUBJ[id].name}</span>`).join("")}<span><i class="sdot" style="background:var(--graphite)"></i>cours</span><span><i class="sdot" style="background:var(--rouge)"></i>CC</span><span><i class="sdot mien"></i>ton créneau</span></div>
-   <div class="edt-wrap"><div class="edt" style="grid-template-columns:44px repeat(${days.length},minmax(128px,1fr));min-width:${44+days.length*128}px"><div></div>${days.map(d=>{const k=sautes(d).length;return `<div class="edt-h${d===t0?" today":""}${d<t0?" past":""}">${dayName(d,true,true)}${k?`<button type="button" class="edt-saut" data-sautes="${d}">${k} ${k>1?"cours sautés":"cours sauté"}</button>`:HOLIDAY[d]?`<small>${HOLIDAY[d]==="11 novembre, férié"?"férié":"vacances"}</small>`:"<small>&nbsp;</small>"}</div>`;}).join("")}
+   <div class="edt-wrap"><div class="edt${sens?sens>0?" va-suiv":" va-prec":""}" style="${tel?"grid-template-columns:44px 1fr;min-width:0":`grid-template-columns:44px repeat(${days.length},minmax(128px,1fr));min-width:${44+days.length*128}px`}"><div></div>${days.map(d=>{const k=sautes(d).length;return `<div class="edt-h${d===t0?" today":""}${d<t0?" past":""}">${dayName(d,true,!tel)}${k?`<button type="button" class="edt-saut" data-sautes="${d}">${k} ${k>1?"cours sautés":"cours sauté"}</button>`:HOLIDAY[d]?`<small>${HOLIDAY[d]==="11 novembre, férié"?"férié":"vacances"}</small>`:"<small>&nbsp;</small>"}</div>`;}).join("")}
     <div class="edt-hours" style="height:${(H1-H0)*PX}px">${hours}</div>${days.map(d=>`<div class="edt-col${HOLIDAY[d]?" hol":""}${d===t0?" today":""}${d<t0?" past":""}" data-day="${d}" data-ajuste style="height:${(H1-H0)*PX}px">${col(d)}</div>`).join("")}</div></div>
    <p class="muted" style="font-size:.9rem">L'emploi du temps vient de Prose (lu le 7 novembre, jusqu'au 18 décembre). Les heures de CC se modifient dans <a href="#/examens">Examens et coefficients</a> ; un CC qui n'a pas lieu s'y enlève aussi.</p></div>`;
   const box=$("#clbox"),M=$("#main").querySelector(".page");
@@ -715,9 +715,13 @@ function edt(){
   M.addEventListener("keydown",e=>{const el=e.target.closest("[data-cl][role=button]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();ouvre(el);}});
   box.addEventListener("click",e=>{const b=e.target.closest("[data-sk]");if(!b)return;emit({k:"set",key:"skip:"+box.dataset.k,v:b.dataset.sk||"go"});edt();});
   lierCren(M,box,PX,()=>H0,edt);lierSeances(M,box,edt);
-  $("#edtnav").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=+b.dataset.w;EDTW=w===0?0:EDTW+w;edt();});
+  const jour=j=>{const s=j===0?-Math.sign(EDTJ):j;EDTJ=j===0?0:EDTJ+j;edt(s);};
+  $("#edtnav").addEventListener("click",e=>{const b=e.target.closest("[data-w],[data-j]");if(!b)return;if(b.dataset.j)return jour(+b.dataset.j);const w=+b.dataset.w;EDTW=w===0?0:EDTW+w;edt();});
   ajuste(M);
-  const tc=$(".edt-col.today");if(tc&&EDTW===0){const wr=$(".edt-wrap");wr.scrollLeft=Math.max(0,tc.offsetLeft-60);}
+  if(tel){const wr=$(".edt-wrap");let x0=null,y0=0;
+    wr.addEventListener("touchstart",e=>{const t=e.touches[0];x0=e.touches.length>1?null:t.clientX;y0=t.clientY;},{passive:true});
+    wr.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))jour(dx<0?1:-1);},{passive:true});}
+  const tc=$(".edt-col.today");if(tc&&EDTW===0&&!tel){const wr=$(".edt-wrap");wr.scrollLeft=Math.max(0,tc.offsetLeft-60);}
 }
 
 /* ---------- ses créneaux : bande violette sur la grille, boîte pour ajouter, changer les heures ou enlever ---------- */
