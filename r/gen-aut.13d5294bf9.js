@@ -420,7 +420,7 @@ function preuve(R){const P=R.choix(PREUVES);
     texte:"preuve : "+P.op.replace(/<[^>]+>/g,""),champs:[],papier:true,juge:()=>({incomplet:"Cet exercice se fait sur papier."}),
     etapes:[{w:`On part d'un automate déterministe A qui reconnaît L (il existe, car L est reconnaissable).`,why:"C'est la définition de « reconnaissable » : un automate fini reconnaît L.",pts:0.5},
       {w:`L'automate A′ : ${P.auto}.`,why:P.cle,pts:1.5},{w:`Pour tout mot : ${P.eq}.`,why:"Chaque équivalence se justifie par une seule chose : la définition de δ*, puis celle du langage.",pts:1.5},
-      {w:"Donc le nouveau langage est reconnu par A′ : il est reconnaissable.",why:"La phrase de conclusion est attendue.",pts:0.5},{w:`Les règles : ${P.regles}.`,why:"À savoir par cœur ; pour le produit, le cas ε ∈ L₁ (ou L₂) est celui qu'on oublie.",pts:1}],
+      {w:"Donc le nouveau langage est reconnu par A′ : il est reconnaissable.",why:"La phrase de conclusion est attendue.",pts:0.5},{w:`Les règles : ${P.regles}.`,why:P.regles.includes("ε ∈")?"À savoir par cœur ; pour le produit, le cas ε ∈ L₁ (ou L₂) est celui qu'on oublie.":P.regles.includes("mir(")?"À savoir par cœur ; pour le produit, l'ordre s'inverse, sans cas particulier.":"À savoir par cœur.",pts:1}],
     bonne:"voir la correction",bonneTxt:"à écrire sur papier (voir la correction)",repBonne:{},nature:P.op.replace(/<[^>]+>/g,""),ens:{type:"preuve",op:P.op}};}
 
 /* ---------- AU7 : équations de langages (2023 à 2025, pas en 2026) ---------- */

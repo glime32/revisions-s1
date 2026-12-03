@@ -72,12 +72,12 @@ ${tab(["état","a","b","acceptant ?"],[["{1}","{1, 2}","{3}","non"],["{1, 2}","{
   meth:`<p>La rédaction attendue est dans la réponse ci-dessous. Pour les règles : le quotient passe à travers l'union, l'intersection et le complémentaire. Les sujets de 2 h demandaient aussi l'étoile et le produit, avec deux cas pour le produit (selon que ε ∈ L₁ ou non).</p>`,
   piege:`Pour L<sup>−p</sup> et le miroir, l'automate obtenu a plusieurs états initiaux : il n'est plus déterministe, et c'est permis. Écris-le, au lieu de chercher à le rendre déterministe.`},
  {id:"lang",t:"Un langage décrit : son expression et son automate",pts:3,ou:"exercices 1 et 2 (janvier 2026) ; question 1 tous les ans",lect:2,exo:{g:"AU3",lv:2},
-  ess:`<ul><li>L'expression : on découpe le mot en blocs qui se répètent. « Un nombre impair de a » s'écrit ${E("a(aa)*")}.</li>
+  ess:`<ul><li>L'expression : on découpe le mot en blocs qui se répètent. Un bloc d'un nombre impair de a collés s'écrit ${E("a(aa)*")}. Attention : « un nombre impair de a » dans tout le mot, sur {a, b}, s'écrit ${E("b*ab*(ab*ab*)*")}.</li>
 <li>L'automate : chaque état retient ce qu'il faut savoir du début du mot (combien de b, la dernière lettre…). Complet : une flèche a et une flèche b sur chaque état, avec un puits si besoin.</li>
 <li>Vérifie avec les exemples de l'énoncé : ceux qui sont dans L et ceux qui n'y sont pas.</li></ul>`,
   meth:`<p>Exercice 1, au moins deux b, complet à 3 états : on compte les b jusqu'à deux.</p>
 ${D(["q0","q1","q2"],["q0"],["q2"],[["q0","a","q0"],["q0","b","q1"],["q1","a","q1"],["q1","b","q2"],["q2","a","q2"],["q2","b","q2"]])}
-<p>Exercice 2 : entre deux b successifs, un nombre impair de a. Entre deux b, le bloc est ${E("a(aa)*b")}. Le corrigé : ${E("a*(ε + b(a(aa)*b)*)a*")}. Le premier ${E("a*")} et le dernier ${E("a*")} servent aux mots sans b ou à un seul b (aabaaa).</p>
+<p>Exercice 2 : entre deux b successifs, un nombre impair de a. Entre deux b, le bloc est ${E("a(aa)*b")}. Le corrigé : ${E("a*(ε + b(a(aa)*b)*)a*")}. Le premier ${E("a*")} lit les a avant le premier b, le dernier ${E("a*")} ceux après le dernier b, dans tous les mots (aabab, aabaaa). Le ε sert aux mots sans b (aaa).</p>
 <p>L'automate du corrigé retient la parité des a lus depuis le dernier b ; ⊥ est le puits, tous les autres états sont acceptants :</p>
 ${D(["q0","q1","q2","q3","⊥"],["q0"],["q0","q1","q2","q3"],[["q0","a","q0"],["q0","b","q1"],["q1","a","q2"],["q1","b","⊥"],["q2","a","q3"],["q2","b","q1"],["q3","a","q2"],["q3","b","⊥"],["⊥","a","⊥"],["⊥","b","⊥"]])}
 <p>q1 et q3 font le même travail (un nombre pair de a depuis le dernier b) : on peut les fusionner, 4 états suffisent.</p>`,
