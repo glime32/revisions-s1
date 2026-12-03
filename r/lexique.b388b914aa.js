@@ -92,7 +92,7 @@ window.LEX.pf=[
  D(T,"if","if c then e1 else e2 vaut e1 si c est vrai, e2 sinon. c est un bool ; e1 et e2 doivent avoir le même type.",{a:["if then else"]}),
  D(T,"let … in","let x = 5 in x + 1 : on donne un nom à une valeur, pour s'en servir seulement dans ce qui suit le in.",{a:["let","définition locale"]}),
  D(T,"let … and","let a = 1 and b = 2 in … : deux définitions faites en même temps. b ne peut pas se servir de a."),
- D(T,"float_of_int","Change un int en float : float_of_int 3 = 3.",{a:["int_of_float"]}),
+ D(T,"float_of_int","Change un int en float : float_of_int 3 vaut 3. (le float 3.0, avec son point)",{a:["int_of_float"]}),
  D(F,"fonction","Une valeur qui attend un argument et rend un résultat. function x -> x + 1 est la fonction qui ajoute 1.",{a:["fonctions","function","fun"],g:1}),
  D(F,"signature","Le type d'une fonction : ce qu'elle reçoit, une flèche, ce qu'elle rend. int -> bool : reçoit un int, rend un bool.",{a:["signatures"]}),
  D(F,"paramètre","Le nom donné, dans la définition d'une fonction, à ce qu'elle reçoit. Dans function x -> x + 1, le paramètre est x.",{a:["paramètres"]}),

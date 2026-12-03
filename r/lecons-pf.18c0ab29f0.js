@@ -327,7 +327,7 @@ CT({id:"p2-rectype",t:"Types récursifs : chaînes maison, ensembles, arbres",mi
  Q("type my_string = Empty | Cons of char * my_string. Comment s'écrit \"L1\" ?",[kc`Cons ('L', Cons ('1', Empty))`,kc`Cons ("L1", Empty)`,kc`['L'; '1']`],0,"Un Cons par caractère, et Empty à la fin : c'est une liste maison."),
  L("Une liste maison",`<p>Un type somme peut se contenir lui-même :</p>${M(MLr`type my_string = Empty | Cons of char * my_string
 type 'a set = Empty | Add of 'a * 'a set
-type 'a tree = Empty | Node of 'a * 'a tree * 'a tree`)}<p>Les fonctions s'écrivent <b>comme sur les listes</b> : Empty joue le rôle de [], et Cons (c, r) celui de c :: r.</p>${M(MLr`let rec my_length = function
+type 'a tree = Empty | Node of 'a * 'a tree * 'a tree`)}<p>Ces trois types viennent de sujets différents : ne les définis pas dans le même fichier, sinon le dernier Empty cache les autres.</p><p>Les fonctions s'écrivent <b>comme sur les listes</b> : Empty joue le rôle de [], et Cons (c, r) celui de c :: r.</p>${M(MLr`let rec my_length = function
   | Empty -> 0
   | Cons (_, r) -> 1 + my_length r`)}`),
  B("Complète from_my_string (janvier 2022)",MLr`let rec from_my_string = function

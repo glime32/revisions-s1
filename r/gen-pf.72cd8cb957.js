@@ -888,7 +888,7 @@ function exoRenvoie(def,appel,o){o=o||{};
     const val=l=>l.parts[l.parts.length-1];inter=d.lignes.map(val);base=val(d.lignes[0]);const dernier=d.ordre[d.ordre.length-1];
     if(d.terminale){
       E=[{w:`Les appels, du premier au dernier&nbsp;:${bloc(coupe(d.ordre.join("\n= ")+"\n= "+ecrit,"    "))}`,why:`Chaque appel se contente de rappeler ${c(nom)} avec de nouveaux arguments : le calcul se fait dans les arguments, au fil de la descente. Il ne reste rien à faire en remontant.`,pts:2},
-        {w:`Le dernier appel, ${c(dernier)}, est le cas de base : il renvoie ${c(base)}.`,why:"Avec un accumulateur, la valeur du cas de base est déjà la réponse.",pts:0.5},
+        {w:`Le dernier appel, ${c(dernier)}, est le cas de base : il renvoie ${c(base)}.`,why:"L'appel récursif est la dernière opération (récursion terminale) : il n'y a rien à faire au retour, la valeur du cas de base est directement la réponse.",pts:0.5},
         fin("C'est la valeur du cas de base, renvoyée telle quelle par chaque appel.")];}
     else{
       const feuille=/Node/.test(dernier);
