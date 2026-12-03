@@ -191,7 +191,7 @@ function mark(v,s,ch){const first=LP.got[LP.i]==null;
   if(first&&v>=1&&s&&(s.k==="qcm"||s.k==="blanks"||s.k==="order")){A.sue(LP.sid,"m:"+LP.id+"#"+qh(s));A.sue(LP.sid,"q:"+A.hq(s));}}
 /* le temps de travail : compté écran par écran (20 min au plus par écran) ; une absence de plus de 10 min compte comme une pause */
 const WORK={acc:0,last:0,snooze:0};
-function tick(){const now=Date.now();if(LP){LP.t=(LP.t||0)+Math.min(now-(LP.last||now),20*60e3);LP.last=now;}
+function tick(){const now=Date.now();if(LP){LP.t=(LP.t||0)+(window.ACTIF?ACTIF.depuis(LP.last||now):Math.min(now-(LP.last||now),20*60e3));LP.last=now;}
   if(WORK.last&&now-WORK.last>10*60e3)WORK.acc=0;else if(WORK.last)WORK.acc+=Math.min(now-WORK.last,20*60e3);WORK.last=now;}
 function pauseBar(){if(WORK.acc<45*60e3||Date.now()<WORK.snooze)return "";const m=Math.round(WORK.acc/60000);
   return `<div class="pausebar" role="status"><b>Ça fait ${m} min que tu travailles.</b> Fais une pause de 10 à 15 minutes : lève-toi, bois de l'eau, regarde au loin, sans écran. Ton cerveau range ce que tu viens d'apprendre pendant la pause. La leçon t'attend ici.<div class="acts"><button class="btn ok" id="pz-done">J'ai fait ma pause</button><button class="btn" id="pz-later">Encore 15 min</button></div></div>`;}

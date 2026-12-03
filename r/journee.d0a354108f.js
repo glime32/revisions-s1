@@ -1,6 +1,17 @@
 /* Ma journée (ses notes Keep du 30/11, réponses MJ1-MJ5 et page du 2/12) : la séance de sport sans matériel, la sieste, le coucher et les soirées.
    Tout va dans le journal synchronisé : spt (une série, avec chaque toucher), spf (séance finie), spv (version choisie à la main), sie (sieste lancée).
    Une soirée est un réglage sans:<jour>:<début> du site, qui retire les révisions de ces heures-là. */
+/* Temps actif (sa demande du 3/12, 23 h 45 : « si je suis AFK sur le site, ça compte pas ») : onglet visible et un geste
+   (clic, touche, défilement, saisie) dans les 2 dernières minutes. ACTIF.depuis(t) donne le temps actif depuis t, sans minuteur. */
+window.ACTIF=(()=>{
+  const P=2*60e3,S=[];let a=0,b=0;
+  const clore=n=>{if(b)S.push([a,Math.min(n,b+P)]);a=b=0;if(S.length>300)S.splice(0,100);};
+  const geste=()=>{if(document.hidden)return;const n=Date.now();if(b&&n-b<=P){b=n;return;}clore(n);a=b=n;};
+  ["pointerdown","keydown","wheel","scroll","touchstart","input"].forEach(t=>addEventListener(t,geste,{capture:true,passive:true}));
+  document.addEventListener("visibilitychange",()=>document.hidden?clore(Date.now()):geste());
+  geste();
+  return{depuis(t){const n=Date.now();let s=0;for(const[x,y]of b?[...S,[a,Math.min(n,b+P)]]:S)s+=Math.max(0,Math.min(y,n)-Math.max(x,t));return s;}};
+})();
 (function(){
 "use strict";
 const EXT=window.EXT;if(!EXT)return;
