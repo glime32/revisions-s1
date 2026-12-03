@@ -499,7 +499,7 @@ function journees(P){
     const pos=(a,b,min)=>`top:${y(a)+1}px;height:${Math.max(min||22,y(b)-y(a)-2)}px`,data=Y.map(([a,b,o,pli])=>`${a}:${b}:${o}:${pli?0:PX}`).join(",");
     let hrs="",lns="";for(let m=h0;m<=h1;m+=60)if(!plis.some(([a,b])=>m>a&&m<b)){hrs+=`<span style="top:${y(m)}px">${m/60}h</span>`;lns+=`<div class="ln" style="top:${y(m)}px"></div>`;}
     const col=(d,X)=>{const sur=x=>X.find(z=>(z.k==="rev"||z.k==="exam")&&z.a<x.b&&z.b>x.a)||X.find(z=>z.k==="rit"&&z.a<x.b&&z.b>x.a),
-        replie=x=>plis.some(([a,b])=>x.a>=a&&x.a<b),fini=x=>d<t0||(d===t0&&x.b<=now),etat=x=>fini(x)||x.c.skip==="abs"?"pas allé":"révision à la place",
+        replie=x=>plis.some(([a,b])=>x.a>=a&&x.a<b),fini=x=>d<t0||(d===t0&&x.b<=now),etat=x=>x.c.skip==="dort"?"je dors":fini(x)||x.c.skip==="abs"?"pas allé":"révision à la place",
         place=new Map();X.filter(saute).forEach(x=>{const z=sur(x);if(z)place.set(z,(place.get(z)||[]).concat(x));});
       const pl=z=>(place.get(z)||[]).map(x=>`<span class="l2">à la place de <s>${x.c.name}</s> (${hh(x.a)})</span>`).join("");
       let s=lns;
@@ -524,8 +524,8 @@ function bindJours(){
   const box=$("#jbox");if(!box)return;const M=$("#main");
   const ouvre=el=>{const[d,h]=el.dataset.cl.split("|"),c=A.coursJour(d).find(x=>x.start===h);if(!c)return;
     const t0=today(),n=NOW(),fini=d<t0||(d===t0&&A.mm(c.end)<=n.getHours()*60+n.getMinutes());
-    const O=fini?[["abs","Je n'y suis pas allé"],["","J'y suis allé"]]:[["rev","Je n'y vais pas : je révise à la place"],["","J'y vais"]];
-    box.innerHTML=`<div><b>${c.name}</b>, ${dayName(d,true)} à ${h.replace(":","h")}, ${c.detail}.</div><div class="filters">${O.map(([v,t])=>`<button class="btn" data-sk="${v}" aria-pressed="${v?!!c.skip:!c.skip}">${t}</button>`).join("")}</div>`;
+    const O=fini?[["abs","Je n'y suis pas allé"],["","J'y suis allé"]]:[["rev","Je n'y vais pas : je révise à la place"],["dort","Je dors à la place"],["","J'y vais"]];
+    box.innerHTML=`<div><b>${c.name}</b>, ${dayName(d,true)} à ${h.replace(":","h")}, ${c.detail}.</div><div class="filters">${O.map(([v,t])=>`<button class="btn" data-sk="${v}" aria-pressed="${v==="dort"?c.skip==="dort":v?!!c.skip&&(c.skip!=="dort"||fini):!c.skip}">${t}</button>`).join("")}</div>`;
     box.dataset.k=d+":"+h;A.poseBoite(box);};
   M.querySelectorAll(".jedt [data-cl]").forEach(el=>{el.addEventListener("click",()=>ouvre(el));el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ouvre(el);}});});
   box.addEventListener("click",e=>{const b=e.target.closest("[data-sk]");if(!b)return;A.emit({k:"set",key:"skip:"+box.dataset.k,v:b.dataset.sk||"go"});home();});

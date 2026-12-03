@@ -393,14 +393,14 @@ const typeCren=(day,a)=>{const s=creneauxDu(day).find(s=>a>=s.a&&a<s.b);return s
 const smatK=(day,a)=>Object.keys(hub.smat).find(k=>k.slice(0,10)===day&&+k.slice(11)<=a&&a<hub.smat[k].b);
 const smatDe=(day,a)=>{const k=smatK(day,a),m=k&&hub.smat[k].m;return m&&SUBJ[m]&&examStart(SUBJ[m])>NOW()?m:"";};
 const matCren=(day,a)=>{const s=creneauxDu(day).find(s=>a>=s.a&&a<s.b);return s?s.m:smatDe(day,a);};
-/* les cours d'un jour, sans les CC ; skip : "rev" (révision à la place) ou "abs" (pas allé), choisi en cliquant sur le cours ;
+/* les cours d'un jour, sans les CC ; skip : "rev" (révision à la place), "dort" (sommeil à la place : pas allé, et rien de posé dessus ; sa demande du 3/12) ou "abs" (pas allé), choisi en cliquant sur le cours ;
    un cours dans un de ses créneaux compte comme "rev", sauf s'il a dit qu'il y va ("go") */
 const epreuvesDu=day=>SIDS.flatMap(id=>examsOf(SUBJ[id]).map((x,i)=>({S:SUBJ[id],e:examAt(SUBJ[id],i)}))).filter(x=>x.e.day===day&&!x.e.off&&!x.e.report);
 const estCC=(day,c)=>epreuvesDu(day).some(x=>Math.abs(mm(x.e.start)-mm(c[0]))<=20);
 const skipDe=(day,c)=>{const s=hub.skip[day+":"+c[0]]||"";return s==="go"?"":s||(dansCreneau(day,mm(c[0]),mm(c[1]))?"rev":"");};
 const coursJour=day=>(CLASSES[day]||[]).filter(c=>!estCC(day,c)).map(c=>({day,start:c[0],end:c[1],name:c[2],detail:c[3],sid:c[4],skip:skipDe(day,c)}));
 function busyOf(day){
-  const b=[];coursJour(day).forEach(c=>{if(!c.skip)b.push([mm(c.start),mm(c.end)]);});
+  const b=[];coursJour(day).forEach(c=>{if(!c.skip||c.skip==="dort")b.push([mm(c.start),mm(c.end)]);});
   SIDS.forEach(id=>{const e=exam(SUBJ[id]);if(e.day===day&&!e.report)b.push([mm(e.start)-30,mm(e.end)+10]);});
   return b.sort((x,y)=>x[0]-y[0]);
 }
@@ -707,10 +707,10 @@ function edt(){
    <p class="muted" style="font-size:.9rem">L'emploi du temps vient de Prose (lu le 7 novembre, jusqu'au 18 décembre). Les heures de CC se modifient dans <a href="#/examens">Examens et coefficients</a> ; un CC qui n'a pas lieu s'y enlève aussi.</p></div>`;
   const box=$("#clbox"),M=$("#main").querySelector(".page");
   const ouvre=el=>{const[d,h]=el.dataset.cl.split("|"),c=coursJour(d).find(x=>x.start===h);if(!c)return;
-    box.innerHTML=`<div><b>${c.name}</b>, ${dayName(d,true)} à ${h.replace(":","h")}, ${c.detail}.</div><div class="filters">${[["rev","Je n'y vais pas : je révise à la place"],["abs","Je n'y suis pas allé"],["","J'y vais (ou j'y suis allé)"]].map(([v,t])=>`<button class="btn" data-sk="${v}" aria-pressed="${c.skip===v}">${t}</button>`).join("")}</div>`;
+    box.innerHTML=`<div><b>${c.name}</b>, ${dayName(d,true)} à ${h.replace(":","h")}, ${c.detail}.</div><div class="filters">${[["rev","Je n'y vais pas : je révise à la place"],["dort","Je dors à la place"],["abs","Je n'y suis pas allé"],["","J'y vais (ou j'y suis allé)"]].map(([v,t])=>`<button class="btn" data-sk="${v}" aria-pressed="${c.skip===v}">${t}</button>`).join("")}</div>`;
     box.dataset.k=d+":"+h;poseBoite(box);};
   M.addEventListener("click",e=>{const s=e.target.closest("[data-sautes]");
-    if(s){const d=s.dataset.sautes;box.innerHTML=`<div><b>Cours où tu ne vas pas</b>, ${dayName(d,true)}.</div><div class="filters">${sautes(d).map(c=>`<button class="btn" data-cl="${d}|${c.start}">${c.name}, ${hh(mm(c.start))} · ${c.skip==="abs"?"pas allé":"révision à la place"}</button>`).join("")}<button class="btn" data-sn="">Fermer</button></div>`;box.dataset.k="";poseBoite(box);return;}
+    if(s){const d=s.dataset.sautes;box.innerHTML=`<div><b>Cours où tu ne vas pas</b>, ${dayName(d,true)}.</div><div class="filters">${sautes(d).map(c=>`<button class="btn" data-cl="${d}|${c.start}">${c.name}, ${hh(mm(c.start))} · ${c.skip==="abs"?"pas allé":c.skip==="dort"?"je dors":"révision à la place"}</button>`).join("")}<button class="btn" data-sn="">Fermer</button></div>`;box.dataset.k="";poseBoite(box);return;}
     const el=e.target.closest("[data-cl]");if(el)ouvre(el);});
   M.addEventListener("keydown",e=>{const el=e.target.closest("[data-cl][role=button]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();ouvre(el);}});
   box.addEventListener("click",e=>{const b=e.target.closest("[data-sk]");if(!b)return;emit({k:"set",key:"skip:"+box.dataset.k,v:b.dataset.sk||"go"});edt();});
@@ -779,7 +779,7 @@ function boiteCren(box,o,refresh){
     if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return{err:"Choisis les deux heures."};
     const A=mm(a),B=mm(b);if(A<7*60+30||B>23*60)return{err:"Choisis des heures entre 7h30 et 23h."};if(B-A<30)return{err:"Un créneau dure au moins 30 min."};
     const autre=creneauxDu(day).find(s=>s.id!==id&&A<s.b&&B>s.a);if(autre)return{err:`Tu as déjà un créneau de ${hh(autre.a)} à ${hh(autre.b)} ce jour-là : clique dessus pour changer ses heures.`};
-    const cours=(CLASSES[day]||[]).filter(k=>!estCC(day,k)&&mm(k[0])<B&&mm(k[1])>A&&hub.skip[day+":"+k[0]]!=="go"&&hub.skip[day+":"+k[0]]!=="abs").map(k=>`${k[2]} (${hh(mm(k[0]))})`);
+    const cours=(CLASSES[day]||[]).filter(k=>!estCC(day,k)&&mm(k[0])<B&&mm(k[1])>A&&hub.skip[day+":"+k[0]]!=="go"&&hub.skip[day+":"+k[0]]!=="abs"&&hub.skip[day+":"+k[0]]!=="dort").map(k=>`${k[2]} (${hh(mm(k[0]))})`);
     const cc=epreuvesDu(day).filter(({e})=>mm(e.start)<B&&mm(e.end||e.start)+10>A).map(({S,e})=>`${e.label||"CC"} ${/^[aeiouéèh]/i.test(S.name)?"d'":"de "}${S.name} à ${hh(mm(e.start))}`);
     return{a,b,info:[cours.length?`Pendant ce créneau, tu as cours : ${cours.join(", ")}. ${cours.length>1?"Ces cours deviennent":"Ce cours devient"} « je révise à la place » (clique dessus si tu y vas quand même).`:"",cc.length?`Ton ${cc.join(", ")} reste à part : pas de révision pendant l'épreuve.`:""].filter(Boolean).join(" ")};};
   const montre=()=>{const r=verif();msg.textContent=r.err||r.info||"";msg.classList.toggle("r",!!r.err);return r;};
