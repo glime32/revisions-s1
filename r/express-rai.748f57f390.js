@@ -1,9 +1,10 @@
 /* Le CC2 de Raisonnement en 1 h (vendredi 4/12, 15 h) : ensembles, applications, quantificateurs, récurrence, logique,
    dans l'ordre de ce qui a rapporté le plus aux CC2 de 2022, 2023 et 2025 et au CC du 15/11/2024 (les poids des générateurs de gen-rai.js).
    Les exemples des méthodes sont exécutés par tools/verif-express-rai.js. Les exercices sont tirés de gen-rai.js.
-   Sa réponse RL1a du 25/11 : le sujet express fait rédiger sur papier une justification d'injectivité et une inclusion, en plus de la récurrence, d'où duree:67. */
+   Sa réponse RL1a du 25/11 : le sujet express fait rédiger sur papier une justification d'injectivité et une inclusion, en plus de la récurrence, d'où duree:67.
+   3/12 : notion « tables de vérité » ajoutée (chapitre 1, TD 1 ex. 5, 6, 8, 16 ; le prof a annoncé « toute l'UE » le 27/11) ; duree:72, et « Composer » à 2 points comme dans themes (matiere-rai.js) pour garder 20. */
 (window.EXPRESS=window.EXPRESS||{}).rai={cc2:{
- t:"Le CC2 de Raisonnement en 1 h",du:"du CC",au:"au CC",duree:67,
+ t:"Le CC2 de Raisonnement en 1 h",du:"du CC",au:"au CC",duree:72,
  lead:"Tout le programme du CC2, dans l'ordre de ce qui a rapporté le plus aux CC2 de 2022, 2023 et 2025. Pour chaque notion : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20.",
  carte:"tout le programme en 1 h, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
  blancLead:"Cinq questions comme au CC2 : les ensembles, injective ou surjective à justifier, les images, une inclusion à démontrer, puis une récurrence. Trois sont à rédiger sur papier, comme au contrôle : tu compares ensuite ta copie à la correction, ligne par ligne. Fais-les sans revenir aux notions : la note qui sort est une estimation de celle que tu aurais eue.",
@@ -61,7 +62,7 @@
 <li>Hérédité : on suppose $8ⁿ − 1 = 7k$, avec k entier. Alors $8ⁿ⁺¹ − 1 = 8 × 8ⁿ − 1 = 8(8ⁿ − 1) + 7 = 7(8k + 1)$.</li>
 <li>Conclusion : 7 divise $8ⁿ − 1$ pour tout n.</li></ol>
 <p>Une inégalité (CC2 2022 ex. 3) : pour tout réel $x &gt; −1$, $(1 + x)ⁿ ≥ 1 + nx$. Initialisation : $1 ≥ 1$. Hérédité : on multiplie par $1 + x &gt; 0$, donc $(1 + x)ⁿ⁺¹ ≥ (1 + nx)(1 + x) = 1 + (n + 1)x + nx² ≥ 1 + (n + 1)x$, car $nx² ≥ 0$.</p>`},
- {id:"composer",t:"Composer deux applications",pts:3,ou:"2023 ex. 4, 2024 ex. 2, 2025 ex. 3",lect:2,exo:{g:"RA6",lv:1},
+ {id:"composer",t:"Composer deux applications",pts:2,ou:"2023 ex. 4, 2024 ex. 2, 2025 ex. 3",lect:2,exo:{g:"RA6",lv:1},
   ess:`<ul><li>$(g ∘ f)(x) = g(f(x))$ : on applique f d'abord, puis g. Il faut que l'arrivée de f soit dans le départ de g.</li>
 <li>Si f et g sont injectives (ou surjectives), g ∘ f l'est aussi.</li>
 <li>Si g ∘ f est injective, alors f est injective. Si g ∘ f est surjective, alors g est surjective.</li></ul>`,
@@ -77,7 +78,16 @@
 <li><b>Disjonction de cas</b> : on traite tous les cas un par un (n pair, n impair), et la conclusion est vraie dans chacun.</li></ul>`,
   piege:`Prouver la réciproque ne prouve pas la phrase. Et la négation d'une implication n'est pas une implication.`,
   meth:`<ol><li>« Si n² est pair, alors n est pair. » Contraposée : si n est impair, $n = 2k + 1$, alors $n² = 2(2k² + 2k) + 1$ est impair. Donc la phrase est vraie.</li>
-<li>Le CC2 2025 : $9x⁵ − 11x⁴ + 6x − 5 = 0$ n'a pas de solution entière. Disjonction de cas sur la parité de x. Si x est pair, $9x⁵ − 11x⁴ + 6x$ est pair, donc le tout est impair. Si x est impair, $9x⁵$ et $11x⁴$ sont impairs et $6x$ est pair : $9x⁵ − 11x⁴ + 6x$ est pair, et le tout est encore impair. Un nombre impair n'est jamais 0.</li></ol>`}],
+<li>Le CC2 2025 : $9x⁵ − 11x⁴ + 6x − 5 = 0$ n'a pas de solution entière. Disjonction de cas sur la parité de x. Si x est pair, $9x⁵ − 11x⁴ + 6x$ est pair, donc le tout est impair. Si x est impair, $9x⁵$ et $11x⁴$ sont impairs et $6x$ est pair : $9x⁵ − 11x⁴ + 6x$ est pair, et le tout est encore impair. Un nombre impair n'est jamais 0.</li></ol>`},
+ {id:"tables",t:"Connecteurs et tables de vérité",pts:1,ou:"QCM 2022 (question 3), CC1 2023 ex. 1, QCM du CC1 2024 (question 1) ; TD 1, ex. 5, 6, 8 et 16",lect:1.5,exo:{g:"RA8",lv:4},
+  ess:`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>P</th><th>Q</th><th>non P</th><th>P et Q</th><th>P ou Q</th><th>P ⇒ Q</th><th>P ⇔ Q</th></tr></thead><tbody><tr><td>V</td><td>V</td><td>F</td><td>V</td><td>V</td><td>V</td><td>V</td></tr><tr><td>V</td><td>F</td><td>F</td><td>F</td><td>V</td><td>F</td><td>F</td></tr><tr><td>F</td><td>V</td><td>V</td><td>F</td><td>V</td><td>V</td><td>F</td></tr><tr><td>F</td><td>F</td><td>V</td><td>F</td><td>F</td><td>V</td><td>V</td></tr></tbody></table></div>
+<ul><li>« ou » est inclusif : P ou Q est vraie quand l'une <i>au moins</i> est vraie.</li>
+<li>P ⇒ Q n'est fausse que dans un cas : P vraie et Q fausse. Si P est fausse, P ⇒ Q est vraie, quoi que dise Q.</li>
+<li>Deux propositions sont <b>équivalentes</b> quand elles ont la même colonne, ligne par ligne. Avec 2 lettres, la table a 4 lignes ; avec 3 lettres, 8 ; avec 4 lettres, 16.</li></ul>`,
+  piege:`Pour dire « pas équivalentes », une seule ligne différente suffit : écris-la (les valeurs de P, Q, R). Et A ⇒ B n'est pas équivalente à B ⇒ A : c'est sa réciproque.`,
+  meth:`<ol><li>Montrer que P ⇒ Q équivaut à (non P) ou Q : on calcule les colonnes, puis on compare.<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>P</th><th>Q</th><th>non P</th><th>(non P) ou Q</th><th>P ⇒ Q</th></tr></thead><tbody><tr><td>V</td><td>V</td><td>F</td><td>V</td><td>V</td></tr><tr><td>V</td><td>F</td><td>F</td><td>F</td><td>F</td></tr><tr><td>F</td><td>V</td><td>V</td><td>V</td><td>V</td></tr><tr><td>F</td><td>F</td><td>V</td><td>V</td><td>V</td></tr></tbody></table></div>Les deux dernières colonnes sont identiques : les deux propositions sont équivalentes.</li>
+<li>Comme au QCM de 2022 : (A et B) ⇔ C est-elle équivalente à (A ⇔ C) ou (B ⇔ C) ? Non. Avec A vraie, B fausse, C vraie : A et B est fausse, donc (A et B) ⇔ C est fausse ; mais A ⇔ C est vraie, donc (A ⇔ C) ou (B ⇔ C) est vraie. Une ligne différente suffit.</li>
+<li>Comme au CC1 2023 : si Q est fausse, ((non P) et Q) ⇒ R est vraie, sans connaître P ni R. En effet (non P) et Q est fausse, et une implication dont l'hypothèse est fausse est vraie.</li></ol>`}],
  blanc:[
   {t:"Les ensembles",ou:"exercice 1",pts:3,g:"RA3",lv:3},
   {t:"Injective, surjective : à justifier sur papier",ou:"exercice 2",pts:5,g:"RA1",lv:5},
