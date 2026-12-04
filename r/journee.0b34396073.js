@@ -108,6 +108,7 @@ const TACHES=[
   {titre:"Vélo : pneus et chaîne",de:"2026-12-07",tous:21,a:18*60+30,dur:15},
   {titre:"Ménage : balai et salle de bain",de:"2026-12-09",tous:14,a:18*60+30,dur:35},
   {titre:"Draps dans le sac",de:"2026-12-10",tous:14,a:21*60,dur:10},
+  {titre:"Serviette propre",de:"2026-12-06",tous:7,a:20*60,dur:5},
   {titre:"Vélo : chaîne à fond",rentree:true,a:18*60+30,dur:20}];
 const tachesDu=d=>d>="2026-12-19"&&d<="2027-01-03"?[]:TACHES.filter(t=>t.rentree?jsem(d)===1&&d.slice(5,7)==="09"&&+d.slice(8)<=7
   :d>=t.de&&Math.round((Date.parse(d)-Date.parse(t.de))/864e5)%t.tous===0).map(t=>({t,a:t.a}));
