@@ -57,8 +57,8 @@ function accueil(sid,ep){arrete();const C=X(sid,ep),S=SUBJ[sid],B=bilan(sid,ep),
   const ou=p.i<N?`Reprendre : ${C.notions[p.i].t}`:"Reprendre : le sujet express";
   const neuf=!p.ms&&!Object.keys(B.essais).length&&!B.blancs.length;
   const R=A.exam(S).id===ep?aRevoir(sid):{};
-  const lignes=C.notions.map((n,k)=>`<div${B.ok[n.id]?"":` class="zero"`}><span>${k+1}. ${n.t}<small>${n.ou} · ${Math.round(minNotion(n))} min${R[n.id]?` · à revoir d'après ton bilan ${duEp(R[n.id])}`:""}</small></span><b>${B.ok[n.id]?"✓ ":""}${virg(n.pts)} pt${n.pts>1?"s":""}</b></div>`).join("")+
-    `<div${B.blancs.length?"":` class="zero"`}><span>${N+1}. Le sujet express, noté sur 20<small>${C.blanc.length} questions comme ${C.au} · ${minBlanc(C)} min</small></span><b>${B.meilleur!=null?virg(B.meilleur)+" / 20":"—"}</b></div>`;
+  const lignes=C.notions.map((n,k)=>`<a href="${base(sid,ep)}/n/${k}"${B.ok[n.id]?"":` class="zero"`}><span>${k+1}. ${n.t}<small>${n.ou} · ${Math.round(minNotion(n))} min${R[n.id]?` · à revoir d'après ton bilan ${duEp(R[n.id])}`:""}</small></span><b>${B.ok[n.id]?"✓ ":""}${virg(n.pts)} pt${n.pts>1?"s":""}</b></a>`).join("")+
+    `<a href="${base(sid,ep)}/sujet"${B.blancs.length?"":` class="zero"`}><span>${N+1}. Le sujet express, noté sur 20<small>${C.blanc.length} questions comme ${C.au} · ${minBlanc(C)} min</small></span><b>${B.meilleur!=null?virg(B.meilleur)+" / 20":"—"}</b></a>`;
   $("#main").className="s-"+sid;
   $("#main").innerHTML=`<div class="page s-${sid}"><a class="back" href="#/${sid}">‹ ${S.name}</a><h1 class="stitle">${C.t}</h1>
    <p class="hlead">${C.lead} Temps prévu : ${virg(min)} min.</p>
@@ -151,6 +151,7 @@ function route(sid,ep,parts){const C=X(sid,ep);if(!C||!SUBJ[sid]){location.repla
   const a=parts[0];
   if(!a)return accueil(sid,ep);
   if(a==="go"){const p=posDe(sid,ep);return p.i>=C.notions.length?sujet(sid,ep):notion(sid,ep);}
+  if(a==="n"){const k=+parts[1],p=posDe(sid,ep);if(k>=0&&k<C.notions.length&&p.i!==k){p.i=k;p.st=0;garde(sid,ep,p);}return notion(sid,ep);}
   if(a==="sujet"){const p=posDe(sid,ep);if(p.i<C.notions.length||p.st===0||p.bq>=C.blanc.length){p.i=C.notions.length;p.st=0;p.bq=0;p.bres=[];garde(sid,ep,p);}return sujet(sid,ep);}
   if(a==="notion"&&parts[1]){const k=C.notions.findIndex(n=>n.id===parts[1]);if(k>=0){const p=posDe(sid,ep);p.i=k;p.st=parts[2]==="exo"&&C.notions[k].exo?2:0;garde(sid,ep,p);}return notion(sid,ep);}
   if(a==="seance"){const S0=seance();if(!S0||S0.sid!==sid||S0.ep!==ep||!S0.ids.length){location.replace("#/");return;}
