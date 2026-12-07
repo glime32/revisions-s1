@@ -136,13 +136,19 @@ function agenda(n){const P=A.plan(),t0=A.today(),blocs=P.blocks||[],sp=joursSpor
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mes revisions//Ma journee//FR","CALSCALE:GREGORIAN","X-WR-CALNAME:Ma journée","X-WR-TIMEZONE:Europe/Paris",
     "REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H",...L,"END:VCALENDAR"].join("\r\n")+"\r\n";}
 
+/* Pour le widget de Rempart sur l'écran de verrouillage (WV1a, 8/12) : séances de révision des 3 jours, 3 prochains CC, sport du jour. */
+function pourWidget(){const P=A.plan(),t0=A.today(),fin=A.addDays(t0,2),SU=A.SUBJ||{};
+  const seances=(P.blocks||[]).filter(b=>b.sid&&b.day>=t0&&b.day<=fin).map(b=>({d:b.day,a:b.start,b:b.end,m:(SU[b.sid]||{}).name||b.sid}));
+  const cc=[];for(let i=0;i<60&&cc.length<3;i++){const d=A.addDays(t0,i);A.epreuvesDu(d).forEach(({S,e})=>cc.push({d,h:e.start||"",m:S.name,l:e.label||"CC"}));}
+  const J=journee(t0,P);return JSON.stringify({jour:t0,seances,cc:cc.slice(0,3),sport:J.sport!=null&&!J.sportFait?J.sport:null});}
+
 async function envoieAgenda(){if(!R.agenda)return;let SY=null,M={};
   try{SY=JSON.parse(localStorage.getItem("rev-s1-synchro")||"null");M=JSON.parse(localStorage.getItem(AKEY)||"{}")||{};}catch(e){return;}
   if(!SY||!SY.token||!SY.gist||!navigator.onLine)return;
-  const txt=agenda(14),sig=txt.replace(/DTSTAMP:[^\r]*/g,"").length+":"+[...txt].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0);
+  const txt=agenda(14),wj=pourWidget(),tout=txt.replace(/DTSTAMP:[^\r]*/g,"")+wj,sig=tout.length+":"+[...tout].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0);
   if(M.sig===sig||Date.now()-(M.t||0)<600e3)return;
   try{const r=await fetch("https://api.github.com/gists/"+SY.gist,{method:"PATCH",headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+SY.token,"Content-Type":"application/json"},
-      body:JSON.stringify({files:{[ICS]:{content:txt}}})});try{if(r.body)r.body.cancel();}catch(e){}
+      body:JSON.stringify({files:{[ICS]:{content:txt},"widget.json":{content:wj}}})});try{if(r.body)r.body.cancel();}catch(e){}
     if(r.ok)localStorage.setItem(AKEY,JSON.stringify({sig,t:Date.now()}));}catch(e){}}
 
 let S=null,verrou=null;
