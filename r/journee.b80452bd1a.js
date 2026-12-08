@@ -17,7 +17,9 @@ window.ACTIF=(()=>{
 const EXT=window.EXT;if(!EXT)return;
 let A=null;
 
-const R={agenda:true,exos:["pompes","jambes","pont"],parSemaine:3,tours:2,repos:180,trajet:30,
+/* Programme réglé d'après les études comme l'appli Sport (8/12, écran « Pourquoi ce programme » de l'appli) :
+   3 tours, au moins repos s pour le muscle qui revient, entre s seulement entre deux exercices de muscles différents. */
+const R={agenda:true,exos:["pompes","jambes","pont"],parSemaine:3,tours:3,repos:180,entre:60,groupe:{pompes:0,jambes:1,pont:1},trajet:30,
   sportVers:17*60+30,sportDe:12*60,sportAvantCoucher:150,
   sieste:30,petite:25,longue:105,siesteDe:12*60+30,siesteA:15*60+30,longueA:14*60+30,
   soiree:19*60,coucher:[23*60,23*60,23*60,23*60,23*60,24*60+30,24*60+30],
@@ -35,7 +37,17 @@ const duree=s=>s<60?s+" s":Math.floor(s/60)+" min"+(s%60?" "+(s%60):"");
 const jsem=d=>{const[y,m,j]=d.split("-").map(Number);return new Date(y,m-1,j).getDay();};
 const android=/Android/i.test(navigator.userAgent);
 const nbSeries=()=>R.exos.length*R.tours;
-const pause=()=>Math.ceil((nbSeries()+(nbSeries()-1)*R.repos/60+5)/5)*5;
+const pause=()=>Math.ceil((nbSeries()+(nbSeries()-1)*2+5)/5)*5;
+
+/* 1 min de repos en plus pour chaque séance où une série a perdu plus d'un quart des répétitions du 1er tour
+   (même version) : le muscle n'avait pas récupéré. Sans plafond ; même calcul dans l'appli (Niveaux.reposEnPlus). */
+function enPlus(id){const p={},s=new Set();
+  A.journal().filter(e=>e.k==="spt"&&e.ex===id).sort((a,b)=>a.t-b.t).forEach(e=>{
+    if(e.n===1){p[e.se]=e;return;}const a=p[e.se];if(a&&a.r>0&&a.v===e.v&&e.r<a.r*.75)s.add(e.se);});
+  return s.size*60;}
+/* repos avant la série de id, en ms, si la série de fini se termine à fin */
+function reposAvant(id,fini,fin){const g=R.groupe[id],d=g===R.groupe[fini]?0:(S.finG&&S.finG[g]!=null?fin-S.finG[g]:Infinity);
+  return Math.max(R.entre*1000,(R.repos+enPlus(id))*1000-d);}
 
 function niveaux(){
   const ev=A.journal().filter(e=>e.k==="spt"||e.k==="spv").slice().sort((a,b)=>a.t-b.t);
@@ -55,7 +67,7 @@ function vise(x,id,n){const X=EXOS[id],der=x.der&&x.der.r[n-1];
   if(der==null)return {txt:`Entre ${X.min} et ${X.max}`,pre:X.min};
   return der>=X.max?{txt:`Vise ${X.max} ou plus`,pre:X.max}:{txt:`Vise ${der+1} ou plus`,pre:der+1};}
 
-/* en circuit : chaque exercice une fois, puis le tour suivant ; 3 min de repos entre deux séries (SP4) */
+/* en circuit : chaque exercice une fois, puis le tour suivant ; le repos vient de reposAvant() */
 function seance(){const N=niveaux(),L=[];
   for(let n=1;n<=R.tours;n++)R.exos.forEach(id=>{const x=N[id],t=EXOS[id].v[x.v];
     L.push({id,n,v:x.v,t,jambe:parJambe(t),vise:vise(x,id,n),bouge:x.bouge});});
@@ -165,7 +177,7 @@ function dessine(main){if(!S||!main)return;const tot=S.L.length,min=Math.floor((
   if(S.fini){main.innerHTML=`<div class="page"><div class="jr-ex"><span class="jr-k">Fini</span><h2>${S.r.filter(r=>r!=null).length} séries en ${min} min</h2>
     <p class="muted">${S.L.map((x,i)=>S.r[i]!=null?`${x.t.split(",")[0]} : ${S.r[i]}`:"").filter(Boolean).join(" · ")}</p>${S.monte.length?`<p>La prochaine fois, plus dur : ${S.monte.join(", ")}.</p>`:""}<a class="btn big pri" href="#/">Retour à aujourd'hui</a></div></div>`;return;}
   const x=S.L[S.i],X=EXOS[x.id];
-  if(S.repos>Date.now()){const s=Math.ceil((S.repos-Date.now())/1000),p=Math.max(0,Math.min(100,100-s/R.repos*100));
+  if(S.repos>Date.now()){const s=Math.ceil((S.repos-Date.now())/1000),p=Math.max(0,Math.min(100,100-s*1000/(S.dureeRepos||R.repos*1000)*100));
     main.innerHTML=`<div class="page">${haut}<div class="jr-ex" style="text-align:center"><span class="jr-k">Repos</span>
       <div class="jr-rond" style="--p:${p}%"><span>${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span></div>
       <p class="muted">Ensuite : ${x.t.toLowerCase()}${x.jambe?", chaque jambe":""}. ${x.vise.txt}.</p><button class="btn" id="jr-passe">Passer le repos</button></div></div>`;
@@ -174,19 +186,19 @@ function dessine(main){if(!S||!main)return;const tot=S.L.length,min=Math.floor((
       if(location.hash==="#/sport")dessine(A.$("#main"));},1000);return;}
   const der=S.L.map((y,i)=>i<S.i&&y.id===x.id?S.r[i]:null).filter(r=>r!=null),suiv=S.L[S.i+1],n=S.tp.length;
   main.innerHTML=`<div class="page">${haut}<div class="jr-ex"><span class="jr-k">Série ${S.i+1} sur ${tot}</span><h2>${x.t}</h2>
-    <p class="muted">${x.vise.txt}${/^Entre/.test(x.vise.txt)?"":` (de ${X.min} à ${X.max})`}${x.jambe?", compte une jambe puis fais-en autant de l'autre":""}. Arrête quand il t'en reste 1 ou 2.${x.bouge>0?" Nouvelle version : tu as fait le haut de la fourchette deux fois.":""}</p>
+    <p class="muted">${x.vise.txt}${/^Entre/.test(x.vise.txt)?"":` (de ${X.min} à ${X.max})`}${x.jambe?", compte une jambe puis fais-en autant de l'autre":""}. ${x.n<R.tours?"Arrête quand il ne t'en reste qu'une ou deux propres.":"Dernier tour : jusqu'au bout, tant que c'est propre."}${x.bouge>0?" Nouvelle version : tu as fait le haut de la fourchette deux fois.":""}</p>
     <button class="jr-tape" id="jr-tape" aria-label="Une répétition de plus"><span class="jr-n" aria-live="polite">${n}</span><span class="muted">Touche à chaque répétition</span></button>
     ${der.length?`<p class="muted" style="text-align:center">Tout à l'heure : ${der.join(" et ")}</p>`:""}
     <div class="jr-bas"><button class="btn" id="jr-moins" aria-label="Une de moins"${n?"":" disabled"}>−1</button><button class="btn big pri" id="jr-fini">Série finie</button></div>
     <button class="btn" id="jr-dur">Trop dur : version plus facile</button></div>
-    ${suiv?`<p class="muted">Ensuite : <b>${suiv.t.toLowerCase()}</b>, après ${duree(R.repos)} de repos.</p>`:""}</div>`;
+    ${suiv?`<p class="muted">Ensuite : <b>${suiv.t.toLowerCase()}</b>, après ${duree(Math.round(reposAvant(suiv.id,x.id,Date.now())/1000))} de repos.</p>`:""}</div>`;
   A.$("#jr-tape").onclick=()=>{son();S.tp.push(Math.round((Date.now()-S.t0)/100));try{navigator.vibrate&&navigator.vibrate(20);}catch(e){}dessine(main);};
   A.$("#jr-moins").onclick=()=>{S.tp.pop();S.cor++;dessine(main);};
   A.$("#jr-dur").onclick=()=>{if(x.v>0){A.emit({k:"spv",ex:x.id,v:x.v-1,de:x.v,se:S.se,n:x.n});const L=seance();S.L=S.L.slice(0,S.i).concat(L.slice(S.i));nouvelle();}dessine(main);};
   A.$("#jr-fini").onclick=()=>{son();const r=S.tp.length;
     A.emit({k:"spt",se:S.se,ex:x.id,v:x.v,n:x.n,r,ci:x.vise.pre,d:Math.round((Date.now()-S.t0)/1000),tp:S.tp,rp:S.rp,cor:S.cor});
-    S.r[S.i]=r;S.i++;
-    if(S.i>=S.L.length)finir();else{S.repos=Date.now()+R.repos*1000;S.finSerie=Date.now();}dessine(main);};
+    S.r[S.i]=r;S.i++;const t=Date.now();
+    if(S.i>=S.L.length)finir();else{S.dureeRepos=reposAvant(S.L[S.i].id,x.id,t);S.finG=S.finG||{};S.finG[R.groupe[x.id]]=t;S.repos=t+S.dureeRepos;S.finSerie=t;}dessine(main);};
   A.$("#jr-stop").onclick=arreter;}
 
 function nouvelle(){S.rp=S.finSerie?Math.round((Date.now()-S.finSerie)/1000):0;S.t0=Date.now();S.tp=[];S.cor=0;}
