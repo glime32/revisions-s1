@@ -330,7 +330,8 @@ function bilanHTML(){const ids=SIDS.filter(id=>MCC[id]),n0=NOW();
     return `<b>${nom}</b>, premier semestre : ${c?`${sur20(G.reduce((s,x)=>s+x.c*(x.m.fin!=null?x.m.fin:x.m.moy),0)/c)} pour l'instant, avec ${G.length} matière${G.length>1?"s":""} notée${G.length>1?"s":""} sur ${L.length}`:"pas encore de note"}.`;};
   return `<h2 style="font-size:1.1rem">Tes notes : où tu en es</h2>${AIDE(`<p class="muted">Clique sur « tape ta note » : le curseur va dans la case « Ma note » de l'épreuve, dans le grand tableau du dessous. Elles restent dans ton journal (cet appareil et ta synchronisation privée), jamais dans le site public.</p><p class="muted" style="font-size:.9rem">Il te faut 10 dans chaque bloc sur l'année, second semestre compris. La seconde chance est comptée comme une moyenne pondérée par les parts, la meilleure des deux notes gardée : à confirmer auprès des enseignants. Le niveau estimé vient de tes mini-contrôles, quiz, cartes et leçons. Le planning en tient compte : une épreuve effacée donne sa part aux suivantes, et une matière où il te faut plus de 10 passe devant.</p>`)}
    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Matière</th><th>Il te faut, pour avoir 10</th><th>Niveau estimé</th><th>Tes notes</th><th>Note du moment</th></tr></thead><tbody>${rows}</tbody></table></div>
-   <div>${bloc("m","Bloc maths")}<br>${bloc("i","Bloc informatique")}</div>`;}
+   <div>${bloc("m","Bloc maths")}<br>${bloc("i","Bloc informatique")}</div>
+   <a class="btn" href="#/annee">Mon année : est-ce que je valide ?</a>`;}
 
 /* ---------- thème : un seul, le noir du nouvel onglet ---------- */
 document.documentElement.dataset.theme="sombre";
@@ -1241,7 +1242,7 @@ function methode(){
 const strip=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/<[^>]+>/g,"");
 const IDX=[];SIDS.forEach(id=>{const S=SUBJ[id];S.ORDER.forEach(c=>IDX.push({h:`#/${id}/c/${c.id}`,t:c.t,sub:`${S.name}, ${c.ref}`,k:strip(S.name+" "+c.t+" "+c.ref+" "+c.plain)}));S.pages.forEach(p=>IDX.push({h:`#/${id}/p/${p.id}`,t:p.t,sub:S.name,k:strip(S.name+" "+p.t)}));[["cartes","Cartes"],["quiz","Quiz"],["td",S.tdTitle||"TD"],["annales","Annales"]].forEach(([r,t])=>IDX.push({h:`#/${id}/${r}`,t:`${t} ${W.de(S.name)}`,sub:S.name,k:strip(S.name+" "+t)}));});
 SIDS.forEach(id=>(LES[id]||[]).forEach(L=>IDX.push({h:`#/lecon/${id}/${L.id}`,t:"Leçon : "+L.t,sub:SUBJ[id].name,k:strip(SUBJ[id].name+" lecon "+L.t+" "+(L.goal||""))})));
-IDX.push({h:"#/edt",t:"Emploi du temps",sub:"page",k:"emploi du temps semaine edt"},{h:"#/examens",t:"Examens et coefficients",sub:"page",k:"examens coefficients coef dates"});
+IDX.push({h:"#/edt",t:"Emploi du temps",sub:"page",k:"emploi du temps semaine edt"},{h:"#/examens",t:"Examens et coefficients",sub:"page",k:"examens coefficients coef dates"},{h:"#/annee",t:"Mon année",sub:"page",k:"notes moyenne annee semestre valider calculateur"});
 const si=$("#q"),res=$("#res");let ri=0,rl=[];
 function search(){const q=strip(si.value.trim());if(!q){res.hidden=true;return;}const words=q.split(/\s+/);rl=IDX.map(x=>({x,s:(strip(x.t).includes(q)?3:0)+words.filter(w=>x.k.includes(w)).length})).filter(o=>o.s>=words.length).sort((a,b)=>b.s-a.s).slice(0,12).map(o=>o.x);ri=0;res.innerHTML=rl.length?rl.map((x,i)=>`<a href="${x.h}" class="${i===0?"on":""}">${x.t}<small>${x.sub}</small></a>`).join(""):`<p class="muted" style="padding:6px 10px;margin:0">Rien trouvé.</p>`;res.hidden=false;}
 si.addEventListener("input",search);
@@ -1320,7 +1321,7 @@ function render(parts){
 }
 /* version en ligne : les générateurs d'une matière et le niveau Débutant n'arrivent que pour une page qui s'en sert
    (window.PARESSEUX, posé par construire-version-telephone.py ; absent de la page des sources, qui charge tout) */
-const SANS_GEN=["edt","examens","synchro","plus","methode"];
+const SANS_GEN=["edt","examens","synchro","plus","methode","annee"];
 function aCharger(parts){const P=window.PARESSEUX;if(!P)return [];const f=parts[0]||"";if(!f||SANS_GEN.includes(f))return [];
   const s=SIDS.includes(f)?f:SIDS.includes(parts[1])?parts[1]:null,L=(s?[s]:SIDS).map(x=>"gen-"+x+".js");
   if(f==="lecon")L.push("lecons-debutant.js");return L.filter(n=>!P.ok(n));}
@@ -1339,7 +1340,7 @@ function route(force){
   /* pendant le volet, l'adresse a pu changer encore : on affiche la page demandée en dernier */
   wipe(TABS.indexOf(tab)<TABS.indexOf(prev),()=>{const cur=(location.hash||"#/").slice(2).split("/").filter(Boolean);LASTTAB=tabOf(cur);render(cur);if(cur[0]!=="lecon")deal();});
 }
-const APP={$,bilanSeance,coucheTxt,SUBJ,SIDS,ST,hub,mixCourant:()=>mx.q[mx.i],mixQuestions:()=>mx.q,mixNeuf:()=>mix(true),genreTache,tempsCarte,neuvesParJour,coursJour,epreuvesDu,mm,creneauxDu,dansCreneau,cadreCren,lierCren,lierSeances,poseBoite,ajuste,sansDu,fantome,boiteCren,LES,lesOf,annOf,sujetsDe,themesOf,themeDe,maitrise,gainTheme,prioDe,marge,diagPool,diagAFaire,miniDu,logRep,sue,allReps,repsPropres,importReps,seanceGet,seanceRep,seanceFin,seanceArrivee,faites,nouvRun,repQ,brut,lexDe,motsHTML,motsClic,examsOf,examAt,inScope,emit,work,factor,measured,doneTodayMin,stamp:()=>Date.now()+TOFF,mergeEvents,journal:()=>J,device:()=>DEV,today,NOW,ymd,addDays,dayName,exam,examStart,jx,hm,hh,sec,weight,poids0,epreuves,bilan,estime,notesHTML,plan,isDone,doneOn,taskHTML,blockHTML,bindTicks,renderSide,topInfo,fixLinks,mount,status,setStatus,activeQuiz,quizGoal,cardIds,hq,CLASSES,HOLIDAY,cur:()=>CUR,route:()=>route(),onChange:null,ext:{}};
+const APP={$,bilanSeance,coucheTxt,SUBJ,SIDS,ST,hub,mixCourant:()=>mx.q[mx.i],mixQuestions:()=>mx.q,mixNeuf:()=>mix(true),genreTache,tempsCarte,neuvesParJour,coursJour,epreuvesDu,mm,creneauxDu,dansCreneau,cadreCren,lierCren,lierSeances,poseBoite,ajuste,sansDu,fantome,boiteCren,LES,lesOf,annOf,sujetsDe,themesOf,themeDe,maitrise,gainTheme,prioDe,marge,diagPool,diagAFaire,miniDu,logRep,sue,allReps,repsPropres,importReps,seanceGet,seanceRep,seanceFin,seanceArrivee,faites,nouvRun,repQ,brut,lexDe,motsHTML,motsClic,examsOf,examAt,inScope,emit,work,factor,measured,doneTodayMin,stamp:()=>Date.now()+TOFF,mergeEvents,journal:()=>J,device:()=>DEV,today,NOW,ymd,addDays,dayName,exam,examStart,jx,hm,hh,sec,weight,poids0,epreuves,bilan,MCC,estime,notesHTML,plan,isDone,doneOn,taskHTML,blockHTML,bindTicks,renderSide,topInfo,fixLinks,mount,status,setStatus,activeQuiz,quizGoal,cardIds,hq,CLASSES,HOLIDAY,cur:()=>CUR,route:()=>route(),onChange:null,ext:{}};
 /* SE6a (1/12, « oui je mets moi-même, propose quand même ») : le soir n'est plus placé d'office quand il n'y travaille pas,
    mais Aujourd'hui propose une séance du soir en option (20 h, 1 h). Acceptée d'un toucher, elle devient un de ses créneaux
    (rempli en entier) ; ignorée, rien n'est compté. Mise en avant les 3 jours avant une épreuve. */

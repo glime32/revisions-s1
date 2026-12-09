@@ -664,7 +664,7 @@ function entrainer(){
 
 /* ================= Plus ================= */
 function plus(){
-  const tools=[["#/synchro","Synchroniser mes appareils","Ta progression sur le téléphone et l'ordinateur.","i-sync","c-violet"],["#/edt","Emploi du temps","Tes cours, tes CC et les créneaux de révision.","i-cal","c-bleu"],["#/examens","Examens et rythme","Dates, coefficients, documents, temps par jour.","i-star","c-violet"],["#/methode","Comment réviser","Ce que dit la recherche, et comment le site s'en sert.","i-star","c-bleu"],["#/mix","Mini-contrôle mélangé","12 questions de toutes les matières, pour savoir quoi réviser.","i-mix","c-violet"]];
+  const tools=[["#/synchro","Synchroniser mes appareils","Ta progression sur le téléphone et l'ordinateur.","i-sync","c-violet"],["#/edt","Emploi du temps","Tes cours, tes CC et les créneaux de révision.","i-cal","c-bleu"],["#/examens","Examens et rythme","Dates, coefficients, documents, temps par jour.","i-star","c-violet"],["#/annee","Mon année","Tes notes des deux semestres : est-ce que tu valides ?","i-star","c-bleu"],["#/methode","Comment réviser","Ce que dit la recherche, et comment le site s'en sert.","i-star","c-bleu"],["#/mix","Mini-contrôle mélangé","12 questions de toutes les matières, pour savoir quoi réviser.","i-mix","c-violet"]];
   $("#main").innerHTML=`<div class="page wide">${ttl("Plus")}
    ${tiroir("Outils",`<ul class="minis">${tools.map(x=>sw({href:x[0],c:x[4],size:"small",tile:ico(x[3]),name:x[1],sub:x[2]})).join("")}</ul>`)}
    ${tiroir("Fiches de cours",`<ul class="minis">${SIDS.map(id=>sw({href:"#/"+id,c:"s-"+id,size:"small",tile:tart(id),name:SUBJ[id].name,sub:"Fiches, démos, TD, annales"+(A4[id]?", feuille à recopier":"")})).join("")}</ul>`)}
