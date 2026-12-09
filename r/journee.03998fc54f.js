@@ -152,7 +152,8 @@ function agenda(n){const P=A.plan(),t0=A.today(),blocs=P.blocks||[],sp=joursSpor
 function pourWidget(){const P=A.plan(),t0=A.today(),fin=A.addDays(t0,2),SU=A.SUBJ||{};
   const seances=(P.blocks||[]).filter(b=>b.sid&&b.day>=t0&&b.day<=fin).map(b=>({d:b.day,a:b.start,b:b.end,m:(SU[b.sid]||{}).name||b.sid}));
   const cc=[];for(let i=0;i<60&&cc.length<3;i++){const d=A.addDays(t0,i);A.epreuvesDu(d).forEach(({S,e})=>cc.push({d,h:e.start||"",m:S.name,l:e.label||"CC"}));}
-  const J=journee(t0,P);return JSON.stringify({jour:t0,seances,cc:cc.slice(0,3),sport:J.sport!=null&&!J.sportFait?J.sport:null});}
+  /* rev : minutes de révision mesurées aujourd'hui et l'heure visée (9/12), pour « séance du jour faite » dans Rempart */
+  const J=journee(t0,P);return JSON.stringify({jour:t0,seances,cc:cc.slice(0,3),sport:J.sport!=null&&!J.sportFait?J.sport:null,rev:{fait:A.doneTodayMin(),but:60}});}
 
 async function envoieAgenda(){if(!R.agenda)return;let SY=null,M={};
   try{SY=JSON.parse(localStorage.getItem("rev-s1-synchro")||"null");M=JSON.parse(localStorage.getItem(AKEY)||"{}")||{};}catch(e){return;}

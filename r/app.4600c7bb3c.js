@@ -409,8 +409,11 @@ function busyOf(day){
 const SEANCE=110,GAP=20,PAUSE=15;
 const work=len=>len>60?len-PAUSE:len;
 const lenFor=u=>u>45?u+PAUSE:u;
-function doneTodayMin(){const t0=today();let s=0;J.forEach(e=>{if(ymd(new Date(e.t))!==t0)return;const S=SUBJ[e.s];if(!S)return;
-  if(e.k==="les"){const T=S.TB["L-"+e.l];s+=e.dur||(T?T.min:15);}else if(e.k==="task"&&e.v){const T=S.TB[e.x];if(T)s+=T.min;}});return s;}
+/* le travail mesuré compte aussi (parcours, sujets blancs, exercices, cartes) : sinon l'heure du jour revenait en entier après un parcours */
+function doneTodayMin(){const t0=today();let s=0;J.forEach(e=>{if(ymd(new Date(e.t))!==t0)return;
+  if(e.k!=="les"&&ACTIFS.has(e.k)){s+=e.ms?e.ms/60000:e.k==="mix"?10:0;return;}
+  const S=SUBJ[e.s];if(!S)return;
+  if(e.k==="les"){const T=S.TB["L-"+e.l];s+=e.dur||(T?T.min:15);}else if(e.k==="task"&&e.v&&!/^en-/.test(e.x)){const T=S.TB[e.x];if(T)s+=T.min;}});return Math.round(s);}
 function dayCap(day){if(SANS_REVISION[day])return 0;const n=addDays(day,1);return capBase(day)+(SANS_REVISION[n]?capBase(n):0);}
 /* temps d'une carte : 1 min au départ, puis le temps mesuré (retours des ratées compris) prend le dessus : moitié après 20 cartes, presque tout après 60 */
 function tempsCarte(){const L=CARTES.L.slice(-300);let ms=0,n=0;L.forEach(([m,p])=>{ms+=m;n+=p;});
@@ -418,15 +421,10 @@ function tempsCarte(){const L=CARTES.L.slice(-300);let ms=0,n=0;L.forEach(([m,p]
   C.forEach(c=>{ms+=f*c.ms;n+=f*(c.p||c.r);});
   const w=1-Math.pow(.5,n/20);return{ms:n?w*ms/n+(1-w)*60000:60000,n:Math.round(n)};}
 const neuvesParJour=()=>{const t=today();let s=0;for(let i=1;i<=7;i++)s+=CARTES.neuves[addDays(t,-i)]||0;return s/7;};
-/* minutes gardées pour « Réviser » un jour donné : les cartes du jour × ton temps par carte, 45 min au plus (choix du 18/11) ;
-   aujourd'hui, les cartes déjà notées comptent aussi, pour que le temps réservé ne passe pas aux leçons */
-function minCartes(day){const X=APP.ext;if(!X||!X.cartesDu)return 15;const n=X.cartesDu(day)+(day===today()?CARTES.L.filter(x=>x[2]===day&&x[1]).length:0);
-  return Math.min(45,Math.round(n*tempsCarte().ms/60000));}
-function capBase(day){const[y,m,d]=day.split("-").map(Number),dw=new Date(y,m-1,d).getDay();const free=dw===0||dw===6||HOLIDAY[day];const R={leger:[180,90,120],normal:[270,150,180],intensif:[360,210,270]}[hub.rythme||"normal"]||[270,150,180];
-  const t=tempsTenu(),base=free?R[0]:(coursJour(day).some(c=>!c.skip)?R[1]:R[2]);return Math.max(0,(t?Math.min(base,t.cap):base)-minCartes(day));}
-/* SE2 (30/11), « il est trop long pour être tenu » et « il tombe à de mauvais moments » : le planning suit ce qu'il fait vraiment.
-   Temps tenu : ses minutes de travail mesurées (leçons, exercices, cartes, parcours, examens blancs) sur les jours actifs des 14 derniers
-   jours ; le plafond du jour vaut 1,5 fois la médiane, entre 45 min et le plafond de son rythme. Moins de 4 jours mesurés : le rythme seul.
+/* « 1 h par jour en gros et une heure bien bien opti » (9/12) : une heure de séance par jour, quel que soit le jour ; ce qui ne tient pas
+   passe dans « Si tu as encore du temps ». Avant : 1,5 fois son temps habituel (SE5a), moins le temps des cartes. */
+const capBase=()=>60;
+/* SE2 (30/11), « il tombe à de mauvais moments » : le planning suit les heures où il travaille vraiment.
    Heures : une heure compte si, sur les 28 derniers jours, il a travaillé à cette heure-là au moins 3 jours différents ; les fenêtres WIN
    sont réduites à ces heures. Moins de 6 jours actifs : WIN tel quel. Ses créneaux à lui restent remplis en entier. */
 const ACTIFS=new Set(["les","tr","card","cch","cchb","qm","mix","miss","pq","xb","bil","quiz","fr"]);
@@ -438,10 +436,9 @@ function habitudes(){const n=Date.now()+TOFF,k=J.length+"|"+today();if(HA.k===k)
     const W=[];WIN.forEach(([a,b])=>iv.forEach(([c,d])=>{const x=Math.max(a,c),y=Math.min(b,d);if(y-x>=30)W.push([x,y]);}));if(W.length)win=W;}
   const M=Object.values(min).filter(x=>x>=5).sort((a,b)=>a-b),med=M.length>=4?M[Math.floor(M.length/2)]:null;
   HA={k,win,med,jours:jours.size,cap:med==null?null:Math.max(45,Math.round(1.5*med/5)*5)};return HA;}
-const tempsTenu=()=>{const h=habitudes();return h.cap?h:null;};
 const fenetres=()=>habitudes().win||WIN;
 const hTxt=m=>Math.floor(m/60)+"h"+(m%60?String(m%60).padStart(2,"0"):"");
-const habTxt=()=>{const h=habitudes();return (h.win?`Séances aux heures où tu travailles vraiment (au moins 3 jours sur les 4 dernières semaines) : ${h.win.map(([a,b])=>hTxt(a)+"-"+hTxt(b)).join(", ")}`:"Créneaux pris entre 8h et 22h30")+(h.cap?`, ${h.cap} min par jour au plus (1,5 fois ton temps habituel des 14 derniers jours, ${Math.round(h.med)} min)`:"");};
+const habTxt=()=>{const h=habitudes();return (h.win?`Séances aux heures où tu travailles vraiment (au moins 3 jours sur les 4 dernières semaines) : ${h.win.map(([a,b])=>hTxt(a)+"-"+hTxt(b)).join(", ")}`:"Créneaux pris entre 8h et 22h30")+", une séance d'1 h par jour (ton choix du 9 décembre)";};
 const decoupe=(iv,busy,m=10)=>{busy.forEach(([s,e])=>{const out=[];iv.forEach(([a,b])=>{if(e+m<=a||s-m>=b){out.push([a,b]);return;}if(s-m-a>=30)out.push([a,s-m]);if(b-(e+m)>=30)out.push([e+m,b]);});iv=out;});return iv;};
 /* une séance qu'il a enlevée de la grille (réglage sans:<jour>:<début en minutes> = fin en minutes) : plus de révision à ces heures-là,
    le temps du jour se place dans les autres moments libres */
@@ -491,16 +488,6 @@ function couvertes(sid){const O=window.EXPRESS_OUTILS,S=SUBJ[sid],E=exam(S),C=E&
   return {E,C,B,cov,rate,reste:Math.round(reste),id:"xp-"+E.id};}
 /* le temps prévu d'ici l'épreuve, sans le parcours et avec (77a) */
 function tempsPrevu(sid){const m=L=>L.reduce((s,t)=>s+(t.min||0),0);return {avant:m(pendingTasks(sid,true)),apres:m(pendingTasks(sid))};}
-/* ce qui se fait d'abord chaque jour et qui est du temps de révision : « Où j'en suis » quand il est nécessaire, l'entretien du jour,
-   le mini-contrôle mélangé et les cartes de Réviser ; pour les jours suivants, seules les cartes sont connues d'avance */
-function rituels(day){const X=APP.ext,L=[];
-  if(day===today()){const D=diagAFaire().find(x=>x.need),E=window.ENT&&ENT.jour?ENT.jour():null,M=miniDu();
-    if(D)L.push({t:"Où j'en suis en "+SUBJ[D.sid].name,min:D.min,href:`#/${D.sid}/niveau`});
-    if(E)L.push({t:"Entretien du jour",min:E.min,href:"#/entrainer/jour"});
-    if(M.du)L.push({t:miniNom(M),min:10,href:"#/mix"});}
-  const n=X&&X.cartesDu?X.cartesDu(day):0;
-  if(n)L.push({t:n+(n>1?" cartes":" carte"),min:Math.min(45,Math.max(1,Math.round(n*tempsCarte().ms/60000))),href:"#/reviser"});
-  return L.length?{L,min:L.reduce((s,x)=>s+x.min,0)}:null;}
 /* SE2 (30/11), « il ne tient pas compte de ce que je réussis déjà » : une étape d'un thème maîtrisé (75 % ou plus) n'est plus placée,
    même en facultatif ; les cartes et l'entretien du jour gardent le rappel (78a). « Jamais vu » reste prioritaire. */
 const HORIZON=14*864e5;
@@ -514,10 +501,9 @@ function buildPlan(){
   const plan={day:t0,blocks:[],assign:{},bonus:{},rituels:[]};
   if(!active.length)return plan;
   const lastDay=ymd(new Date(Math.max(...active.map(id=>examStart(SUBJ[id]).getTime()))));
-  /* les rituels du jour prennent le début du premier moment libre (25 min au moins, pour rester lisibles sur la grille) ; les séances viennent après */
-  let blocks=[];for(let d=t0;d<=lastDay;d=addDays(d,1)){let from=d===t0?Math.ceil((nowMin+10)/5)*5:0;
-    const R=rituels(d),lib=R&&freeBlocks(d,from,1e4).find(([a])=>typeCren(d,a)!=="xb");
-    if(lib){from=Math.min(lib[1],lib[0]+Math.max(25,Math.ceil(R.min/5)*5));plan.rituels.push({day:d,start:lib[0],end:from,L:R.L});}
+  /* plus de bloc « D'abord » devant la séance (sa demande du 9/12) : « Où j'en suis », l'entretien, le mini-contrôle et les cartes
+     restent en liens sur Aujourd'hui, hors du temps du jour */
+  let blocks=[];for(let d=t0;d<=lastDay;d=addDays(d,1)){const from=d===t0?Math.ceil((nowMin+10)/5)*5:0;
     freeBlocks(d,from,d===t0?Math.max(0,dayCap(t0)-Math.max(0,doneTodayMin()-mienAvant(t0,nowMin))):null).forEach(([a,b])=>{if(typeCren(d,a)!=="xb")blocks.push({day:d,start:a,end:b});});}
   const DL={},dl=id=>id in DL?DL[id]:(DL[id]=examStart(SUBJ[id]).getTime());
   /* 1. Ce qu'on garde, quand tout ne tient pas : le temps est partagé entre les matières en proportion du poids de chaque CC
