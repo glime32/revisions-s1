@@ -237,6 +237,7 @@ calc:{
   "Question b) : pourquoi il faut une idée de plus":`<p>C e<sup>2t</sup> rate la cible : mis dans y′ − 2y, il donne 0 et jamais e<sup>2t</sup>. Mais il n'est pas loin. On garde donc sa forme, et on se donne un réglage de plus : à la place du nombre fixe C, un facteur u(t) qui a le droit de changer avec t.</p><p>Il reste à trouver le bon réglage. Pour y′ − 2y = e<sup>2t</sup>, c'est u(t) = t : la fonction t e<sup>2t</sup> donne bien e<sup>2t</sup>.</p>`,
   "La méthode en six gestes, et ce que tu écris sur ta copie":`<p>En une phrase : la même exponentielle, u(t) devant, on dérive, on remplace, tout ce qui contient u(t) disparaît, et il reste « u′(t) = le second membre divisé par l'exponentielle ».</p><p>Si un u(t) ne disparaît pas, ne continue pas : cherche l'erreur de signe dans la dérivée.</p>`},
  "c2-ed2":{
+  "Ordre 2 : ce qui change, et l'idée en une phrase":`<p>À l'ordre 2, l'équation mélange la fonction, sa dérivée et la dérivée de sa dérivée.</p><p>L'astuce : une exponentielle e<sup>rx</sup> reste elle-même quand on la dérive, à un nombre près. On l'essaie donc, et le problème devient une équation du second degré, comme au lycée.</p>`,
   "Les trois cas":`<p>On cherche des fonctions dont la dérivée seconde, la dérivée et elles-mêmes s'annulent ensemble. Les exponentielles e<sup>rx</sup> marchent, à condition que r vérifie une équation du second degré.</p><p>Selon que cette équation a deux racines, une seule, ou des racines complexes, on obtient trois formes de solutions.</p>`,
   "Deux conditions initiales":`<p>La solution générale contient deux constantes : il faut deux informations pour les trouver, la valeur de départ y(0) et la pente de départ y′(0).</p><p>C'est comme lancer une balle : il faut savoir d'où elle part et à quelle vitesse.</p>`},
  "c2-ed2-sm":{
@@ -244,6 +245,7 @@ calc:{
  "c2-cx-alg":{
   "Calculer avec i":`<p>Un nombre complexe, c'est un point du plan : a + ib, c'est le point (a, b). On calcule comme d'habitude, avec une seule règle en plus : i × i = −1.</p><p>Pour diviser, on fait disparaître i du dénominateur en multipliant par son « miroir », le conjugué.</p>`},
  "c2-cx-exp":{
+  "Trouver l'argument : d'abord l'angle, ensuite les signes":`<p>L'argument, c'est la direction dans laquelle il faut regarder depuis l'origine pour voir le point.</p><p>On trouve d'abord de combien on s'écarte de l'axe horizontal (π/6, π/4 ou π/3). Puis on regarde dans quel coin du plan est le point : en haut ou en bas, à droite ou à gauche.</p>`,
   "La forme exponentielle":`<p>Au lieu de repérer le point par ses coordonnées (a, b), on donne sa distance à l'origine (le module) et son angle avec l'axe horizontal (l'argument).</p><p>C'est comme dire « 2 km vers le nord-est » au lieu de « 1,4 km à l'est et 1,4 km au nord ».</p>`,
   "Calculer en forme exponentielle":`<p>En forme exponentielle, multiplier devient très simple : on multiplie les distances et on ajoute les angles.</p><p>Diviser : on divise les distances et on retranche les angles.</p>`},
  "c2-cx-euler":{
