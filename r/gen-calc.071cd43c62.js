@@ -2046,13 +2046,13 @@ function fePapier(R){const o=feTire(R,R.choix(FE_FAM));
 G.calc={lis,val,lettres,lisReel,lisCx,pres,presC};
 
 G.add("calc",[
- {id:"CA1",t:"Complexes : la forme algébrique a + ib",tache:"complexes, la forme algébrique",th:"cxalg",pts:2.5,ex:"cc2",lecons:["c2-cx-alg"],
+ {id:"CA1",t:"Complexes : la forme algébrique a + ib",tache:"complexes, la forme algébrique",th:"cxalg",pts:3.5,ex:"cc2",lecons:["c2-cx-alg"],
   paliers:[
    {t:"un produit ou un carré",cc:2,gen:produit},
    {t:"un quotient : le conjugué du dénominateur",cc:3,gen:quotient},
    {t:"les puissances de i, (1 + i)ⁿ, un cube",cc:3,min:160,gen:puissances},
    {t:"une équation avec z, ou avec z et son conjugué",cc:5,gen:equation}]},
- {id:"CA2",t:"Complexes : module, argument, forme exponentielle",tache:"complexes, module et argument",th:"cxalg",pts:2.5,ex:"cc2",lecons:["c2-cx-exp"],apres:["CA1"],
+ {id:"CA2",t:"Complexes : module, argument, forme exponentielle",tache:"complexes, module et argument",th:"cxalg",pts:3.5,ex:"cc2",lecons:["c2-cx-exp"],apres:["CA1"],
   paliers:[
    {t:"un point sur un axe ou sur une diagonale",cc:2,min:60,gen:R=>versPolaire(R,true)},
    {t:"les angles π/6 et π/3",cc:3,min:70,gen:R=>versPolaire(R,false)},
@@ -2064,27 +2064,27 @@ G.add("calc",[
    {t:"une racine double",cc:3,min:45,gen:R=>generaleED(R,"1")},
    {t:"des racines complexes",cc:3,min:60,gen:R=>generaleED(R,"3")},
    {t:"avec y(0) et y′(0), comme au TD 2",cc:7,gen:conditionsED}]},
- {id:"CA7",t:"Ordre 2 avec second membre",tache:"ordre 2 avec second membre",th:"ed2sm",pts:4,ex:"cc2",lecons:["c2-ed2-sm"],apres:["CA6"],
+ {id:"CA7",t:"Ordre 2 avec second membre",tache:"ordre 2 avec second membre",th:"ed2sm",pts:2,ex:"cc2",lecons:["c2-ed2-sm"],apres:["CA6"],
   paliers:[
    {t:"un second membre constant",cc:4,min:120,gen:R=>particuliere(R,R.choix(["2","2","1","3"]),"cst")},
    {t:"un polynôme",cc:6,gen:R=>particuliere(R,R.choix(["2","2","1","3"]),"poly")},
    {t:"une exponentielle",cc:5,gen:R=>particuliere(R,R.choix(["2","2","1","3"]),"exp")},
    {t:"une exponentielle déjà solution de l'équation sans second membre",cc:5,min:150,gen:R=>particuliere(R,R()<0.65?"2":"1","res")},
    {t:"avec y(0) et y′(0), comme au TD 2 (exercice 4)",cc:10,gen:conditionsSM}]},
- {id:"CA3",t:"Moivre et Euler",tache:"Moivre et Euler",th:"euler",pts:2.5,ex:"cc2",lecons:["c2-cx-euler"],apres:["CA2"],
+ {id:"CA3",t:"Moivre et Euler",tache:"Moivre et Euler",th:"euler",pts:2.5,ex:"ccf",lecons:["c2-cx-euler"],apres:["CA2"],
   paliers:[
    {t:"cos(2θ) et sin(2θ)",cc:2,min:90,gen:double},
    {t:"linéariser cos², sin² et sin cos",cc:3,min:45,gen:lineaire2},
    {t:"linéariser cos³, sin³, cos⁴…",cc:4,min:25,gen:lineaire3},
    {t:"cos(3θ) et sin(3θ)",cc:3,min:85,gen:triple},
    {t:"cos et sin d'un angle en π/12, comme au TD 3 (exercice 7)",cc:8,min:20,gen:valeurPi12}]},
- {id:"CA4",t:"Racines carrées et second degré dans ℂ",tache:"second degré dans ℂ",th:"cxeq",pts:2.5,ex:"cc2",lecons:["c2-cx-eq"],apres:["CA1"],
+ {id:"CA4",t:"Racines carrées et second degré dans ℂ",tache:"second degré dans ℂ",th:"cxeq",pts:2.5,ex:"ccf",lecons:["c2-cx-eq"],apres:["CA1"],
   paliers:[
    {t:"un discriminant négatif",cc:3,min:180,gen:deltaNeg},
    {t:"les racines carrées de a + ib",cc:4,min:90,gen:racineCarree},
    {t:"des coefficients complexes",cc:6,gen:coefComplexes},
    {t:"une équation bicarrée, comme au TD 3 (exercice 11)",cc:7,min:40,gen:bicarree}]},
- {id:"CA5",t:"Racines n-ièmes",tache:"racines n-ièmes",th:"racn",pts:2,ex:"cc2",lecons:["c2-cx-racn"],apres:["CA2"],
+ {id:"CA5",t:"Racines n-ièmes",tache:"racines n-ièmes",th:"racn",pts:2,ex:"ccf",lecons:["c2-cx-racn"],apres:["CA2"],
   paliers:[
    {t:"zⁿ = 1, −1, i ou −i",cc:3,min:25,gen:R=>racN(R,1)},
    {t:"zⁿ = un réel ou un imaginaire pur",cc:3,min:40,gen:R=>racN(R,2)},
@@ -2115,7 +2115,7 @@ G.add("calc",[
    {t:"u donné par l'énoncé : x² + c, eˣ, ln x, √x, sin x",cc:4,min:60,gen:R=>exoCv(cvForme(R,0),2)},
    {t:"u à trouver",cc:5,min:60,gen:R=>exoCv(cvForme(R,1),3)},
    {t:"tout changer : x, dx et les bornes, comme au TD 1 (exercice 5)",cc:8,min:35,gen:R=>exoCv(cvTout(R),4)}]},
- {id:"CA13",t:"Équation différentielle d'ordre 1, variation de la constante",tache:"équation différentielle d'ordre 1",th:"ed1",pts:2,lecons:["c-ed0","c-ed1"],pages:["m-varcst"],apres:["CA10"],
+ {id:"CA13",t:"Équation différentielle d'ordre 1, variation de la constante",tache:"équation différentielle d'ordre 1",th:"vc",pts:7,ex:"cc2",lecons:["c2-vc","c-ed0","c-ed1"],pages:["m-varcst"],
   paliers:[
    {t:"y′ + ay = 0",cc:2,min:48,gen:R=>d1Homog(R,true)},
    {t:"y′ + a(x)y = 0",cc:3,min:55,gen:R=>d1Homog(R,false)},
