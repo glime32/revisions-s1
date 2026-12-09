@@ -326,7 +326,7 @@ window.LEX.rai=[
  D(A,"composée","g ∘ f : on applique f, puis g. (g ∘ f)(x) = g(f(x)).",{a:["composition","g ∘ f","∘"]})];}
 
 /* ---------------- Géométrie (CC2) ---------------- */
-{const T="Transformations",R="Triangle rectangle et trigonométrie",G="Droites du triangle",C="Cercle",V="Vecteurs";
+{const T="Transformations",R="Triangle rectangle et trigonométrie",G="Droites du triangle",C="Cercle",V="Vecteurs",N="Nombres complexes";
 const X={x:"cc2"},Y=a=>({x:"cc2",a});
 window.LEX.geo=[
  D(T,"isométrie","Une transformation du plan qui conserve les distances : la distance entre deux images est la même qu'entre les deux points de départ.",Y(["isométries"])),
@@ -360,7 +360,15 @@ window.LEX.geo=[
  D(V,"vecteur","Un déplacement : une direction, un sens et une longueur. Le vecteur AB est le déplacement qui mène de A à B.",{x:"cc2",a:["vecteurs"],g:1}),
  D(V,"produit scalaire","Le nombre ‖u‖ × ‖v‖ × cos(angle entre u et v). Dans un repère orthonormé : xx′ + yy′. Il vaut 0 quand les vecteurs sont orthogonaux.",X),
  D(V,"orthogonaux","Deux vecteurs orthogonaux font un angle droit. Pour deux droites, on dit perpendiculaires.",Y(["orthogonal","perpendiculaire","perpendiculaires"])),
- D(V,"repère orthonormé","Un repère dont les deux vecteurs sont perpendiculaires et de longueur 1.",Y(["orthonormé"]))];}
+ D(V,"repère orthonormé","Un repère dont les deux vecteurs sont perpendiculaires et de longueur 1.",Y(["orthonormé"])),
+ D(N,"nombre complexe","Un nombre de la forme x + iy, où x et y sont deux réels et où i vérifie i² = −1. Exemple : 3 + 2i.",Y(["nombres complexes"])),
+ D(N,"partie réelle","Dans z = x + iy, c'est le réel x, noté Re(z). Exemple : Re(3 + 2i) = 3.",X),
+ D(N,"partie imaginaire","Dans z = x + iy, c'est le réel y, noté Im(z). Exemple : Im(3 + 2i) = 2, et pas 2i.",X),
+ D(N,"imaginaire pur","Un nombre complexe dont la partie réelle est nulle, comme 3i ou −i. Son point est sur l'axe des ordonnées.",Y(["imaginaires purs"])),
+ D(N,"conjugué","Le conjugué de x + iy est x − iy : on change le signe de la partie imaginaire. Sur le dessin, c'est le symétrique par rapport à l'axe des abscisses.",Y(["conjugués"])),
+ D(N,"module","Le module de z = x + iy est |z| = √(x² + y²) : la distance de l'origine au point d'affixe z. Exemple : |3 + 4i| = 5.",Y(["modules"])),
+ D(N,"argument","Un argument d'un nombre complexe z non nul est un angle θ tel que z = |z| × (cos(θ) + i sin(θ)) : l'angle entre l'axe des abscisses et la demi-droite qui va de l'origine vers le point d'affixe z. Il est connu à 2π près.",Y(["arguments"])),
+ D(N,"affixe","L'affixe du point de coordonnées (x, y) est le nombre complexe x + iy. L'affixe du vecteur AB est l'affixe de B moins l'affixe de A.",Y(["affixes"]))];}
 
 /* ---------------- Utilisation des systèmes informatiques ---------------- */
 {const S="Le système",F="Fichiers",P="Processus",R="Commandes et redirections",C="Chercher",B="Bash",Y="Python",L="Le langage C";
