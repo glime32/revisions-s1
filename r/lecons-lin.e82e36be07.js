@@ -358,7 +358,7 @@ C2({id:"l2-libre",t:"Familles libres et liées",min:12,goal:"Dire si une famille
  K("Quand dit-on qu'une famille de vecteurs est libre ? Comment le tester ?","La seule combinaison nulle est celle à coefficients tous nuls. Test : système homogène des colonnes, solution unique.")]}),
 
 /* ------------------------------------------------------------------ */
-C2({id:"l2-base",t:"Bases de ℝⁿ",min:12,goal:"Montrer qu'une famille est une base avec la définition des CC2, et calculer des coordonnées (CC2 2022-2023 et 2023-2024, ex. 6).",steps:[
+CT({id:"l2-base",t:"Bases de ℝⁿ",min:12,goal:"Montrer qu'une famille est une base avec la définition des CC2, et calculer des coordonnées (CC2 2022-2023 et 2023-2024, ex. 6).",steps:[
  Q("La base canonique de ℝ³, c'est…",["(1, 0, 0), (0, 1, 0), (0, 0, 1)","(1, 1, 1)","(1, 0, 0), (0, 1, 0)"],0,"Avec e₁ = (1, 0, 0), e₂ = (0, 1, 0) et e₃ = (0, 0, 1), tout vecteur (x, y, z) s'écrit x e₁ + y e₂ + z e₃, et d'une seule façon. C'est exactement la définition d'une base. Exemple : (4, −1, 2) = 4e₁ − e₂ + 2e₃."),
  L("Une base",`<p>Définition des CC2 : (e₁, e₂, …) est une <b>base</b> de ℝⁿ si <b>tout vecteur s'écrit de manière unique</b> comme combinaison linéaire des eᵢ. Les coefficients sont alors ses <b>coordonnées</b> dans cette base.</p><ul><li>Base = famille libre (unicité) et génératrice (existence).</li><li>Une base de ℝⁿ a toujours <b>n</b> vecteurs.</li><li>Test pour n vecteurs : le système « combinaison = (x, y, z) » a n pivots, donc une unique solution pour tout (x, y, z).</li></ul>`),
  S("CC2 2022-2023, ex. 6 : ((0, 1, 1), (1, 0, 1), (1, 1, 0))","On cherche a, b, c avec a(0, 1, 1) + b(1, 0, 1) + c(1, 1, 0) = (x, y, z), pour un (x, y, z) quelconque.",[
