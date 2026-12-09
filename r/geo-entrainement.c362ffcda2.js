@@ -516,6 +516,7 @@ QUIZ.push(
 /* dans un corrigé, une liste numérotée prenait la largeur de sa plus longue formule et sortait de l'écran à 390 px :
    avec une colonne bornée, la formule trop longue passe à la ligne (à retirer quand style.css le fera pour .sol ol) */
 [...TDX,...ANN].forEach(x=>{if(x.sol)x.sol=x.sol.replace(/<ol>/g,'<ol style="grid-template-columns:minmax(0,1fr)">');});
+TDX.forEach(x=>{if(/^1\./.test(x.id)&&!x.out)x.out="feuille 1 : au programme du CC2 aussi (Moodle), déjà travaillée pour le CC1";});
 window.QUIZ=QUIZ;window.TDX=TDX;window.ANN=ANN;
 })();
 
