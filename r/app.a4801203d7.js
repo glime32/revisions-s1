@@ -262,7 +262,7 @@ const WMAX=Math.max(...SIDS.map(id=>poids0(SUBJ[id])));
    Les notes ne sont que dans le journal (réglage note:<matière>.<épreuve>), jamais dans les fichiers du site. */
 const MCC={geo:{b:"m",sc:"premex",ep:[["cc1","CC1",0.3],["cc2","CC2",0.3],["fin","Épreuve finale",0.4]]},
   calc:{b:"m",sc:"premex",ep:[["cc1","CC1",0.25],["cc2","CC2",0.25],["fin","CC final",0.5]]},
-  lin:{b:"m",ep:[["cc2","CC2",0.2],["ct","Examen",0.6]],note:"Pas de CC1 cette année : il a été annulé le 20/11. Les modalités donnent 20 % à chaque CC et 60 % à l'examen, et ne disent pas où vont les 20 % du CC1. En attendant, la note se calcule sur les 80 % qui restent : le CC2 pèse un quart, l'examen trois quarts."},
+  lin:{b:"m",ep:[["cc2","CC2",0.35],["ct","Examen",0.65]],note:"Pas de CC1 cette année : il a été annulé le 20/11. Les modalités donnent 20 % à chaque CC et 60 % à l'examen, sans dire où vont les 20 % du CC1. D'après toi, pas confirmé par le prof : 15 % vont au CC2 et 5 % à l'examen, soit CC2 35 % et examen 65 %."},
   ana:{b:"m",ep:[["cc1","CC1",0.25],["cc2","CC2",0.25],["ct","Examen",0.5]]},
   rai:{b:"m",ep:[["cc2","CC2",0.55],["ligne","Exercices en ligne",0.45,"clos le 2 octobre",1]]},
   algo:{b:"i",sc:"mincex",ep:[["cc1","CC1",0.32],["cc2","CC2",0.34],["cc3","CC3",0.34]]},
