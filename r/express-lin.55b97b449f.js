@@ -139,7 +139,7 @@ cc2:{
 <li>G : le pivot avec x, y, z, t en lettres laisse deux lignes nulles à gauche. G = {(x, y, z, t) | x + 3y − 3z = 0 et y − 2z − t = 0}.</li>
 <li>G ⊂ F : pour (−3, 0, −1, 2), −3 + 0 − 1 + 4 = 0 et −3 + 0 + 1 + 2 = 0 ; pour (0, 1, 1, −1), 0 + 1 + 1 − 2 = 0 et 0 + 2 − 1 − 1 = 0.</li>
 <li>F ⊂ G : pour (−3, 2, 1, 0), −3 + 6 − 3 = 0 et 2 − 2 − 0 = 0 ; pour (−3, 1, 0, 1), −3 + 3 − 0 = 0 et 1 − 0 − 1 = 0. Donc F = G.</li></ol>`},
- {id:"produit",t:"Le produit de matrices",pts:1.5,ou:"CC1 2024 ex. 5 et feuille 4",lect:1,exo:{g:"AL9",lv:2},
+ {id:"produit",t:"Le produit de matrices",pts:2,ou:"CC1 2024 ex. 5 et feuille 4",lect:1,exo:{g:"AL9",lv:2},
   ess:`<ul><li>AB existe quand A a autant de colonnes que B a de lignes : A de taille n × p et B de taille p × q donnent AB de taille n × q.</li>
 <li>Le coefficient (i, j) de AB : la ligne i de A fois la colonne j de B, terme à terme, puis la somme.</li>
 <li>En général, AB ≠ BA.</li></ul>`,
@@ -156,15 +156,16 @@ cc2:{
 <ol><li>A² = ${M([[-2,3,-3],[-3,4,-3],[3,-3,4]])}, et A² − 3A = ${M([[-2,0,0],[0,-2,0],[0,0,-2]])} = −2I.</li>
 <li>A(A − 3I) = −2I, donc A × ½(3I − A) = I.</li>
 <li>A est inversible et A⁻¹ = ½(3I − A) = ½ ${M([[3,-1,1],[1,1,1],[-1,1,1]])}.</li></ol>`},
- {id:"libre",t:"Famille libre, famille liée, base",pts:2,ou:"exercice 6 des CC2 2022 et 2023",lect:1,exo:{g:"AL11",lv:1},
+ {id:"libre",t:"Famille libre ou liée, et la relation",pts:2.5,ou:"exercice 6 des CC2 2022 et 2023 ; poly, section 5.7",lect:1,exo:{g:"AL11",lv:2},
   ess:`<ul><li>(u, v, w) est <b>libre</b> si au + bv + cw = 0 oblige a = b = c = 0 ; sinon elle est <b>liée</b>.</li>
 <li>On résout ce système homogène par le pivot, les vecteurs en colonnes : une colonne sans pivot, la famille est liée ; un pivot dans chaque colonne, elle est libre.</li>
-<li>Dans ℝ³, trois vecteurs libres forment une <b>base</b> ; quatre vecteurs sont toujours liés.</li></ul>`,
+<li>Si elle est liée, une solution non nulle (a, b, c) donne une <b>relation</b> entre les vecteurs. Exemple : si w = u + v, alors u + v − w = 0.</li>
+<li>Dans ℝ³, quatre vecteurs sont toujours liés : le système a quatre inconnues pour trois équations.</li></ul>`,
   piege:`Aucun vecteur multiple d'un autre ne suffit pas : (u, v, u + v) est liée.`,
   meth:`<p>CC2 2023-2024, ex. 6 : ((1, −1, 0), (2, −1, 2), (1, 0, 1)).</p>
 <ol><li>Les vecteurs en colonnes : ${M([[1,2,1],[-1,-1,0],[0,2,1]])}</li>
 <li>L₂ ← L₂ + L₁ : (0 1 1). Puis L₃ ← L₃ − 2L₂ : (0 0 −1).</li>
-<li>Un pivot dans chaque colonne : la seule solution est a = b = c = 0. La famille est libre : c'est une base de ℝ³.</li></ol>`},
+<li>Un pivot dans chaque colonne : la seule solution est a = b = c = 0. La famille est libre.</li></ol>`},
  {id:"cours",t:"La question de cours : F ∩ G est un sous-espace",pts:2,ou:"CC2 2024 ex. 1 (programme du CC1)",lect:1,
   rappel:{min:3,q:`Sur une feuille, sans regarder : écris la définition d'un sous-espace vectoriel de ℝⁿ. Puis, F et G étant deux sous-espaces vectoriels de ℝⁿ, montre que F ∩ G en est un.`,
    r:`<p>Soit F un sous-ensemble de ℝⁿ. F est un sous-espace vectoriel de ℝⁿ si : ${Z} ∈ F ; ∀x, y ∈ F, x + y ∈ F ; ∀x ∈ F, ∀λ ∈ ℝ, λx ∈ F.</p>

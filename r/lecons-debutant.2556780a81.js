@@ -889,12 +889,13 @@ lin:{
 <ul><li>Directement : $(f ∘ g)(x) = f(x, 2x) = x + 2x = 3x$.</li><li>Avec les matrices : $Mat(f) = ${mat([[1,1]])}$ et $Mat(g) = ${mat([[1],[2]])}$. Leur produit vaut $1 × 1 + 1 × 2 = 3$.</li></ul>
 <p>Les deux méthodes donnent $3x$.</p>
 <p><b>Le piège :</b> $f ∘ g$ et $g ∘ f$ ne sont pas la même chose ; parfois l'une n'existe même pas.</p>`},
- "l2-inter":{
+ "l3-inter":{
   "F ∩ G est un sous-espace":`<p><b>$F ∩ G$</b> contient les vecteurs qui sont à la fois dans $F$ et dans $G$.</p>
 <p><b>Exemple dans $ℝ³$ :</b> $F$ est le plan $z = 0$ et $G$ le plan $x = 0$. Les vecteurs des deux à la fois vérifient $x = 0$ et $z = 0$ : ce sont les $(0, y, 0)$, une droite.</p>
 <p><b>Pourquoi c'est toujours un sous-espace</b> (question de cours) :</p>
 <ul><li>$0$ est dans $F$ et dans $G$, donc dans $F ∩ G$ ;</li><li>si $x$ et $y$ sont dans $F ∩ G$ : $x + y$ est dans $F$ (car $F$ est un sous-espace), et dans $G$ pour la même raison ;</li><li>même raisonnement pour $λx$.</li></ul>
-<p><b>Attention, l'union ne marche pas :</b> $F ∪ G$ (les vecteurs qui sont dans $F$ ou dans $G$) n'est pas un sous-espace en général. Dans le plan, avec les deux axes : $(1, 0) + (0, 1) = (1, 1)$, qui n'est sur aucun des deux axes.</p>`,
+<p><b>Attention, l'union ne marche pas :</b> $F ∪ G$ (les vecteurs qui sont dans $F$ ou dans $G$) n'est pas un sous-espace en général. Dans le plan, avec les deux axes : $(1, 0) + (0, 1) = (1, 1)$, qui n'est sur aucun des deux axes.</p>`},
+ "l2-inter":{
   "Montrer F = G":`<p><b>Pour montrer que deux sous-espaces sont égaux,</b> on montre les deux inclusions : $F ⊂ G$, puis $G ⊂ F$. $F ⊂ G$ se lit « $F$ est inclus dans $G$ » : tout vecteur de $F$ est aussi dans $G$.</p>
 <p><b>L'astuce quand $G = Vect(g_{1}, g_{2})$ :</b> pour montrer $G ⊂ F$, il suffit de vérifier que $g_{1}$ et $g_{2}$ sont dans $F$. Comme $F$ est un sous-espace, il contient alors toutes leurs combinaisons.</p>
 <p><b>Exemple :</b> $F$ est le plan $x + y − z = 0$ et $G = Vect((1, 0, 1), (0, 1, 1))$.</p>

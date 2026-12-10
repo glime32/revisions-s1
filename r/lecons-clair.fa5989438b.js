@@ -303,8 +303,9 @@ lin:{
   "Les deux preuves de cours":`<p>Les deux preuves utilisent seulement la définition : f d'une somme est la somme des f, et f(0) = 0. On les apprend presque par cœur, elles tombent en question de cours.</p>`},
  "l2-composee":{
   "Composée et produit de matrices":`<p>Composer, c'est enchaîner deux machines : la sortie de la première entre dans la seconde. Il faut donc que la sortie de l'une ait la bonne taille pour l'autre. La matrice de l'enchaînement est le produit des deux matrices, la dernière machine écrite à gauche.</p>`},
+ "l3-inter":{
+  "F ∩ G est un sous-espace":`<p>Ce qui est à la fois dans F et dans G garde les bonnes propriétés des deux : contenir 0, rester dedans quand on additionne, rester dedans quand on multiplie par un nombre.</p>`},
  "l2-inter":{
-  "F ∩ G est un sous-espace":`<p>Ce qui est à la fois dans F et dans G garde les bonnes propriétés des deux : contenir 0, rester dedans quand on additionne, rester dedans quand on multiplie par un nombre.</p>`,
   "Montrer F = G":`<p>Deux ensembles sont égaux quand chacun est contenu dans l'autre. On le vérifie dans un sens avec les équations, dans l'autre avec les générateurs.</p>`},
  "l2-projection":{
   "Vecteur normal et décomposition":`<p>Le vecteur normal pointe perpendiculairement au plan, comme un poteau planté dans le sol. Tout vecteur se découpe en un morceau couché dans le plan et un morceau le long du poteau.</p>`,
