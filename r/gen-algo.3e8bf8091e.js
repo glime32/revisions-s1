@@ -379,7 +379,7 @@ function masterLire(R){const m=tireMaster(R);
     champs:[{k:"cases",id:"c",noms:["a","b","d"]}],juge,etapes:[etapesMaster(m,ordreMaster(m))[0]],bonne:`${fx(`a = ${m.a}`)}, ${fx(`b = ${m.b}`)}, ${fx(`d = ${m.d}`)}`,bonneTxt:`a = ${m.a}, b = ${m.b}, d = ${m.d}`,
     repBonne:{c:{a:String(m.a),b:String(m.b),d:String(m.d)}},repFausse:{c:{a:String(m.b),b:String(m.a===m.b?m.a+1:m.a),d:String(m.d)}},nature:"lire",ens:{type:"master",m}};}
 const CASO=[[">","b^d > a"],["=","b^d = a"],["<","b^d < a"]];
-function masterConclure(R,code_){const m=tireMaster(R,code_?4:0),o=ordreMaster(m);let corps=`<p class="muted">Rappel du master theorem, quand ${fx("T(n) ≤ aT(⌈n/b⌉) + O(n^{d})")} : ${[">","=","<"].map(c=>CASM[c].replace(/^S/,"s").replace(/\.$/,"")).join(" ; ")}.</p>`,debut=[],q,texte;
+function masterConclure(R,code_){const m=tireMaster(R,code_?4:0),o=ordreMaster(m);let corps=`<p class="muted">Comme aux vrais sujets, le master theorem n'est pas rappelé : écris ses trois cas de mémoire, ou sur ta feuille de notes permise.</p>`,debut=[],q,texte;
   if(code_){const nom=R.choix(["F","G","H"]),I="    ",L=[`PROCÉDURE : ${nom} (E n : entier)`,"SPÉCIFICATIONS : n ∈ ℕ","DÉBUT",`${I}si n > 1 alors`],avant=R()<0.35,enBoucle=m.a>=2&&R()<0.3,borne=m.d?R.choix(["n","n","n","n div 2","2 * n"]):"n",B=[],A=[];
     ["i","j","k"].slice(0,m.d).forEach((v,x)=>B.push(`${I.repeat(2+x)}pour ${v} de 1 à ${x?"n":borne} faire`));B.push(`${I.repeat(2+m.d)}op élém`);for(let x=m.d-1;x>=0;x--)B.push(`${I.repeat(2+x)}fin pour;`);
     if(enBoucle)A.push(`${I.repeat(2)}pour t de 1 à ${m.a} faire`,`${I.repeat(3)}${nom}(n div ${m.b})`,`${I.repeat(2)}fin pour;`);else for(let x=0;x<m.a;x++)A.push(`${I.repeat(2)}${nom}(n div ${m.b})`);
