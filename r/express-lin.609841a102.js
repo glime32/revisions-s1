@@ -147,6 +147,22 @@ cc2:{
   meth:`<p>Feuille 4, ex. 3 : A = ${M([[1,-1],[3,1]])} et B = ${M([[2,1],[-1,1]])}.</p>
 <ol><li>AB : ligne 1, 1 × 2 + (−1) × (−1) = 3 et 1 × 1 + (−1) × 1 = 0 ; ligne 2, 3 × 2 + 1 × (−1) = 5 et 3 × 1 + 1 × 1 = 4. AB = ${M([[3,0],[5,4]])}.</li>
 <li>BA = ${M([[5,-1],[2,2]])}. AB ≠ BA : le produit n'est pas commutatif.</li></ol>`},
+ /* Sa réponse WA4a du 10/12 : une courte partie « au cas où » en fin de parcours. Un camarade signale que le CM du 3/12
+    est allé jusqu'à la section 6.3 du poly ; le mail du prof arrête le programme au chapitre 5. 0 point : hors des 20. */
+ {id:"transfo",t:"Au cas où : écrire une transformation avec une matrice (poly 6.1 à 6.3)",pts:0,ou:"poly, sections 6.1 à 6.3 ; aucun exercice dans les feuilles de TD 1 à 4",lect:2,
+  rappel:{min:3,q:`<p>Sur une feuille.</p><ol><li>Écris la matrice de la symétrie orthogonale par rapport à l'axe des abscisses, dans le plan.</li><li>Écris la matrice de la projection orthogonale sur le plan d'équation z = 0, dans l'espace.</li><li>On pose A = ${M([[1,2,3],[4,5,6]])}. De quel espace vers quel espace va l'application X ↦ AX ? Calcule l'image de (1, 0, −1).</li></ol>`,r:`<ol><li>Cette symétrie envoie (x, y) sur (x, −y) : l'image de (1, 0) est (1, 0), celle de (0, 1) est (0, −1). La matrice est ${M([[1,0],[0,-1]])}.</li><li>Cette projection envoie (x, y, z) sur (x, y, 0). La matrice est ${M([[1,0,0],[0,1,0],[0,0,0]])}.</li><li>La matrice possède 2 lignes et 3 colonnes : l'application va de ℝ³ vers ℝ². L'image de (1, 0, −1) est (1 × 1 + 2 × 0 + 3 × (−1), 4 × 1 + 5 × 0 + 6 × (−1)) = (−2, −2).</li></ol>`},
+  ess:`<ul><li><b>Pourquoi « au cas où »</b> : le mail du prof arrête le programme au chapitre 5. Mais un camarade signale que le cours du 3/12 est allé jusqu'à la section 6.3 du poly, et le prof a dit à l'oral que le programme s'arrête là où en était le cours. Rien n'est confirmé par le prof, donc cette partie ne compte pas dans les 20 points du parcours.</li>
+<li>Une matrice à p lignes et n colonnes définit l'application X ↦ AX, de ℝⁿ vers ℝᵖ : le nombre de colonnes donne l'espace de départ, le nombre de lignes l'espace d'arrivée.</li>
+<li>Pour trouver la matrice d'une transformation : on écrit l'image de (x, y) en coordonnées, puis on lit les coefficients de x et de y, ligne par ligne. Les colonnes de la matrice sont les images de (1, 0) et de (0, 1).</li>
+<li>À reconnaître dans le plan : l'homothétie de rapport λ, ${M([["λ",0],[0,"λ"]])} ; la symétrie orthogonale par rapport à l'axe des abscisses, ${M([[1,0],[0,-1]])} ; par rapport à l'axe des ordonnées, ${M([[-1,0],[0,1]])} ; par rapport à la droite d'équation y = x, ${M([[0,1],[1,0]])}.</li>
+<li>Une symétrie garde la composante sur la droite D et change le signe de l'autre composante ; une projection garde la composante sur D et annule l'autre.</li></ul>`,
+  piege:`Une matrice à 2 lignes et 3 colonnes part de ℝ³ et arrive dans ℝ² : les colonnes pour le départ, les lignes pour l'arrivée.`,
+  meth:`<p>Poly, section 6.1.2 : la symétrie orthogonale par rapport à la droite D d'équation y = x.</p>
+<ol><li>D est dirigée par (1, 1). La droite orthogonale D′ est dirigée par (1, −1).</li>
+<li>On décompose (x, y) = a(1, 1) + b(1, −1) : a + b = x et a − b = y, donc a = (x + y)/2 et b = (x − y)/2.</li>
+<li>La symétrie garde la partie sur D et change le signe de la partie sur D′ : (x, y) devient a(1, 1) − b(1, −1) = (a − b, a + b) = (y, x).</li>
+<li>En coordonnées, (x, y) devient (0x + 1y, 1x + 0y) : la matrice est ${M([[0,1],[1,0]])}.</li>
+<li>La projection orthogonale sur D garde seulement a(1, 1) = ((x + y)/2, (x + y)/2) : sa matrice est ½ ${M([[1,1],[1,1]])}.</li></ol>`},
  {id:"relation",t:"Inverser grâce à une relation",pts:3,ou:"CC2 2022 ex. 3, 2023 ex. 5, CC1 2024 ex. 6",lect:1,exo:{g:"AL10",lv:1},
   ess:`<ul><li>On calcule A², puis A² − kA, et on reconnaît un multiple de I.</li>
 <li>On factorise par A : par exemple A² − 3A = −2I donne A(A − 3I) = −2I, donc A × (−½)(A − 3I) = I.</li>
