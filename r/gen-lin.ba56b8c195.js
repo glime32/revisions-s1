@@ -1,4 +1,4 @@
-/* Algèbre : générateurs d'exercices du CC1 (la liste annoncée par le prof le 11/11) */
+/* Algèbre : générateurs d'exercices, chapitres 1 à 4 d'abord (la liste annoncée par le prof le 11/11 pour le CC1, annulé depuis) */
 (function(){
 "use strict";
 const G=window.GEN,{Q,q,add,sub,mul,div,egal,nul,nb,brut,par,comb,aff,sys,mat,ligne,trou,dansLignes}=G.outils;
@@ -580,13 +580,13 @@ const recit=(sig,q,corps,lignes)=>()=>({sig,q,corps,texte:(q+" "+corps).replace(
   etapes:lignes.map(l=>({w:l[0],why:l[1],pts:l[2]})),bonne:"voir la correction",bonneTxt:"à écrire de mémoire (voir la correction)",repBonne:{},nature:"papier"});
 const RECITS=[
  {id:"AC1",t:"Question de cours : la définition d'un sous-espace vectoriel",th:"cours",cc:3,pages:["cours"],
-  q:"Question de cours annoncée pour le CC1 : écris la définition d'un sous-espace vectoriel de ℝⁿ (définition 36 du poly).",corps:"",
+  q:"Question de cours de la liste du prof : écris la définition d'un sous-espace vectoriel de ℝⁿ (définition 36 du poly).",corps:"",
   l:[["Soit F un sous-ensemble de ℝⁿ. On dit que F est un sous-espace vectoriel de ℝⁿ si les trois conditions suivantes sont vérifiées :","On commence par dire de quoi on parle : une partie F de ℝⁿ.",0.5],
    [`${ZN} ∈ F ;`,"F contient le vecteur nul.",0.5],
    ["∀x, y ∈ F, x + y ∈ F ;","F est stable par addition. Le « pour tout » (∀) compte : sans lui, la phrase ne dit rien.",0.5],
    ["∀x ∈ F, ∀λ ∈ ℝ, λx ∈ F.","F est stable par multiplication par les scalaires, c'est-à-dire par les nombres réels.",0.5]]},
  {id:"AC2",t:"Question de cours : la démonstration de la proposition 37",th:"cours",cc:8,pages:["cours"],
-  q:"Question de cours annoncée pour le CC1 : démontre la proposition 37 du poly. Soient v₁, …, vₖ ∈ ℝⁿ, avec k ∈ ℕ*. Alors Vect(v₁, …, vₖ) est un sous-espace vectoriel de ℝⁿ.",corps:"<p>Rappel : Vect(v₁, …, vₖ) est l'ensemble des combinaisons linéaires λ₁v₁ + … + λₖvₖ, où λ₁, …, λₖ sont des réels.</p>",
+  q:"Question de cours de la liste du prof : démontre la proposition 37 du poly. Soient v₁, …, vₖ ∈ ℝⁿ, avec k ∈ ℕ*. Alors Vect(v₁, …, vₖ) est un sous-espace vectoriel de ℝⁿ.",corps:"<p>Rappel : Vect(v₁, …, vₖ) est l'ensemble des combinaisons linéaires λ₁v₁ + … + λₖvₖ, où λ₁, …, λₖ sont des réels.</p>",
   l:[["On démontre les trois conditions de la définition.","Annoncer le plan montre que tu connais la définition.",0.5],
    [`1. Le vecteur nul ${ZN} appartient à Vect(v₁, …, vₖ), car il est combinaison linéaire de v₁, …, vₖ : ${ZN} = 0v₁ + … + 0vₖ.`,"Première condition : tous les coefficients valent 0. Le poly écrit seulement « voir plus haut » ; cette égalité est à écrire sur la copie.",1],
    ["2. Soient x, y ∈ Vect(v₁, …, vₖ). Il existe alors des scalaires λ₁, …, λₖ et μ₁, …, μₖ tels que x = λ₁v₁ + … + λₖvₖ et y = μ₁v₁ + … + μₖvₖ.","Être dans Vect, c'est s'écrire comme combinaison linéaire. Il faut deux jeux de coefficients différents : rien ne dit que x et y ont les mêmes.",1],
@@ -596,7 +596,7 @@ const RECITS=[
    ["On en déduit que αx = α(λ₁v₁ + … + λₖvₖ) = (αλ₁)v₁ + … + (αλₖ)vₖ","On distribue α. Le poly écrit « λx » à cet endroit : c'est une coquille, le scalaire s'appelle α.",1],
    ["et donc que αx ∈ Vect(v₁, …, vₖ).","Encore une combinaison linéaire de v₁, …, vₖ : les trois conditions sont démontrées.",0.5]]},
  {id:"AC3",t:"TD 1, exercice 7 : démontrer que λx = 0 si et seulement si x = 0 ou λ = 0",th:"rn",cc:6,
-  q:`Exercice de la liste annoncée pour le CC1 (TD 1, exercice 7). Soient x ∈ ℝⁿ et λ ∈ ℝ. Montre que λx = ${ZN} si et seulement si x = ${ZN} ou λ = 0.`,corps:`<p>Rappel : ${ZN} est le vecteur nul de ℝⁿ, celui dont toutes les composantes valent 0, et x = (x₁, …, xₙ).</p>`,
+  q:`Exercice de la liste du prof (TD 1, exercice 7). Soient x ∈ ℝⁿ et λ ∈ ℝ. Montre que λx = ${ZN} si et seulement si x = ${ZN} ou λ = 0.`,corps:`<p>Rappel : ${ZN} est le vecteur nul de ℝⁿ, celui dont toutes les composantes valent 0, et x = (x₁, …, xₙ).</p>`,
   l:[[`Notons x = (x₁, …, xₙ), de sorte que λx = (λx₁, …, λxₙ). Sens ⇐. Si λ = 0, alors λx = (0 × x₁, …, 0 × xₙ) = ${ZN}.`,"« Si et seulement si » : il y a deux sens à démontrer. Celui-ci est un calcul, composante par composante. On commence par nommer les composantes de x.",1],
    [`Si x = ${ZN}, alors λx = (λ × 0, …, λ × 0) = ${ZN}.`,"Le « ou » demande de traiter les deux cas.",1],
    [`Sens ⇒. Supposons λx = ${ZN}, c'est-à-dire λxᵢ = 0 pour tout i.`,"Une égalité entre vecteurs, c'est une égalité entre nombres pour chaque composante.",1],
@@ -604,7 +604,7 @@ const RECITS=[
    ["Sinon, λ ≠ 0 : on peut diviser par λ, et chaque égalité λxᵢ = 0 donne xᵢ = 0.","On ne divise que par un nombre non nul : c'est pour cela qu'on sépare les deux cas.",1],
    [`Donc x = ${ZN}.`,"Toutes les composantes de x sont nulles.",0.5]]},
  {id:"AC4",t:"TD 3, exercice 4 : les propriétés de Vect (démonstrations)",th:"vect",cc:10,
-  q:"Exercice de la liste annoncée pour le CC1 (TD 3, exercice 4). Soient u, v, w ∈ ℝⁿ. Réponds aux quatre questions.",corps:"<p>Rappel : Vect(u, v, w) est l'ensemble de toutes les combinaisons linéaires au + bv + cw, où a, b, c sont des réels.</p><ol><li>Justifier que le vecteur nul, ainsi que u, v et w, appartiennent à Vect(u, v, w).</li><li>Soient x, y ∈ Vect(u, v) et α, β ∈ ℝ. Montrer que αx + βy ∈ Vect(u, v).</li><li>Donner une représentation paramétrique de Vect((2, −1, 3)).</li><li>Montrer que, pour tout λ ∈ ℝ, Vect(λu) ⊆ Vect(u). Quand a-t-on égalité ?</li></ol>",
+  q:"Exercice de la liste du prof (TD 3, exercice 4). Soient u, v, w ∈ ℝⁿ. Réponds aux quatre questions.",corps:"<p>Rappel : Vect(u, v, w) est l'ensemble de toutes les combinaisons linéaires au + bv + cw, où a, b, c sont des réels.</p><ol><li>Justifier que le vecteur nul, ainsi que u, v et w, appartiennent à Vect(u, v, w).</li><li>Soient x, y ∈ Vect(u, v) et α, β ∈ ℝ. Montrer que αx + βy ∈ Vect(u, v).</li><li>Donner une représentation paramétrique de Vect((2, −1, 3)).</li><li>Montrer que, pour tout λ ∈ ℝ, Vect(λu) ⊆ Vect(u). Quand a-t-on égalité ?</li></ol>",
   l:[[`Question 1. ${ZN} = 0u + 0v + 0w, u = 1u + 0v + 0w, v = 0u + 1v + 0w et w = 0u + 0v + 1w : ce sont des combinaisons linéaires de u, v, w, donc ils appartiennent à Vect(u, v, w).`,"Pour montrer qu'un vecteur est dans Vect, on l'écrit comme combinaison linéaire, avec ses coefficients.",1],
    ["Question 2. Il existe des réels a, b, c, d tels que x = au + bv et y = cu + dv.","On traduit « x et y sont dans Vect(u, v) ».",0.5],
    ["αx + βy = α(au + bv) + β(cu + dv) = (αa + βc)u + (αb + βd)v","On développe, puis on regroupe ce qui est devant u et ce qui est devant v.",1],

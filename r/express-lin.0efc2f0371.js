@@ -1,14 +1,14 @@
-/* Le CC1 d'Algèbre en 1 h (reporté, date à venir), le CC2 (jeudi 17/12, sur les CC2 de 2022 à 2024), puis l'examen de janvier en 2 h (sur les examens de janvier 2024 et 2026, sans les polynômes pas encore vus). CC1 : la liste de dix points annoncée par le prof le 11/11 (chapitres 1 à 4 du poly).
+/* Trois parcours d'Algèbre : les chapitres 1 à 4 en 1 h (clé « cc1 » : pas de CC1 cette année, annulé le 20/11 ; ce contenu fait 40 % du CC2 et s'ouvre depuis le parcours du CC2), le CC2 (jeudi 17/12, sur les CC2 de 2022 à 2024), puis l'examen de janvier en 2 h (sur les examens de janvier 2024 et 2026, sans les polynômes pas encore vus). Chapitres 1 à 4 : la liste de dix points annoncée par le prof le 11/11 pour le CC1.
    Aucun barème connu : les points sont ceux des thèmes de matiere-lin.js (estimés d'après la longueur des exercices de la liste).
    Le sujet sera pris parmi ces exercices : les exemples des méthodes sont donc les exercices de la liste eux-mêmes.
    Tous les calculs sont refaits par tools/verif/express/lin.js. Les exercices sont tirés de gen-lin.js. */
 (()=>{
 const Z="0<sub>ℝⁿ</sub>",V=s=>`<span class="vec">${s}</span>`,M=A=>`<span class="mat" style="--n:${A[0].length}">${A.flat().map(x=>`<span>${String(x).replace("-","−")}</span>`).join("")}</span>`;
 (window.EXPRESS=window.EXPRESS||{}).lin={cc1:{
- t:"Le CC1 d'Algèbre en 1 h",du:"du CC",au:"au CC",
- lead:"Le programme annoncé par le prof le 11/11 : le sujet sera fait d'exercices pris dans une liste de dix points (les 2 questions de cours, TD 1 ex. 1 et 7, TD 2 ex. 10, 12 et 13, TD 3 ex. 3, 4 et 5). Le CC1 a été reporté : si le prof change ce programme, ce parcours changera. Pour chaque notion : l'essentiel, la méthode sur l'exercice même de la liste, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20 (barème inconnu : les points sont estimés par moi).",
+ t:"Algèbre, chapitres 1 à 4 en 1 h",du:"de la liste",au:"dans la liste",
+ lead:"Il n'y a pas de CC1 d'algèbre cette année : il a été annulé le 20/11. Son programme, les chapitres 1 à 4, revient au CC2 : 40 % du sujet d'après le prof (oral du 3/12, rapporté par un camarade). Ce parcours suit la liste de dix points que le prof avait annoncée le 11/11 pour ce CC1 (les 2 questions de cours, TD 1 ex. 1 et 7, TD 2 ex. 10, 12 et 13, TD 3 ex. 3, 4 et 5) : ce sont les exercices qu'il a choisis lui-même dans ces chapitres. Le CC2 n'est pas limité à cette liste. Pour chaque notion : l'essentiel, la méthode sur l'exercice même de la liste, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20 (barème inconnu : les points sont estimés par moi).",
  carte:"la liste annoncée par le prof en 1 h, le pivot de Gauss d'abord, puis un sujet express noté sur 20.",
- blancLead:"Quatre questions, comme un CC pris dans la liste : la définition, un pivot de Gauss, une condition sur a, b, c, puis une combinaison linéaire. Fais-les sans revenir aux notions : la note qui sort est celle que tu aurais eue (barème estimé par moi).",
+ blancLead:"Quatre questions prises dans la liste du prof : la définition, un pivot de Gauss, une condition sur a, b, c, puis une combinaison linéaire. Fais-les sans revenir aux notions : la note qui sort est celle que tu aurais eue (barème estimé par moi).",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
  {id:"pivot",t:"Résoudre un système par le pivot de Gauss",pts:4,ou:"TD 2, ex. 10 (dans la liste)",lect:2,exo:{g:"AL1",lv:3},
@@ -101,7 +101,7 @@ const Z="0<sub>ℝⁿ</sub>",V=s=>`<span class="vec">${s}</span>`,M=A=>`<span cl
 },
 cc2:{
  t:"Le CC2 d'Algèbre en 1 h",du:"du CC",au:"au CC",
- lead:"Programme dit à l'oral par le prof au CM du 3/12 (source : oral du prof, 3/12, rapporté par un camarade) : 40 % sur le programme du CC1, 60 % sur le chapitre 5 (matrices), et « matrice inversible, comment calculer son inverse » à bien réviser. Les applications linéaires ne sont pas au CC2 : elles sont dans le parcours de l'examen. Ce parcours suit les exercices des CC2 de 2022 à 2024 qui restent au programme, l'inverse d'abord (points estimés par moi, aucun barème connu). Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien CC2, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Pour les 40 % du CC1 (systèmes, pivot, Vect), refais aussi le parcours « Le CC1 d'Algèbre en 1 h ».",
+ lead:"Programme dit à l'oral par le prof au CM du 3/12 (source : oral du prof, 3/12, rapporté par un camarade) : 40 % sur le programme du CC1, 60 % sur le chapitre 5 (matrices), et « matrice inversible, comment calculer son inverse » à bien réviser. Les applications linéaires ne sont pas au CC2 : elles sont dans le parcours de l'examen. Ce parcours suit les exercices des CC2 de 2022 à 2024 qui restent au programme, l'inverse d'abord (points estimés par moi, aucun barème connu). Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien CC2, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Pour les 40 % qui portent sur les chapitres 1 à 4 (systèmes, pivot, Vect), fais aussi le parcours <a href='#/express/lin/cc1'>Algèbre, chapitres 1 à 4 en 1 h</a>.",
  carte:"l'inverse d'une matrice d'abord, puis les autres exercices des anciens CC2 qui restent au programme, en 1 h, et un sujet express noté sur 20.",
  blancLead:"Quatre questions comme aux anciens CC2, sur le programme annoncé le 3/12 : F = G ?, une matrice 3 × 3 à inverser, une famille libre ou liée, puis une relation entre matrices. Fais-les sans revenir aux notions : la note qui sort est celle que tu aurais eue (barème estimé par moi).",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
@@ -128,9 +128,9 @@ cc2:{
 <li>On échange a et d, on change le signe de b et de c : ${M([[3,-1],[-5,3]])}.</li>
 <li>A⁻¹ = ¼ × ${M([[3,-1],[-5,3]])}, soit les lignes (3/4, −1/4) et (−5/4, 3/4).</li>
 <li>Vérification, ligne 1 de A fois les colonnes de A⁻¹ : 3 × 3/4 + 1 × (−5/4) = 1 et 3 × (−1/4) + 1 × 3/4 = 0.</li></ol>`},
- {id:"fg",t:"F = G ? Deux sous-espaces de ℝ⁴",pts:4.5,ou:"exercice 1 des CC2 2022 et 2023 (programme du CC1)",lect:2.5,exo:{g:"AL14",lv:1},
+ {id:"fg",t:"F = G ? Deux sous-espaces de ℝ⁴",pts:4.5,ou:"exercice 1 des CC2 2022 et 2023 (chapitre 4)",lect:2.5,exo:{g:"AL14",lv:1},
   ess:`<ul><li><b>Une famille génératrice de F</b>, donné par des équations : on résout le système, on écrit les inconnues principales avec les libres, puis on donne la valeur 1 à une libre et 0 aux autres, pour chaque libre.</li>
-<li><b>Des équations de G = Vect(u, v)</b> : on écrit (x, y, z, t) = au + bv et on fait le pivot avec x, y, z, t en lettres ; chaque ligne nulle à gauche donne une équation (comme au CC1).</li>
+<li><b>Des équations de G = Vect(u, v)</b> : on écrit (x, y, z, t) = au + bv et on fait le pivot avec x, y, z, t en lettres ; chaque ligne nulle à gauche donne une équation (comme avec des seconds membres a, b, c).</li>
 <li><b>F = G</b>, ce sont deux inclusions. G ⊂ F : u et v vérifient les équations de F. F ⊂ G : les vecteurs qui engendrent F vérifient les équations de G.</li>
 <li>Un seul vecteur de G qui ne vérifie pas une équation de F suffit : F ≠ G.</li></ul>`,
   piege:`G ⊂ F ne suffit pas pour conclure F = G : il faut aussi F ⊂ G. Et on teste les vecteurs qui engendrent, pas des vecteurs pris au hasard.`,
@@ -139,7 +139,7 @@ cc2:{
 <li>G : le pivot avec x, y, z, t en lettres laisse deux lignes nulles à gauche. G = {(x, y, z, t) | x + 3y − 3z = 0 et y − 2z − t = 0}.</li>
 <li>G ⊂ F : pour (−3, 0, −1, 2), −3 + 0 − 1 + 4 = 0 et −3 + 0 + 1 + 2 = 0 ; pour (0, 1, 1, −1), 0 + 1 + 1 − 2 = 0 et 0 + 2 − 1 − 1 = 0.</li>
 <li>F ⊂ G : pour (−3, 2, 1, 0), −3 + 6 − 3 = 0 et 2 − 2 − 0 = 0 ; pour (−3, 1, 0, 1), −3 + 3 − 0 = 0 et 1 − 0 − 1 = 0. Donc F = G.</li></ol>`},
- {id:"produit",t:"Le produit de matrices",pts:2,ou:"CC1 2024 ex. 5 et feuille 4",lect:1,exo:{g:"AL9",lv:2},
+ {id:"produit",t:"Le produit de matrices",pts:1.5,ou:"CC1 2024 ex. 5 et feuille 4",lect:1,exo:{g:"AL9",lv:2},
   ess:`<ul><li>AB existe quand A a autant de colonnes que B a de lignes : A de taille n × p et B de taille p × q donnent AB de taille n × q.</li>
 <li>Le coefficient (i, j) de AB : la ligne i de A fois la colonne j de B, terme à terme, puis la somme.</li>
 <li>En général, AB ≠ BA.</li></ul>`,
@@ -156,7 +156,7 @@ cc2:{
 <ol><li>A² = ${M([[-2,3,-3],[-3,4,-3],[3,-3,4]])}, et A² − 3A = ${M([[-2,0,0],[0,-2,0],[0,0,-2]])} = −2I.</li>
 <li>A(A − 3I) = −2I, donc A × ½(3I − A) = I.</li>
 <li>A est inversible et A⁻¹ = ½(3I − A) = ½ ${M([[3,-1,1],[1,1,1],[-1,1,1]])}.</li></ol>`},
- {id:"libre",t:"Famille libre ou liée, et la relation",pts:2.5,ou:"exercice 6 des CC2 2022 et 2023 ; poly, section 5.7",lect:1,exo:{g:"AL11",lv:2},
+ {id:"libre",t:"Famille libre ou liée, et la relation",pts:2,ou:"exercice 6 des CC2 2022 et 2023 ; poly, section 5.7",lect:1,exo:{g:"AL11",lv:2},
   ess:`<ul><li>(u, v, w) est <b>libre</b> si au + bv + cw = 0 oblige a = b = c = 0 ; sinon elle est <b>liée</b>.</li>
 <li>On résout ce système homogène par le pivot, les vecteurs en colonnes : une colonne sans pivot, la famille est liée ; un pivot dans chaque colonne, elle est libre.</li>
 <li>Si elle est liée, une solution non nulle (a, b, c) donne une <b>relation</b> entre les vecteurs. Exemple : si w = u + v, alors u + v − w = 0.</li>

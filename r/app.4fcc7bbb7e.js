@@ -173,7 +173,8 @@ function setStatus(sid,cid,s){emit({k:"st",s:sid,c:cid,v:s});}
    Chaque leçon, étape ou fiche dit pour quelle épreuve elle compte (champ ex, la première par défaut) ;
    une épreuve couvre ses propres leçons, ou celles listées dans covers. */
 const examsOf=S=>S.exams||[Object.assign({id:"cc1"},S.exam)];
-const examKey=(S,i)=>i===0?S.id:S.id+"."+examsOf(S)[i].id;
+/* cle : une épreuve devenue la première de sa matière garde la clé de ses réglages (CC2 d'Algèbre, depuis qu'il n'y a plus de CC1) */
+const examKey=(S,i)=>examsOf(S)[i].cle||(i===0?S.id:S.id+"."+examsOf(S)[i].id);
 /* une épreuve reportée sans nouvelle date (report:1 dans la matière) n'est pas passée : en attendant, elle est posée REPORT jours plus loin,
    avant l'épreuve suivante de la matière. Ses révisions restent dans le planning, aucune note n'est demandée, l'agenda ne la montre nulle part ;
    la date tapée dans « Mes épreuves » la remplace. */
@@ -261,7 +262,7 @@ const WMAX=Math.max(...SIDS.map(id=>poids0(SUBJ[id])));
    Les notes ne sont que dans le journal (réglage note:<matière>.<épreuve>), jamais dans les fichiers du site. */
 const MCC={geo:{b:"m",sc:"premex",ep:[["cc1","CC1",0.3],["cc2","CC2",0.3],["fin","Épreuve finale",0.4]]},
   calc:{b:"m",sc:"premex",ep:[["cc1","CC1",0.25],["cc2","CC2",0.25],["fin","CC final",0.5]]},
-  lin:{b:"m",ep:[["cc1","CC1",0.2],["cc2","CC2",0.2],["ct","Examen",0.6]]},
+  lin:{b:"m",ep:[["cc2","CC2",0.2],["ct","Examen",0.6]],note:"Pas de CC1 cette année : il a été annulé le 20/11. Les modalités donnent 20 % à chaque CC et 60 % à l'examen, et ne disent pas où vont les 20 % du CC1. En attendant, la note se calcule sur les 80 % qui restent : le CC2 pèse un quart, l'examen trois quarts."},
   ana:{b:"m",ep:[["cc1","CC1",0.25],["cc2","CC2",0.25],["ct","Examen",0.5]]},
   rai:{b:"m",ep:[["cc2","CC2",0.55],["ligne","Exercices en ligne",0.45,"clos le 2 octobre",1]]},
   algo:{b:"i",sc:"mincex",ep:[["cc1","CC1",0.32],["cc2","CC2",0.34],["cc3","CC3",0.34]]},
@@ -354,7 +355,7 @@ const CLASSES={
  "2026-11-17":[["08:00","09:30","Analyse","TD 5.207","ana"],["09:45","11:15","Algèbre","CM, amphi 5.02","lin"]],
  "2026-11-18":[["08:00","09:30","USI","CM, amphi 5.06","usi"],["09:45","11:15","USI","TD info 36.206","usi"],["11:30","13:00","USI","TD info 36.206","usi"],["15:00","16:30","Analyse","CM, amphi 5.04","ana"],["16:45","18:15","Analyse","TD 5.202","ana"]],
  "2026-11-19":[["08:00","09:30","Géométrie","TD 5.211","geo"],["11:30","13:00","Algèbre","CM, amphi 5.01","lin"],["15:00","16:30","Algorithmique 1","TD 5.212","algo"],["16:45","18:15","Algorithmique 1","TD 5.212","algo"]],
- "2026-11-20":[["08:00","09:30","Automates","TD 2.09","aut"],["09:45","11:15","Prog. fonctionnelle","CM, amphi 5.01","pf"],["11:30","13:00","Prog. fonctionnelle","TD info 5.127","pf"],["15:00","16:30","Algèbre","CC1 reporté : n'a pas eu lieu","lin"]],
+ "2026-11-20":[["08:00","09:30","Automates","TD 2.09","aut"],["09:45","11:15","Prog. fonctionnelle","CM, amphi 5.01","pf"],["11:30","13:00","Prog. fonctionnelle","TD info 5.127","pf"]],
  "2026-11-23":[["08:00","09:30","Géométrie","CM, amphi 5.03","geo"],["09:45","11:15","Algèbre","TD 2.02","lin"],["15:00","16:30","Analyse","CC1, amphi 5.02","ana"],["16:45","18:15","Prog. fonctionnelle","TD 5.201","pf"]],
  "2026-11-24":[["08:00","09:30","Analyse","TD 5.207","ana"],["09:45","11:15","Analyse","CM, amphi 5.03","ana"]],
  "2026-11-25":[["09:45","11:15","USI","TD info 36.206","usi"],["11:30","13:00","USI","TD info 36.206","usi"],["15:00","16:30","Analyse","CM, amphi 5.04","ana"]],
@@ -828,7 +829,7 @@ const SRC={"algo.cc1":"mail de ton chargé de TD du 5/11.",
   "algo.cc2":"page Moodle du cours, lue le 25/11 : « groupe math-A+double licence : jeudi 3 décembre à 16h45 » ; la salle, d'après Prose.",
   "algo.cc3":"page Moodle du cours, lue le 25/11 : « Le CC3 est prévu le 6 janvier 2027 à 13h » (date provisoire).",
   "ana.cc1":"annonce de l'enseignante sur le forum Moodle, le 9/11.","calc.cc2":"mail de l'enseignant du 6/11.","geo.cc2":"mail du 27/10.",
-  "lin.cc1":"mail du prof du 11/11 ; le lieu, mail du 18/11.","rai.cc2":"mail du 3/11.","pf.ct":"date supposée, pas encore officielle.","aut.exam":"date supposée, pas encore officielle.","usi.exam":"date supposée, pas encore officielle."};
+  "rai.cc2":"mail du 3/11.","pf.ct":"date supposée, pas encore officielle.","aut.exam":"date supposée, pas encore officielle.","usi.exam":"date supposée, pas encore officielle."};
 const srcDe=(S,e)=>e.src||SRC[S.id+"."+e.id]||"pas encore notée sur le site.";
 function examens(){
   const n0=NOW(),caseNote=(S,x)=>x&&(x.past||x.hors)?`<br><label class="manote">Ma note<br><input type="text" inputmode="decimal" size="4" data-note="${S.id}.${x.id}" value="${x.n!=null?fr(x.n):""}" aria-label="Ma note, ${x.label}, ${S.name}, sur 20"> sur 20</label>`:"";

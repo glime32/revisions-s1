@@ -287,7 +287,7 @@ lin:{
   "La méthode":`<p>On colle A et la matrice identité côte à côte, puis on fait le pivot habituel sur les lignes, mais sur la grande matrice entière. Quand la partie gauche est devenue l'identité, la partie droite est l'inverse.</p>`,
   "Vérifier son résultat":`<p>Une erreur de signe et tout est faux. Avant de rendre la copie, multiplie une ligne de A par les colonnes de ton résultat : tu dois retrouver 1, puis des 0.</p>`},
  "l2-relation":{
-  "Pour le CC2 : deux formes plus dures":`<p>La suite de la leçon est plus difficile : elle prépare le deuxième contrôle et l'examen. Si tu révises le CC1, tu peux t'arrêter après l'exercice de la feuille 4 et y revenir en décembre.</p><p>L'idée reste la même : transformer ce que donne l'énoncé jusqu'à lire « une matrice × une autre = I ».</p>`,
+  "Pour le CC2 : deux formes plus dures":`<p>La suite de la leçon est plus difficile : elle prépare le CC2 et l'examen.</p><p>L'idée reste la même : transformer ce que donne l'énoncé jusqu'à lire « une matrice × une autre = I ».</p>`,
   "L'idée":`<p>Si on sait que A × quelque chose = l'identité, alors ce quelque chose est l'inverse de A. On manipule donc la relation donnée pour faire apparaître « A × (…) = I ».</p><p>Exemple : A² = 2A + 3I devient A(A − 2I) = 3I, puis on divise par 3.</p>`,
   "Examen de janvier 2026 : AB = A + B":`<p>On développe le produit (I − A)(I − B) comme en calcul ordinaire, en gardant l'ordre des lettres, puis on remplace AB par A + B : tout se simplifie et il reste I.</p>`},
  "l2-libre":{

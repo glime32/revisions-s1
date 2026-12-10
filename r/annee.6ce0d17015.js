@@ -37,7 +37,7 @@ function note(E,sc){
   const efface=!!(B&&drop.n!=null&&(X.fin!=null?B.fin>X.fin:B.need!=null&&B.need<X.need)),V=efface?B:X;
   return {moy:V.moy!=null?V.moy:X.moy,fin:X.fin!=null?V.fin:null,wg:V.wg,pts:V.pts,efface:efface?drop.label:""};}
 function ues(){const V=etat(),M=A.MCC||{};
-  const L=A.SIDS.filter(id=>M[id]).map(id=>({id,nom:A.SUBJ[id].name,b:M[id].b,s:1,coef:A.SUBJ[id].coef,sc:M[id].sc,ep:M[id].ep,reel:1})).concat(AUTRES);
+  const L=A.SIDS.filter(id=>M[id]).map(id=>({id,nom:A.SUBJ[id].name,b:M[id].b,s:1,coef:A.SUBJ[id].coef,sc:M[id].sc,ep:M[id].ep,note:M[id].note,reel:1})).concat(AUTRES);
   return L.map(u=>{const c=nb(V["c:"+u.id],99);
     const E=u.ep.map(([id,label,w])=>{const k=u.id+"."+id,r=u.reel?nb(A.hub.notes[k],20):null,e=nb(V["n:"+k],20),p=nb(V["w:"+k],100);
       return {id,k,label,w0:w,w:p!=null?p/100:w,reel:r,essai:e,n:e!=null?e:r};});
@@ -66,7 +66,7 @@ const champ=(k,v,ph,nom,l)=>`<span class="manote"><input class="en-in" type="tex
 function ligneUE(u){
   return `<div data-ue="${u.id}" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.12)"><b>${u.nom}</b> <span class="muted">· coef ${EDIT?champ("c:"+u.id,u.coef!==u.coef0?u.coef:null,u.coef0,"Coefficient, "+u.nom,"3.2em"):fr(u.coef)} ·</span> <span data-note>${noteUE(u)}</span>
    <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px">${u.E.map(x=>`<label style="white-space:nowrap">${x.label} (${EDIT?champ("w:"+x.k,x.w!==x.w0?x.w*100:null,x.w0*100,"Pourcentage, "+x.label+", "+u.nom,"3.6em")+" %":pct(x.w)}) ${champ("n:"+x.k,x.essai,x.reel,(x.reel!=null?"Note d'essai, ":"Note, ")+x.label+", "+u.nom)}${x.reel!=null?` <span class="muted">vraie note : ${fr(x.reel)}</span>`:""}</label>`).join("")}</div>
-   ${u.egal?`<div class="muted" style="font-size:.9rem;margin-top:4px">Les modalités donnent 40 % aux deux CC ensemble : la moitié chacun est supposée.</div>`:""}</div>`;}
+   ${u.egal?`<div class="muted" style="font-size:.9rem;margin-top:4px">Les modalités donnent 40 % aux deux CC ensemble : la moitié chacun est supposée.</div>`:""}${u.note?`<div class="muted" style="font-size:.9rem;margin-top:4px">${u.note}</div>`:""}</div>`;}
 function sem(U,s,ouvert){const L=U.filter(u=>u.s===s);
   return `<details class="day blkfold" data-sem="${s}"${ouvert?" open":""} style="margin-top:12px"><summary><b>Semestre ${s}</b><span data-res>${resume(U,s)}</span></summary><div style="padding:0 12px 12px">${L.map(ligneUE).join("")}</div></details>`;}
 function maj(){const U=ues(),m=$("#main");const v=m.querySelector("#an-v");if(!v)return;v.innerHTML=verdict(U);
