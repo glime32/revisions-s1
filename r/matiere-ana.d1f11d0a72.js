@@ -584,18 +584,316 @@ const quiz=[
  {q:"CC2. Limite de E(x)/x quand x tend vers +∞ (E : partie entière) ?",o:["1","0","+∞"],a:0,e:"x − 1 &lt; E(x) ≤ x, donc pour x &gt; 0 : (x − 1)/x &lt; E(x)/x ≤ 1. Comme (x − 1)/x → 1, les gendarmes donnent 1."}];
 
 const repA=(q,r)=>`<p>${q}</p><details class="ex"><summary><span>Voir la réponse</span></summary><div class="redac">${r}</div></details>`;
+/* Feuille du CC2 du 16/12 en 60 minutes (demande du 15/12 au soir : « comme calculus », « en 1 h avoir 20 », « que ça dure vrm 1 h »).
+   Programme : mail de F. Wozniak du 11/12, chapitres 4 à 7 sans « les grands théorèmes » (chapitre 6, partie 3).
+   Les calculs sont refaits par tools/verif/fiche-cc2-ana.js ; le minuteur est essayé par tools/essai-fiche-cc2-ana.html. */
+const FA_P=[["Dériver par opérations",8],["Les limites",8],["Dérivable en un point",7],["Une valeur à part en 0",12],["Deux morceaux et un paramètre",10],["Bijection et réciproque",8],["Une solution, et une seule",5],["Avant de rendre ta copie",2]];
+const faCor=(q,r)=>`<div class="fa-toi"><p class="fa-k2">À toi, sur papier</p>${q}</div><details class="ex"><summary><span>Voir le corrigé</span></summary><div class="redac">${r}</div></details>`;
+const faInfo=(k,t)=>`<p class="fa-info"><span class="chip">${FA_P[k][1]} min</span><span>${t}</span><button type="button" class="fa-ici" data-fa="${k}">Minuteur sur cette partie</button></p>`;
+const ficheCc2=({sec})=>W.tx(`<style>
+#fa-bar{position:sticky;top:86px;z-index:6;margin:6px 0 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 14px;border:2px solid color-mix(in srgb,var(--sc) 60%,transparent);border-radius:16px;background:color-mix(in srgb,var(--sc) 9%,#050409);box-shadow:0 10px 28px rgba(0,0,0,.6)}
+#fa-bar .fa-k{display:block;font:760 .76rem/1.2 var(--f-sans);letter-spacing:.07em;text-transform:uppercase;color:var(--sc)}
+#fa-bar .fa-t{display:block;font:680 1.02rem/1.25 var(--f-sans);color:var(--encre);margin-top:2px}
+#fa-bar .fa-h{font:820 2rem/1 var(--f-sans);font-variant-numeric:tabular-nums;color:var(--encre);text-align:right}
+#fa-bar .fa-tot{display:block;font:600 .8rem/1.2 var(--f-sans);color:var(--graphite);text-align:right;margin-top:4px}
+#fa-bar.fa-over{border-color:var(--rouge)}#fa-bar.fa-over .fa-h{color:var(--rouge)}
+#fa-bar .fa-msg{grid-column:1/-1;margin:0;font:650 .9rem/1.3 var(--f-sans);color:var(--rouge)}#fa-bar .fa-msg:empty{display:none}
+#fa-bar .fa-acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}#fa-bar .fa-acts .btn{min-height:40px}
+#fa-bar .fa-prog{grid-column:1/-1;display:flex;gap:3px;height:7px}
+#fa-bar .fa-prog i{position:relative;overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--sc) 20%,transparent)}
+#fa-bar .fa-prog b{position:absolute;inset:0 auto 0 0;background:var(--sc)}
+.fa-page section.sec{scroll-margin-top:250px;border-radius:16px;transition:box-shadow .3s}
+@media (max-width:980px){#fa-bar{top:6px}.fa-page section.sec{scroll-margin-top:200px}}
+.fa-page section.sec.fa-cur>h2 .num{outline:3px solid var(--encre);outline-offset:3px}
+.fa-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;color:var(--graphite);font-size:.92rem}
+.fa-ici{margin-left:auto;background:none;border:0;padding:4px 0;color:var(--sc);font:650 .86rem var(--f-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fa-page .fa-cours{display:grid;gap:8px;padding:14px 16px;border-radius:14px;background:var(--voile);border:1px solid var(--trait)}
+.fa-page .fa-k2{margin:0;font:760 .78rem/1.2 var(--f-sans);letter-spacing:.07em;text-transform:uppercase;color:var(--sc)}
+.fa-page .fa-toi{display:grid;gap:8px;padding:14px 16px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--sc) 55%,transparent)}
+.fa-page ol.fa-et{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-left:1.3em;margin:0}.fa-page ol.fa-et>li{min-width:0}
+.fa-page .why{color:var(--graphite)}
+.fa-page table.tbl td,.fa-page table.tbl th{vertical-align:middle}
+@media (max-width:520px){.fa-page .fa-cours{padding:12px}.fa-page table.fa-tbl{font-size:.9rem}.fa-page table.fa-tbl td,.fa-page table.fa-tbl th{padding:7px 5px}}
+@media (max-width:520px){#fa-bar{padding:10px 12px;top:4px}#fa-bar .fa-h{font-size:1.6rem}#fa-bar .fa-acts .btn{flex:1 1 auto}.fa-page section.sec{scroll-margin-top:220px}}
+</style><div class="fa-page">
+<div class="title-row"><h1>Fiche CC2 : le CC2 d'Analyse en 1 h, montre en main</h1></div>
+<p>CC2 aujourd'hui, <b>mercredi 16/12 à 15 h, amphi 5.02</b>, 1 heure, sans aucun appareil. Cette fiche se fait en <b>60 minutes exactement</b> : 8 parties, chacune avec sa durée. Appuie sur «&nbsp;Commencer&nbsp;» : le minuteur suit la partie où tu en es, et te dit quand passer à la suivante.</p>
+<div id="fa-bar" class="nf" aria-live="polite"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg"></p><div class="fa-prog">${FA_P.map(p=>`<i style="flex:${p[1]} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
+<p>Dans chaque partie : <b>le cours</b> qui sert, <b>un exemple corrigé pas à pas</b> avec la raison de chaque ligne, puis <b>un exercice à faire seul</b> sur papier. Son corrigé est caché : ouvre-le quand tu as fini, ou quand le temps de la partie est presque écoulé.</p>
+<p><b>Le programme</b>, annoncé par Floriane Wozniak (mail du 11/12) : «&nbsp;essentiellement les chapitres 4 à 7&nbsp;», sans «&nbsp;les grands théorèmes&nbsp;». Dans le poly, les grands théorèmes sont la partie 3 du chapitre 6 (extremums, Rolle, accroissements finis, dérivée et variations) : ils sont pour l'examen du mardi 5 janvier. Les parties 1 et 2 du chapitre 6 (la dérivabilité, les opérations sur les dérivées) restent au CC2 : les chapitres 4, 5 et 7 s'en servent partout.</p>
+<p class="muted">Exercices et corrigés écrits par moi, au format des CC2 de 2024 et de 2025 et des feuilles de TD 4 et 5. Chaque résultat est revérifié par le calcul.</p>
+
+${sec(1,"Dériver par opérations : le domaine, puis la dérivée",`${faInfo(0,"Tombé au CC2 2024, exercice 1 (5 points).")}
+<div class="fa-cours"><p class="fa-k2">Le cours</p>
+<p>Les dérivées des fonctions usuelles (chapitre 7), et l'endroit où elles existent :</p>
+<table class="tbl fa-tbl"><tr><th>fonction</th><th>dérivée</th><th>où</th></tr>
+<tr><td>$x^{n}$, $n ≥ 1$</td><td>$n x^{n−1}$</td><td>ℝ</td></tr>
+<tr><td>$√x$</td><td>$1/(2√x)$</td><td>$]0 ; +∞[$ (pas en 0)</td></tr>
+<tr><td>$ln(x)$</td><td>$1/x$</td><td>$]0 ; +∞[$</td></tr>
+<tr><td>$exp(x)$</td><td>$exp(x)$</td><td>ℝ</td></tr>
+<tr><td>$sin(x)$</td><td>$cos(x)$</td><td>ℝ</td></tr>
+<tr><td>$cos(x)$</td><td>$−sin(x)$</td><td>ℝ</td></tr>
+<tr><td>$tan(x)$</td><td>$1 + tan^{2}(x)$<br>$= 1/(cos^{2}(x))$</td><td>là où $cos(x) ≠ 0$</td></tr>
+<tr><td>$arctan(x)$</td><td>$1/(1 + x²)$</td><td>ℝ</td></tr>
+<tr><td>$arcsin(x)$</td><td>$1/√(1 − x²)$</td><td>$]−1 ; 1[$</td></tr>
+<tr><td>$arccos(x)$</td><td>$−1/√(1 − x²)$</td><td>$]−1 ; 1[$</td></tr>
+<tr><td>$x^{a}$, $a$ réel</td><td>$a x^{a−1}$</td><td>$]0 ; +∞[$</td></tr>
+<tr><td>$ch(x)$</td><td>$sh(x)$</td><td>ℝ</td></tr>
+<tr><td>$sh(x)$</td><td>$ch(x)$</td><td>ℝ</td></tr></table>
+<p>Pour $x &gt; 0$, $x^{a}$ veut dire $exp(a ln(x))$. arcsin et arccos ne sont pas dérivables en −1 et en 1.</p>
+<p>La composée (chapitre 6) : si $h$ est dérivable en $x$ et $g$ dérivable en $h(x)$, alors</p>
+$$(g∘h)′(x) = h′(x) × g′(h(x))$$
+<p>La phrase des corrigés : « $u = g∘h$ est dérivable sur … comme composée de deux fonctions dérivables ». La même phrase marche pour la continuité, avec « continues ».</p></div>
+<p><b>L'exemple corrigé.</b> Soit $u : ℝ → ℝ$, $u(x) = ln(√(4 + x²))$. Donner son domaine de continuité et calculer, lorsqu'elle existe, sa dérivée en précisant son domaine de dérivation.</p>
+<ol class="fa-et">
+<li><b>Est-elle définie partout ?</b> Pour tout $x ∈ ℝ$, $4 + x² &gt; 0$, donc la racine et le ln existent : $u$ est définie sur ℝ. Comme $√t = t^{1/2}$ et $ln(t^{1/2}) = (1/2) ln(t)$ :
+$$u(x) = (1/2) ln(4 + x²)$$
+<span class="why">Pourquoi : simplifier avant de dériver évite de dériver la racine.</span></li>
+<li><b>Nommer les deux fonctions</b>, avec leur départ et leur arrivée. $h : x ↦ 4 + x²$ est continue et dérivable de ℝ dans $]0 ; +∞[$, et $h′(x) = 2x$. $g : t ↦ (1/2) ln(t)$ est continue et dérivable sur $]0 ; +∞[$, et $g′(t) = 1/(2t)$.<br><span class="why">Pourquoi : la composée $g∘h$ a un sens parce que $h$ arrive là où $g$ est définie ($h(x) &gt; 0$).</span></li>
+<li><b>Continuité.</b> $u = g∘h$ est continue sur ℝ, comme composée de deux fonctions continues.</li>
+<li><b>Dérivée.</b> $u = g∘h$ est dérivable sur ℝ, comme composée de deux fonctions dérivables, et pour tout $x ∈ ℝ$ :
+$$u′(x) = h′(x) × g′(h(x)) ;; = 2x × 1/(2(4 + x²)) ;; = x/(4 + x²)$$</li></ol>
+<p><b>Conclusion :</b> $u$ est continue et dérivable sur ℝ, et $u′(x) = x/(4 + x²)$.</p>
+<p><b>Un x en exposant</b> (comme $x^{x+1}$ en 2024) : on l'écrit avec exp. Pour $x &gt; 0$, $x^{2x} = exp(2x ln(x))$. La dérivée de $2x ln(x)$ est $2 ln(x) + 2x × 1/x = 2 ln(x) + 2$, donc :</p>
+$$(x^{2x})′ = (2 ln(x) + 2) x^{2x}$$
+<div class="piege"><p><b>Le piège.</b> La composée ne dit rien là où une des fonctions n'est pas dérivable : $√$ en 0, arcsin et arccos en ±1. Si un tel point est dans le domaine, on le traite à part, avec le taux d'accroissement (partie 3). C'est ce que demande « lorsqu'elle existe ».</p></div>
+${faCor(`<p>Soit $v : [0 ; +∞[ → ℝ$, $v(x) = arctan(√x)$. Donner son domaine de continuité et calculer, lorsqu'elle existe, sa dérivée en précisant son domaine de dérivation.</p>`,`<p><b>Continuité.</b> $x ↦ √x$ est continue de $[0 ; +∞[$ dans $[0 ; +∞[$, et arctan est continue sur ℝ. Donc $v$ est continue sur $[0 ; +∞[$, comme composée de deux fonctions continues.</p>
+<p><b>Dérivée hors de 0.</b> $x ↦ √x$ est dérivable sur $]0 ; +∞[$, de dérivée $1/(2√x)$ ; arctan est dérivable sur ℝ, de dérivée $t ↦ 1/(1 + t²)$. Donc $v$ est dérivable sur $]0 ; +∞[$, comme composée de deux fonctions dérivables, et :</p>
+$$v′(x) = 1/(2√x) × 1/(1 + (√x)²) ;; = 1/(2(1 + x)√x)$$
+<p><b>En 0</b>, la composée ne dit rien, car √ n'y est pas dérivable : on écrit le taux. Pour $x &gt; 0$, comme $x = √x × √x$ :</p>
+$$(v(x) − v(0))/(x − 0) = (arctan(√x))/(√x) × 1/(√x)$$
+<p>Quand $x → 0⁺$, $t = √x → 0⁺$, et $(arctan(t))/t = (arctan(t) − arctan(0))/(t − 0)$ tend vers $arctan′(0) = 1$. Mais $1/(√x) → +∞$. Le taux tend vers $+∞$ : pas de limite finie, $v$ n'est pas dérivable en 0.</p>
+<p><b>Conclusion :</b> $v$ est continue sur $[0 ; +∞[$, dérivable sur $]0 ; +∞[$ seulement, et $v′(x) = 1/(2(1 + x)√x)$.</p>`)}
+<p class="muted">Pour reprendre depuis zéro : la leçon <a href="#/lecon/ana/a2-derivees">Dériver une composée, et le domaine de dérivation</a>, puis <a href="#/lecon/ana/a2-usuelles">Dérivées des fonctions usuelles</a>.</p>`)}
+
+${sec(2,"Les limites : taux d'accroissement, quantité conjuguée, partie entière",`${faInfo(1,"Tombé au CC2 2025, exercice 2 (5 points, quatre limites).")}
+<div class="fa-cours"><p class="fa-k2">Le cours</p>
+<p><b>Un taux d'accroissement caché.</b> Si $f$ est dérivable en $x₀$ :</p>
+$$lim_{x→x₀} (f(x) − f(x₀))/(x − x₀) = f′(x₀)$$
+<p>Les quatre à reconnaître en 0 : $sin(x)/x → cos(0) = 1$ ; $(e^{x} − 1)/x → exp′(0) = 1$ ; $(ln(1 + x))/x → 1/(1 + 0) = 1$ ; $(cos(x) − 1)/x → −sin(0) = 0$.</p>
+<p><b>Une différence de racines.</b> On multiplie en haut et en bas par la quantité conjuguée : $(√a − √b)(√a + √b) = a − b$.</p>
+<p><b>La partie entière.</b> Pour tout réel $t$ : $E(t) ≤ t &lt; E(t) + 1$, donc $t − 1 &lt; E(t) ≤ t$. Puis les gendarmes. Multiplier par un nombre négatif retourne les inégalités : on fait deux cas, $x &gt; 0$ et $x &lt; 0$.</p>
+<p><b>Croissances comparées</b> (chapitre 5) : $x ln(x) → 0$ quand $x → 0⁺$, et $X e^{X} → 0$ quand $X → −∞$.</p></div>
+<p><b>L'exemple corrigé.</b> Déterminer les limites suivantes, en distinguant à droite et à gauche lorsque c'est nécessaire.</p>
+<ol class="fa-et">
+<li><b>$(e^{3x} − 1)/x$ en 0.</b> On pose $f(x) = e^{3x}$ : $f(0) = 1$ et $f′(x) = 3e^{3x}$. Pour $x ≠ 0$ :
+$$(e^{3x} − 1)/x = (f(x) − f(0))/(x − 0)$$
+qui tend vers $f′(0) = 3$. <b>Limite : 3.</b><br><span class="why">Pourquoi : le « − 1 » du haut est $f(0)$, et le $x$ du bas est $x − 0$. C'est un taux d'accroissement.</span></li>
+<li><b>$(√(x + 5) − 3)/(x − 4)$ en 4.</b> On multiplie en haut et en bas par $√(x + 5) + 3$ :
+$$(√(x + 5) − 3)/(x − 4) ;; = (x + 5 − 9)/((x − 4)(√(x + 5) + 3)) ;; = 1/(√(x + 5) + 3)$$
+qui tend vers $1/(3 + 3) = 1/6$. <b>Limite : 1/6.</b><br><span class="why">Pourquoi : $(√(x + 5) − 3)(√(x + 5) + 3) = (x + 5) − 9 = x − 4$, qui se simplifie avec le bas.</span></li>
+<li><b>$(x/2) E(5/x)$ en 0.</b> Pour $x ≠ 0$, avec $t = 5/x$ : $5/x − 1 &lt; E(5/x) ≤ 5/x$.
+<br>Si $x &gt; 0$, on multiplie par $x/2 &gt; 0$ : $5/2 − x/2 &lt; (x/2) E(5/x) ≤ 5/2$.
+<br>Si $x &lt; 0$, $x/2 &lt; 0$ retourne les inégalités : $5/2 − x/2 &gt; (x/2) E(5/x) ≥ 5/2$.
+<br>Dans les deux cas, $5/2 − x/2 → 5/2$ : par les gendarmes, la limite à droite et à gauche est 5/2. <b>Limite : 5/2.</b></li>
+<li><b>$sin(4x)/(7x)$ en 0.</b> Pour $x ≠ 0$ :
+$$sin(4x)/(7x) = 4/7 × sin(4x)/(4x)$$
+Avec $X = 4x → 0$, $sin(X)/X → 1$ (taux de sin en 0). <b>Limite : 4/7.</b></li></ol>
+${faCor(`<p>Déterminer les limites :</p><p><b>a)</b> $(ln(1 + 2x))/x$ en 0 ; <b>b)</b> $(√(2x + 9) − 3)/x$ en 0 ; <b>c)</b> $x E(1/x)$ en 0.</p>`,`<p><b>a)</b> On pose $f(x) = ln(1 + 2x)$ : $f(0) = 0$ et $f′(x) = 2/(1 + 2x)$. La fraction est le taux $(f(x) − f(0))/(x − 0)$, qui tend vers $f′(0) = 2$. <b>Limite : 2.</b></p>
+<p><b>b)</b> Quantité conjuguée :</p>
+$$(√(2x + 9) − 3)/x ;; = (2x + 9 − 9)/(x(√(2x + 9) + 3)) ;; = 2/(√(2x + 9) + 3)$$
+<p>qui tend vers $2/6 = 1/3$. <b>Limite : 1/3.</b> (C'est aussi le taux de $√(2x + 9)$ en 0 : $2/(2√9) = 1/3$.)</p>
+<p><b>c)</b> $1/x − 1 &lt; E(1/x) ≤ 1/x$. Si $x &gt; 0$ : $1 − x &lt; x E(1/x) ≤ 1$. Si $x &lt; 0$ : $1 − x &gt; x E(1/x) ≥ 1$. Comme $1 − x → 1$, les gendarmes donnent 1 des deux côtés. <b>Limite : 1.</b></p>`)}
+<p class="muted">La leçon : <a href="#/lecon/ana/a2-taux">Limites avec le taux d'accroissement</a>.</p>`)}
+
+${sec(3,"Dérivable en un point, et la question de cours",`${faInfo(2,"Tombé au CC2 2024, « connaissance du cours » (3 points).")}
+<div class="fa-cours"><p class="fa-k2">Le cours (chapitre 6, parties 1 et 2)</p>
+<p><b>Définition.</b> Soit $f$ définie sur un intervalle $I$, et $x₀ ∈ I$. $f$ est <b>dérivable en x₀</b> lorsque</p>
+$$lim_{x→x₀, x≠x₀} (f(x) − f(x₀))/(x − x₀)$$
+<p>existe et est <b>finie</b>. Cette limite est notée $f′(x₀)$. Le quotient s'appelle le taux d'accroissement de $f$ entre $x$ et $x₀$.</p>
+<p><b>Écrit autrement.</b> $f$ est dérivable en $x₀$ si et seulement s'il existe un réel $λ$ et une fonction $φ$, avec $φ(x) → 0$ quand $x → x₀$, tels que :</p>
+$$f(x) = f(x₀) + λ(x − x₀) + (x − x₀)φ(x)$$
+<p>Alors $λ = f′(x₀)$.</p>
+<p><b>À gauche, à droite.</b> La même limite avec $x &lt; x₀$ donne $f′_{g}(x₀)$, avec $x &gt; x₀$ elle donne $f′_{d}(x₀)$. $f$ est dérivable en $x₀$ si et seulement si elle l'est à gauche et à droite, avec $f′_{g}(x₀) = f′_{d}(x₀)$.</p>
+<p><b>Dérivable ⇒ continue.</b> Si $f$ est dérivable en $x₀$, elle est continue en $x₀$. Preuve : dans l'écriture avec $φ$, les termes $λ(x − x₀)$ et $(x − x₀)φ(x)$ tendent vers 0, donc $f(x) → f(x₀)$. La réciproque est fausse : $|x|$ est continue en 0, mais $f′_{g}(0) = −1$ et $f′_{d}(0) = 1$.</p></div>
+<p><b>L'exemple corrigé</b> (la question de 2024, mot pour mot). Soient $f : ℝ → ℝ$ et $g : ℝ → ℝ$ deux fonctions dérivables en $x₀$. Montrer, avec la méthode de votre choix, que la fonction $f + g$ est dérivable en $x₀$.</p>
+<ol class="fa-et">
+<li><b>Écrire le taux de f + g.</b> Pour $x ≠ x₀$ :
+$$((f + g)(x) − (f + g)(x₀))/(x − x₀) ;; = (f(x) − f(x₀))/(x − x₀) ;; + (g(x) − g(x₀))/(x − x₀)$$
+<span class="why">Pourquoi : $(f + g)(x) = f(x) + g(x)$. On regroupe les $f$ d'un côté, les $g$ de l'autre, et on coupe la fraction en deux.</span></li>
+<li><b>Les deux limites.</b> $f$ est dérivable en $x₀$ : le premier taux tend vers $f′(x₀)$. De même, le second tend vers $g′(x₀)$.</li>
+<li><b>Conclure.</b> Par somme, le taux de $f + g$ tend vers $f′(x₀) + g′(x₀)$, qui est un nombre fini. Donc $f + g$ est dérivable en $x₀$, et $(f + g)′(x₀) = f′(x₀) + g′(x₀)$.</li></ol>
+<p><b>L'autre méthode</b>, celle du corrigé officiel de 2024. On écrit $f$ et $g$ avec deux fonctions $φ₁$ et $φ₂$ qui tendent vers 0 en $x₀$ :</p>
+$$f(x) = f(x₀) + f′(x₀)(x − x₀) ;; + (x − x₀)φ₁(x)$$
+$$g(x) = g(x₀) + g′(x₀)(x − x₀) ;; + (x − x₀)φ₂(x)$$
+<p>On additionne :</p>
+$$(f + g)(x) = (f + g)(x₀) ;; + (f′(x₀) + g′(x₀))(x − x₀) ;; + (x − x₀)φ(x)$$
+<p>avec $φ = φ₁ + φ₂$, qui tend vers 0. C'est l'écriture d'une fonction dérivable en $x₀$, avec $(f + g)′(x₀) = f′(x₀) + g′(x₀)$.</p>
+${faCor(`<p>Soient $f$ et $g$ deux fonctions dérivables en $x₀$. Montrer que $fg$ est dérivable en $x₀$, et que $(fg)′(x₀) = f′(x₀)g(x₀) + f(x₀)g′(x₀)$. Indice : en haut du taux, ajoute et enlève $f(x₀)g(x)$.</p>`,`<p><b>Le haut du taux.</b> Pour $x ≠ x₀$ :</p>
+$$f(x)g(x) − f(x₀)g(x₀) ;; = f(x)g(x) − f(x₀)g(x) ;; + f(x₀)g(x) − f(x₀)g(x₀) ;; = (f(x) − f(x₀)) g(x) ;; + f(x₀) (g(x) − g(x₀))$$
+<p><b>Le taux.</b> On divise par $x − x₀$ :</p>
+$$((fg)(x) − (fg)(x₀))/(x − x₀) ;; = (f(x) − f(x₀))/(x − x₀) × g(x) ;; + f(x₀) × (g(x) − g(x₀))/(x − x₀)$$
+<p><b>Les limites.</b> Quand $x → x₀$ : le premier taux tend vers $f′(x₀)$ ; $g(x) → g(x₀)$, car $g$ est dérivable en $x₀$, donc continue en $x₀$ ; le dernier taux tend vers $g′(x₀)$.</p>
+<p><b>Conclusion.</b> Par somme et produit de limites, le taux tend vers $f′(x₀)g(x₀) + f(x₀)g′(x₀)$, qui est fini : $fg$ est dérivable en $x₀$, avec cette dérivée. La ligne qui rapporte le point : dire pourquoi $g(x) → g(x₀)$.</p>`)}
+<p class="muted">La leçon : <a href="#/lecon/ana/a2-point">Dérivable en un point, depuis zéro</a>.</p>`)}
+
+${sec(4,"Continue, puis dérivable, en un point à part",`${faInfo(3,"Tombé au CC2 2025, exercice 3, questions 1 et 2 a (environ 7 des 11 points) ; au CC2 2024, exercice 3, questions 1 et 2.")}
+<div class="fa-cours"><p class="fa-k2">Le cours (chapitre 4, puis chapitre 6)</p>
+<p><b>Continue en x₀.</b> $f$, définie sur $I$, est continue en $x₀ ∈ I$ lorsque $lim_{x→x₀} f(x) = f(x₀)$. À gauche : la même chose avec $x &lt; x₀$ ; à droite, avec $x &gt; x₀$. $f$ est continue en $x₀$ si et seulement si elle l'est à gauche et à droite.</p>
+<p><b>Par opérations.</b> Sommes, produits, quotients (bas non nul) et composées de fonctions continues sont continues : polynômes, fractions rationnelles là où elles sont définies, √, ln, exp, sin, cos.</p>
+<p><b>Pas continue</b> (caractérisation séquentielle) : on trouve une suite $(xₙ)$ qui tend vers $x₀$ alors que $f(xₙ)$ ne tend pas vers $f(x₀)$. Exemple : la partie entière $E$ en 1 ; $xₙ = 1 − 1/n → 1$, mais $E(xₙ) = 0$ pour $n ≥ 2$, et $E(1) = 1$.</p>
+<p class="fa-k2">La méthode</p>
+<p>$g$ a une formule pour $x ≠ 0$, et une valeur donnée à part, $g(0)$. Toujours trois étapes, dans cet ordre :</p>
+<ol><li><b>Hors de 0</b> : continue et dérivable par opérations (partie 1), et la formule de $g′(x)$.</li>
+<li><b>Continue en 0</b> : $lim_{x→0} g(x) = g(0)$.</li>
+<li><b>Dérivable en 0</b> : le taux $(g(x) − g(0))/(x − 0)$ a une limite finie, qui est $g′(0)$.</li></ol></div>
+<p><b>L'exemple corrigé</b> (la forme du CC2 2025, avec un autre nombre). Soit $g : ℝ → ℝ$ définie par</p>
+$$g(x) = {{ exp(−3/(x²)) si x ≠ 0 ;; 0 si x = 0 }}$$
+<p>Montrer que $g$ est continue et dérivable sur ℝ. Déterminer la fonction dérivée de $g$.</p>
+<ol class="fa-et">
+<li><b>Sur ℝ*.</b> $k : x ↦ −3/(x²)$ est continue et dérivable sur ℝ* (quotient dont le bas ne s'annule pas), et exp l'est sur ℝ. Donc $g = exp∘k$ est continue et dérivable sur ℝ*, comme composée. Comme $−3/(x²) = −3x^{−2}$, $k′(x) = −3 × (−2)x^{−3} = 6/(x³)$, et :
+$$g′(x) = k′(x) × exp(k(x)) ;; = 6/(x³) exp(−3/(x²))$$
+<span class="why">Pourquoi : la dérivée de $x^{−2}$ est $−2x^{−3}$. Le signe moins de $−3$ et celui de $−2$ donnent un plus.</span></li>
+<li><b>Continuité en 0.</b> Quand $x → 0$, $x² → 0$ avec $x² &gt; 0$, donc $−3/(x²) → −∞$. Et $exp(X) → 0$ quand $X → −∞$. Par composition, $lim_{x→0} g(x) = 0 = g(0)$ : $g$ est continue en 0, donc sur ℝ.</li>
+<li><b>Le taux en 0.</b> Pour $x ≠ 0$ :
+$$(g(x) − g(0))/(x − 0) = (1/x) exp(−3/(x²))$$
+En haut et en bas, tout tend vers 0. On fait apparaître $X e^{X}$, avec $X = −3/(x²)$ :
+$$(1/x) exp(−3/(x²)) ;; = (−3/(x²)) exp(−3/(x²)) × (−x/3)$$
+<span class="why">Pourquoi : $(−3/(x²)) × (−x/3) = x/(x²) = 1/x$. Vérifie toujours ce produit au brouillon.</span></li>
+<li><b>La limite du taux.</b> $X = −3/(x²) → −∞$, donc $X e^{X} → 0$ (croissances comparées), et $−x/3 → 0$. Par produit, le taux tend vers 0 : $g$ est dérivable en 0, et $g′(0) = 0$.</li></ol>
+<p><b>Conclusion :</b> $g$ est continue et dérivable sur ℝ, et</p>
+$$g′(x) = {{ 6/(x³) exp(−3/(x²)) si x ≠ 0 ;; 0 si x = 0 }}$$
+<div class="piege"><p><b>Le piège.</b> Pour $g′(0)$, n'écris pas « la limite de $g′(x)$ » : le corrigé écrit le taux $(g(x) − g(0))/(x − 0)$, et c'est cette ligne qui est notée. L'exercice ci-dessous montre pourquoi : $g′(x)$ peut n'avoir aucune limite en 0 alors que $g′(0)$ existe.</p></div>
+<p><b>L'autre forme, tombée en 2024.</b> $f$ est dérivable sur ℝ, avec $f(0) = 0$ et $f′(0) = 0$, et $g(x) = f(x)/x$ si $x ≠ 0$, $g(0) = 0$. Pour la continuité en 0, on remarque que $g(x) = (f(x) − f(0))/(x − 0)$ : c'est le taux de $f$ entre $x$ et 0, qui tend vers $f′(0) = 0 = g(0)$. Hors de 0, $g$ est un quotient de fonctions dérivables, de dérivée $g′(x) = (x f′(x) − f(x))/(x²)$.</p>
+${faCor(`<p>(TD 5, exercice 6.) Soit $g : ℝ → ℝ$ définie par $g(x) = x² sin(1/x)$ si $x ≠ 0$, et $g(0) = 0$. Montrer que $g$ est continue et dérivable sur ℝ, et donner sa dérivée.<br>Bonus : $f(x) = x sin(1/x)$ si $x ≠ 0$, $f(0) = 0$. Est-elle dérivable en 0 ?</p>`,`<p><b>Sur ℝ*.</b> $x ↦ 1/x$ est dérivable sur ℝ*, sin sur ℝ : $x ↦ sin(1/x)$ est dérivable sur ℝ* (composée), de dérivée $−1/(x²) cos(1/x)$. $g$ est le produit de $x²$ et de $sin(1/x)$ :</p>
+$$g′(x) = 2x sin(1/x) + x² × (−1/(x²)) cos(1/x) ;; = 2x sin(1/x) − cos(1/x)$$
+<p><b>Continuité en 0.</b> $|sin| ≤ 1$, donc $|g(x)| ≤ x²$. Comme $x² → 0$, les gendarmes donnent $g(x) → 0 = g(0)$.</p>
+<p><b>Le taux en 0.</b> $(g(x) − g(0))/(x − 0) = x sin(1/x)$, et $|x sin(1/x)| ≤ |x| → 0$. Donc $g$ est dérivable en 0 et $g′(0) = 0$.</p>
+$$g′(x) = {{ 2x sin(1/x) − cos(1/x) si x ≠ 0 ;; 0 si x = 0 }}$$
+<p>Quand $x → 0$, $2x sin(1/x) → 0$ mais $cos(1/x)$ n'a pas de limite : $g′(x)$ n'a pas de limite en 0, et pourtant $g′(0)$ existe. C'est pour cela qu'on passe toujours par le taux.</p>
+<p><b>Bonus.</b> Le taux de $f$ en 0 vaut $sin(1/x)$. Avec $xₙ = 1/(nπ) → 0$, $sin(nπ) = 0$. Avec $yₙ = 1/(π/2 + 2nπ) → 0$, le sinus vaut 1. Deux suites qui tendent vers 0 donnent deux limites différentes : le taux n'a pas de limite, $f$ n'est pas dérivable en 0 (le poly, chapitre 7 : « $f₁$ est dérivable sur ℝ* mais pas en 0 »).</p>`)}
+<p class="muted">Les leçons : <a href="#/lecon/ana/a2-continuite">La continuité depuis zéro</a> et <a href="#/lecon/ana/a2-point">Dérivable en un point</a>.</p>`)}
+
+${sec(5,"Deux morceaux et un paramètre",`${faInfo(4,"Tombé au CC2 2024, exercice 2 (6 points).")}
+<div class="fa-cours"><p class="fa-k2">La méthode</p>
+<ol><li><b>Hors du point de raccord $x₀$</b> : chaque morceau est continu et dérivable par opérations.</li>
+<li><b>Continue en $x₀$</b> : limite à gauche = limite à droite = $f(x₀)$. Cette égalité donne le paramètre. $f(x₀)$ se lit dans le morceau qui contient $x₀$ (celui du « ≤ »).</li>
+<li><b>Dérivable en $x₀$</b> : d'abord la phrase « Toute fonction dérivable sur un intervalle est continue sur cet intervalle » : seule la valeur trouvée à l'étape 2 est possible. Puis le taux à gauche et le taux à droite, chacun simplifié, et leurs limites. Dérivable si et seulement si elles sont égales.</li></ol></div>
+<p><b>L'exemple corrigé</b> (la forme du CC2 2024, avec d'autres nombres). Soit $f : [0 ; 2] → ℝ$ définie par</p>
+$$f(x) = {{ 3/(2 + x) si 0 ≤ x &lt; 1 ;; 2x + ax² si 1 ≤ x ≤ 2 }}$$
+<p><b>1)</b> Déterminer pour quelle(s) valeur(s) de $a ∈ ℝ$, si elle(s) existe(nt), $f$ est continue sur $[0 ; 2]$. <b>2)</b> Même question pour « dérivable sur $]0 ; 2[$ ».</p>
+<ol class="fa-et">
+<li><b>Hors de 1.</b> Sur $[0 ; 1[$, $f$ est 3 fois l'inverse de $x ↦ 2 + x$, continue et qui ne s'annule pas : elle y est continue. Sur $]1 ; 2]$, $f$ est un polynôme : continue. Cela vaut pour tout $a$.</li>
+<li><b>Continuité en 1.</b> À gauche : $3/(2 + x) → 3/3 = 1$. À droite : $2x + ax² → 2 + a$, et $f(1) = 2 + a$. Donc $f$ est continue en 1 si et seulement si $1 = 2 + a$, soit $a = −1$.<br><b>Réponse 1 :</b> $f$ est continue sur $[0 ; 2]$ si et seulement si $a = −1$.</li>
+<li><b>La phrase.</b> Toute fonction dérivable sur un intervalle est continue sur cet intervalle : seule $a = −1$ est possible. Alors $f(x) = 2x − x²$ sur $[1 ; 2]$, et $f(1) = 1$. Hors de 1, $f$ est dérivable (inverse d'une fonction dérivable qui ne s'annule pas, polynôme).</li>
+<li><b>Le taux à gauche.</b> D'abord, on met le haut sur un seul dénominateur :
+$$3/(2 + x) − 1 = (3 − 2 − x)/(2 + x) ;; = (1 − x)/(2 + x)$$
+Donc, pour $0 &lt; x &lt; 1$ :
+$$(f(x) − f(1))/(x − 1) = (1 − x)/((2 + x)(x − 1)) ;; = −1/(2 + x)$$
+qui tend vers $−1/3$ quand $x → 1$.<br><span class="why">Pourquoi : $1 − x = −(x − 1)$, qui se simplifie avec le bas.</span></li>
+<li><b>Le taux à droite.</b> D'abord, on factorise le haut :
+$$2x − x² − 1 = −(x² − 2x + 1) ;; = −(x − 1)²$$
+Donc, pour $1 &lt; x &lt; 2$ :
+$$(f(x) − f(1))/(x − 1) = (−(x − 1)²)/(x − 1) ;; = −(x − 1)$$
+qui tend vers 0 quand $x → 1$.</li>
+<li><b>Conclure.</b> $f′_{g}(1) = −1/3$ et $f′_{d}(1) = 0$ sont différentes : $f$ n'est pas dérivable en 1.<br><b>Réponse 2 :</b> il n'existe aucune valeur de $a$ pour laquelle $f$ est dérivable sur $]0 ; 2[$.</li></ol>
+<p class="muted">Contrôle au brouillon, pas sur la copie : la dérivée de $3/(2 + x)$ est $−3/((2 + x)²)$, qui vaut $−1/3$ en 1 ; celle de $2x − x²$ est $2 − 2x$, qui vaut 0 en 1. Mêmes nombres.</p>
+${faCor(`<p>(TD 5, exercice 7.) Trouver des réels $a$ et $b$ de manière à ce que la fonction $f$ définie sur ℝ⁺ par $f(x) = √x$ si $0 ≤ x ≤ 1$ et $f(x) = ax² + bx + 1$ si $x &gt; 1$ soit dérivable sur $ℝ^{+}_{*}$.</p>`,`<p><b>Hors de 1.</b> Sur $]0 ; 1[$, √ est dérivable ; sur $]1 ; +∞[$, $f$ est un polynôme.</p>
+<p><b>Continuité en 1, nécessaire.</b> $f(1) = √1 = 1$ (morceau du « ≤ »). À droite, $ax² + bx + 1 → a + b + 1$. Il faut $a + b + 1 = 1$, donc $b = −a$.</p>
+<p><b>Taux à gauche.</b> Pour $0 &lt; x &lt; 1$, comme $x − 1 = (√x − 1)(√x + 1)$ :</p>
+$$(√x − 1)/(x − 1) = 1/(√x + 1)$$
+<p>qui tend vers $1/2$.</p>
+<p><b>Taux à droite</b>, avec $b = −a$. Pour $x &gt; 1$ :</p>
+$$(ax² − ax + 1 − 1)/(x − 1) = (ax(x − 1))/(x − 1) ;; = ax$$
+<p>qui tend vers $a$.</p>
+<p><b>Conclusion.</b> Il faut $a = 1/2$, puis $b = −1/2$. $f$ est dérivable sur $ℝ^{+}_{*}$ si et seulement si $a = 1/2$ et $b = −1/2$, et alors $f′(1) = 1/2$.</p>
+<p class="muted">Contrôle : $(√x)′ = 1/(2√x)$ vaut $1/2$ en 1, et $(x²/2 − x/2 + 1)′ = x − 1/2$ vaut $1/2$ en 1.</p>`)}
+<p class="muted">La leçon : <a href="#/lecon/ana/a2-raccord">Deux morceaux et un paramètre</a>.</p>`)}
+
+${sec(6,"Bijection, réciproque, dérivée de la réciproque",`${faInfo(5,"Tombé au CC2 2025, exercice 3, question 3 (environ 3 points) ; TD 5, exercice 10.")}
+<div class="fa-cours"><p class="fa-k2">Le cours</p>
+<p><b>Théorème</b> (chapitre 4). Soit $f$ continue et strictement croissante sur un intervalle $I$. Alors $f$ est une bijection de $I$ sur $J = f(I)$, un intervalle dont les bornes sont les limites de $f$ aux bords de $I$. Sa réciproque $f^{−1} : J → I$ est continue et strictement croissante. Même chose avec « décroissante ».</p>
+<p><b>Strictement croissante, sans dériver</b> : une somme ou une composée de fonctions strictement croissantes l'est aussi. Le corrigé de 2025 se sert du signe de $h′$ : c'est la partie « dérivée et variations », hors du CC2 cette année. Les deux rédactions sont justes ; celle-ci n'en a pas besoin.</p>
+<p><b>La réciproque</b> : on part de $y = f(x)$ et on isole $x$.</p>
+<p><b>Sa dérivée</b> (chapitre 7) : si $f′$ ne s'annule pas,</p>
+$$(f^{−1})′(y) = 1/(f′(f^{−1}(y)))$$</div>
+<p><b>L'exemple corrigé</b> (la forme du CC2 2025, avec un autre nombre). Soit $h : ]0 ; +∞[ → ℝ$, $h(x) = exp(−3/(x²))$.</p>
+<p><b>a)</b> Montrer que $h$ est une bijection de $]0 ; +∞[$ sur un intervalle $I$ à préciser. <b>b)</b> Donner $h^{−1}$. <b>c)</b> Calculer $(h^{−1})′(e^{−3})$.</p>
+<ol class="fa-et">
+<li><b>a) Continue, strictement croissante.</b> $h$ est continue (partie 4). Si $0 &lt; x &lt; x′$, alors $x² &lt; x′²$, donc $3/(x²) &gt; 3/(x′²)$, donc $−3/(x²) &lt; −3/(x′²)$ : $x ↦ −3/(x²)$ est strictement croissante sur $]0 ; +∞[$. exp aussi. Leur composée $h$ est strictement croissante.</li>
+<li><b>a) Les limites aux bords.</b> Quand $x → 0⁺$, $−3/(x²) → −∞$, donc $h(x) → 0$. Quand $x → +∞$, $−3/(x²) → 0$, donc $h(x) → e^{0} = 1$.<br><b>La phrase :</b> $h$ étant continue et strictement croissante de $]0 ; +∞[$ dans $]0 ; 1[$, c'est une bijection de $]0 ; +∞[$ sur $I = ]0 ; 1[$.<br><span class="why">Pourquoi des crochets ouverts : 0 et 1 sont des limites, jamais atteintes.</span></li>
+<li><b>b) La réciproque.</b> Soient $y ∈ ]0 ; 1[$ et $x &gt; 0$ :
+$$y = exp(−3/(x²)) ;; ⇔ ln(y) = −3/(x²) ;; ⇔ x² = −3/(ln(y)) ;; ⇔ x = √(−3/(ln(y)))$$
+<span class="why">Pourquoi : ln défait exp. Comme $0 &lt; y &lt; 1$, $ln(y) &lt; 0$, donc $−3/(ln(y)) &gt; 0$ et la racine existe. On garde la racine positive, car $x &gt; 0$.</span><br>Donc $h^{−1} : ]0 ; 1[ → ]0 ; +∞[$, $h^{−1}(y) = √(−3/(ln(y)))$. Vérification : pour $y = e^{−3}$, $√(−3/(−3)) = 1$, et $h(1) = e^{−3}$.</li>
+<li><b>c) La dérivée de la réciproque.</b> $h′(x) = 6/(x³) exp(−3/(x²))$ (partie 4) ne s'annule pas sur $]0 ; +∞[$, et $h^{−1}(e^{−3}) = 1$ :
+$$(h^{−1})′(e^{−3}) = 1/(h′(1)) = 1/(6e^{−3}) = e³/6$$</li></ol>
+${faCor(`<p>Soit $f : ℝ → ℝ$, $f(x) = x + e^{x}$.</p><p><b>a)</b> Montrer que $f$ est une bijection de ℝ sur un intervalle $J$ à préciser. <b>b)</b> Calculer $f^{−1}(1)$, puis $(f^{−1})′(1)$.</p>`,`<p><b>a)</b> $x ↦ x$ et exp sont continues et strictement croissantes sur ℝ : leur somme $f$ aussi. Quand $x → −∞$, $x → −∞$ et $e^{x} → 0$, donc $f(x) → −∞$. Quand $x → +∞$, $f(x) → +∞$. $f$ est une bijection de ℝ sur $J = ℝ$.</p>
+<p><b>b)</b> $f(0) = 0 + 1 = 1$, donc $f^{−1}(1) = 0$. $f′(x) = 1 + e^{x}$ ne s'annule jamais. Donc :</p>
+$$(f^{−1})′(1) = 1/(f′(f^{−1}(1))) = 1/(f′(0)) = 1/2$$
+<p>On ne sait pas écrire $f^{−1}(y)$ avec les fonctions usuelles, et on n'en a pas besoin.</p>`)}
+<p class="muted">La leçon : <a href="#/lecon/ana/a2-bijection">Bijection, réciproque et dérivée de la réciproque</a>.</p>`)}
+
+${sec(7,"Une équation a une solution, et une seule",`${faInfo(6,"Pas tombé aux CC2 de 2024 et 2025, mais au programme : chapitre 4, TD 4, exercices 10 et 11.")}
+<div class="fa-cours"><p class="fa-k2">Le cours (chapitre 4)</p>
+<p><b>Valeurs intermédiaires.</b> Soit $f$ continue sur $[a ; b]$. Pour tout $y$ compris entre $f(a)$ et $f(b)$, il existe $c ∈ [a ; b]$ tel que $f(c) = y$. En pratique : si $f(a)f(b) &lt; 0$, il existe $c ∈ ]a ; b[$ tel que $f(c) = 0$.</p>
+<p><b>Une seule solution</b> : si de plus $f$ est strictement monotone, deux solutions $c &lt; c′$ donneraient $f(c) &lt; f(c′)$ (ou $&gt;$), alors que les deux valent 0.</p>
+<p><b>Valeurs extrêmes</b> (même partie du poly, une ligne à savoir) : une fonction continue sur un segment $[a ; b]$ est bornée et atteint ses bornes.</p></div>
+<p><b>L'exemple corrigé</b> (TD 4, exercice 10, sans la dichotomie). Justifier que l'équation $e^{x} + x³ = 5$ a une et une seule solution sur ℝ.</p>
+<ol class="fa-et">
+<li><b>La fonction.</b> On pose $f(x) = e^{x} + x³ − 5$. Elle est continue sur ℝ, et strictement croissante comme somme de exp et de $x ↦ x³$, strictement croissantes.</li>
+<li><b>Deux valeurs de signes contraires.</b> $f(0) = 1 + 0 − 5 = −4 &lt; 0$ et $f(2) = e² + 8 − 5 = e² + 3 &gt; 0$.</li>
+<li><b>Existence.</b> $f$ est continue sur $[0 ; 2]$ et $f(0)f(2) &lt; 0$ : par le théorème des valeurs intermédiaires, il existe $c ∈ ]0 ; 2[$ tel que $f(c) = 0$, c'est-à-dire $e^{c} + c³ = 5$.</li>
+<li><b>Unicité.</b> $f$ est strictement croissante sur ℝ : elle ne s'annule qu'une fois. L'équation a une et une seule solution sur ℝ, et elle est dans $]0 ; 2[$.</li></ol>
+${faCor(`<p>Montrer que l'équation $x⁵ + x = 1$ a une et une seule solution sur ℝ, et qu'elle est dans $]0 ; 1[$.</p>`,`<p>On pose $f(x) = x⁵ + x − 1$. Elle est continue sur ℝ, et strictement croissante comme somme de $x ↦ x⁵$ et de $x ↦ x$, strictement croissantes. $f(0) = −1 &lt; 0$ et $f(1) = 1 &gt; 0$. Par le théorème des valeurs intermédiaires, il existe $c ∈ ]0 ; 1[$ tel que $f(c) = 0$, soit $c⁵ + c = 1$. Comme $f$ est strictement croissante sur ℝ, c'est la seule solution.</p>`)}
+<p class="muted">La leçon : <a href="#/lecon/ana/a2-tvi">Valeurs intermédiaires : une solution, puis une seule</a>.</p>`)}
+
+${sec(8,"Avant de rendre ta copie",`${faInfo(7,"Les points qu'on perd sans s'en rendre compte.")}
+<div class="paper"><ul>
+<li>Chaque dérivée a son domaine, et la phrase « dérivable sur … comme composée (produit, quotient) de fonctions dérivables ».</li>
+<li>Au point à part : la limite pour la continuité, le taux $(f(x) − f(x₀))/(x − x₀)$ pour la dérivabilité, avec $f(x₀)$ écrit en haut.</li>
+<li>Deux morceaux : la phrase « dérivable ⇒ continue » avant les taux, le taux à gauche et à droite simplifiés. « Aucune valeur » est une vraie réponse.</li>
+<li>Bijection : continue, strictement monotone, les deux limites, l'intervalle avec les bons crochets.</li>
+<li>La fonction dérivée finale s'écrit avec une accolade quand un point est à part.</li>
+<li>Le temps : 20 points en 60 minutes, 3 minutes par point. Commence par ce que tu sais faire, et ne reste pas plus de 5 minutes bloqué sur une question.</li></ul></div>
+<p><b>Pas au CC2</b>, ne les révise pas aujourd'hui : Rolle, les accroissements finis et leur inégalité, les extremums. Ils sont pour l'examen du 5 janvier.</p>
+<p>S'il te reste du temps après la feuille : les CC2 de 2025 et de 2024 dans <a href="#/ana/annales">Annales</a>, sans l'exercice 1 de 2025 ni la question 3 de l'exercice 3 de 2024, qui demandent les grands théorèmes. Le tableau de variations de 2025 (exercice 3, question 2 b) se sert du signe de la dérivée, lui aussi rangé dans les grands théorèmes : fais-le seulement s'il te reste du temps.</p>`)}
+</div>`);
+function faChrono(root){
+  const bar=root.querySelector("#fa-bar");if(!bar)return;
+  const K="rev-s1-fiche-ana-cc2",N=FA_P.length,secs=[...root.querySelectorAll("section.sec")],q=s=>bar.querySelector(s);
+  let st=null;try{st=JSON.parse(localStorage.getItem(K));}catch(e){}
+  if(!st||typeof st.i!=="number"||st.i>=N)st={i:-1};
+  const now=()=>Date.now(),save=()=>{try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}};
+  const ici=()=>st.el+(st.run?now()-st.run:0),tot=()=>st.tot+(st.run?now()-st.run:0);
+  const flush=()=>{if(st.run){const d=now()-st.run;st.el+=d;st.tot+=d;st.run=now();}};
+  const mmss=ms=>{const s=Math.floor(Math.abs(ms)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+  const aller=(k,voir)=>{if(st.i<0||st.fin)st={i:k,el:0,tot:0,run:now()};else{flush();st.i=k;st.el=0;if(!st.run)st.run=now();}save();montre(true);
+    if(voir&&secs[k])secs[k].scrollIntoView({behavior:"smooth",block:"start"});};
+  const bouton=(t,f,pri)=>{const b=document.createElement("button");b.type="button";b.className="btn"+(pri?" pri":"");b.textContent=t;b.onclick=f;return b;};
+  let mode="";
+  function montre(force){
+    const rest=st.i>=0&&!st.fin?FA_P[st.i][1]*60000-ici():0,over=rest<0,m=st.i<0?"zero":st.fin?"fin":(st.run?"run":"pause")+st.i+(over?"o":"");
+    if(st.i<0){q(".fa-k").textContent="8 parties · 60 min";q(".fa-t").textContent="Le minuteur part quand tu appuies sur Commencer";q(".fa-h").textContent="60:00";q(".fa-tot").textContent="";}
+    else if(st.fin){q(".fa-k").textContent="Feuille finie";q(".fa-t").textContent="Tu as tout fait en "+Math.max(1,Math.round(st.tot/60000))+" min. Prochaine étape : un ancien CC2 dans Annales.";q(".fa-h").textContent=mmss(st.tot);q(".fa-tot").textContent="en tout";}
+    else{q(".fa-k").textContent="Partie "+(st.i+1)+" sur "+N+" · "+FA_P[st.i][1]+" min"+(st.run?"":" · en pause");q(".fa-t").textContent=FA_P[st.i][0];
+      q(".fa-h").textContent=(over?"+":"")+mmss(rest);q(".fa-tot").textContent="en tout "+mmss(tot())+" sur 60:00";}
+    q(".fa-msg").textContent=over?(st.i<N-1?"Le temps de cette partie est fini : passe à la suivante.":"Le temps est fini : rends ta copie, la feuille est faite."):"";
+    bar.classList.toggle("fa-over",over);
+    const P=bar.querySelectorAll(".fa-prog b");P.forEach((b,j)=>{b.style.width=(st.fin||j<st.i?100:j===st.i?Math.min(100,ici()/(FA_P[j][1]*600)):0)+"%";});
+    secs.forEach((s,j)=>s.classList.toggle("fa-cur",!st.fin&&j===st.i));
+    if(over&&st.bz!==st.i){st.bz=st.i;save();try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}
+    if(m===mode&&!force)return;mode=m;
+    const A=q(".fa-acts");A.textContent="";
+    if(st.i<0)A.append(bouton("Commencer · 1 h",()=>aller(0,true),true));
+    else if(st.fin)A.append(bouton("Recommencer la feuille",()=>{st={i:-1};save();montre(true);secs[0]&&root.querySelector(".title-row").scrollIntoView({behavior:"smooth"});},true));
+    else{A.append(bouton(st.i<N-1?"Partie suivante":"J'ai fini",()=>{if(st.i<N-1)aller(st.i+1,true);else{flush();st.run=0;st.fin=1;save();montre(true);}},true));
+      A.append(bouton(st.run?"Pause":"Reprendre",()=>{if(st.run){flush();st.run=0;}else st.run=now();save();montre(true);}));
+      if(!st.run)A.append(bouton("Tout recommencer",()=>{st={i:-1};save();montre(true);}));}}
+  root.querySelectorAll(".fa-ici").forEach(b=>b.onclick=()=>aller(+b.dataset.fa,false));
+  montre(true);const t=setInterval(()=>{if(!bar.isConnected){clearInterval(t);return;}montre(false);},1000);
+}
 const infos2=({sec})=>`<div class="title-row"><h1>Le CC2 d'analyse en bref</h1></div>
  ${sec(1,"Quand et où",`<p>Mercredi 16 décembre à 15 h, <b>amphi 5.02</b> pour la double licence (avec les groupes C et F ; amphi 5.01 pour CUPGE, groupes A et B et tiers-temps). L'épreuve dure <b>1 heure</b>. <b>Aucun appareil électronique.</b> (Annonce de Floriane Wozniak sur le forum Moodle, 1/12, relue le 3/12 ; elle demande de respecter la répartition, pour la gestion des copies.) Les documents ne sont pas cités dans l'annonce ; ils étaient interdits aux CC1 de 2024 et 2025.</p><p>Il compte pour 25 % de la note, comme le CC1 ; l'examen de janvier compte pour 50 %. Coefficient 5.</p>`)}
- ${sec(2,"Le programme",`<p><b>Pas encore annoncé</b> : l'annonce du 1/12 n'en parle pas. Le site suppose la suite du cours après le CC1 : la <b>continuité</b> (chapitre 4, feuille de TD 4) et la <b>dérivation</b> (chapitre 6, feuille de TD 5), avec les limites usuelles du chapitre 5 dont les corrigés se servent. C'était le programme des CC2 de 2024 et de 2025. Je resserrerai dès que la prof l'annoncera.</p>`)}
+ ${sec(2,"Le programme",`<p><b>Annoncé</b> par Floriane Wozniak (mail du 11/12) : « essentiellement les chapitres 4 à 7 ». Les « grands théorèmes » n'y sont pas : dans le poly, c'est la partie 3 du chapitre 6 (extremums, Rolle, accroissements finis, dérivée et variations), pour l'examen du mardi 5 janvier. Les parties 1 et 2 du chapitre 6 (dérivabilité, opérations) restent au CC2.</p><p><b>Le plus court pour s'y préparer</b> : la <a href="#/ana/p/fiche-cc2">fiche du CC2 en 1 h, montre en main</a>.</p>`)}
  ${sec(3,"La forme des anciens CC2 (1 h chacun)",`<ul><li><b>Décembre 2024</b> : connaissance du cours, la somme de deux fonctions dérivables est dérivable (3 points) ; domaines de continuité et dérivées de ln(√(1 + x²)) et de xˣ⁺¹ (5 points) ; deux morceaux et un paramètre, continue puis dérivable (6 points) ; Rolle appliqué à g(x) = f(x)/x (6 points).</li><li><b>Décembre 2025</b> : énoncer les accroissements finis, puis |sin(x) − sin(y)| ≤ |x − y| (4 points) ; quatre limites, dont un taux d'accroissement, une partie entière et sin(5x)/(3x) (5 points) ; exp(−1/x²) prolongée en 0, variations, bijection et réciproque (11 points).</li></ul><p>Rien ne dit que le sujet de cette année aura la même forme. Les deux sujets sont en entier dans les annales, avec leurs corrigés officiels.</p>`)}
- ${sec(4,"Ce qu'il faut savoir faire",`<ul><li>Dire où une fonction est continue et dérivable « par opérations », puis la dériver (domaine compris).</li><li>Étudier une fonction en un point à part : la limite pour la continuité, le taux d'accroissement pour la dérivabilité.</li><li>Raccorder deux morceaux avec un paramètre.</li><li>Énoncer et appliquer Rolle, les accroissements finis et leur inégalité.</li><li>Lever une limite en reconnaissant un taux d'accroissement, ou par encadrement avec la partie entière.</li><li>Montrer qu'une fonction est une bijection et calculer sa réciproque.</li><li>Une démonstration du cours de dérivation.</li></ul><p>Pour s'y préparer : la feuille « Rappel CC2 », le parcours « Le CC2 d'Analyse en 1 h », les feuilles de TD 4 et 5 et les exercices N1 à N8 dans « Exercices de TD corrigés », les questions « CC2 » du quiz, puis un ancien CC2 sans document.</p>`)}`;
+ ${sec(4,"Ce qu'il faut savoir faire",`<ul><li>Dire où une fonction est continue et dérivable « par opérations », puis la dériver (domaine compris).</li><li>Étudier une fonction en un point à part : la limite pour la continuité, le taux d'accroissement pour la dérivabilité.</li><li>Raccorder deux morceaux avec un paramètre.</li><li>Résoudre une équation avec le théorème des valeurs intermédiaires (une solution, puis une seule). Rolle et les accroissements finis ne sont pas au CC2 (mail du 11/12).</li><li>Lever une limite en reconnaissant un taux d'accroissement, ou par encadrement avec la partie entière.</li><li>Montrer qu'une fonction est une bijection et calculer sa réciproque.</li><li>Une démonstration du cours de dérivation.</li></ul><p>Pour s'y préparer : la feuille « Rappel CC2 », le parcours « Le CC2 d'Analyse en 1 h », les feuilles de TD 4 et 5 et les exercices N1 à N8 dans « Exercices de TD corrigés », les questions « CC2 » du quiz, puis un ancien CC2 sans document.</p>`)}`;
 const rappel2=({sec})=>`<div class="title-row"><h1>Rappel CC2 : continuité et dérivation en 30 min</h1></div>
-<p class="lead">Le CC2 du mercredi 16/12, sur le modèle de la feuille « Rappel géométrie ». Le programme n'est pas encore annoncé : comme le parcours du CC2 en 1 h, cette feuille suppose les chapitres 4 à 6 (continuité, dérivation), d'après les CC2 de 2024 et 2025. Pour chaque notion : l'énoncé du poly, un exemple, puis une question à faire sur un brouillon avant d'ouvrir la réponse.</p>
+<p class="lead">Le CC2 du mercredi 16/12, sur le modèle de la feuille « Rappel géométrie ». Programme annoncé le 11/12 : chapitres 4 à 7, sans les grands théorèmes (la partie 5 de cette feuille, Rolle et accroissements finis, est donc pour l'examen de janvier). Pour le matin du CC2, prends plutôt la <a href="#/ana/p/fiche-cc2">fiche du CC2 en 1 h, montre en main</a>. Pour chaque notion : l'énoncé du poly, un exemple, puis une question à faire sur un brouillon avant d'ouvrir la réponse.</p>
 ${sec(1,"Dérivable en un point",`<p><b>Définition</b> (chapitre 6) : f est dérivable en x₀ lorsque le taux d'accroissement (f(x) − f(x₀))/(x − x₀) a une limite <b>finie</b> quand x tend vers x₀ (x ≠ x₀). Cette limite est f′(x₀). Si f est dérivable en x₀, elle est continue en x₀.</p><p>Exemple : f(x) = x² en x₀ = 3. (x² − 9)/(x − 3) = x + 3, qui tend vers 6 : f est dérivable en 3 et f′(3) = 6.</p>${repA("La valeur absolue est-elle dérivable en 0 ?","Le taux vaut |x|/x : 1 pour x &gt; 0 et −1 pour x &lt; 0. Dérivée à droite 1, à gauche −1 : elles diffèrent, donc |x| n'est pas dérivable en 0 (elle y est pourtant continue : la réciproque de « dérivable ⇒ continue » est fausse).")}`)}
 ${sec(2,"Dériver par opérations",`<p>(fg)′ = f′g + fg′ ; (f/g)′ = (f′g − fg′)/g² là où g ≠ 0 ; (g∘f)′(x) = f′(x) g′(f(x)). Avant de dériver, on dit où : « f est dérivable sur … comme produit (quotient, composée) de fonctions dérivables ». Pour ln, il faut un argument &gt; 0 ; pour √, &gt; 0 aussi (√ n'est pas dérivable en 0).</p><p>Exemple : f(x) = x e<sup>2x</sup>, dérivable sur ℝ comme produit. f′(x) = e<sup>2x</sup> + 2x e<sup>2x</sup> = (1 + 2x)e<sup>2x</sup>.</p>${repA("Dérive g(x) = ln(1 + x²), en disant où elle est dérivable.","1 + x² &gt; 0 pour tout x, donc g est dérivable sur ℝ comme composée. g′(x) = 2x/(1 + x²).")}`)}
 ${sec(3,"Une formule, et une valeur à part en un point",`<p>Hors du point : par opérations. Au point x₀ : <b>continue</b> si f a une limite en x₀ qui vaut f(x₀) ; <b>dérivable</b> si le taux (f(x) − f(x₀))/(x − x₀) a une limite finie. Deux limites que les corrigés utilisent sans les redémontrer : x ln x → 0 quand x → 0⁺, et X e<sup>X</sup> → 0 quand X → −∞.</p><p>Exemple : g(x) = x ln x pour x &gt; 0 et g(0) = 0. Continue en 0 : x ln x → 0 = g(0). Dérivable en 0 ? Le taux vaut (x ln x − 0)/(x − 0) = ln x, qui tend vers −∞ : pas de limite finie, donc g n'est pas dérivable en 0.</p>${repA(W.tx("$$g(x) = {{ sin(x)/x pour x ≠ 0 ;; 1 pour x = 0 }}$$Est-elle continue en 0 ?"),"sin(x)/x = (sin x − sin 0)/(x − 0) tend vers sin′(0) = cos 0 = 1 = g(0) : oui, continue en 0.")}`)}
 ${sec(4,"Deux morceaux et un paramètre",`<p>Tout se joue au point de raccord x₀. <b>Continue</b> : limite à gauche = limite à droite = f(x₀). <b>Dérivable</b> : dérivable à gauche et à droite, <b>et</b> f′<sub>g</sub>(x₀) = f′<sub>d</sub>(x₀). On écrit d'abord la continuité (sinon pas de dérivabilité), puis l'égalité des deux dérivées.</p><p>Exemple : f(x) = x² pour x &lt; 1 et f(x) = ax + b pour x ≥ 1. Continue en 1 : 1² = a + b. Dérivable en 1 : f′<sub>g</sub>(1) = 2 × 1 = 2 et f′<sub>d</sub>(1) = a, donc a = 2, puis b = −1.</p>${repA("f(x) = e<sup>x</sup> pour x &lt; 0 et f(x) = ax + 1 pour x ≥ 0. Pour quel a est-elle dérivable en 0 ?","Continue en 0 pour tout a : e<sup>0</sup> = 1 = a × 0 + 1. Dérivée à gauche e<sup>0</sup> = 1, à droite a : dérivable si et seulement si a = 1.")}`)}
-${sec(5,"Rolle et accroissements finis",`<p>On écrit d'abord : « Soit a, b ∈ ℝ, a &lt; b. »</p><ul><li><b>Rolle</b> : f continue sur [a ; b], dérivable sur ]a ; b[, f(a) = f(b). Alors il existe c ∈ ]a ; b[ tel que f′(c) = 0.</li><li><b>Accroissements finis</b> : f continue sur [a ; b], dérivable sur ]a ; b[. Alors il existe c ∈ ]a ; b[ tel que f′(c) = (f(b) − f(a))/(b − a).</li><li><b>Inégalité des accroissements finis</b> : si de plus |f′(x)| ≤ M pour tout x ∈ ]a ; b[, alors |f(b) − f(a)| ≤ M|b − a|.</li></ul><p>Exemple : f = sin est continue et dérivable sur ℝ, et |sin′(x)| = |cos x| ≤ 1. Donc |sin b − sin a| ≤ |b − a| pour tous réels a, b.</p>${repA("Montre que |ln b − ln a| ≤ |b − a| pour 1 ≤ a &lt; b.","ln est continue sur [a ; b] et dérivable sur ]a ; b[, avec ln′(x) = 1/x. Pour x &gt; a ≥ 1, 0 &lt; 1/x ≤ 1, donc |ln′(x)| ≤ 1. L'inégalité des accroissements finis avec M = 1 donne |ln b − ln a| ≤ |b − a|.")}`)}
+${sec(5,"Rolle et accroissements finis (pas au CC2, pour l'examen)",`<p>On écrit d'abord : « Soit a, b ∈ ℝ, a &lt; b. »</p><ul><li><b>Rolle</b> : f continue sur [a ; b], dérivable sur ]a ; b[, f(a) = f(b). Alors il existe c ∈ ]a ; b[ tel que f′(c) = 0.</li><li><b>Accroissements finis</b> : f continue sur [a ; b], dérivable sur ]a ; b[. Alors il existe c ∈ ]a ; b[ tel que f′(c) = (f(b) − f(a))/(b − a).</li><li><b>Inégalité des accroissements finis</b> : si de plus |f′(x)| ≤ M pour tout x ∈ ]a ; b[, alors |f(b) − f(a)| ≤ M|b − a|.</li></ul><p>Exemple : f = sin est continue et dérivable sur ℝ, et |sin′(x)| = |cos x| ≤ 1. Donc |sin b − sin a| ≤ |b − a| pour tous réels a, b.</p>${repA("Montre que |ln b − ln a| ≤ |b − a| pour 1 ≤ a &lt; b.","ln est continue sur [a ; b] et dérivable sur ]a ; b[, avec ln′(x) = 1/x. Pour x &gt; a ≥ 1, 0 &lt; 1/x ≤ 1, donc |ln′(x)| ≤ 1. L'inégalité des accroissements finis avec M = 1 donne |ln b − ln a| ≤ |b − a|.")}`)}
 ${sec(6,"Limites : reconnaître un taux d'accroissement",`<p>Si la limite a la forme (f(x) − f(x₀))/(x − x₀) avec f dérivable en x₀, elle vaut f′(x₀). Ainsi sin(u)/u → cos 0 = 1 et (e<sup>x</sup> − 1)/x → exp′(0) = 1 quand x → 0.</p><p>Partie entière : E(t) ≤ t &lt; E(t) + 1, donc t − 1 &lt; E(t) ≤ t ; on conclut avec les gendarmes. Exemple : pour x &gt; 0, (x − 1)/x &lt; E(x)/x ≤ 1, et (x − 1)/x → 1, donc E(x)/x → 1 quand x → +∞.</p>${repA("Limite de ln(1 + x)/x quand x → 0 ?","C'est le taux d'accroissement de f(t) = ln(1 + t) entre x et 0 (f(0) = 0). f′(t) = 1/(1 + t), donc la limite vaut f′(0) = 1.")}`)}
 ${sec(7,"Variations, bijection, réciproque",`<p>Si f est continue sur I et f′ &gt; 0 à l'intérieur de I, f est strictement croissante sur I (décroissante si f′ &lt; 0). Une fonction continue et strictement monotone sur un intervalle est une bijection sur l'intervalle image, qu'on lit avec les limites aux bornes. La phrase du corrigé 2025 : « La fonction h étant continue et strictement croissante de ]0 ; +∞[ dans ]0 ; 1[, c'est donc une bijection de ]0 ; +∞[ dans ]0 ; 1[. »</p><p>Exemple : h(x) = x/(1 + x) sur ]0 ; +∞[. h′(x) = 1/(1 + x)² &gt; 0, h → 0 en 0 et h → 1 en +∞ : bijection de ]0 ; +∞[ dans ]0 ; 1[.</p>${repA("Quelle est sa réciproque ?","y = x/(1 + x) donne y + xy = x, donc x = y/(1 − y). h⁻¹(y) = y/(1 − y) pour y ∈ ]0 ; 1[. Vérification : h(y/(1 − y)) = (y/(1 − y)) / (1/(1 − y)) = y.")}`)}
 ${sec(8,"Question de cours : les démonstrations",`<p>Toutes partent de l'écriture du poly : f est dérivable en x₀ si et seulement si f(x) = f(x₀) + f′(x₀)(x − x₀) + (x − x₀)φ(x), avec φ(x) → 0 quand x → x₀.</p><p style="border-left:3px solid var(--sc,#888);padding-left:12px"><b>Dérivable ⇒ continue</b> : dans cette écriture, f′(x₀)(x − x₀) et (x − x₀)φ(x) tendent vers 0, donc f(x) → f(x₀).</p><p style="border-left:3px solid var(--sc,#888);padding-left:12px"><b>(λf + µg)′(x₀) = λf′(x₀) + µg′(x₀)</b> : on écrit f avec φ et g avec ψ, on combine : (λf + µg)(x) = (λf + µg)(x₀) + (λf′(x₀) + µg′(x₀))(x − x₀) + (x − x₀)(λφ + µψ)(x), et λφ + µψ tend vers 0.</p>${repA("Pourquoi faut-il une limite <b>finie</b> dans la définition de la dérivée ?","Une limite infinie du taux (comme ln x en 0⁺ pour x ln x, ou √x/x = 1/√x pour √ en 0) veut dire une tangente verticale : la fonction n'est pas dérivable en ce point.")}`)}
@@ -626,7 +924,7 @@ const recettes=({sec})=>`<div class="title-row"><h1>Rédactions modèles</h1></d
 
 SUBJ.ana={name:"Analyse",code:"HAX103X",color:"#FFE45C",coef:5,share:0.25,key:"rev-ana-v1",lang:"",from:"2026-11-14",
  exams:[{id:"cc1",label:"CC1",day:"2026-11-23",start:"15:00",end:"16:00",place:"amphi 5.02 (double licence)",dur:"1 h",share:0.25,src:"annonce de l'enseignante sur le forum Moodle, le 9/11 (« le CC1 de l'UE HAX103X aura lieu lundi 23 novembre à partir de 15 h ») ; la salle, son annonce du 18/11, « CC1 HAX103X, répartition dans les amphis »."},
-        {id:"cc2",label:"CC2",day:"2026-12-16",start:"15:00",end:"16:00",place:"amphi 5.02 (double licence, comme au CC1)",dur:"1 h",share:0.25,src:"annonce Moodle du 1/12 : « le CC2 de l'UE HAX103X aura lieu mercredi 16 décembre à partir de 15 h. L'épreuve dure 1 heure. Aucun appareil électronique ne sera autorisé », répartis comme au CC1 (amphi 5.02 : groupes C et F, double licence) ; même créneau dans Prose (lu le 24/11).",unsure:"Programme du CC2 pas annoncé (l'annonce du 1/12 n'en dit rien) : le site suppose la continuité et la dérivation (chapitres 4 à 6 du cours), comme aux CC2 de 2024 et 2025."},
+        {id:"cc2",label:"CC2",day:"2026-12-16",start:"15:00",end:"16:00",place:"amphi 5.02 (double licence, comme au CC1)",dur:"1 h",share:0.25,src:"annonce Moodle du 1/12 : « le CC2 de l'UE HAX103X aura lieu mercredi 16 décembre à partir de 15 h. L'épreuve dure 1 heure. Aucun appareil électronique ne sera autorisé », répartis comme au CC1 (amphi 5.02 : groupes C et F, double licence) ; même créneau dans Prose (lu le 24/11).",prog:"Annoncé par Floriane Wozniak (mail du 11/12) : « essentiellement les chapitres 4 à 7 » ; « les grands théorèmes » (chapitre 6, partie 3 : extremums, Rolle, accroissements finis, dérivée et variations) ne sont pas au CC2, mais à l'examen du mardi 5 janvier 2027."},
         {id:"ct",label:"Examen",day:"2027-01-04",start:"09:00",end:"11:00",place:"salle à confirmer",dur:"2 h",share:0.5,covers:["cc1","cc2","ct"],from:"2026-12-17",docs:"pas encore annoncé (aux CC : aucun document, aucun appareil électronique)",src:"modalités de contrôle 2026-2027 (examen terminal de 2 h, 50 % de la note) et page des examens de la Faculté des Sciences (session 1 du 4 au 15 janvier). Aucune date dans Prose ni dans les mails pour l'instant.",unsure:"Date supposée : le premier jour de la session (lundi 4/01), pour que tu sois prêt quel que soit le vrai jour. Elle sera corrigée dès qu'elle sera dans Prose ou dans un mail.",prog:"Tout le cours : les réels et les bornes, les suites, les limites de fonctions, la continuité, les fonctions usuelles, la dérivation, et les chapitres qui suivront."}],
  docs:"aucun, et aucun appareil électronique",get examMinutes(){const e=window.APP&&window.APP.exam?window.APP.exam(this):null;return e&&e.id==="ct"?120:60;},get examMorning(){const e=window.APP&&window.APP.exam?window.APP.exam(this):null,id=e?e.id:"cc1";
   return id==="ct"?"Refais les notions du parcours « L'examen d'Analyse en 2 h » que tu n'as pas encore réussies, puis les cartes en rouge.":id==="cc1"?"Récite les quatre rédactions modèles (page « Rédactions modèles »), relis les fiches « Caractériser la borne sup ; point adhérent » et « Limite d'une suite : la définition », puis les cartes en rouge."
@@ -636,7 +934,7 @@ SUBJ.ana={name:"Analyse",code:"HAX103X",color:"#FFE45C",coef:5,share:0.25,key:"r
  concepts,quiz,td,ann,tdTitle:"Exercices de TD corrigés",tdPrefix:"TD",
  tdIntro:"Les cinq feuilles de TD en entier (117 exercices), énoncés recopiés tels quels. Les feuilles 1 à 3 sont celles du CC1 (l'enseignante avait annoncé que ses exercices en seraient issus) ; les feuilles 4 (continuité) et 5 (dérivabilité) sont pour le CC2. Quand un corrigé officiel existe sur Moodle, il est recopié et c'est écrit au-dessus du corrigé ; sinon le corrigé est rédigé par moi, d'après le cours. Les ★★★ ressemblent le plus aux anciens CC (CC1 pour les feuilles 1 à 3, CC2 pour les feuilles 4 et 5). Fais-les sur papier avant d'ouvrir le corrigé.",annIntro:"Pour le CC2 : en tête, les CC2 de 2025 puis de 2024 en entier, énoncés recopiés, corrigés officiels. Pour le CC1 : deux sujets blancs écrits par moi, neufs, de la même forme qu'un CC1 (les deux anciens CC1 sont déjà en partie dans les leçons) : le A d'abord, puis le B une fois le A corrigé. Ensuite, les deux derniers CC1 en entier : énoncés recopiés, corrigés officiels. Les explications ajoutées par moi sont signalées au-dessus de chaque corrigé.",
  quizIntro:"Des questions de cours. Celles qui commencent par « CC2 » portent sur la continuité et la dérivation (CC2 du 16/12). Les autres portent sur les feuilles de TD 1 à 3, avec leurs « vrai ou faux » : au CC1, la partie « vrai/faux et tableau » valait 8 points, et une réponse fausse pouvait en enlever.",
- pages:[{id:"infos2",t:"Le CC2 en bref",html:infos2},{id:"rappel2",t:"Rappel CC2 : continuité et dérivation (30 min)",html:rappel2},{id:"rappel-examen",t:"Rappel examen : tout le cours (40 min)",html:rappelEx},{id:"infos",t:"Le CC1 en bref",html:infos},{id:"recettes",t:"Rédactions modèles",html:recettes},{id:"quiz-cc1",t:"S'entraîner : le CC1 en mini-quiz",html:quizAna}],
+ pages:[{id:"fiche-cc2",t:"Fiche CC2 : le CC2 d'Analyse en 1 h, montre en main",render:(el,o)=>{el.innerHTML=ficheCc2(o);faChrono(el);}},{id:"infos2",t:"Le CC2 en bref",html:infos2},{id:"rappel2",t:"Rappel CC2 : continuité et dérivation (30 min)",html:rappel2},{id:"rappel-examen",t:"Rappel examen : tout le cours (40 min)",html:rappelEx},{id:"infos",t:"Le CC1 en bref",html:infos},{id:"recettes",t:"Rédactions modèles",html:recettes},{id:"quiz-cc1",t:"S'entraîner : le CC1 en mini-quiz",html:quizAna}],
  /* thèmes du CC1 et leur poids moyen dans les CC1 de 2024-2025 et 2025-2026 (sur 20 ; la partie 2 de 2025 n'a pas de barème par question : 4 points pour les vrai/faux et 4 pour le tableau, comme en 2024) */
  themes:[
   {id:"bornes",t:"Majorant, maximum, borne supérieure, point adhérent",pts:6,src:"la question de cours (2 points) et le tableau inf, min, max, sup (environ 4 points), les deux années",les:["a-bornes","a-carac-sup"],fiches:["ana-bornes","ana-sup"]},
