@@ -411,15 +411,18 @@ function busyOf(day){
 const SEANCE=110,GAP=20,PAUSE=15;
 const work=len=>len>60?len-PAUSE:len;
 const lenFor=u=>u>45?u+PAUSE:u;
-/* le travail mesuré compte aussi (parcours, sujets blancs, exercices, cartes) : sinon l'heure du jour revenait en entier après un parcours */
+/* le travail mesuré compte aussi (parcours, sujets blancs, exercices, cartes) : sinon l'heure du jour revenait en entier après un parcours.
+   Parcours : le chrono s'arrête page cachée ; pendant un exercice (st 2), fait sur papier, le temps entre deux pas compte jusqu'à 20 min (15/12 : 38 min vues pour plus d'1 h) */
 function doneTodayMin(){const t0=today(),X={};let s=0;J.forEach(e=>{const auj=ymd(new Date(e.t))===t0;
-  if(e.k==="xp"&&e.p){const c=X[e.s+"/"+e.ep]=X[e.s+"/"+e.ep]||{av:null,auj:null,deja:0},q=auj?"auj":"av";if(!c[q]||e.t>=c[q].t)c[q]=e;return;}
+  if(e.k==="xp"&&e.p){const c=X[e.s+"/"+e.ep]=X[e.s+"/"+e.ep]||{av:null,auj:[],deja:0};if(auj)c.auj.push(e);else if(!c.av||e.t>=c.av.t)c.av=e;return;}
   if(!auj)return;
-  if((e.k==="cch"||e.k==="cchb")&&e.ms){const c=X[e.s+"/"+e.ep]=X[e.s+"/"+e.ep]||{av:null,auj:null,deja:0};c.deja+=e.ms;}
+  if((e.k==="cch"||e.k==="cchb")&&e.ms){const c=X[e.s+"/"+e.ep]=X[e.s+"/"+e.ep]||{av:null,auj:[],deja:0};c.deja+=e.ms;}
   if(e.k!=="les"&&ACTIFS.has(e.k)){s+=e.ms?e.ms/60000:e.k==="mix"?10:0;return;}
   const S=SUBJ[e.s];if(!S)return;
   if(e.k==="les"){const T=S.TB["L-"+e.l];s+=e.dur||(T?T.min:15);}else if(e.k==="task"&&e.v&&!/^en-/.test(e.x)){const T=S.TB[e.x];if(T)s+=T.min;}});
-  Object.values(X).forEach(c=>{if(c.auj)s+=Math.max(0,(c.auj.p.ms||0)-(c.av?c.av.p.ms||0:0)-c.deja)/60000;});return Math.round(s);}
+  Object.values(X).forEach(c=>{if(!c.auj.length)return;c.auj.sort((a,b)=>a.t-b.t);let m=0,av=c.av;
+    c.auj.forEach(e=>{const d=Math.max(0,(e.p.ms||0)-(av?av.p.ms||0:0));m+=av&&av.t>=c.auj[0].t&&av.p.st>=2?Math.max(d,Math.min(e.t-av.t,20*60e3)):d;av=e;});
+    s+=Math.max(0,m-c.deja)/60000;});return Math.round(s);}
 function dayCap(day){if(SANS_REVISION[day])return 0;const n=addDays(day,1);return capBase(day)+(SANS_REVISION[n]?capBase(n):0);}
 /* temps d'une carte : 1 min au départ, puis le temps mesuré (retours des ratées compris) prend le dessus : moitié après 20 cartes, presque tout après 60 */
 function tempsCarte(){const L=CARTES.L.slice(-300);let ms=0,n=0;L.forEach(([m,p])=>{ms+=m;n+=p;});
