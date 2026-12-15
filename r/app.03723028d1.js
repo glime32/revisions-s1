@@ -1368,7 +1368,8 @@ window.addEventListener("hashchange",route);
    Seuls les morceaux de page qui viennent de changer sont repassés ; un corrigé replié l'est à son ouverture. */
 {const MATHS=["calc","ana","lin","geo","rai"],main=$("#main");
  /* une formule ne se coupe plus en fin de ligne (choix du 18/11), sauf si elle est plus large que sa ligne : elle se coupe alors comme avant */
- const coupe=()=>{const L=[...main.querySelectorAll(".mi,.mx")].filter(m=>!m.parentElement.closest(".mi,.mx"));L.forEach(m=>m.classList.remove("coupe"));
+ const coupe=()=>{main.querySelectorAll(".mxd").forEach(d=>{d.classList.remove("etroit");if(d.scrollWidth>d.clientWidth+1)d.classList.add("etroit");});
+   const L=[...main.querySelectorAll(".mi,.mx")].filter(m=>!m.parentElement.closest(".mi,.mx,.mxd"));L.forEach(m=>m.classList.remove("coupe"));
    L.filter(m=>{const b=m.parentElement.closest("p,li,td,th,dd,dt,div,h1,h2,h3,summary,button,label");if(!b)return false;const r=m.getBoundingClientRect();return r.width>0&&r.right>b.getBoundingClientRect().right+1;}).forEach(m=>m.classList.add("coupe"));};
  APP.coupe=coupe;
  let rafC=0,lg=innerWidth;const planCoupe=()=>{cancelAnimationFrame(rafC);rafC=requestAnimationFrame(coupe);};

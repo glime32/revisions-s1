@@ -867,7 +867,7 @@ const casesDe=(rep,id)=>rep[id]||{};
 const numLu=s=>{if(s==null||!propre(s))return null;const v=O.calcule(String(s).replace(/^[^=]*=/,""),{});return v===null||!Number.isFinite(v)?null:v;};
 const qLu=s=>s==null?null:nombre(String(s).replace(/^[^=]*=/,""));
 const X0=x=>fx(nb(x));
-const sur=(L,M)=>`${fx(`f(x) = ${L}`)} si ${fx(`x ≤ ${M}`)}, et `;
+const parMorceaux=(L,M,D)=>`$$f(x) = {{ ${L} si x ≤ ${M} ;; ${D} si x &gt; ${M} }}$$`;
 
 /* AN9 palier 1 : prolonger par continuité */
 function prolong(R){const t=R();let o;
@@ -923,7 +923,7 @@ function morceaux(R){const x0=R.nz(-3,3),X=nb(x0),t=R();let G,D,A1,B1,A2,B2,f;
     [`f est continue en ${X} si et seulement si ${fx(`${gT} = ${dT}`)}, c'est-à-dire ${fx(`${linA(eG,0)} = ${nb(eD)}`)} : <b>${fx(`a = ${nb(a)}`)}</b>.`,`La limite à gauche, la limite à droite et ${fx(`f(${X})`)} doivent être égales. On regroupe les a d'un côté et les nombres de l'autre.`,1.5]];
   const juge=rep=>{const v=qLu(casesDe(rep,"c").a);if(!v)return {incomplet:"Écris la valeur de a : un nombre, par exemple 3, -2 ou 5/4."};if(egal(v,a))return {ok:true};
     return {ok:false,faux:["a"],resume:"Pas tout à fait : la valeur de a est à revoir.",diag:{etape:3,type:"raccord d'une fonction par morceaux",titre:"Où ça part : l'équation du raccord.",msg:`Les deux morceaux doivent donner la même valeur en ${X} : ${fx(`${gT} = ${dT}`)}, donc ${fx(`a = ${nb(a)}`)}.`}};};
-  return {sig:"MO"+[x0,G,D],q:`Soit a un réel, et f la fonction définie sur ℝ par ${sur(G,X)}${fx(`f(x) = ${D}`)} si ${fx(`x &gt; ${X}`)}. Pour quelle valeur de a la fonction f est-elle continue sur ℝ ?`,corps:"",
+  return {sig:"MO"+[x0,G,D],q:`Soit a un réel, et f la fonction définie sur ℝ par ${parMorceaux(G,X,D)}Pour quelle valeur de a la fonction f est-elle continue sur ℝ ?`,corps:"",
     texte:`f(x) = ${G} si x ≤ ${X}, f(x) = ${D} si x > ${X} : la valeur de a qui rend f continue`,champs:[{k:"cases",id:"c",noms:["a"]}],juge,etapes:E.map(x=>({w:x[0],why:x[1],pts:x[2]})),
     bonne:fx(`a = ${nb(a)}`),bonneTxt:`a = ${nb(a)}`,repBonne:{c:{a:brut(a)}},repFausse:{c:{a:brut(add(a,1))}},nature:t<0.35?"ax + b":t<0.7?"mx + a":"a à gauche",ens:{type:"morceaux",f,x0,a:a.n/a.d}};}
 
@@ -973,12 +973,12 @@ function imageSeg(R){const t=R();let c,a,d,crit;
 const GD=["à gauche","à droite"];
 function derivPoint(R){const t=R();let o;
   if(t<0.6){const x0=R.ent(-3,3),Lc=[R.ent(-9,9),R.ent(-6,6),R.nz(-3,3)],gL=evQ(derP(Lc),x0),m=R()<0.5?gL:add(gL,R.nz(-4,4)),L0=evQ(Lc,x0),p=sub(L0,mul(m,x0)),G=polyX(Lc),D=polyX([p,m]),X=nb(x0);
-    o={sig:"D1,"+[x0,Lc,brut(m)],x0,g:gL,d:m,def:`${sur(G,X)}${fx(`f(x) = ${D}`)} si ${fx(`x &gt; ${X}`)}`,txt:`f(x) = ${G} si x ≤ ${X}, ${D} si x > ${X}`,f:x=>x<=x0?evN(Lc,x):evN([p,m],x),
+    o={sig:"D1,"+[x0,Lc,brut(m)],x0,g:gL,d:m,def:parMorceaux(G,X,D),txt:`f(x) = ${G} si x ≤ ${X}, ${D} si x > ${X}`,f:x=>x<=x0?evN(Lc,x):evN([p,m],x),
       E:[[`Les deux morceaux valent ${fx(nb(L0))} en ${X} : f est continue en ${X}, et ${fx(`f(${X}) = ${nb(L0)}`)}.`,`On remplace x par ${X} dans chaque morceau. Une fonction dérivable en un point y est continue : on vérifie d'abord le raccord.`,0.5],
         [`Pour ${fx(`x &lt; ${X}`)}, le taux d'accroissement ${fx(`(f(x) − f(${X}))/(${moins("x",x0)})`)} se simplifie en ${fx(polyX([Lc[1]+Lc[2]*x0,Lc[2]]))}, qui tend vers <b>${fx(nb(gL))}</b>.`,`${fx(`f(x) − f(${X})`)} s'annule en ${fx(`x = ${X}`)} : on le factorise par ${fx(moins("x",x0))} et on simplifie. On peut aussi dériver le morceau de gauche, ${fx(`${polyX(derP(Lc))}`)}, et le prendre en ${X}.`,1.5],
         [`Pour ${fx(`x &gt; ${X}`)}, le taux d'accroissement vaut toujours <b>${fx(nb(m))}</b>.`,`Le morceau de droite est une droite de pente ${fx(nb(m))} qui passe par le point ${fx(`(${X} ; ${nb(L0)})`)} : son taux d'accroissement est sa pente.`,1]]};}
   else{const r=R.ent(-4,4),k=R.ent(-4,4),xa=R()<0.5,X=nb(r),A=`|${moins("x",r)}|`,kx=k?(k>0?" + ":" − ")+(Math.abs(k)===1?"":Math.abs(k))+"x":"",F=(xa?`(${moins("x",r)})${A}`:A)+kx;
-    o={sig:"D2,"+[r,k,xa],x0:r,g:Q(xa?k:k-1),d:Q(xa?k:k+1),def:`${fx(`f(x) = ${F}`)} pour tout réel x`,txt:`f(x) = ${F}`,f:x=>(xa?(x-r)*Math.abs(x-r):Math.abs(x-r))+k*x,
+    o={sig:"D2,"+[r,k,xa],x0:r,g:Q(xa?k:k-1),d:Q(xa?k:k+1),def:`${fx(`f(x) = ${F}`)} pour tout réel x.`,txt:`f(x) = ${F}`,f:x=>(xa?(x-r)*Math.abs(x-r):Math.abs(x-r))+k*x,
       E:[[`f est continue en ${X}, et ${fx(`f(${X}) = ${nb(k*r)}`)}.`,`La valeur absolue est continue. En ${X}, ${fx(A)} vaut 0.`,0.5],
         [`Pour ${fx(`x &lt; ${X}`)}, ${fx(`${A} = −(${moins("x",r)})`)}, et le taux d'accroissement ${fx(`(f(x) − f(${X}))/(${moins("x",r)})`)} vaut ${fx((xa?`−(${moins("x",r)})`:"−1")+(k?` + ${par(k)}`:""))}, qui tend vers <b>${fx(nb(xa?k:k-1))}</b>.`,`${fx(`f(x) − f(${X}) = ${xa?`(${moins("x",r)})${A}`:A}${k?` + ${par(k)}(${moins("x",r)})`:""}`)} : on divise par ${fx(moins("x",r))}.`,1.5],
         [`Pour ${fx(`x &gt; ${X}`)}, ${fx(`${A} = ${moins("x",r)}`)}, et le taux d'accroissement vaut ${fx((xa?moins("x",r):"1")+(k?` + ${par(k)}`:""))}, qui tend vers <b>${fx(nb(xa?k:k+1))}</b>.`,`Même calcul, avec cette fois ${fx(`${A} = ${moins("x",r)}`)}.`,1]]};}
@@ -989,7 +989,7 @@ function derivPoint(R){const t=R();let o;
       :!okG?{etape:1,type:"dérivée à gauche",titre:"Où ça part : la limite à gauche.",msg:o.E[1][0]}:!okD?{etape:2,type:"dérivée à droite",titre:"Où ça part : la limite à droite.",msg:o.E[2][0]}
       :{etape:3,type:"dérivable si les deux limites sont égales",titre:"Où ça part : la conclusion.",msg:ok?"Les deux limites sont égales : f est dérivable.":"Les deux limites sont différentes : f n'est pas dérivable."};
     return {ok:false,faux:F,resume:"Pas tout à fait : "+et(F.map(x=>x==="der"?"la conclusion":"la limite "+x))+(F.length>1?" sont à revoir.":" est à revoir."),diag:d};};
-  return {sig:"DP"+o.sig,q:`Soit f la fonction définie par ${o.def}. Calcule la limite du taux d'accroissement ${fx(`(f(x) − f(${X}))/(${moins("x",o.x0)})`)} quand x tend vers ${X} à gauche, puis à droite. f est-elle dérivable en ${X} ?`,corps:"",
+  return {sig:"DP"+o.sig,q:`Soit f la fonction définie par ${o.def} Calcule la limite du taux d'accroissement ${fx(`(f(x) − f(${X}))/(${moins("x",o.x0)})`)} quand x tend vers ${X} à gauche, puis à droite. f est-elle dérivable en ${X} ?`,corps:"",
     texte:`${o.txt} : dérivées à gauche et à droite en ${X}, dérivable ou pas`,champs:[{k:"cases",id:"c",noms:GD},{k:"choix",id:"der",o:[["oui",`f est dérivable en ${X}`],["non",`f n'est pas dérivable en ${X}`]]}],juge,etapes:E.map(x=>({w:x[0],why:x[1],pts:x[2]})),
     bonne:`à gauche ${fx(nb(o.g))}, à droite ${fx(nb(o.d))} : ${ok?"dérivable":"pas dérivable"}`,bonneTxt:`à gauche ${nb(o.g)}, à droite ${nb(o.d)} : ${ok?"dérivable":"pas dérivable"}`,
     repBonne:{c:{[GD[0]]:brut(o.g),[GD[1]]:brut(o.d)},der:ok?"oui":"non"},repFausse:{c:{[GD[0]]:brut(o.g),[GD[1]]:brut(o.d)},der:ok?"non":"oui"},nature:(o.sig[1]==="1"?"morceaux":"valeur absolue")+(ok?", dérivable":", pas dérivable"),ens:{type:"derpt",f:o.f,x0:o.x0,g:o.g.n/o.g.d,d:o.d.n/o.d.d}};}
@@ -1012,7 +1012,7 @@ function abDeriv(R){const t=R();let o;
   const juge=rep=>{const C=casesDe(rep,"c"),u=qLu(C.a),v=qLu(C.b);if(!u||!v)return {incomplet:"Écris a et b : deux nombres, par exemple 4 et -3/2."};
     const ok=[egal(u,o.a),egal(v,o.b)];if(ok[0]&&ok[1])return {ok:true};const F=["a","b"].filter((_,i)=>!ok[i]);
     return {ok:false,faux:F,resume:`Pas tout à fait : ${F.length>1?"a et b sont à revoir":F[0]+" est à revoir"}.`,diag:!ok[0]?{etape:2,type:"égalité des dérivées à gauche et à droite",titre:"Où ça part : la condition de dérivabilité.",msg:o.E[1][0]+" "+o.E[2][0]}:{etape:3,type:"continuité oubliée",titre:"Où ça part : la continuité.",msg:`a est juste. b vient de la continuité : ${o.E[0][0]}`}};};
-  return {sig:"AB"+o.sig,q:`Soient a et b deux réels, et f la fonction définie sur ℝ par ${sur(o.G,X)}${fx(`f(x) = ${o.D}`)} si ${fx(`x &gt; ${X}`)}. Trouve a et b pour que f soit dérivable en ${X}.`,corps:"",
+  return {sig:"AB"+o.sig,q:`Soient a et b deux réels, et f la fonction définie sur ℝ par ${parMorceaux(o.G,X,o.D)}Trouve a et b pour que f soit dérivable en ${X}.`,corps:"",
     texte:`f(x) = ${o.G} si x ≤ ${X}, ${o.D} si x > ${X} : a et b pour que f soit dérivable en ${X}`,champs:[{k:"cases",id:"c",noms:["a","b"]}],juge,etapes:o.E.map(x=>({w:x[0],why:x[1],pts:x[2]})),
     bonne:`${fx(`a = ${nb(o.a)}`)} et ${fx(`b = ${nb(o.b)}`)}`,bonneTxt:`a = ${nb(o.a)}, b = ${nb(o.b)}`,repBonne:{c:{a:brut(o.a),b:brut(o.b)}},repFausse:{c:{a:brut(o.a),b:brut(add(o.b,1))}},nature:o.sig.slice(0,2),ens:{type:"ab",f:o.f,x0:o.x0,a:o.a.n/o.a.d,b:o.b.n/o.b.d}};}
 
@@ -1062,9 +1062,9 @@ function iaf(R){const t=R(),k=R.ent(1,6);let o;
   else if(t<0.85)o={sig:"I3,"+k,I:`[${k} ; +∞[`,lo:k,hi:k+50,f:x=>1/x,fp:x=>-1/(x*x),M:1/(k*k),F:"1/t",FP:"−1/t²",ineg:`|1/x − 1/y| ≤ |x − y|${k>1?"/"+k*k:""}`,maj:`Pour ${fx(`t ≥ ${k}`)}, ${fx(`t² ≥ ${k*k}`)}, donc ${fx(`|−1/t²| = 1/t² ≤ ${k>1?"1/"+k*k:"1"}`)}.`};
   else{const s=R()<0.5;o={sig:"I4,"+s,I:"ℝ",lo:-20,hi:20,f:s?Math.sin:Math.cos,fp:s?Math.cos:x=>-Math.sin(x),M:1,F:s?"sin t":"cos t",FP:s?"cos t":"−sin t",ineg:s?"|sin x − sin y| ≤ |x − y|":"|cos x − cos y| ≤ |x − y|",maj:`Pour tout réel t, ${fx(`|${s?"cos t":"−sin t"}| ≤ 1`)}.`};}
   const L=[[`Soient x et y dans ${fx(o.I)}, avec ${fx("x &lt; y")}. La fonction ${fx(`f : t ↦ ${o.F}`)} est continue sur ${fx("[x ; y]")} et dérivable sur ${fx("]x ; y[")}, avec ${fx(`f′(t) = ${o.FP}`)}.`,`On vérifie les deux hypothèses du théorème des accroissements finis sur l'intervalle entre x et y.`,1],
-    [`D'après le théorème des accroissements finis, il existe c dans ${fx("]x ; y[")} tel que ${fx("f(y) − f(x) = f′(c)(y − x)")}.`,`c dépend de x et de y, mais il est entre les deux, donc dans ${fx(o.I)}.`,1],
+    [`D'après le théorème des accroissements finis, il existe c dans ${fx("]x ; y[")} tel que$$f(y) − f(x) = f′(c)(y − x)$$`,`c dépend de x et de y, mais il est entre les deux, donc dans ${fx(o.I)}.`,1],
     [o.maj+` Donc ${fx(`|f′(c)| ≤ ${o.M===1?"1":o.M<1?"1/"+Math.round(1/o.M):o.M}`)}.`,`C'est le cœur de l'exercice : majorer la dérivée sur tout l'intervalle.`,1],
-    [`Donc ${fx(`|f(y) − f(x)| = |f′(c)| × |y − x|`)}, ce qui donne <b>${fx(o.ineg)}</b>. Si ${fx("x = y")}, c'est évident, et si ${fx("x &gt; y")} on échange x et y.`,`On prend la valeur absolue de l'égalité du théorème, puis on utilise la majoration.`,1]];
+    [`Donc$$|f(y) − f(x)| = |f′(c)| × |y − x|$$ce qui donne$$${o.ineg}$$ Si ${fx("x = y")}, c'est évident, et si ${fx("x &gt; y")} on échange x et y.`,`On prend la valeur absolue de l'égalité du théorème, puis on utilise la majoration.`,1]];
   return {sig:"IA"+o.sig,q:`Montre que, pour tous x et y de ${fx(o.I)}, on a ${fx(o.ineg)}.`,corps:"",texte:`Pour x, y dans ${o.I} : ${o.ineg} (inégalité des accroissements finis)`,champs:[],papier:true,juge:()=>({incomplet:"Cet exercice se fait sur papier."}),
     etapes:L.map(x=>({w:x[0],why:x[1],pts:x[2]})),bonne:"voir la rédaction",bonneTxt:`avec |f′| ≤ ${o.M} sur ${o.I}`,repBonne:{},nature:o.sig.slice(0,2),ens:{type:"iaf",f:o.f,fp:o.fp,lo:o.lo,hi:o.hi,M:o.M}};}
 
@@ -1089,7 +1089,7 @@ function reciproque(R){const t=R();let o;
   const E=[[`${o.cont}, et ${o.der}. Donc f est strictement croissante sur ${fx(o.I)}.`,`La stricte monotonie se lit sur le signe de f′. C'est elle qui donne « bijection », la continuité donne « sur un intervalle ».`,1],
     [`${o.lims}. f est continue et strictement croissante sur l'intervalle ${fx(o.I)} : elle réalise une bijection de ${fx(o.I)} sur ${fx(`J = f(${o.I}) = ℝ`)}, et sa réciproque g est continue et strictement croissante.`,`C'est le théorème de la bijection du cours : les bornes de J sont les limites de f aux bornes de I.`,1],
     [`${fx(`f(${X}) = ${Y}`)}, donc <b>${fx(`g(${Y}) = ${X}`)}</b>.`,`g(y) est le x de I tel que f(x) = y. On essaie les x simples (0, 1, −1, 2…) : ici ${X} convient.`,1],
-    [`${o.fpT} ≠ 0, donc g est dérivable en ${Y} et <b>${fx(`g′(${Y}) = 1/f′(g(${Y})) = 1/f′(${X}) = ${nb(d)}`)}</b>.`,`Le théorème du cours : si ${fx("f′(x₀) ≠ 0")}, la réciproque est dérivable en ${fx("y₀ = f(x₀)")}, avec ${fx("(f⁻¹)′(y₀) = 1/f′(x₀)")}.`,1]];
+    [`${o.fpT} ≠ 0, donc g est dérivable en ${Y} et$$g′(${Y}) = 1/f′(g(${Y})) = 1/f′(${X}) = ${nb(d)}$$`,`Le théorème du cours : si ${fx("f′(x₀) ≠ 0")}, la réciproque est dérivable en ${fx("y₀ = f(x₀)")}, avec ${fx("(f⁻¹)′(y₀) = 1/f′(x₀)")}.`,1]];
   const juge=rep=>{const C=casesDe(rep,"c"),u=qLu(C.a),v=qLu(C.b);if(!u||!v)return {incomplet:"Écris a et b : deux nombres, par exemple 2 et 1/5."};
     const ok=[egal(u,o.x0),egal(v,d)];if(ok[0]&&ok[1])return {ok:true};const F=["a","b"].filter((_,i)=>!ok[i]);
     const d0=!ok[0]?{etape:2,type:"valeur de la réciproque",titre:"Où ça part : g(y₀).",msg:`${fx(`g(${Y})`)} est le nombre x tel que ${fx(`f(x) = ${Y}`)}. Essaie ${fx(`x = ${X}`)} : ${fx(`f(${X}) = ${Y}`)}, donc ${fx(`g(${Y}) = ${X}`)}.`}

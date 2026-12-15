@@ -271,6 +271,18 @@ function fractions(t,hb){
   out.push(t.slice(debut));return out;
 }
 /* mise en forme d'une formule déjà repérée : exposants, fractions, lettres en italique */
+/* des parenthèses autour d'une fraction empilée montent à sa hauteur */
+function grandes(h){
+  const pile=[],M=[];
+  h.childNodes.forEach(nd=>{
+    if(nd.nodeType===1){if(nd.classList.contains("fr")&&pile.length)pile[pile.length-1].fr=true;return;}
+    if(nd.nodeType!==3)return;
+    for(let i=0;i<nd.nodeValue.length;i++){const c=nd.nodeValue[i];
+      if(c==="(")pile.push({nd,i,fr:false});
+      else if(c===")"){const o=pile.pop();if(o&&o.fr){M.push([o.nd,o.i],[nd,i]);if(pile.length)pile[pile.length-1].fr=true;}}}});
+  const G=new Map();M.forEach(([nd,i])=>G.set(nd,[...(G.get(nd)||[]),i]));
+  G.forEach((L,nd)=>L.sort((a,b)=>b-a).forEach(i=>{const r=nd.splitText(i);r.splitText(1);const s=document.createElement("span");s.className="pg";s.textContent=r.nodeValue;r.replaceWith(s);}));
+}
 function orne(span){
   textes(span).forEach(nd=>{if(!nd.nodeValue.includes("≠")||nd.parentNode.closest(".ne"))return;const f=document.createDocumentFragment();
     nd.nodeValue.split("≠").forEach((x,k)=>{if(k){const e=document.createElement("span");e.className="ne";e.textContent="≠";f.appendChild(e);}if(x)f.appendChild(document.createTextNode(x));});
@@ -289,7 +301,8 @@ function orne(span){
           for(const c of x){const k=c.charCodeAt(0)-0xE000;if(k>=0&&k<E.length){vide();hote.appendChild(E[k]);}else tx+=c;}vide();return;}
         const fr=document.createElement("span");fr.className="fr";["fn","fs","fd"].forEach(cl=>{const e=document.createElement("span");e.className=cl;fr.appendChild(e);});
         pose(fr.children[0],x.n);fr.children[1].textContent="/";pose(fr.children[2],x.d);hote.appendChild(fr);});
-      const f=document.createDocumentFragment();pose(f,P);span.textContent="";span.appendChild(f);}}
+      const f=document.createDocumentFragment();pose(f,P);span.textContent="";span.appendChild(f);
+      [span,...span.querySelectorAll(".fn,.fd")].forEach(grandes);}}
   textes(span).forEach(nd=>{const v=nd.nodeValue,p=nd.parentNode;if(p.closest("i,.fs")||!/[A-Za-zα-ω]/.test(v))return;
     const f=document.createDocumentFragment();let k=0;
     v.replace(/[A-Za-zÀ-ÖØ-öø-ÿα-ω]+/g,(m,pos)=>{if(DROIT.has(m)||/[À-ÿ]/.test(m)||/^[a-zA-Z]{4,}$/.test(m))return m;
@@ -299,7 +312,24 @@ function orne(span){
 }
 /* écriture explicite : $…$ marque une formule ; dedans, ^{…} exposant, _{…} indice, ∫_{a}^{b} et ]_{a}^{b} avec bornes empilées */
 const BORNES='<span class="ib"><sup>$2</sup><sub>$1</sub></span>';
-function tx(s){return String(s).replace(/\$([^$]+)\$/g,(m,x)=>`<span class="mx">${x.replace(/∫_\{([^}]*)\}\^\{([^}]*)\}/g,'<span class="ig"><span class="is">∫</span>'+BORNES+'</span>').replace(/\]_\{([^}]*)\}\^\{([^}]*)\}/g,"]"+BORNES).replace(/lim_\{([^}]*)\}/g,'<span class="lm"><span>lim</span><span class="lb">$1</span></span>').replace(/\^\{([^}]*)\}/g,"<sup>$1</sup>").replace(/_\{([^}]*)\}/g,"<sub>$1</sub>")}</span>`);}
+/* $$…$$ : formule centrée sur sa ligne ; « ;; » passe à la ligne suivante, alignée sur le premier = (ou ⇔, ≤…) ;
+   {{ a si … ;; b si … }} : une accolade, une ligne par cas */
+const ACC='<svg class="cas-a" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M9 1C4 1 5 5 5 14V40C5 46 4 49 1 50C4 51 5 54 5 60V86C5 95 4 99 9 99"/></svg>';
+function bloc(x){
+  const C=[];x=x.replace(/\{\{\s([\s\S]*?)\s\}\}/g,(m,c)=>{C.push(c);return ""+(C.length-1)+"";});
+  const f=t=>t.trim()?`$${t.trim()}$`:"";
+  const cas=c=>{const L=c.split(";;");return `<span class="cas" role="group">${ACC}<span class="cas-g">${L.map(l=>{const k=l.search(/,?\s(si|sinon|pour)\s/);return k<0?`<span>${f(l)}</span><span></span>`:`<span>${f(l.slice(0,k))}</span><span>${f(l.slice(k).replace(/^,/,""))}</span>`;}).join("")}</span></span>`;};
+  const m=t=>t.split(/(\d+)/).map(p=>{const k=p.match(/^(\d+)$/);return k?cas(C[+k[1]]):f(p);}).join(" ");
+  const L=x.split(";;");
+  if(L.length<2)return `<span class="mxd">${m(x)}</span>`;
+  const OP="(=|⇔|⟺|≤|≥|&lt;|&gt;|<|>)";
+  return `<span class="mxd"><span class="mxd-al">${L.map(l=>{l=l.trim();let g,o,d,r;
+    if((r=l.match(new RegExp("^"+OP+"\\s"))))[g,o,d]=["",r[1],l.slice(r[0].length)];
+    else if((r=new RegExp("\\s"+OP+"\\s").exec(l)))[g,o,d]=[l.slice(0,r.index),r[1],l.slice(r.index+r[0].length)];
+    else return `<span class="mxd-1">${m(l)}</span>`;
+    return `<span class="mxd-g">${m(g)}</span><span class="mxd-o">${f(o)}</span><span class="mxd-d">${m(d)}</span>`;}).join("")}</span></span>`;
+}
+function tx(s){return String(s).replace(/\$\$([^$]+)\$\$/g,(m,x)=>bloc(x)).replace(/\$([^$]+)\$/g,(m,x)=>`<span class="mx">${x.replace(/∫_\{([^}]*)\}\^\{([^}]*)\}/g,'<span class="ig"><span class="is">∫</span>'+BORNES+'</span>').replace(/\]_\{([^}]*)\}\^\{([^}]*)\}/g,"]"+BORNES).replace(/lim_\{([^}]*)\}/g,'<span class="lm"><span>lim</span><span class="lb">$1</span></span>').replace(/\^\{([^}]*)\}/g,"<sup>$1</sup>").replace(/_\{([^}]*)\}/g,"<sub>$1</sub>")}</span>`);}
 /* ∫ ou ] suivi d'un indice et d'un exposant : les deux bornes empilées, comme en LaTeX */
 function pile(span){
   span.querySelectorAll("sub,sup").forEach(e=>{

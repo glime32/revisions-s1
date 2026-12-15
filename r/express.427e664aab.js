@@ -114,7 +114,7 @@ function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(
 
 /* une question de cours à réécrire de mémoire, puis comparée */
 function rappel(host,R,fin,orig){const t0=Date.now();
-  host.innerHTML=tx(`<p class="lq">${R.q}</p><div class="paper"><p><b>Sur ta feuille</b>, de mémoire, puis compare.</p></div><div class="acts"><button class="btn pri" id="xr-v">Voir la réponse</button></div><div id="xr-r"></div>`);
+  host.innerHTML=tx(`${/^\s*</.test(R.q)?`<div class="lq lq-long">${R.q}</div>`:`<p class="lq">${R.q}</p>`}<div class="paper"><p><b>Sur ta feuille</b>, de mémoire, puis compare.</p></div><div class="acts"><button class="btn pri" id="xr-v">Voir la réponse</button></div><div id="xr-r"></div>`);
   host.querySelector("#xr-v").addEventListener("click",()=>{host.querySelector("#xr-v").parentNode.remove();
     host.querySelector("#xr-r").innerHTML=tx(`<h3>La réponse</h3>${R.r}<div class="acts"><button class="btn" id="xr-n">Pas tout à fait</button><button class="btn pri" id="xr-o">Je l'avais, tout</button></div>`);
     const fait=ok=>{host.querySelectorAll("#xr-r .acts").forEach(x=>x.remove());A.logRep({o:orig||"le CC en 1 h",s:R.sid||"",enonce:A.brut(R.q),reponse:ok?"je l'avais":"pas tout à fait",ok:ok?1:0,ms:Date.now()-t0});fin({ok,part:ok?1:0,ms:Date.now()-t0});};
