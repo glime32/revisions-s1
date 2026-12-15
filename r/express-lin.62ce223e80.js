@@ -4,6 +4,8 @@
    Tous les calculs sont refaits par tools/verif/express/lin.js. Les exercices sont tirés de gen-lin.js. */
 (()=>{
 const Z="0<sub>ℝⁿ</sub>",V=s=>`<span class="vec">${s}</span>`,M=A=>`<span class="mat" style="--n:${A[0].length}">${A.flat().map(x=>`<span>${String(x).replace("-","−")}</span>`).join("")}</span>`;
+/* une matrice centrée sur sa ligne, avec ce qui la précède (« A = ») ; MD : la double matrice (A | B) */
+const D=(avant,m)=>`<span class="mxd">${avant?`$${avant}$ `:""}${m}</span>`,MD=(A,B)=>`<span class="mat" style="--n:${A[0].length+B[0].length}">${A.map((l,i)=>l.concat(B[i]).map((x,j)=>`<span${j===l.length?' class="au"':""}>${String(x).replace("-","−")}</span>`).join("")).join("")}</span>`;
 (window.EXPRESS=window.EXPRESS||{}).lin={cc1:{
  t:"Algèbre, chapitres 1 à 4 en 1 h",du:"de la liste",au:"dans la liste",
  lead:"Il n'y a pas de CC1 d'algèbre cette année : il a été annulé le 20/11. Son programme, les chapitres 1 à 4, revient au CC2 : 40 % du sujet d'après le prof (oral du 3/12, rapporté par un camarade). Ce parcours suit la liste de dix points que le prof avait annoncée le 11/11 pour ce CC1 (les 2 questions de cours, TD 1 ex. 1 et 7, TD 2 ex. 10, 12 et 13, TD 3 ex. 3, 4 et 5) : ce sont les exercices qu'il a choisis lui-même dans ces chapitres. Le CC2 n'est pas limité à cette liste. Pour chaque notion : l'essentiel, la méthode sur l'exercice même de la liste, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20 (barème inconnu : les points sont estimés par moi).",
@@ -112,41 +114,45 @@ cc2:{
 <li>À droite, on lit A⁻¹. Si une ligne de zéros apparaît à gauche, A n'est pas inversible.</li>
 <li>On vérifie au moins une ligne de A × A⁻¹ = Iₙ.</li></ul>`,
   piege:`Chaque opération se fait sur toute la ligne, partie droite comprise. Et seulement des opérations sur les lignes, jamais sur les colonnes.`,
-  meth:`<p>CC2 2024-2025, ex. 2 : A = ${M([[1,-3,0],[-2,5,0],[0,1,1]])}</p>
-<ol><li>L₂ ← L₂ + 2L₁ : la ligne 2 devient (0 −1 0 | 2 1 0).</li>
-<li>L₃ ← L₃ + L₂ : la ligne 3 devient (0 0 1 | 2 1 1).</li>
-<li>L₂ ← −L₂ : (0 1 0 | −2 −1 0).</li>
-<li>L₁ ← L₁ + 3L₂ : (1 0 0 | −5 −3 0).</li>
-<li>A⁻¹ = ${M([[-5,-3,0],[-2,-1,0],[2,1,1]])}. Vérification, ligne 1 de A fois les colonnes de A⁻¹ : 1 × (−5) − 3 × (−2) = 1, 1 × (−3) − 3 × (−1) = 0, et 0.</li></ol>`},
+  meth:`<p>CC2 2024-2025, ex. 2 :</p>${D("A =",M([[1,-3,0],[-2,5,0],[0,1,1]]))}
+<ol><li><b>La double matrice</b> $(A | I₃)$ :${D("",MD([[1,-3,0],[-2,5,0],[0,1,1]],[[1,0,0],[0,1,0],[0,0,1]]))}</li>
+<li><b>L₂ ← L₂ + 2L₁</b> : la ligne 2 devient (0 −1 0 | 2 1 0).<br><b>L₃ ← L₃ + L₂</b> : la ligne 3 devient (0 0 1 | 2 1 1).${D("",MD([[1,-3,0],[0,-1,0],[0,0,1]],[[1,0,0],[2,1,0],[2,1,1]]))}</li>
+<li><b>L₂ ← −L₂</b> : (0 1 0 | −2 −1 0).<br><b>L₁ ← L₁ + 3L₂</b> : (1 0 0 | −5 −3 0).${D("",MD([[1,0,0],[0,1,0],[0,0,1]],[[-5,-3,0],[-2,-1,0],[2,1,1]]))}</li>
+<li><b>À droite, on lit A⁻¹ :</b>${D("A⁻¹ =",M([[-5,-3,0],[-2,-1,0],[2,1,1]]))}<b>Vérification</b>, ligne 1 de A fois les colonnes de A⁻¹ : $1 × (−5) − 3 × (−2) = 1$, $1 × (−3) − 3 × (−1) = 0$, et 0.</li></ol>`},
  {id:"inv2",t:"Inverse d'une matrice 2 × 2 : la formule ad − bc",pts:2,ou:"poly, proposition 84 ; l'inverse est à bien réviser, d'après le prof",lect:1,exo:{g:"AL8",lv:4},
-  ess:`<ul><li>A = (a b / c d) est inversible si et seulement si <b>ad − bc ≠ 0</b>.</li>
-<li>Alors A⁻¹ = 1/(ad − bc) × (d −b / −c a) : on échange a et d, on change le signe de b et de c, puis on divise par ad − bc.</li>
-<li>Si ad − bc = 0, A n'est pas inversible : ses deux lignes sont proportionnelles.</li></ul>`,
+  ess:`<ul><li>La matrice${D("A =",M([["a","b"],["c","d"]]))}est inversible si et seulement si <b>$ad − bc ≠ 0$</b>.</li>
+<li>Alors${D("A⁻¹ = 1/(ad − bc) ×",M([["d","−b"],["−c","a"]]))}On échange $a$ et $d$, on change le signe de $b$ et de $c$, puis on divise par $ad − bc$.</li>
+<li>Si $ad − bc = 0$, $A$ n'est pas inversible : ses deux lignes sont proportionnelles.</li></ul>`,
   piege:`Seuls b et c changent de signe ; a et d changent de place. Et on divise par ad − bc avec son signe : si ad − bc = −2, on multiplie par −½.`,
-  meth:`<p>A = ${M([[3,1],[5,3]])}</p>
-<ol><li>ad − bc = 3 × 3 − 1 × 5 = 4 ≠ 0 : A est inversible.</li>
-<li>On échange a et d, on change le signe de b et de c : ${M([[3,-1],[-5,3]])}.</li>
-<li>A⁻¹ = ¼ × ${M([[3,-1],[-5,3]])}, soit les lignes (3/4, −1/4) et (−5/4, 3/4).</li>
-<li>Vérification, ligne 1 de A fois les colonnes de A⁻¹ : 3 × 3/4 + 1 × (−5/4) = 1 et 3 × (−1/4) + 1 × 3/4 = 0.</li></ol>`},
+  meth:`${D("A =",M([[3,1],[5,3]]))}
+<ol><li><b>Le nombre ad − bc.</b> $ad − bc = 3 × 3 − 1 × 5 = 4 ≠ 0$ : $A$ est inversible.</li>
+<li><b>On échange a et d</b>, on change le signe de $b$ et de $c$ :${D("",M([[3,-1],[-5,3]]))}</li>
+<li><b>On divise par 4.</b>${D("A⁻¹ = (1/4) ×",M([[3,-1],[-5,3]]))}soit les lignes $(3/4, −1/4)$ et $(−5/4, 3/4)$.</li>
+<li><b>Vérification</b>, ligne 1 de $A$ fois les colonnes de $A⁻¹$ : $3 × 3/4 + 1 × (−5/4) = 1$ et $3 × (−1/4) + 1 × 3/4 = 0$.</li></ol>`},
  {id:"fg",t:"F = G ? Deux sous-espaces de ℝ⁴",pts:4.5,ou:"exercice 1 des CC2 2022 et 2023 (chapitre 4)",lect:2.5,exo:{g:"AL14",lv:1},
   ess:`<ul><li><b>Une famille génératrice de F</b>, donné par des équations : on résout le système, on écrit les inconnues principales avec les libres, puis on donne la valeur 1 à une libre et 0 aux autres, pour chaque libre.</li>
 <li><b>Des équations de G = Vect(u, v)</b> : on écrit (x, y, z, t) = au + bv et on fait le pivot avec x, y, z, t en lettres ; chaque ligne nulle à gauche donne une équation (comme avec des seconds membres a, b, c).</li>
 <li><b>F = G</b>, ce sont deux inclusions. G ⊂ F : u et v vérifient les équations de F. F ⊂ G : les vecteurs qui engendrent F vérifient les équations de G.</li>
 <li>Un seul vecteur de G qui ne vérifie pas une équation de F suffit : F ≠ G.</li></ul>`,
   piege:`G ⊂ F ne suffit pas pour conclure F = G : il faut aussi F ⊂ G. Et on teste les vecteurs qui engendrent, pas des vecteurs pris au hasard.`,
-  meth:`<p>CC2 2023-2024, ex. 1 : F = {(x, y, z, t) ∈ ℝ⁴ | x + y + z + 2t = 0, x + 2y − z + t = 0} et G = Vect((−3, 0, −1, 2), (0, 1, 1, −1)).</p>
-<ol><li>F : L₂ ← L₂ − L₁ donne y − 2z − t = 0. Donc y = 2z + t, puis x = −y − z − 2t = −3z − 3t. F = Vect((−3, 2, 1, 0), (−3, 1, 0, 1)).</li>
-<li>G : le pivot avec x, y, z, t en lettres laisse deux lignes nulles à gauche. G = {(x, y, z, t) | x + 3y − 3z = 0 et y − 2z − t = 0}.</li>
-<li>G ⊂ F : pour (−3, 0, −1, 2), −3 + 0 − 1 + 4 = 0 et −3 + 0 + 1 + 2 = 0 ; pour (0, 1, 1, −1), 0 + 1 + 1 − 2 = 0 et 0 + 2 − 1 − 1 = 0.</li>
-<li>F ⊂ G : pour (−3, 2, 1, 0), −3 + 6 − 3 = 0 et 2 − 2 − 0 = 0 ; pour (−3, 1, 0, 1), −3 + 3 − 0 = 0 et 1 − 0 − 1 = 0. Donc F = G.</li></ol>`},
+  meth:`<p>CC2 2023-2024, ex. 1 : $F = {(x, y, z, t) ∈ ℝ⁴ | x + y + z + 2t = 0, x + 2y − z + t = 0}$, c'est-à-dire les $(x, y, z, t)$ de $ℝ⁴$ tels que</p>
+$$ {{ x + y + z + 2t = 0 ;; x + 2y − z + t = 0 }}$$
+<p>et $G = Vect((−3, 0, −1, 2), (0, 1, 1, −1))$.</p>
+<ol><li><b>F.</b> $L₂ ← L₂ − L₁$ donne $y − 2z − t = 0$. Donc
+$$y = 2z + t ;; x = −y − z − 2t = −3z − 3t$$
+$$F = Vect((−3, 2, 1, 0), (−3, 1, 0, 1))$$</li>
+<li><b>G.</b> Le pivot avec $x, y, z, t$ en lettres laisse deux lignes nulles à gauche. $G$ est l'ensemble des $(x, y, z, t)$ tels que
+$$ {{ x + 3y − 3z = 0 ;; y − 2z − t = 0 }}$$</li>
+<li><b>G ⊂ F.</b> Pour $(−3, 0, −1, 2)$ : $−3 + 0 − 1 + 4 = 0$ et $−3 + 0 + 1 + 2 = 0$. Pour $(0, 1, 1, −1)$ : $0 + 1 + 1 − 2 = 0$ et $0 + 2 − 1 − 1 = 0$.</li>
+<li><b>F ⊂ G.</b> Pour $(−3, 2, 1, 0)$ : $−3 + 6 − 3 = 0$ et $2 − 2 − 0 = 0$. Pour $(−3, 1, 0, 1)$ : $−3 + 3 − 0 = 0$ et $1 − 0 − 1 = 0$. <b>Donc F = G.</b></li></ol>`},
  {id:"produit",t:"Le produit de matrices",pts:1.5,ou:"CC1 2024 ex. 5 et feuille 4",lect:1,exo:{g:"AL9",lv:2},
   ess:`<ul><li>AB existe quand A a autant de colonnes que B a de lignes : A de taille n × p et B de taille p × q donnent AB de taille n × q.</li>
 <li>Le coefficient (i, j) de AB : la ligne i de A fois la colonne j de B, terme à terme, puis la somme.</li>
 <li>En général, AB ≠ BA.</li></ul>`,
   piege:`AB = 0 n'oblige pas A = 0 ou B = 0, et AB = AC n'oblige pas B = C.`,
-  meth:`<p>Feuille 4, ex. 3 : A = ${M([[1,-1],[3,1]])} et B = ${M([[2,1],[-1,1]])}.</p>
-<ol><li>AB : ligne 1, 1 × 2 + (−1) × (−1) = 3 et 1 × 1 + (−1) × 1 = 0 ; ligne 2, 3 × 2 + 1 × (−1) = 5 et 3 × 1 + 1 × 1 = 4. AB = ${M([[3,0],[5,4]])}.</li>
-<li>BA = ${M([[5,-1],[2,2]])}. AB ≠ BA : le produit n'est pas commutatif.</li></ol>`},
+  meth:`<p>Feuille 4, ex. 3 :</p>${D("A =",M([[1,-1],[3,1]]))}${D("B =",M([[2,1],[-1,1]]))}
+<ol><li><b>AB, ligne 1</b> : $1 × 2 + (−1) × (−1) = 3$ et $1 × 1 + (−1) × 1 = 0$.<br><b>Ligne 2</b> : $3 × 2 + 1 × (−1) = 5$ et $3 × 1 + 1 × 1 = 4$.${D("AB =",M([[3,0],[5,4]]))}</li>
+<li><b>BA</b>, de la même façon :${D("BA =",M([[5,-1],[2,2]]))}$AB ≠ BA$ : le produit n'est pas commutatif.</li></ol>`},
  /* Sa réponse WA4a du 10/12 : une courte partie « au cas où » en fin de parcours. Un camarade signale que le CM du 3/12
     est allé jusqu'à la section 6.3 du poly ; le mail du prof arrête le programme au chapitre 5. 0 point : hors des 20. */
  {id:"transfo",t:"Au cas où : écrire une transformation avec une matrice (poly 6.1 à 6.3)",pts:0,ou:"poly, sections 6.1 à 6.3 ; aucun exercice dans les feuilles de TD 1 à 4",lect:2,
