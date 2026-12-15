@@ -107,7 +107,7 @@ cc2:{
   ess:`<p>f est donnée par une formule pour x ≤ x₀ et une autre pour x &gt; x₀. Chaque morceau est continu de son côté : tout se joue en x₀.</p>
 <p>f est continue en x₀ si et seulement si <b>la limite à gauche, la limite à droite et f(x₀) sont égales</b>.</p>`,
   piege:`f(x₀) se calcule avec le morceau qui contient x₀ : celui où il y a « ≤ ».`,
-  meth:`<p>Exemple : $f(x) = x² + 1$ si x ≤ 1, et $f(x) = ax + 3$ si x &gt; 1.</p>
+  meth:`<p>Exemple :</p>$$f(x) = {{ x² + 1 si x ≤ 1 ;; ax + 3 si x &gt; 1 }}$$
 <ol><li>À gauche, et en 1 : $f(1) = 1² + 1 = 2$.</li><li>À droite : $ax + 3$ tend vers $a + 3$.</li><li>Continue en 1 si et seulement si $a + 3 = 2$, donc $a = −1$.</li></ol>`},
  {id:"tvi",t:"Le théorème des valeurs intermédiaires",pts:3,ou:"chapitre « Continuité »",lect:2,exo:{g:"AN10",lv:0},
   ess:`<p><b>TVI</b> : si f est continue sur un intervalle [a ; b], alors pour tout y compris entre f(a) et f(b), il existe c ∈ [a ; b] tel que f(c) = y.</p>
@@ -198,7 +198,7 @@ ct:{
 <li>f n'est pas définie en x₀ mais a une <b>limite finie ℓ</b> en x₀ : on la <b>prolonge par continuité</b> en posant f(x₀) = ℓ.</li>
 <li>Par morceaux : f est continue en x₀ si et seulement si la limite à gauche, la limite à droite et f(x₀) sont égales.</li></ul>`,
   piege:`Si les limites à gauche et à droite sont différentes, il n'y a pas de prolongement. Le TD 4, ex. 15 : $f(x) = (x² + |x|)/x$ vaut x + 1 pour x &gt; 0 (limite 1) et x − 1 pour x &lt; 0 (limite −1).`,
-  meth:`<p>Le TD 4, ex. 6 : h(x) = 2x − 1 si x &lt; 1, x² si 1 ≤ x ≤ 4, et 8√x si x &gt; 4.</p>
+  meth:`<p>Le TD 4, ex. 6 :</p>$$h(x) = {{ 2x − 1 si x &lt; 1 ;; x² si 1 ≤ x ≤ 4 ;; 8√x si x &gt; 4 }}$$
 <ol><li>Chaque morceau est continu sur son intervalle ouvert : tout se joue en 1 et en 4.</li>
 <li>En 1 : à gauche, 2x − 1 tend vers 1 ; h(1) = 1² = 1. Raccord.</li>
 <li>En 4 : h(4) = 4² = 16 ; à droite, 8√x tend vers 8 × 2 = 16. Raccord.</li>
@@ -217,7 +217,7 @@ ct:{
 <li>Dérivable si et seulement si dérivable à gauche et à droite, avec $f′_{g}(x₀) = f′_{d}(x₀)$.</li>
 <li>Dérivable ⇒ continue. La réciproque est fausse : |x| en 0.</li></ul>`,
   piege:`Pour une fonction par morceaux, vérifie d'abord la continuité : sans elle, pas de dérivabilité, même si les dérivées des deux morceaux sont égales.`,
-  meth:`<p>Le TD 5, ex. 7 : f(x) = √x si 0 ≤ x ≤ 1, et $f(x) = ax² + bx + 1$ si x &gt; 1. Trouver a et b pour que f soit dérivable sur ]0 ; +∞[.</p>
+  meth:`<p>Le TD 5, ex. 7 :</p>$$f(x) = {{ √x si 0 ≤ x ≤ 1 ;; ax² + bx + 1 si x &gt; 1 }}$$<p>Trouver a et b pour que f soit dérivable sur ]0 ; +∞[.</p>
 <ol><li>Continuité en 1 : f(1) = 1, et à droite $ax² + bx + 1$ tend vers a + b + 1. Donc a + b = 0.</li>
 <li>À gauche, la dérivée de √x en 1 vaut 1/(2√1) = 1/2. À droite, celle de $ax² + bx + 1$ vaut 2a + b.</li>
 <li>Dérivable en 1 : 2a + b = 1/2. Avec a + b = 0, on trouve a = 1/2 et b = −1/2.</li></ol>`},
