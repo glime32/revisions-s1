@@ -691,16 +691,187 @@ const infos2=({sec})=>`<div class="title-row"><h1>Le CC2 d'algèbre en bref</h1>
  ${sec(3,"La forme des anciens CC2",`<p>Les exercices des CC2 de 2022 à 2024 qui restent au programme :</p><ul><li>Une question de cours : la définition d'un sous-espace. Cette année, les démonstrations exigibles sont celles que le poly marque d'un cœur ; « F ∩ G est un sous-espace » n'est pas dans le poly, elle attend janvier.</li><li>Un sous-espace : générateurs, équations, F = G ?</li><li>Inverser une matrice 3 × 3 par la double matrice : un à chaque CC2.</li><li>Inverser grâce à une relation comme A² = 2A + 3I.</li><li>Une famille libre ou liée. Les bases ne sont pas au programme écrit de cette année : elles attendent janvier.</li></ul><p>Les exercices « linéaires ou pas ? » et « noyau, image » de ces sujets sont pour janvier.</p>`)}
  ${sec(4,"Les 15 démonstrations à cœur",`<p>Le prof l'a écrit (mail du 3/12) : « Les démonstrations exigibles sont marquées par un cœur. » Les chapitres 1 à 5 du poly en comptent quinze. Chacune est expliquée ligne par ligne dans une leçon.</p><ul><li><b>Proposition 22</b> (page 28) : les opérations élémentaires ne changent pas les solutions d'un système. Leçon <a href="#/lecon/lin/l-demos-34">Chapitres 3 et 4 : les démonstrations à cœur</a>.</li><li><b>Proposition 35</b> (pages 45 et 46) : Vect(v₁, …, vₖ) ⊆ Vect(v₁, …, vₖ, v), avec égalité si et seulement si v ∈ Vect(v₁, …, vₖ). Même leçon.</li><li><b>Proposition 37</b> (page 47) : Vect(v₁, …, vₖ) est un sous-espace vectoriel. Leçon <a href="#/lecon/lin/l-sev">Sous-espace vectoriel : les deux questions de cours</a>.</li><li><b>Proposition 39</b> (page 48) : les solutions d'un système homogène forment un sous-espace vectoriel. Leçon <a href="#/lecon/lin/l-sev2">Sous-espaces vectoriels : prouver ou réfuter</a>.</li><li><b>Proposition 40</b> (page 50) : les sous-espaces vectoriels de ℝ². Leçon <a href="#/lecon/lin/l-demos-34">Chapitres 3 et 4</a>.</li><li><b>Propositions 55, 65 et 67</b> (pages 61, 69 et 70) : les règles de calcul sur les matrices, A(B + B′) = AB + AB′, IₙA = A. Leçon <a href="#/lecon/lin/l2-demos-5">Chapitre 5 : les démonstrations à cœur sur les matrices</a>.</li><li><b>Propositions 74 et 75</b> (page 74) : (A⁻¹)⁻¹ = A et (AB)⁻¹ = B⁻¹A⁻¹. Même leçon.</li><li><b>Propositions 78, 79, 80 et corollaire 81</b> (page 75) : AB = AC entraîne B = C quand A est inversible, de même à droite, AB = 0 entraîne B = 0 ; une ligne ou une colonne nulle empêche d'être inversible. Même leçon.</li><li><b>Proposition 82</b> (page 76) : si A est inversible, l'équation AX = B possède une unique solution, X = A⁻¹B. Même leçon.</li></ul><p>Pour les propositions 78, 79, 80 et 82, le poly donne seulement une indication d'une ligne : la rédaction de la leçon est de moi. Les numéros de page sont ceux du poly remis sur Moodle le 10/12. Comparé à celui du 20/11 : le texte des chapitres 1 à 5 est le même mot pour mot, avec les mêmes 15 cœurs et les mêmes numéros ; seules les pages ont avancé de 2.</p>`)}`;
 
+/* Fiche du CC2 du 17/12, sur le modèle des fiches CC2 de Calculus et d'Analyse : 1 h montre en main, rien d'autre.
+   Sources : le message de Mathis du 16/12 à 16 h 53 (chapitres 1 à 5, « surtout la démo des 3 conditions pour sous-espace vectoriel »,
+   annales, matrice inversible, système paramétrique), le mail de D. Théret du 3/12 (chapitres 1 à 5, TD 1 à 4, démonstrations ♥),
+   l'oral du 3/12 (40 % / 60 %, l'inverse par la double matrice), le poly du 10/12 et les CC2 de 2022, 2023 et 2024.
+   Durée et calculs : deno run --allow-read tools/verif-fiche-cc2-lin.js ; minuteur : tools/essai-fiche-cc2-lin.html. */
+const FL_P=[["Question de cours : sous-espace vectoriel",10],["Inverser une matrice par (A | Iₙ)",13],["F = G ? L'exercice 1 des CC2",10],["Système à paramètre",10],["Inverser grâce à une relation",2],["Les démonstrations ♥ du chapitre 5",4],["Les définitions à savoir",3],["Les démonstrations ♥ des chapitres 3 et 4",6],["Avant de rendre ta copie",2]];
+const FL_TOT=FL_P.reduce((s,p)=>s+p[1],0);
+const flInfo=(k,t)=>`<p class="fa-info"><span class="chip">${FL_P[k][1]} min</span><span>${t}</span><button type="button" class="fa-ici" data-fa="${k}">Minuteur sur cette partie</button></p>`;
+const flCor=(q,r)=>`<div class="fa-toi"><p class="fa-k2">À toi, sur papier</p>${q}</div><details class="ex"><summary><span>Voir le corrigé</span></summary><div class="redac">${r}</div></details>`;
+const FL_CSS=`<style>
+#fa-bar{position:sticky;top:86px;z-index:6;margin:6px 0 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 14px;border:2px solid color-mix(in srgb,var(--sc) 60%,transparent);border-radius:16px;background:color-mix(in srgb,var(--sc) 9%,#050409);box-shadow:0 10px 28px rgba(0,0,0,.6)}
+#fa-bar .fa-k{display:block;font:760 .76rem/1.2 var(--f-sans);letter-spacing:.07em;text-transform:uppercase;color:var(--sc)}
+#fa-bar .fa-t{display:block;font:680 1.02rem/1.25 var(--f-sans);color:var(--encre);margin-top:2px}
+#fa-bar .fa-h{font:820 2rem/1 var(--f-sans);font-variant-numeric:tabular-nums;color:var(--encre);text-align:right}
+#fa-bar .fa-tot{display:block;font:600 .8rem/1.2 var(--f-sans);color:var(--graphite);text-align:right;margin-top:4px}
+#fa-bar.fa-over{border-color:var(--rouge)}#fa-bar.fa-over .fa-h{color:var(--rouge)}
+#fa-bar .fa-msg{grid-column:1/-1;margin:0;font:650 .9rem/1.3 var(--f-sans);color:var(--rouge)}#fa-bar .fa-msg:empty{display:none}
+#fa-bar .fa-acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}#fa-bar .fa-acts .btn{min-height:40px}
+#fa-bar .fa-prog{grid-column:1/-1;display:flex;gap:3px;height:7px}
+#fa-bar .fa-prog i{position:relative;overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--sc) 20%,transparent)}
+#fa-bar .fa-prog b{position:absolute;inset:0;background:var(--sc);transform:scaleX(0);transform-origin:left}
+.fa-page section.sec{scroll-margin-top:250px;border-radius:16px}
+@media (max-width:980px){#fa-bar{top:6px}.fa-page section.sec{scroll-margin-top:200px}}
+.fa-page section.sec.fa-cur>h2 .num{outline:3px solid var(--encre);outline-offset:3px}
+.fa-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;color:var(--graphite);font-size:.92rem}
+.fa-ici{margin-left:auto;background:none;border:0;padding:4px 0;color:var(--sc);font:650 .86rem var(--f-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fa-page .fa-k2{margin:0;font:760 .78rem/1.2 var(--f-sans);letter-spacing:.07em;text-transform:uppercase;color:var(--sc)}
+.fa-page .fa-toi{display:grid;gap:8px;padding:14px 16px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--sc) 55%,transparent)}
+.fa-page .why{color:var(--graphite)}
+.fa-page .preuve{border-left:3px solid var(--sc);padding-left:12px}
+.fa-page .preuve ol{margin:.3em 0}
+.fa-page .mx-l{overflow-x:auto;-webkit-overflow-scrolling:touch}
+</style>`;
+const ficheCc2=({sec})=>FL_CSS+`<div class="fa-page">
+<div class="title-row"><h1>Le CC2 d'Algèbre en 1 h, montre en main</h1></div>
+<p><b>Demain, jeudi 17/12, 11 h 30, amphi 5.03</b>, 1 heure, sans document ni calculatrice. Programme (mail de David Théret du 3/12) : chapitres 1 à 5 du poly, TD 1 à 4 ; les démonstrations exigibles sont marquées d'un ♥. À l'oral le 3/12 : 40 % sur les chapitres 1 à 4, 60 % sur le chapitre 5. Mathis : les démonstrations, « surtout la démo des 3 conditions », matrice inversible, système paramétrique, et les annales.</p>
+<p>Neuf parties, du plus rentable au moins rentable, 60 minutes en tout. Chaque « À toi » se fait sur papier, puis tu ouvres le corrigé. Appuie sur « Commencer ».</p>
+<div id="fa-bar" class="nf"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg" aria-live="polite"></p><div class="fa-prog">${FL_P.map(p=>`<i style="flex:${p[1]} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
+
+${sec(1,"Question de cours : sous-espace vectoriel",`${flInfo(0,"CC2 2024, exercice 1 : « Rappeler la définition de sous-espace vectoriel de ℝⁿ », puis une preuve par les 3 conditions. Mathis : « surtout la démo des 3 conditions ».")}
+<p><b>Définition 36.</b> Soit F un sous-ensemble de ℝⁿ. On dit que F est un sous-espace vectoriel de ℝⁿ si les trois conditions suivantes sont vérifiées : 1. 0<sub>ℝⁿ</sub> ∈ F ; 2. ∀x, y ∈ F, x + y ∈ F ; 3. ∀x ∈ F, ∀λ ∈ ℝ, λx ∈ F.</p>
+<p><b>Proposition 37 ♥.</b> Soient v₁, …, vₖ ∈ ℝⁿ, avec k ∈ ℕ*. Alors Vect(v₁, …, vₖ) est un sous-espace vectoriel de ℝⁿ.</p>
+<div class="preuve"><p><i>Démonstration.</i> On démontre les trois conditions de la définition.</p><ol>
+<li>Le vecteur nul 0<sub>ℝⁿ</sub> appartient à Vect(v₁, …, vₖ) car il est combinaison linéaire de v₁, …, vₖ : 0<sub>ℝⁿ</sub> = 0v₁ + ⋯ + 0vₖ.</li>
+<li>Soient x, y ∈ Vect(v₁, …, vₖ). Il existe alors des scalaires λ₁, …, λₖ et µ₁, …, µₖ tels que x = λ₁v₁ + ⋯ + λₖvₖ et y = µ₁v₁ + ⋯ + µₖvₖ. On en déduit que x + y = (λ₁v₁ + ⋯ + λₖvₖ) + (µ₁v₁ + ⋯ + µₖvₖ) = (λ₁ + µ₁)v₁ + ⋯ + (λₖ + µₖ)vₖ, et donc que x + y ∈ Vect(v₁, …, vₖ).</li>
+<li>Soient x ∈ Vect(v₁, …, vₖ) et α ∈ ℝ. Il existe des scalaires λ₁, …, λₖ tels que x = λ₁v₁ + ⋯ + λₖvₖ. On en déduit que αx = α(λ₁v₁ + ⋯ + λₖvₖ) = (αλ₁)v₁ + ⋯ + (αλₖ)vₖ, et donc que αx ∈ Vect(v₁, …, vₖ).</li></ol></div>
+<p class="why">C'est le texte du poly, page 47. Deux retouches : le poly écrit « (voir plus haut) » au point 1, ici remplacé par l'égalité ; et « λx » au point 3, une coquille pour αx.</p>
+<p><b>Proposition 39 ♥, les mêmes 3 conditions.</b> L'ensemble des solutions d'un système linéaire homogène à n variables est un sous-espace vectoriel de ℝⁿ.</p>
+<div class="preuve"><p><i>Démonstration.</i> Soit Σ un système linéaire homogène à n variables, d'équations aᵢ₁x₁ + ⋯ + aᵢₙxₙ = 0 pour i ∈ ⟦1, p⟧. Notons S l'ensemble des solutions de Σ. On vérifie les trois conditions de la définition.</p><ol>
+<li>Le vecteur nul 0<sub>ℝⁿ</sub> est toujours solution d'un système linéaire homogène, donc 0<sub>ℝⁿ</sub> ∈ S.</li>
+<li>Soient x, y ∈ S. Pour chaque i ∈ ⟦1, p⟧ : aᵢ₁(x₁ + y₁) + ⋯ + aᵢₙ(xₙ + yₙ) = (aᵢ₁x₁ + ⋯ + aᵢₙxₙ) + (aᵢ₁y₁ + ⋯ + aᵢₙyₙ) = 0 + 0 = 0, et donc x + y ∈ S.</li>
+<li>Soient x ∈ S et λ ∈ ℝ. Pour chaque i : aᵢ₁(λx₁) + ⋯ + aᵢₙ(λxₙ) = λ(aᵢ₁x₁ + ⋯ + aᵢₙxₙ) = λ × 0 = 0, donc λx ∈ S. (Le poly dit seulement « on montre de même » : sur la copie, écris le calcul.)</li></ol></div>
+<div class="fa-toi"><p class="fa-k2">À toi, sur papier (7 min)</p><p>Cache la page. Écris la définition 36, puis la démonstration de la proposition 37, puis celle de la 39. Compare ligne à ligne.</p></div>`)}
+
+${sec(2,"Inverser une matrice par (A | Iₙ)",`${flInfo(1,"Un exercice à chaque CC2 : 2022, 2023, 2024. Le prof, le 3/12 : « matrice inversible, comment calculer son inverse », à bien réviser.")}
+<p><b>Définition 71.</b> A ∈ Mₙ(ℝ) est inversible s'il existe une matrice B ∈ Mₙ(ℝ) telle que AB = BA = Iₙ. Cette matrice est unique ; c'est l'inverse de A, noté A⁻¹ (définition 73).</p>
+<p><b>La méthode de la double matrice</b> (poly, 5.6). On écrit (A | Iₙ) et on fait des opérations sur les <b>lignes entières</b> jusqu'à lire Iₙ à gauche : à droite, on lit A⁻¹. D'abord des zéros sous les pivots, puis des pivots égaux à 1, puis des zéros au-dessus. Une ligne nulle à gauche : A n'est pas inversible.</p>
+<p><b>Exemple</b> (CC2 2022, exercice 2). A = ${mat([[1,0,1],[2,-1,1],[-1,1,1]])}</p>
+<p class="mx-l">(A | I₃) = ${dbl([[1,0,1,1,0,0],[2,-1,1,0,1,0],[-1,1,1,0,0,1]])}</p>
+<p class="mx-l">L₂ ← L₂ − 2L₁ et L₃ ← L₃ + L₁ : ${dbl([[1,0,1,1,0,0],[0,-1,-1,-2,1,0],[0,1,2,1,0,1]])}</p>
+<p class="mx-l">L₃ ← L₃ + L₂, puis L₂ ← −L₂ : ${dbl([[1,0,1,1,0,0],[0,1,1,2,-1,0],[0,0,1,-1,1,1]])}</p>
+<p class="mx-l">L₁ ← L₁ − L₃ et L₂ ← L₂ − L₃ : ${dbl([[1,0,0,2,-1,-1],[0,1,0,3,-2,-1],[0,0,1,-1,1,1]])}</p>
+<p>On lit I₃ à gauche : A est inversible et A⁻¹ = ${mat([[2,-1,-1],[3,-2,-1],[-1,1,1]])}. Vérification, ligne 1 de A fois colonne 1 de A⁻¹ : 1 × 2 + 0 × 3 + 1 × (−1) = 1.</p>
+<p><b>En taille 2</b> (proposition 84) : A = ${mat([["a","b"],["c","d"]])} est inversible si et seulement si ad − bc ≠ 0, et alors A⁻¹ = 1/(ad − bc) × ${mat([["d","−b"],["−c","a"]])}.</p>
+${flCor(`<p>(CC2 2023, exercice 4.) Calculer l'inverse de la matrice ${mat([[0,1,2],[1,1,2],[0,2,3]])}. Écris chaque opération à côté de sa ligne.</p>`,`<p class="mx-l">Le premier coefficient est nul : L₁ ↔ L₂. ${dbl([[1,1,2,0,1,0],[0,1,2,1,0,0],[0,2,3,0,0,1]])}</p>
+<p class="mx-l">L₃ ← L₃ − 2L₂, puis L₃ ← −L₃ : ${dbl([[1,1,2,0,1,0],[0,1,2,1,0,0],[0,0,1,2,0,-1]])}</p>
+<p class="mx-l">L₁ ← L₁ − 2L₃ et L₂ ← L₂ − 2L₃ : ${dbl([[1,1,0,-4,1,2],[0,1,0,-3,0,2],[0,0,1,2,0,-1]])}</p>
+<p class="mx-l">L₁ ← L₁ − L₂ : ${dbl([[1,0,0,-1,1,0],[0,1,0,-3,0,2],[0,0,1,2,0,-1]])}</p>
+<p>A⁻¹ = ${mat([[-1,1,0],[-3,0,2],[2,0,-1]])}. Vérification, ligne 1 de A fois colonne 1 : 0 × (−1) + 1 × (−3) + 2 × 2 = 1.</p>`)}`)}
+
+${sec(3,"F = G ? L'exercice 1 des CC2",`${flInfo(2,"Exercice 1 des CC2 2022 et 2023, chapitre 4 : dans les 40 %.")}
+<p><b>La méthode</b> (corrigés de 2022 et 2023). 1) F donné par des équations : pivot, variables libres, F = Vect(…). 2) G = Vect(u, v) : (a, b, c, d) ∈ G si et seulement si le système en α, β est compatible ; ses conditions sont les équations de G. 3) Double inclusion.</p>
+<p><b>Exemple</b> (CC2 2023). F = {(x, y, z, t) ∈ ℝ⁴ | x + y + z + 2t = 0, x + 2y − z + t = 0} et G = Vect((−3, 0, −1, 2), (0, 1, 1, −1)).</p>
+<p><b>1.</b> L₂ ← L₂ − L₁ : y − 2z − t = 0. Variables libres z et t : y = 2z + t, puis x = −y − z − 2t = −3z − 3t. Donc F = {(−3z − 3t, 2z + t, z, t) | z, t ∈ ℝ} = Vect((−3, 2, 1, 0), (−3, 1, 0, 1)).</p>
+<p><b>2.</b> (a, b, c, d) ∈ G si et seulement s'il existe α, β ∈ ℝ tels que −3α = a, β = b, −α + β = c, 2α − β = d. Les deux premières donnent α = −a/3 et β = b ; les deux autres deviennent a/3 + b = c et −2a/3 − b = d. Donc G = {(a, b, c, d) ∈ ℝ⁴ | a + 3b − 3c = 0, 2a + 3b + 3d = 0}.</p>
+<p><b>3.</b> (−3, 0, −1, 2) et (0, 1, 1, −1) vérifient les deux équations de F (−3 + 0 − 1 + 4 = 0, −3 + 0 + 1 + 2 = 0 ; 0 + 1 + 1 − 2 = 0, 0 + 2 − 1 − 1 = 0). F est un sous-espace vectoriel, donc stable par combinaison linéaire : G ⊂ F. Les générateurs de F vérifient les équations de G (−3 + 6 − 3 = 0, −6 + 6 + 0 = 0 ; −3 + 3 − 0 = 0, −6 + 3 + 3 = 0) : F ⊂ G. Donc F = G.</p>
+${flCor(`<p>(CC2 2022.) F = {(x, y, z, t) ∈ ℝ⁴ | x + y + z + t = 0, x − y − z + t = 0} et G = Vect((1, −1, 1, −1), (−1, 0, 0, 1)). Une famille génératrice de F, des équations de G, puis F = G ou F ≠ G.</p>`,`<p><b>1.</b> L₂ ← L₂ − L₁ : −2y − 2z = 0, donc y = −z, puis x = −y − z − t = −t. F = {(−t, −z, z, t) | z, t ∈ ℝ} = Vect((0, −1, 1, 0), (−1, 0, 0, 1)).</p>
+<p><b>2.</b> α − β = a, −α = b, α = c, −α + β = d. Donc α = c, b = −c, β = c − a et d = −a. G = {(a, b, c, d) ∈ ℝ⁴ | b + c = 0, a + d = 0}.</p>
+<p><b>3.</b> (0, −1, 1, 0) et (−1, 0, 0, 1) vérifient b + c = 0 et a + d = 0 : F ⊂ G. (1, −1, 1, −1) et (−1, 0, 0, 1) vérifient les deux équations de F (1 − 1 + 1 − 1 = 0, 1 + 1 − 1 − 1 = 0 ; −1 + 1 = 0, −1 + 1 = 0) : G ⊂ F. Donc F = G.</p>`)}`)}
+
+${sec(4,"Système à paramètre",`${flInfo(3,"Mathis : « sys paramétrique ». TD 2, exercices 13 et 14 (chapitre 3).")}
+<p><b>La méthode.</b> 1) Échelonner en prenant pour pivot un nombre sans m (échange les lignes s'il le faut). 2) Repérer le coefficient qui dépend de m et chercher quand il vaut 0. 3) Un cas pour chacune de ces valeurs, plus « les autres valeurs ». 4) Une conclusion par cas : une seule solution, aucune (une ligne 0 = nombre non nul) ou une infinité (une variable libre).</p>
+<p><b>Exemple</b> (TD 2, exercice 13). ${sys("mx + y = 1","x + my = m")}</p>
+<p>L₁ ↔ L₂, puis L₂ ← L₂ − mL₁ : x + my = m et (1 − m²)y = 1 − m². Or 1 − m² = 0 ⇔ m = 1 ou m = −1.</p>
+<ul><li><b>Si m ≠ 1 et m ≠ −1</b> : 1 − m² ≠ 0, donc y = 1, puis x = m − m = 0. Une seule solution : (0, 1).</li>
+<li><b>Si m = 1</b> : la ligne 2 devient 0 = 0, il reste x + y = 1. S = {(1 − y, y) | y ∈ ℝ}.</li>
+<li><b>Si m = −1</b> : 0 = 0 aussi, il reste x − y = −1. S = {(y − 1, y) | y ∈ ℝ}.</li></ul>
+<p><b>Piège</b> : diviser par 1 − m² sans avoir écrit qu'il est non nul. C'est là que les points partent.</p>
+${flCor(`<p>(TD 2, exercice 14.) Résoudre en x, y, z selon m : ${sys("x + y + mz = 0","x + my + z = 0","mx + y + z = 0")}</p>`,`<p>Homogène : (0, 0, 0) est toujours solution. L₂ ← L₂ − L₁ : (m − 1)y + (1 − m)z = 0. L₃ ← L₃ − mL₁ : (1 − m)y + (1 − m²)z = 0.</p>
+<ul><li><b>Si m = 1</b> : les deux lignes deviennent 0 = 0, il reste x + y + z = 0. S = Vect((−1, 1, 0), (−1, 0, 1)).</li>
+<li><b>Si m ≠ 1</b> : on divise L₂ par m − 1 et L₃ par 1 − m (non nuls) : y − z = 0 et y + (1 + m)z = 0. Puis L₃ ← L₃ − L₂ : (2 + m)z = 0.<ul>
+<li><b>Si m = −2</b> : z est libre, y = z, x = −y − mz = −z + 2z = z. S = Vect((1, 1, 1)).</li>
+<li><b>Sinon</b> (m ≠ 1 et m ≠ −2) : z = 0, y = 0, x = 0. S = {(0, 0, 0)}.</li></ul></li></ul>`)}`)}
+
+${sec(5,"Inverser grâce à une relation",`${flInfo(4,"CC2 2022, exercice 3 : « en déduire (sans autre long calcul) que A est inversible ».")}
+<p>A = ${mat([[0,1,1,1],[1,0,1,1],[1,1,0,1],[1,1,1,0]])}. Ligne i fois colonne i : 0 + 1 + 1 + 1 = 3. Ligne i fois colonne j ≠ i : 2 (deux produits sont nuls). Donc A² a des 3 sur la diagonale et des 2 ailleurs : A² = 2A + 3I₄.</p>
+<p>Alors A² − 2A = 3I₄, soit A × (1/3)(A − 2I₄) = I₄, et de même (1/3)(A − 2I₄) × A = I₄. Donc A est inversible et A⁻¹ = (1/3)(A − 2I₄).</p>
+<div class="fa-toi"><p class="fa-k2">À toi (1 min)</p><p>Si A² = 3A − 2Iₙ, que vaut A⁻¹ ? Réponse : A(3Iₙ − A) = 2Iₙ, donc A⁻¹ = (1/2)(3Iₙ − A).</p></div>`)}
+
+${sec(6,"Les démonstrations ♥ du chapitre 5",`${flInfo(5,"Le chapitre 5, c'est 60 % du CC2. Ces preuves tiennent en deux lignes : apprends-les telles quelles.")}
+<p class="preuve"><b>Proposition 74.</b> A inversible ⇒ A⁻¹ inversible et (A⁻¹)⁻¹ = A. <i>Démonstration.</i> Par définition, AA⁻¹ = A⁻¹A = Iₙ. On en déduit que A⁻¹ est inversible et que son inverse est A.</p>
+<p class="preuve"><b>Proposition 75.</b> A, B inversibles ⇒ AB inversible et (AB)⁻¹ = B⁻¹A⁻¹. <i>Démonstration.</i> On calcule, en utilisant l'associativité : (AB)(B⁻¹A⁻¹) = A(BB⁻¹)A⁻¹ = AIₙA⁻¹ = AA⁻¹ = Iₙ. De même, (B⁻¹A⁻¹)(AB) = B⁻¹(A⁻¹A)B = B⁻¹IₙB = B⁻¹B = Iₙ. On en déduit que AB est inversible et que son inverse est B⁻¹A⁻¹.</p>
+<p class="preuve"><b>Propositions 78 et 80.</b> A inversible : si AB = AC, alors B = C ; si AB = 0, alors B = 0. <i>Démonstration.</i> Multiplier à gauche par A⁻¹ et utiliser l'associativité : B = (A⁻¹A)B = A⁻¹(AB) = A⁻¹(AC) = (A⁻¹A)C = C. (Proposition 79 : BA = CA ⇒ B = C, à droite.)</p>
+<p class="preuve"><b>Corollaire 81.</b> Une ligne ou une colonne nulle ⇒ A n'est pas inversible. <i>Démonstration.</i> Cⱼ(A) = AXⱼ, où Xⱼ est la j-ème colonne canonique. Si AXⱼ = 0 et A inversible, Xⱼ = (A⁻¹A)Xⱼ = A⁻¹(AXⱼ) = A⁻¹0 = 0 : impossible. De même pour une ligne, avec Lᵢ(A) = LᵢA.</p>
+<p class="preuve"><b>Proposition 82.</b> A inversible : AX = B a une unique solution, X = A⁻¹B. <i>Démonstration.</i> Multiplier à gauche par A⁻¹ pour ⇒, par A pour ⇐.</p>
+<p>Propositions 55, 65 et 67 : on compare les coefficients, par exemple (λ(A + B))ᵢⱼ = λ(aᵢⱼ + bᵢⱼ) = λaᵢⱼ + λbᵢⱼ = (λA + λB)ᵢⱼ.</p>
+<div class="fa-toi"><p class="fa-k2">À toi (2 min)</p><p>Cache la partie. Écris la démonstration de (AB)⁻¹ = B⁻¹A⁻¹.</p></div>`)}
+
+${sec(7,"Les définitions à savoir",`${flInfo(6,"Mathis : « y'a des définitions exigibles ». Le poly ne les marque pas : voici celles qui servent aux annales.")}
+<ul><li><b>Combinaison linéaire</b> (déf. 33) : un vecteur v = λ₁v₁ + ⋯ + λₖvₖ, où λ₁, …, λₖ ∈ ℝ.</li>
+<li><b>Vect</b> (déf. 34) : Vect(v₁, …, vₖ) = {λ₁v₁ + ⋯ + λₖvₖ | λ₁, …, λₖ ∈ ℝ}, l'ensemble des combinaisons linéaires de v₁, …, vₖ.</li>
+<li><b>Sous-espace vectoriel</b> (déf. 36) : la partie 1.</li>
+<li><b>Droite, plan vectoriel</b> (déf. 38) : engendré par un vecteur non nul ; par deux vecteurs non colinéaires.</li>
+<li><b>Compatible</b> (déf. 16) : un système qui possède au moins une solution ; incompatible, aucune. <b>Homogène</b> (déf. 18) : tous les seconds membres sont nuls.</li>
+<li><b>Produit</b> (déf. 59) : A ∈ M<sub>n,p</sub>(ℝ), B ∈ M<sub>p,q</sub>(ℝ) : AB ∈ M<sub>n,q</sub>(ℝ) et (AB)ᵢₖ = aᵢ₁b₁ₖ + aᵢ₂b₂ₖ + ⋯ + aᵢₚbₚₖ, la ligne i de A fois la colonne k de B.</li>
+<li><b>Inversible, inverse</b> (déf. 71 et 73) : la partie 2.</li></ul>
+<div class="fa-toi"><p class="fa-k2">À toi (2 min)</p><p>Récite-les à voix haute, page cachée.</p></div>`)}
+
+${sec(8,"Les démonstrations ♥ des chapitres 3 et 4",`${flInfo(7,"Les trois dernières démonstrations exigibles des 40 %. Le poly, pages 28, 45 et 50, à peine raccourci.")}
+<p class="preuve"><b>Proposition 22.</b> Si on passe d'un système Σ à un système Σ′ par une succession d'opérations élémentaires, Σ et Σ′ ont le même ensemble de solutions. <i>Démonstration.</i> Par récurrence, il suffit de le prouver pour une seule opération élémentaire. Toute solution de Σ est alors solution de Σ′ : intervertir deux égalités ne les modifie pas, multiplier les deux membres d'une équation par un scalaire conserve l'égalité, ajouter à une égalité un multiple d'une autre donne une égalité. Le point crucial : les trois opérations sont « réversibles » par une opération de même nature. Eᵢ ↔ Eⱼ est sa propre réciproque ; Eᵢ ← λ⁻¹Eᵢ est la réciproque de Eᵢ ← λEᵢ (d'où λ ≠ 0) ; Eᵢ ← Eᵢ − λEⱼ est la réciproque de Eᵢ ← Eᵢ + λEⱼ. Toute solution de Σ′ est donc solution de Σ : ils ont les mêmes solutions.</p>
+<p class="preuve"><b>Proposition 35.</b> Vect(v₁, …, vₖ) ⊆ Vect(v₁, …, vₖ, v), avec égalité si et seulement si v ∈ Vect(v₁, …, vₖ). <i>Démonstration.</i> 1. Si w = λ₁v₁ + ⋯ + λₖvₖ, alors w = λ₁v₁ + ⋯ + λₖvₖ + 0v, donc w ∈ Vect(v₁, …, vₖ, v). 2. Si les deux Vect sont égaux, v ∈ Vect(v₁, …, vₖ, v) donne v ∈ Vect(v₁, …, vₖ). Réciproquement, si v = α₁v₁ + ⋯ + αₖvₖ, tout w = λ₁v₁ + ⋯ + λₖvₖ + λv s'écrit w = (λ₁ + λα₁)v₁ + ⋯ + (λₖ + λαₖ)vₖ : l'autre inclusion, donc l'égalité.</p>
+<p class="preuve"><b>Proposition 40.</b> Les sous-espaces vectoriels de ℝ² sont {(0, 0)}, les droites vectorielles et ℝ². <i>Démonstration.</i> Soit F un sous-espace vectoriel de ℝ². S'il ne contient que le vecteur nul, c'est le sous-espace nul. Sinon il contient un u ≠ 0, et, stable par multiplication par les scalaires, il contient Vect(u). Ou bien Vect(u) = F, et F est une droite vectorielle ; ou bien F contient un v non colinéaire à u. Stable par combinaison linéaire, F contient alors tous les λu + µv ; or, u et v n'étant pas colinéaires, tout vecteur de ℝ² est combinaison linéaire de u et v. Donc F = ℝ².</p>
+<div class="fa-toi"><p class="fa-k2">À toi (3 min)</p><p>Cache la partie. Écris les trois idées clés : « réversibles », « + 0v », « u puis v non colinéaire ».</p></div>`)}
+
+${sec(9,"Avant de rendre ta copie",`${flInfo(8,"Les points perdus sans s'en rendre compte.")}
+<div class="paper"><ul>
+<li>Commence par la question de cours : des points sûrs.</li>
+<li>Chaque opération écrite à côté de sa ligne (L₂ ← L₂ − 2L₁), sur la ligne entière.</li>
+<li>Vérifie une ligne de A × A⁻¹.</li>
+<li>Paramètre : un cas par valeur qui annule le coefficient, puis « sinon ».</li>
+<li>F = G : les deux inclusions, avec « stable par combinaison linéaire ».</li>
+<li>Bloqué plus de 5 minutes : passe à l'exercice suivant.</li></ul></div>
+<p>Fini en avance ? Le parcours « Le CC2 d'Algèbre en 1 h » et son sujet express, sur l'accueil d'Algèbre.</p>`)}
+</div>`;
+function flChrono(root){
+  const bar=root.querySelector("#fa-bar");if(!bar)return;
+  const K="rev-s1-fiche-lin-cc2",P=FL_P,N=P.length,TOT=FL_TOT,secs=[...root.querySelectorAll("section.sec")],q=s=>bar.querySelector(s);
+  let st=null;try{st=JSON.parse(localStorage.getItem(K));}catch(e){}
+  if(!st||typeof st.i!=="number"||st.i>=N)st={i:-1};
+  const now=()=>Date.now(),save=()=>{try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}};
+  const ici=()=>st.el+(st.run?now()-st.run:0),tot=()=>st.tot+(st.run?now()-st.run:0);
+  const flush=()=>{if(st.run){const d=now()-st.run;st.el+=d;st.tot+=d;st.run=now();}};
+  const mmss=ms=>{const s=Math.floor(Math.abs(ms)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+  const aller=(k,voir)=>{if(st.i<0||st.fin)st={i:k,el:0,tot:0,run:now()};else{flush();st.i=k;st.el=0;if(!st.run)st.run=now();}save();montre(true);
+    if(voir&&secs[k])secs[k].scrollIntoView({behavior:"smooth",block:"start"});};
+  const bouton=(t,f,pri)=>{const b=document.createElement("button");b.type="button";b.className="btn"+(pri?" pri":"");b.textContent=t;b.onclick=f;return b;};
+  let mode="";
+  function montre(force){
+    const rest=st.i>=0&&!st.fin?P[st.i][1]*60000-ici():0,over=rest<0,m=st.i<0?"zero":st.fin?"fin":(st.run?"run":"pause")+st.i+(over?"o":"");
+    const tx=(s,v)=>{const e=q(s);if(e.textContent!==v)e.textContent=v;};
+    if(st.i<0){tx(".fa-k",N+" parties · "+TOT+" min");tx(".fa-t","Le minuteur part quand tu appuies sur Commencer");tx(".fa-h",TOT+":00");tx(".fa-tot","");}
+    else if(st.fin){tx(".fa-k","Fiche finie");tx(".fa-t","Tu as tout fait en "+Math.max(1,Math.round(st.tot/60000))+" min. Bon CC2.");tx(".fa-h",mmss(st.tot));tx(".fa-tot","en tout");}
+    else{tx(".fa-k","Partie "+(st.i+1)+" sur "+N+" · "+P[st.i][1]+" min"+(st.run?"":" · en pause"));tx(".fa-t",P[st.i][0]);
+      tx(".fa-h",(over?"+":"")+mmss(rest));tx(".fa-tot","en tout "+mmss(tot())+" sur "+TOT+":00");}
+    tx(".fa-msg",over?(st.i<N-1?"Le temps de cette partie est fini : passe à la suivante.":"Le temps est fini : la fiche est faite."):"");
+    if(bar.classList.contains("fa-over")!==over)bar.classList.toggle("fa-over",over);
+    bar.querySelectorAll(".fa-prog b").forEach((b,j)=>{const w="scaleX("+(st.fin||j<st.i?1:j===st.i?Math.min(1,ici()/(P[j][1]*60000)):0).toFixed(3)+")";if(b.style.transform!==w)b.style.transform=w;});
+    secs.forEach((s,j)=>{const c=!st.fin&&j===st.i;if(s.classList.contains("fa-cur")!==c)s.classList.toggle("fa-cur",c);});
+    if(over&&st.bz!==st.i){st.bz=st.i;save();try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}
+    if(m===mode&&!force)return;mode=m;
+    const A=q(".fa-acts");A.textContent="";
+    if(st.i<0)A.append(bouton("Commencer · "+TOT+" min",()=>aller(0,true),true));
+    else if(st.fin)A.append(bouton("Recommencer la fiche",()=>{st={i:-1};save();montre(true);root.querySelector(".title-row").scrollIntoView({behavior:"smooth"});},true));
+    else{A.append(bouton(st.i<N-1?"Partie suivante":"J'ai fini",()=>{if(st.i<N-1)aller(st.i+1,true);else{flush();st.run=0;st.fin=1;save();montre(true);}},true));
+      A.append(bouton(st.run?"Pause":"Reprendre",()=>{if(st.run){flush();st.run=0;}else st.run=now();save();montre(true);}));
+      if(!st.run)A.append(bouton("Tout recommencer",()=>{st={i:-1};save();montre(true);}));}}
+  root.querySelectorAll(".fa-ici").forEach(b=>b.onclick=()=>aller(+b.dataset.fa,false));
+  let bouge=0;const vu=()=>{bouge=now();};["scroll","touchmove","wheel"].forEach(e=>addEventListener(e,vu,{passive:true}));
+  montre(true);const t=setInterval(()=>{if(!bar.isConnected){clearInterval(t);["scroll","touchmove","wheel"].forEach(e=>removeEventListener(e,vu));return;}if(now()-bouge<1200)return;montre(false);},1000);
+}
 SUBJ.lin={name:"Algèbre",code:"HAX102X",color:"#FF7AB8",coef:5,share:0.35,key:"rev-lin-v1",lang:"",from:"2026-11-14",
  exams:[{id:"cc2",cle:"lin.cc2",label:"CC2",day:"2026-12-17",start:"11:30",end:"12:30",place:"amphi 5.03",dur:"1 h",share:0.35,covers:["cc1","cc2"],src:"Prose, lu le 24/11 : « HAX102X Examen, contrôle continu », jeudi 17/12 à 11 h 30, amphi 5.03 (créneau 11 h 30-13 h, tiers-temps compris ; l'épreuve dure 1 h). Les MCC 2026-2027 donnent 20 % au CC2 ; les 35 % comptés ici sont ton estimation du 10/12 (15 des 20 % du CC1 annulé iraient au CC2), pas une annonce du prof. Le programme vient du mail du prof du 3/12, « HAX102X programme CC2 » (relu le 9/12)",unsure:"La répartition 40 % sur le programme du CC1, 60 % sur les matrices a été dite à l'oral au CM du 3/12 et rapportée par un camarade : le mail du prof ne la donne pas. Il n'y a pas de CC1 cette année (annulé le 20/11, il n'aura pas lieu) : les modalités lui donnaient 20 %, sans dire où ils vont. D'après toi, pas confirmé par le prof : 15 % vont au CC2 et 5 % à l'examen, soit CC2 35 % et examen 65 %.",prog:"Annoncé par le prof (mail du 3/12) : « tout le cours jusqu'aux matrices (<span class=\"nf\">y compris</span>) », chapitres 1 à 5 du poly, ce qui « correspond aux exercices des feuilles de TD de 1 à 4 ». Les démonstrations exigibles sont celles que le poly marque d'un cœur. À l'oral, au CM du 3/12 (rapporté par un camarade) : 40 % sur le programme du CC1 (systèmes, pivot de Gauss, Vect, sous-espaces), 60 % sur les matrices (produit, puissances, matrices inversibles, opérations élémentaires, relations de dépendance entre vecteurs). À bien réviser, d'après le prof : « matrice inversible, comment calculer son inverse » (double matrice, formule ad − bc en taille 2, relation A² = …). Pas les applications linéaires proprement dites (section 6.4 du poly et suite) : elles iront à l'examen de janvier. Au cas où : un camarade signale que le cours du 3/12 est allé jusqu'à la section 6.3 (transformations du plan et de l'espace écrites avec une matrice) ; ce n'est pas confirmé par le prof, dont le mail s'arrête au chapitre 5."},
         {id:"ct",label:"Examen",day:"2027-01-04",start:"09:00",end:"11:00",place:"salle à confirmer",dur:"2 h",share:0.65,covers:["cc1","cc2","ct"],from:"2026-12-18",docs:"aucun : documents, calculatrices et téléphones interdits (examens de janvier 2024 et 2026)",src:"MCC 2026-2027 (2 h, 60 % de la note ; les 65 % comptés ici sont ton estimation du 10/12, pas confirmée par le prof : 5 des 20 % du CC1 annulé iraient à l'examen) et page des examens de la Faculté des Sciences (session 1 du lundi 4 au vendredi 15/01/2027)",unsure:"Date supposée : le premier jour de la session 1 (du 4 au 15/01), pour que tes révisions soient prêtes à temps. Le calendrier détaillé paraît vers le 20/12 : je la corrigerai à ce moment-là. L'heure et la salle ne sont pas encore connues.",prog:"Tout le cours. Rapporté par un camarade sur le Discord de la promo le 10/12, pas lu chez le prof : un exercice du chapitre 7 (orthogonalité et distances) serait garanti à l'examen, même si les TD n'ont pas le temps de le traiter. Le site a une leçon dessus, « Orthogonalité et distances (chapitre 7) », d'après le poly remis le 10/12. En plus des programmes des deux CC : les démonstrations de cours sur les applications linéaires (g ∘ f linéaire, ker f sous-espace, ker f = {0} ⇒ injective), AB = A + B, projections et symétries, et les polynômes (division euclidienne, racines, dérivée), pas encore faits en cours. Aux examens de janvier 2024 et 2026 : noyau et image, inverse grâce à une relation, AB = A + B, familles et Vect, projection et symétrie."}],
  docs:"aucun ; ni calculatrice, ni téléphone, ni objet connecté (mail du prof du 11/11)",examMinutes:60,get examMorning(){const e=window.APP&&window.APP.exam?window.APP.exam(this):null,id=e?e.id:"cc1";
-  return id==="cc1"?"Attention au lieu : ce n'est pas le bâtiment habituel, pars en avance (tram 1, arrêt Boutonnet). Écris une dernière fois, de mémoire, la définition d'un sous-espace vectoriel et la démonstration de la proposition 37. Refais un système par le pivot sans regarder, puis les cartes en rouge.":"Relis seulement tes fiches en rouge.";},
+  return id==="cc1"?"Attention au lieu : ce n'est pas le bâtiment habituel, pars en avance (tram 1, arrêt Boutonnet). Écris une dernière fois, de mémoire, la définition d'un sous-espace vectoriel et la démonstration de la proposition 37. Refais un système par le pivot sans regarder, puis les cartes en rouge.":id==="cc2"?"Écris une dernière fois, de mémoire, la définition d'un sous-espace vectoriel et la démonstration de la proposition 37 (fiche CC2, partie 1), puis refais l'inverse de la partie 2.":"Relis seulement tes fiches en rouge.";},
  prog:"Annoncé par le prof le 11/11. Programme : chapitres 1 à 4 du poly (pas les matrices). Le sujet sera fait d'exercices pris parmi : la définition d'un sous-espace vectoriel de ℝⁿ ; la démonstration de la proposition 37 ; TD 1, ex. 1 et 7 ; TD 2, ex. 10, 12 et 13 ; TD 3, ex. 3, 4 et 5.",
  chapters:{1:"Chapitres 1 et 2 · Repères et vecteurs de ℝⁿ",2:"Chapitre 3 · Systèmes linéaires",3:"Chapitre 4 · Sous-espaces vectoriels et affines",4:"Chapitre 5 · Matrices",5:"Chapitre 5 · Matrices inversibles",6:"Après le chapitre 5 · Familles, bases, applications linéaires",7:"Polynômes à coefficients réels (pas encore vu en cours)"},
  concepts,quiz,td,ann,tdTitle:"Exercices de TD corrigés",tdPrefix:"TD",
  tdIntro:"Les feuilles 1 à 4 de 2026-2027, et le début de la feuille 5 (orthogonal, projections, symétries : 6 exercices, pour l'examen de janvier, pas pour le CC2) : les énoncés sont recopiés tels quels, et chaque corrigé est rédigé étape par étape par moi, d'après le poly (tous les calculs sont vérifiés en fractions exactes). Pour les chapitres 1 à 4 (40 % du CC2), le prof avait choisi une liste d'exercices : les huit exercices concernés sont en ★★★ et marqués « dans la liste du prof pour les chapitres 1 à 4 ». Fais-les sur papier, en écrivant chaque opération.",annIntro:"En tête, deux sujets blancs écrits par moi d'après la liste du prof pour les chapitres 1 à 4 (les mêmes exercices, avec d'autres nombres). Ensuite, les exercices des CC1 de 2022 et 2023 qui correspondent au programme de cette année, puis trois exercices 1 de CC2 (2022 à 2024) sur les sous-espaces vectoriels, énoncés recopiés tels quels : ils ne sont pas dans la liste annoncée. Pour le CC1 2023-2024, les exercices 8, 10 et 11 suivent le corrigé officiel manuscrit du prof, et l'exercice 1 des CC2 2022-2023 et 2023-2024 suit le corrigé officiel manuscrit déposé sur Moodle ; les autres corrigés sont écrits par moi et vérifiés en calcul exact. Chaque fiche dit lequel.",
- pages:[{id:"infos2",t:"Le CC2 en bref",html:infos2},{id:"rappel2",t:"Rappel CC2 : matrices et inverses (30 min)",html:rappel2},{id:"rappel-examen",t:"Rappel examen : algèbre linéaire et polynômes (50 min)",html:rappelEx},{id:"infos",t:"Chapitres 1 à 4 : la liste du prof",html:infos},{id:"cours",t:"Les 2 questions de cours",html:cours},{id:"m-pivot",t:"Méthode : pivot de Gauss",html:mPivot},{id:"m-sev",t:"Méthode : est-ce un sous-espace vectoriel ?",html:mSev},{id:"recettes",t:"Méthodes pas à pas",html:recettes},{id:"quiz-cc1",t:"S'entraîner : les chapitres 1 à 4 en mini-quiz",html:quizLin}],
+ fiches:{cc2:`<section class="el-recap xp-carte"><p class="prekick">Commence ici</p><p><b>Le CC2 d'Algèbre en 1 h, montre en main</b> : la démonstration des 3 conditions, l'inverse par (A | Iₙ), F = G et le système à paramètre, comme aux CC2 de 2022 à 2024.</p><div class="acts"><a class="btn pri big" href="#/lin/p/fiche-cc2">Ouvrir la fiche · 1 h</a></div></section>`},
+ pages:[{id:"fiche-cc2",t:"Fiche CC2 : le CC2 d'Algèbre en 1 h",render:(el,o)=>{el.innerHTML=ficheCc2(o);flChrono(el);}},{id:"infos2",t:"Le CC2 en bref",html:infos2},{id:"rappel2",t:"Rappel CC2 : matrices et inverses (30 min)",html:rappel2},{id:"rappel-examen",t:"Rappel examen : algèbre linéaire et polynômes (50 min)",html:rappelEx},{id:"infos",t:"Chapitres 1 à 4 : la liste du prof",html:infos},{id:"cours",t:"Les 2 questions de cours",html:cours},{id:"m-pivot",t:"Méthode : pivot de Gauss",html:mPivot},{id:"m-sev",t:"Méthode : est-ce un sous-espace vectoriel ?",html:mSev},{id:"recettes",t:"Méthodes pas à pas",html:recettes},{id:"quiz-cc1",t:"S'entraîner : les chapitres 1 à 4 en mini-quiz",html:quizLin}],
  /* thèmes des chapitres 1 à 4 : la liste que le prof avait annoncée pour le CC1 (mail du 11/11), répartie par moi selon la longueur
     des exercices. Sans CC1, ils comptent pour le CC2 : avec « F = G ? », ils pèsent 40 % de ses thèmes, comme l'a dit le prof (3/12). */
  themes:[
