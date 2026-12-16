@@ -601,7 +601,7 @@ const ficheCc2=({sec})=>W.tx(`<style>
 #fa-bar .fa-acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}#fa-bar .fa-acts .btn{min-height:40px}
 #fa-bar .fa-prog{grid-column:1/-1;display:flex;gap:3px;height:7px}
 #fa-bar .fa-prog i{position:relative;overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--sc) 20%,transparent)}
-#fa-bar .fa-prog b{position:absolute;inset:0 auto 0 0;background:var(--sc)}
+#fa-bar .fa-prog b{position:absolute;inset:0;background:var(--sc);transform:scaleX(0);transform-origin:left}
 .fa-page section.sec{scroll-margin-top:250px;border-radius:16px;transition:box-shadow .3s}
 @media (max-width:980px){#fa-bar{top:6px}.fa-page section.sec{scroll-margin-top:200px}}
 .fa-page section.sec.fa-cur>h2 .num{outline:3px solid var(--encre);outline-offset:3px}
@@ -618,7 +618,7 @@ const ficheCc2=({sec})=>W.tx(`<style>
 </style><div class="fa-page">
 <div class="title-row"><h1>Fiche CC2 : le CC2 d'Analyse en 1 h, montre en main</h1></div>
 <p>CC2 aujourd'hui, <b>mercredi 16/12 à 15 h, amphi 5.02</b>, 1 heure, sans aucun appareil. Cette fiche se fait en <b>60 minutes exactement</b> : 8 parties, chacune avec sa durée. Appuie sur «&nbsp;Commencer&nbsp;» : le minuteur suit la partie où tu en es, et te dit quand passer à la suivante.</p>
-<div id="fa-bar" class="nf" aria-live="polite"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg"></p><div class="fa-prog">${FA_P.map(p=>`<i style="flex:${p[1]} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
+<div id="fa-bar" class="nf"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg" aria-live="polite"></p><div class="fa-prog">${FA_P.map(p=>`<i style="flex:${p[1]} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
 <p>Dans chaque partie : <b>le cours</b> qui sert, <b>un exemple corrigé pas à pas</b> avec la raison de chaque ligne, puis <b>un exercice à faire seul</b> sur papier. Son corrigé est caché : ouvre-le quand tu as fini, ou quand le temps de la partie est presque écoulé.</p>
 <p><b>Le programme</b>, annoncé par Floriane Wozniak (mail du 11/12) : «&nbsp;essentiellement les chapitres 4 à 7&nbsp;», sans «&nbsp;les grands théorèmes&nbsp;». Dans le poly, les grands théorèmes sont la partie 3 du chapitre 6 (extremums, Rolle, accroissements finis, dérivée et variations) : ils sont pour l'examen du mardi 5 janvier. Les parties 1 et 2 du chapitre 6 (la dérivabilité, les opérations sur les dérivées) restent au CC2 : les chapitres 4, 5 et 7 s'en servent partout.</p>
 <p class="muted">Exercices et corrigés écrits par moi, au format des CC2 de 2024 et de 2025 et des feuilles de TD 4 et 5. Chaque résultat est revérifié par le calcul.</p>
@@ -863,14 +863,15 @@ function faChrono(root){
   let mode="";
   function montre(force){
     const rest=st.i>=0&&!st.fin?FA_P[st.i][1]*60000-ici():0,over=rest<0,m=st.i<0?"zero":st.fin?"fin":(st.run?"run":"pause")+st.i+(over?"o":"");
-    if(st.i<0){q(".fa-k").textContent="8 parties · 60 min";q(".fa-t").textContent="Le minuteur part quand tu appuies sur Commencer";q(".fa-h").textContent="60:00";q(".fa-tot").textContent="";}
-    else if(st.fin){q(".fa-k").textContent="Feuille finie";q(".fa-t").textContent="Tu as tout fait en "+Math.max(1,Math.round(st.tot/60000))+" min. Prochaine étape : un ancien CC2 dans Annales.";q(".fa-h").textContent=mmss(st.tot);q(".fa-tot").textContent="en tout";}
-    else{q(".fa-k").textContent="Partie "+(st.i+1)+" sur "+N+" · "+FA_P[st.i][1]+" min"+(st.run?"":" · en pause");q(".fa-t").textContent=FA_P[st.i][0];
-      q(".fa-h").textContent=(over?"+":"")+mmss(rest);q(".fa-tot").textContent="en tout "+mmss(tot())+" sur 60:00";}
-    q(".fa-msg").textContent=over?(st.i<N-1?"Le temps de cette partie est fini : passe à la suivante.":"Le temps est fini : rends ta copie, la feuille est faite."):"";
-    bar.classList.toggle("fa-over",over);
-    const P=bar.querySelectorAll(".fa-prog b");P.forEach((b,j)=>{b.style.width=(st.fin||j<st.i?100:j===st.i?Math.min(100,ici()/(FA_P[j][1]*600)):0)+"%";});
-    secs.forEach((s,j)=>s.classList.toggle("fa-cur",!st.fin&&j===st.i));
+    const tx=(s,v)=>{const e=q(s);if(e.textContent!==v)e.textContent=v;};
+    if(st.i<0){tx(".fa-k","8 parties · 60 min");tx(".fa-t","Le minuteur part quand tu appuies sur Commencer");tx(".fa-h","60:00");tx(".fa-tot","");}
+    else if(st.fin){tx(".fa-k","Feuille finie");tx(".fa-t","Tu as tout fait en "+Math.max(1,Math.round(st.tot/60000))+" min. Prochaine étape : un ancien CC2 dans Annales.");tx(".fa-h",mmss(st.tot));tx(".fa-tot","en tout");}
+    else{tx(".fa-k","Partie "+(st.i+1)+" sur "+N+" · "+FA_P[st.i][1]+" min"+(st.run?"":" · en pause"));tx(".fa-t",FA_P[st.i][0]);
+      tx(".fa-h",(over?"+":"")+mmss(rest));tx(".fa-tot","en tout "+mmss(tot())+" sur 60:00");}
+    tx(".fa-msg",over?(st.i<N-1?"Le temps de cette partie est fini : passe à la suivante.":"Le temps est fini : rends ta copie, la feuille est faite."):"");
+    if(bar.classList.contains("fa-over")!==over)bar.classList.toggle("fa-over",over);
+    const P=bar.querySelectorAll(".fa-prog b");P.forEach((b,j)=>{const w="scaleX("+(st.fin||j<st.i?1:j===st.i?Math.min(1,ici()/(FA_P[j][1]*60000)):0).toFixed(3)+")";if(b.style.transform!==w)b.style.transform=w;});
+    secs.forEach((s,j)=>{const c=!st.fin&&j===st.i;if(s.classList.contains("fa-cur")!==c)s.classList.toggle("fa-cur",c);});
     if(over&&st.bz!==st.i){st.bz=st.i;save();try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}
     if(m===mode&&!force)return;mode=m;
     const A=q(".fa-acts");A.textContent="";
@@ -880,7 +881,8 @@ function faChrono(root){
       A.append(bouton(st.run?"Pause":"Reprendre",()=>{if(st.run){flush();st.run=0;}else st.run=now();save();montre(true);}));
       if(!st.run)A.append(bouton("Tout recommencer",()=>{st={i:-1};save();montre(true);}));}}
   root.querySelectorAll(".fa-ici").forEach(b=>b.onclick=()=>aller(+b.dataset.fa,false));
-  montre(true);const t=setInterval(()=>{if(!bar.isConnected){clearInterval(t);return;}montre(false);},1000);
+  let bouge=0;const vu=()=>{bouge=now();};["scroll","touchmove","wheel"].forEach(e=>addEventListener(e,vu,{passive:true}));
+  montre(true);const t=setInterval(()=>{if(!bar.isConnected){clearInterval(t);["scroll","touchmove","wheel"].forEach(e=>removeEventListener(e,vu));return;}if(now()-bouge<1200)return;montre(false);},1000);
 }
 const infos2=({sec})=>`<div class="title-row"><h1>Le CC2 d'analyse en bref</h1></div>
  ${sec(1,"Quand et où",`<p>Mercredi 16 décembre à 15 h, <b>amphi 5.02</b> pour la double licence (avec les groupes C et F ; amphi 5.01 pour CUPGE, groupes A et B et tiers-temps). L'épreuve dure <b>1 heure</b>. <b>Aucun appareil électronique.</b> (Annonce de Floriane Wozniak sur le forum Moodle, 1/12, relue le 3/12 ; elle demande de respecter la répartition, pour la gestion des copies.) Les documents ne sont pas cités dans l'annonce ; ils étaient interdits aux CC1 de 2024 et 2025.</p><p>Il compte pour 25 % de la note, comme le CC1 ; l'examen de janvier compte pour 50 %. Coefficient 5.</p>`)}
