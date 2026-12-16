@@ -37,7 +37,7 @@ function note(E,sc){
   const efface=!!(B&&drop.n!=null&&(X.fin!=null?B.fin>X.fin:B.need!=null&&B.need<X.need)),V=efface?B:X;
   return {moy:V.moy!=null?V.moy:X.moy,fin:X.fin!=null?V.fin:null,wg:V.wg,pts:V.pts,efface:efface?drop.label:""};}
 function ues(){const V=etat(),M=A.MCC||{};
-  const L=A.SIDS.filter(id=>M[id]).map(id=>({id,nom:A.SUBJ[id].name,b:M[id].b,s:1,coef:A.SUBJ[id].coef,sc:M[id].sc,ep:M[id].ep,note:M[id].note,reel:1})).concat(AUTRES);
+  const L=A.SIDS.filter(id=>M[id]).map(id=>({id,nom:id==="rai"?"Raisonnement et théorie des ensembles (HAX101X)":A.SUBJ[id].name,b:M[id].b,s:1,coef:A.SUBJ[id].coef,sc:M[id].sc,ep:M[id].ep,note:M[id].note,reel:1})).concat(AUTRES);
   return L.map(u=>{const c=nb(V["c:"+u.id],99);
     const E=u.ep.map(([id,label,w])=>{const k=u.id+"."+id,r=u.reel?nb(A.hub.notes[k],20):null,e=nb(V["n:"+k],20),p=nb(V["w:"+k],100);
       return {id,k,label,w0:w,w:p!=null?p/100:w,reel:r,essai:e,n:e!=null?e:r};});
