@@ -338,7 +338,7 @@ function bilanHTML(){const ids=SIDS.filter(id=>MCC[id]),n0=NOW();
 document.documentElement.dataset.theme="sombre";
 
 /* ---------- les étapes ---------- */
-const activeQuiz=S=>S.quiz.filter(q=>!(q.link&&S.BY[q.link]&&S.BY[q.link].out));
+const activeQuiz=S=>S.quiz.filter(q=>!(q.ex&&S.exams&&!inScope(S,q))&&!(q.link&&S.BY[q.link]&&S.BY[q.link].out));
 const quizGoal=(S,t)=>{const n=activeQuiz(S).length;return t.quiz<=1?Math.ceil(t.quiz*n):Math.min(t.quiz,n);};
 function isDone(sid,t){const st=ST[sid];if(t.lesson){if(st.prio[t.lesson])return false;const L=st.les[t.lesson];return !!L&&(L.best>=0.5||L.n>=2);}/* une leçon ratée (moins de 50 %) reste à refaire une fois */if(t.items)return t.items.every(id=>st.known[id]);if(t.td)return t.td.every(x=>st.td[x]);if(t.quiz)return st.best>=quizGoal(SUBJ[sid],t)||!!st.tasks[t.id];return !!st.tasks[t.id];}
 function doneOn(sid,t){const st=ST[sid];if(t.lesson)return (st.les[t.lesson]||{}).on||"";if(t.items)return t.items.map(id=>st.knownOn[id]||"").sort().pop();if(t.td)return t.td.map(x=>st.tdOn[x]||"").sort().pop();if(t.quiz)return st.quizOn||st.tasks[t.id]||"";return st.tasks[t.id]||"";}

@@ -1102,24 +1102,19 @@ function reciproque(R){const t=R();let o;
 
 /* AQ3 : la question de cours du CC2 (énoncés écrits de façon classique : le chapitre 4 n'est pas encore sur Moodle) */
 function coursCC2(R){const t=R();
-  if(t<0.25){const m=R.nz(-6,6),p=R.ent(-9,9),x0=R.ent(-5,5),F=polyX([p,m]),M=Math.abs(m),X=nb(x0);
+  if(t<1/3){const m=R.nz(-6,6),p=R.ent(-9,9),x0=R.ent(-5,5),F=polyX([p,m]),M=Math.abs(m),X=nb(x0);
     return papierQ("Q1"+[m,p,x0],"Connaissance du cours (3 points).",`<ol type="a"><li>Soit f définie sur un intervalle I, et x₀ ∈ I. Donne la définition, avec ε et η, de « f est continue en x₀ ».</li><li>Montre avec cette définition que ${fx(`f(x) = ${F}`)} est continue en ${X}.</li></ol>`,[
       [`a) f est continue en x₀ si ${O.f("∀ε &gt; 0, ∃η &gt; 0, ∀x ∈ I, |x − x₀| &lt; η ⇒ |f(x) − f(x₀)| &lt; ε")}.`,`C'est la définition de la limite en x₀, avec f(x₀) à la place de ℓ : f est continue en x₀ quand ${fx("lim_{x→x₀} f(x) = f(x₀)")}.`,1],
       [`b) ${fx(`|f(x) − f(${X})| = ${M===1?"":M}|${moins("x",x0)}|`)}.`,`${fx(`f(x) − f(${X}) = ${nb(m)}(${moins("x",x0)})`)}, puis on prend la valeur absolue.`,0.5],
       [`Soit ${fx("ε &gt; 0")}. On pose ${fx(`η = ${M===1?"ε":"ε/"+M}`)}. Si ${fx(`|${moins("x",x0)}| &lt; η`)}, alors ${fx(`|f(x) − f(${X})| &lt; ${M===1?"":M}η = ε`)}. Donc f est continue en ${X}.`,`On choisit η en fonction de ε, puis on vérifie l'implication.`,0.5]],
       {type:"cont",f:x=>m*x+p,x0,eta:e=>e/M},"continuité");}
-  if(t<0.5){const T=tviF(R),F=polyX(T.c);
+  if(t<2/3){const T=tviF(R),F=polyX(T.c);
     return papierQ("Q2"+T.c,"Connaissance du cours (3 points).",`<ol type="a"><li>Énonce le théorème des valeurs intermédiaires.</li><li>Montre que l'équation ${fx(`${F} = 0`)} a au moins une solution dans ${fx(`[${T.n} ; ${T.n+1}]`)}.</li></ol>`,[
       [`a) Si f est continue sur un intervalle ${fx("[a ; b]")}, alors pour tout réel y compris entre ${fx("f(a)")} et ${fx("f(b)")}, il existe ${fx("c ∈ [a ; b]")} tel que ${fx("f(c) = y")}.`,"Les deux mots clés : « continue » et « intervalle ». Sans l'un des deux, le théorème est faux.",1],
       [`b) ${fx(`f(x) = ${F}`)} est continue sur ${fx(`[${T.n} ; ${T.n+1}]`)} (polynôme), ${fx(`f(${T.n}) = ${nb(T.fn)}`)} et ${fx(`f(${T.n+1}) = ${nb(T.fn1)}`)}.`,"Un nombre négatif et un nombre positif : 0 est entre les deux.",0.5],
       [`0 est entre ${fx(`f(${T.n})`)} et ${fx(`f(${T.n+1})`)} : le théorème donne ${fx(`c ∈ [${T.n} ; ${T.n+1}]`)} tel que ${fx("f(c) = 0")}.`,"On applique le théorème avec y = 0.",0.5]],
       {type:"tvi",c:T.c,n:T.n},"TVI");}
-  if(t<0.75){const be=R.ent(-6,6),p=R.ent(-6,3),qq=p+R.ent(1,6),F=polyX([0,be,1]),cc=Q(p+qq,2);
-    return papierQ("Q3"+[be,p,qq],"Connaissance du cours (3 points).",`<ol type="a"><li>Énonce le théorème de Rolle, puis le théorème des accroissements finis.</li><li>Pour ${fx(`f(x) = ${F}`)}, trouve le réel c que donne le théorème des accroissements finis sur ${fx(`[${nb(p)} ; ${nb(qq)}]`)}.</li></ol>`,[
-      [`a) Rolle : si f est continue sur ${fx("[a ; b]")}, dérivable sur ${fx("]a ; b[")} et ${fx("f(a) = f(b)")}, alors il existe ${fx("c ∈ ]a ; b[")} tel que ${fx("f′(c) = 0")}.`,"Trois hypothèses, et c est strictement entre a et b.",0.5],
-      [`Accroissements finis : si f est continue sur ${fx("[a ; b]")} et dérivable sur ${fx("]a ; b[")}, alors il existe ${fx("c ∈ ]a ; b[")} tel que ${fx("f(b) − f(a) = f′(c)(b − a)")}.`,"C'est Rolle sans l'hypothèse f(a) = f(b).",0.5],
-      [`b) ${fx(`(f(${nb(qq)}) − f(${nb(p)}))/(${nb(qq)} − ${par(p)}) = ${nb(qq+p+be)}`)} et ${fx(`f′(c) = 2c${be?(be>0?" + ":" − ")+Math.abs(be):""}`)}, donc ${fx(`c = ${nb(cc)}`)}, qui est bien dans ${fx(`]${nb(p)} ; ${nb(qq)}[`)}.`,`Pour un polynôme du second degré, c est toujours le milieu de l'intervalle.`,1]],
-      {type:"taf",f:x=>x*x+be*x,fp:x=>2*x+be,p,q:qq,sl:qq+p+be,cs:[cc.n/cc.d]},"TAF");}
+  /* Rolle et les accroissements finis ne sont pas au CC2 de 2026 (mail du 11/12) : l'énoncé reste dans AN14, pour l'examen */
   const a=R.ent(-5,5),be=R.ent(-6,6),F=polyX([0,be,1]),A=nb(a);
   return papierQ("Q4"+[a,be],"Connaissance du cours (3 points).",`<ol type="a"><li>Donne la définition de « f est dérivable en a ».</li><li>Montre avec cette définition que ${fx(`f(x) = ${F}`)} est dérivable en ${A}, et donne ${fx(`f′(${A})`)}.</li></ol>`,[
     [`a) f est dérivable en a si le taux d'accroissement ${fx("(f(x) − f(a))/(x − a)")} a une limite finie quand x tend vers a. Cette limite est le nombre dérivé ${fx("f′(a)")}.`,"La limite doit être finie : c'est elle qui donne la pente de la tangente.",1],
@@ -1198,7 +1193,7 @@ G.add("ana",[
    {t:"trouver a et b pour qu'elle soit dérivable",cc:4,gen:abDeriv}]},
  {id:"AN13",t:"Tangente en un point",tache:"tangente en un point",th:"derivabilite",ex:"cc2",pts:2,lecons:[],
   paliers:[{t:"l'équation y = mx + p",cc:3,gen:tangente}]},
- {id:"AN14",t:"Rolle et accroissements finis",tache:"accroissements finis",th:"derivabilite",ex:"cc2",pts:2,lecons:[],
+ {id:"AN14",t:"Rolle et accroissements finis",tache:"accroissements finis",th:"derivabilite",ex:"ct",pts:2,lecons:[],
   paliers:[
    {t:"trouver le c du théorème",cc:3,gen:taf},
    {t:"une inégalité des accroissements finis, sur papier",cc:6,min:15,gen:iaf}]},
