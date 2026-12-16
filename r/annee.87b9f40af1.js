@@ -61,17 +61,22 @@ function verdict(U){const m=bloc(U,"m"),i=bloc(U,"i"),H=U.filter(u=>u.b==="h");
    ${H.map(u=>`<div><b>${u.nom}</b> : ${u.moy!=null?sur20(u.fin!=null?u.fin:u.moy):"pas encore de note"} · <span class="muted">règle à confirmer</span></div>`).join("")}
    <div style="margin-top:8px">${an}</div>`;}
 const noteUE=u=>u.moy==null?`<span class="muted">pas encore de note</span>`:`<b>${sur20(u.fin!=null?u.fin:u.moy)}</b>${u.fin==null?` <span class="muted">pour l'instant</span>`:""}${u.efface?` <span class="muted">· ${u.efface} effacé (seconde chance)</span>`:""}`;
-const resume=(U,s)=>{const L=U.filter(u=>u.s===s),moy=b=>{const B=bloc(L,b);return B.moy!=null?fr(B.moy):"—";};return `${L.length} matières · maths ${moy("m")} · info ${moy("i")}`;};
+const moyB=(L,b)=>{const B=bloc(L,b);return B.moy!=null?fr(B.moy):"—";};
+const resume=(U,s)=>{const L=U.filter(u=>u.s===s);return `${L.length} matières · maths ${moyB(L,"m")} · info ${moyB(L,"i")}`;};
+const titreBloc=(L,b)=>b==="h"?"règle à confirmer":moyB(L,b)==="—"?"pas encore de note":moyB(L,b);
 const champ=(k,v,ph,nom,l)=>`<span class="manote"><input class="en-in" type="text" inputmode="decimal" autocomplete="off" data-an="${k}" value="${v!=null?fr(v):""}"${ph!=null?` placeholder="${fr(ph)}"`:""} aria-label="${nom}"${l?` style="width:${l}"`:""}></span>`;
 function ligneUE(u){
   return `<div data-ue="${u.id}" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.12)"><b>${u.nom}</b> <span class="muted">· coef ${EDIT?champ("c:"+u.id,u.coef!==u.coef0?u.coef:null,u.coef0,"Coefficient, "+u.nom,"3.2em"):fr(u.coef)} ·</span> <span data-note>${noteUE(u)}</span>
    <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px">${u.E.map(x=>`<label style="white-space:nowrap">${x.label} (${EDIT?champ("w:"+x.k,x.w!==x.w0?x.w*100:null,x.w0*100,"Pourcentage, "+x.label+", "+u.nom,"3.6em")+" %":pct(x.w)}) ${champ("n:"+x.k,x.essai,x.reel,(x.reel!=null?"Note d'essai, ":"Note, ")+x.label+", "+u.nom)}${x.reel!=null?` <span class="muted">vraie note : ${fr(x.reel)}</span>`:""}</label>`).join("")}</div>
    ${u.egal?`<div class="muted" style="font-size:.9rem;margin-top:4px">Les modalités donnent 40 % aux deux CC ensemble : la moitié chacun est supposée.</div>`:""}${u.note?`<div class="muted" style="font-size:.9rem;margin-top:4px">${u.note}</div>`:""}</div>`;}
+/* les matières du semestre rangées par bloc (champ b), puis celles hors blocs */
 function sem(U,s,ouvert){const L=U.filter(u=>u.s===s);
-  return `<details class="day blkfold" data-sem="${s}"${ouvert?" open":""} style="margin-top:12px"><summary><b>Semestre ${s}</b><span data-res>${resume(U,s)}</span></summary><div style="padding:0 12px 12px">${L.map(ligneUE).join("")}</div></details>`;}
+  const grp=b=>{const G=L.filter(u=>u.b===b);return G.length?`<h3 style="margin:14px 0 4px">${BLOCS[b]||"Hors blocs"} <span class="muted" data-moy="${b}">· ${titreBloc(L,b)}</span></h3>${G.map(ligneUE).join("")}`:"";};
+  return `<details class="day blkfold" data-sem="${s}"${ouvert?" open":""} style="margin-top:12px"><summary><b>Semestre ${s}</b><span data-res>${resume(U,s)}</span></summary><div style="padding:0 12px 12px">${["m","i","h"].map(grp).join("")}</div></details>`;}
 function maj(){const U=ues(),m=$("#main");const v=m.querySelector("#an-v");if(!v)return;v.innerHTML=verdict(U);
   U.forEach(u=>{const el=m.querySelector(`[data-ue="${u.id}"] [data-note]`);if(el)el.innerHTML=noteUE(u);});
-  [1,2].forEach(s=>{const el=m.querySelector(`[data-sem="${s}"] [data-res]`);if(el)el.textContent=resume(U,s);});
+  [1,2].forEach(s=>{const el=m.querySelector(`[data-sem="${s}"] [data-res]`);if(el)el.textContent=resume(U,s);
+    m.querySelectorAll(`[data-sem="${s}"] [data-moy]`).forEach(x=>{x.textContent="· "+titreBloc(U.filter(u=>u.s===s),x.dataset.moy);});});
   const K=Object.keys(etat()),r=m.querySelector("#an-raz"),c=m.querySelector("#an-mcc");if(r)r.hidden=!K.some(k=>k[0]==="n");if(c)c.hidden=!K.some(k=>k[0]!=="n");}
 function page(){const U=ues(),m=$("#main"),o=s=>{const d=m.querySelector(`[data-sem="${s}"]`);return d?d.open:s===1;},o1=o(1),o2=o(2),V=etat();
   m.innerHTML=`<div class="page wide"><h1 class="stitle">Mon année</h1><p class="hlead">Change les notes comme tu veux : le calcul se refait tout de suite.</p>
