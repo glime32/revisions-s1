@@ -616,7 +616,7 @@ const FA_CSS=`<style>
 </style>`;
 const ficheCc2=({sec})=>FA_CSS+W.tx(`<div class="fa-page">
 <div class="title-row"><h1>Le CC2 d'Analyse : 20 minutes d'essentiel, puis 10 de bonus</h1></div>
-<p><b>Aujourd'hui, 15 h, amphi 5.02</b>, 1 heure, aucun appareil. Mathis pense que le CC2 sera <b>comme celui de 2024</b>, sans sa dernière question. Ici : ses quatre questions, les limites de 2025 et le TVI, rien d'autre. Programme : chapitres 4 à 7 du poly (mail de F. Wozniak du 11/12).</p>
+<p><b>Aujourd'hui, 15 h, amphi 5.02</b>, 1 heure, aucun appareil. Mathis pense que le CC2 sera <b>comme celui de 2024</b>, sans sa dernière question. Ici : ses quatre questions, les limites de 2025 et le TVI, rien d'autre. Programme : chapitres 4 à 7 du poly (mail de Floriane Wozniak du 11/12).</p>
 <p><b>Parties 1 à 7 : 20 minutes</b>, à lire, sauf la preuve de la partie 1 que tu réécris. <b>Partie 8 : bonus de 10 minutes</b>, sur papier, si tu as le temps. Appuie sur « Commencer ».</p>
 <div id="fa-bar" class="nf"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg" aria-live="polite"></p><div class="fa-prog">${FA_P.map(p=>`<i style="flex:${p[1]} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
 
