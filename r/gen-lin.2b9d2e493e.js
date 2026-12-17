@@ -3,7 +3,7 @@
 "use strict";
 const G=window.GEN,{Q,q,add,sub,mul,div,egal,nul,nb,brut,par,comb,aff,sys,mat,ligne,trou,dansLignes}=G.outils;
 const sansNom=s=>String(s==null?"":s).replace(/^\s*[a-zA-Zα-ω]′?\s*=(?!=)/,"");
-const nombre=s=>G.outils.nombre(sansNom(s).trim().replace(/^\((.*)\)$/,"$1")),liste=(s,n)=>G.outils.liste(String(s==null?"":s).replace(/^[^=]*=/,""),n),affine=(s,p)=>G.outils.affine(sansNom(s),p);
+const nombre=s=>G.outils.nombre(sansNom(s).trim()),liste=(s,n)=>G.outils.liste(String(s==null?"":s).replace(/^[^=]*=/,""),n),affine=(s,p)=>G.outils.affine(sansNom(s),p);
 /* une formule courte ne se coupe pas en fin de ligne ; une longue peut, sinon elle déborderait sur un téléphone */
 const fx=s=>s.replace(/[_{}]/g,"").length>30?G.outils.f(s):G.outils.fx(s);
 const NOMS=["x","y","z","t"];

@@ -52,10 +52,20 @@ const dansLignes=(M,l)=>rang(M)===rang(M.concat([l]));
 
 /* lecture de ce que l'étudiant tape */
 const propre=s=>String(s==null?"":s).normalize("NFKC").replace(/[−–—]/g,"-").replace(/[×·]/g,"*").replace(/\s+/g," ").trim();
-function nombre(s){s=propre(s).replace(/ /g,"").replace(/^\+/,"");
-  let m=/^(-?\d+)(?:\/(\d+))?$/.exec(s);if(m)return m[2]!=null&&+m[2]===0?null:Q(+m[1],m[2]?+m[2]:1);
-  m=/^(-?)(\d*)[.,](\d+)$/.exec(s);if(m){const d=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*(+(m[2]||0)*d+ +m[3]),d);}
-  return null;}
+/* Un nombre exact écrit comme on veut : -1/6, 1/-6, (-1)/6, -(1/6), ((-1/6)), 0,5. Ni somme ni produit : 1/2 + 1/3 n'est pas un résultat. */
+function nombre(s){s=propre(s).replace(/[÷⁄∕]/g,"/").replace(/ /g,"");let p=0;
+  const atome=()=>{if(s[p]==="("){p++;const v=frac();if(!v||s[p]!==")")return null;p++;return v;}
+    const m=/^(\d*)(?:[.,](\d+))?/.exec(s.slice(p));if(!/\d/.test(m[0]))return null;p+=m[0].length;
+    const d=Math.pow(10,(m[2]||"").length);return Q(+(m[1]||0)*d+ +(m[2]||0),d);};
+  const signe=()=>{let g=1;while(s[p]==="-"||s[p]==="+"){if(s[p]==="-")g=-g;p++;}const v=atome();return v&&(g<0?sub(0,v):v);};
+  function frac(){const a=signe();if(!a||s[p]!=="/")return a;p++;const b=signe();return b&&!nul(b)?div(a,b):null;}
+  const v=s?frac():null;return v&&p===s.length?v:null;}
+/* enlève les parenthèses qui entourent toute la réponse, « ((1, 2)) », et une parenthèse oubliée d'un côté */
+function sansBord(s){const O="([{",F=")]}";
+  for(;;){if(!O.includes(s[0]))break;let k=0,j=0;for(;j<s.length;j++){if(O.includes(s[j]))k++;else if(F.includes(s[j])&&!--k)break;}
+    if(j<s.length-1)break;s=s.slice(1,j).trim();}
+  const nb=c=>[...s].filter(x=>c.includes(x)).length;while(F.includes(s.slice(-1))&&nb(F)>nb(O))s=s.slice(0,-1).trim();
+  return s;}
 /* Une suite de nombres tapée librement (espaces, virgules, points-virgules). « 12345 » pour 1 2 3 4 5 : sans séparateur, elle n'est lisible
    que si chaque nombre attendu a un seul chiffre ; si les nombres collés font la bonne réponse avec des nombres de plusieurs chiffres,
    colle est vrai : on demande de les séparer au lieu de compter faux. */
@@ -63,7 +73,8 @@ function suiteNb(s,att){const P=propre(s==null?"":s).split(/[\s,;]+/).filter(Boo
   if(!att||!P.length||P.length>=att.length||!P.every(x=>/^\d+$/.test(x)))return {P,colle:false};
   const ch=P.join("");if(att.every(x=>/^\d$/.test(String(x)))&&ch.length===att.length)return {P:ch.split(""),colle:false};
   return {P,colle:ch===att.map(String).join("")};}
-function liste(s,n){s=propre(s).replace(/^[(\[{]|[)\]}]$/g,"").trim();if(!s)return null;let P;
+function liste(s,n){s=sansBord(propre(s).replace(/[÷⁄∕]/g,"/").replace(/\s*\/\s*/g,"/").replace(/([(\[{])\s+/g,"$1").replace(/\s+([)\]},;])/g,"$1")
+    .replace(/(^|[(\[{,;])\s*([-+])\s+(?=[\d(.,])/g,"$1$2"));if(!s)return null;let P;
   if(s.includes(";"))P=s.split(";");else{const a=s.split(/\s*,\s+|\s+/).filter(Boolean);P=a.length===n||!s.includes(",")?a:s.split(",");}
   if(n>1&&P.length===1&&new RegExp("^\\d{"+n+"}$").test(P[0].trim()))P=P[0].trim().split("");
   P=P.map(x=>nombre(x.trim()));return P.length===n&&P.every(Boolean)?P:null;}

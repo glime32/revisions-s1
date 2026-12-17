@@ -385,7 +385,8 @@ function mq(root){
     const inp=b.querySelector("input"),ver=b.querySelector(".verdict"),ex=b.querySelector(".expl"),ok=b.dataset.ok.split("§");
     const valider=()=>{const v=norm(inp.value);ver.hidden=false;
       if(!v){ver.className="verdict info";ver.textContent="Écris d'abord ta réponse.";return;}
-      const bon=ok.some(a=>a[0]==="~"?v.includes(norm(a.slice(1))):v===norm(a));
+      const O=window.GEN&&GEN.outils,x=O&&O.nombre(inp.value.replace(/^[^=]*=/,""));
+      const bon=ok.some(a=>a[0]==="~"?v.includes(norm(a.slice(1))):v===norm(a)||!!x&&!!O.nombre(a)&&O.egal(x,O.nombre(a)));
       ver.className="verdict "+(bon?"ok":"no");
       ver.textContent=bon?"Juste !":"Pas ça. Réessaie, ou clique sur « Voir la réponse ».";
       if(bon)ex.hidden=false;};
