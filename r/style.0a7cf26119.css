@@ -585,7 +585,10 @@ details.day summary span{color:var(--graphite);font-size:.9rem}
 @keyframes edt-suiv{from{transform:translateX(48px);opacity:0}}
 @keyframes edt-prec{from{transform:translateX(-48px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.edt.va-suiv>*,.edt.va-prec>*{animation:none}}
-@media (max-width:600px){.edt-wrap{overflow:hidden;touch-action:pan-y}.edt-h{font-size:.95rem;padding:10px 4px}}
+/* fenêtre étroite (à côté de Rnote) : un jour jusqu'à 700 px, puis la semaine entière, serrée, sans défiler de côté */
+@media (max-width:700px){.edt-wrap{overflow:hidden;touch-action:pan-y}.edt-h{font-size:.95rem;padding:10px 4px}}
+@media (min-width:701px) and (max-width:1060px){.edt{min-width:0!important;grid-template-columns:36px repeat(7,minmax(0,1fr))!important}
+  .edt .ev{left:5px;right:3px;padding:3px 5px;overflow-wrap:anywhere;hyphens:auto}}
 /* boîtes en écrin : bord de 2 px et ombre dure ; cours en pointillés ; CC en rouge avec son étiquette */
 .ev{position:absolute;left:12px;right:6px;border-radius:9px;padding:4px 8px;font-size:.78rem;line-height:1.25;overflow:hidden;display:grid;align-content:start;text-decoration:none;color:var(--encre)}
 .ev b{font-size:.82rem;color:#F4F8FF}
@@ -1240,16 +1243,22 @@ details.filtre>.filters{margin-top:10px}
   .search.ouverte .loupe{display:none}
   .search.ouverte input{display:block;height:40px}
   .results{left:0;right:0;width:auto}
-}
-@media (max-width:600px){
-  .filters[data-th]{flex-wrap:nowrap;gap:6px}
-  .filters[data-th]>.btn{flex:1;padding:8px 2px;font-size:.84rem;white-space:nowrap}
   table.fiches,table.fiches tbody,table.fiches tr,table.fiches td{display:block}
   table.fiches thead{display:none}
   table.fiches tr{border:2px solid var(--trait);border-radius:14px;padding:12px;margin:0 0 12px}
   table.fiches td{border:0;padding:2px 0}
   table.fiches td[data-label]::before{content:attr(data-label);display:block;margin-top:8px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--sc)}
   table.fiches td[rowspan],table.fiches .mat-rappel{display:block;font-weight:700;font-size:1.05rem}
+  /* « Tes notes » : deux cases par ligne ou plus, selon la place */
+  table.fiches.notes tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));column-gap:14px}
+  table.fiches.notes td:first-child{grid-column:1/-1;font-size:1.05rem}
+  table.fiches.notes td:empty{display:none}
+}
+/* le grand tableau des examens tient à 720 px, une moitié d'écran */
+@media (min-width:701px) and (max-width:760px){#extbl th,#extbl td{padding-inline:6px}}
+@media (max-width:600px){
+  .filters[data-th]{flex-wrap:nowrap;gap:6px}
+  .filters[data-th]>.btn{flex:1;padding:8px 2px;font-size:.84rem;white-space:nowrap}
 }
 #elan .el-s::after{content:" j"}
 #elan .el-pt::after{content:" pt"}

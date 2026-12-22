@@ -324,13 +324,13 @@ const carteNotes=sid=>{const h=notesHTML(sid);return h?`<section class="check" i
 /* le tableau d'ensemble de la page Examens et coefficients, et la moyenne du moment de chaque bloc */
 /* « tape ta note du CC1 » : un lien qui descend jusqu'à la case « Ma note » de cette épreuve et y met le curseur (le 20/11, il croyait que le texte était la case) */
 const lienNote=(id,x,t)=>`<a class="linkbtn" href="#/examens" data-vers="${id}.${x.id}">${t}</a>`;
-function bilanHTML(){const ids=SIDS.filter(id=>MCC[id]),n0=NOW();
+function bilanHTML(){const ids=SIDS.filter(id=>MCC[id]),n0=NOW(),H=["Matière","Il te faut, pour avoir 10","Niveau estimé","Tes notes","Note du moment"];
   const rows=ids.map(id=>{const S=SUBJ[id],B=bilan(id),G=B.E.filter(x=>x.n!=null),v=examStart(S)>n0?estime(id):null,e=exam(S);
-    return `<tr><td><i class="sdot" style="background:${S.color}"></i> ${S.name}</td><td>${B.manque.length?(B.manque.length===1?lienNote(id,B.manque[0],"tape ta note "+duEp(B.manque[0])):`tape ta note ${et(B.manque.map(x=>lienNote(id,x,duEp(x))))}`):B.need==null?"":B.need<=0?"déjà 10":B.need>20?`<span class="r">${besoin(B.need)}</span>`:`<b>${besoin(B.need)}</b> ${et(B.reste.map(auEp))}`}</td><td>${examStart(S)<=n0?"":v?`${Math.round(v.note)} sur 20 pour ${nomEp({label:e.label||"CC"},"le","l'","les")}${v.der?`, mesuré le ${dayName(v.der,false,true)}`:""}`:`<span class="muted">pas encore mesuré</span>`}</td><td>${G.length?G.map(x=>`${x.label} : ${fr(x.n)}${B.efface&&x===B.drop?", s'efface":""}`).join("<br>"):`<span class="muted">aucune</span>`}</td><td>${B.fin!=null?`<b>${fr(B.fin)}</b>`:B.nb?fr(B.moy):`<span class="muted">pas encore</span>`}</td></tr>`;}).join("");
+    return `<tr><td><i class="sdot" style="background:${S.color}"></i> ${S.name}</td><td data-label="${H[1]}">${B.manque.length?(B.manque.length===1?lienNote(id,B.manque[0],"tape ta note "+duEp(B.manque[0])):`tape ta note ${et(B.manque.map(x=>lienNote(id,x,duEp(x))))}`):B.need==null?"":B.need<=0?"déjà 10":B.need>20?`<span class="r">${besoin(B.need)}</span>`:`<b>${besoin(B.need)}</b> ${et(B.reste.map(auEp))}`}</td><td data-label="${H[2]}">${examStart(S)<=n0?"":v?`${Math.round(v.note)} sur 20 pour ${nomEp({label:e.label||"CC"},"le","l'","les")}${v.der?`, mesuré le ${dayName(v.der,false,true)}`:""}`:`<span class="muted">pas encore mesuré</span>`}</td><td data-label="${H[3]}">${G.length?G.map(x=>`${x.label} : ${fr(x.n)}${B.efface&&x===B.drop?", s'efface":""}`).join("<br>"):`<span class="muted">aucune</span>`}</td><td data-label="${H[4]}">${B.fin!=null?`<b>${fr(B.fin)}</b>`:B.nb?fr(B.moy):`<span class="muted">pas encore</span>`}</td></tr>`;}).join("");
   const bloc=(b,nom)=>{const L=ids.filter(id=>MCC[id].b===b),G=L.map(id=>({c:SUBJ[id].coef,m:bilan(id)})).filter(x=>x.m.nb),c=G.reduce((s,x)=>s+x.c,0);
     return `<b>${nom}</b>, premier semestre : ${c?`${sur20(G.reduce((s,x)=>s+x.c*(x.m.fin!=null?x.m.fin:x.m.moy),0)/c)} pour l'instant, avec ${G.length} matière${G.length>1?"s":""} notée${G.length>1?"s":""} sur ${L.length}`:"pas encore de note"}.`;};
   return `<h2 style="font-size:1.1rem">Tes notes : où tu en es</h2>${AIDE(`<p class="muted">Clique sur « tape ta note » : le curseur va dans la case « Ma note » de l'épreuve, dans le grand tableau du dessous. Elles restent dans ton journal (cet appareil et ta synchronisation privée), jamais dans le site public.</p><p class="muted" style="font-size:.9rem">Il te faut 10 dans chaque bloc sur l'année, second semestre compris. La seconde chance est comptée comme une moyenne pondérée par les parts, la meilleure des deux notes gardée : à confirmer auprès des enseignants. Le niveau estimé vient de tes mini-contrôles, quiz, cartes et leçons. Le planning en tient compte : une épreuve effacée donne sa part aux suivantes, et une matière où il te faut plus de 10 passe devant.</p>`)}
-   <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Matière</th><th>Il te faut, pour avoir 10</th><th>Niveau estimé</th><th>Tes notes</th><th>Note du moment</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div style="overflow-x:auto"><table class="tbl fiches notes"><thead><tr>${H.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
    <div>${bloc("m","Bloc maths")}<br>${bloc("i","Bloc informatique")}</div>
    <a class="btn" href="#/annee">Mon année : est-ce que je valide ?</a>`;}
 
@@ -690,9 +690,11 @@ function hubHome(){
 }
 
 /* ---------- emploi du temps ---------- */
+const ETROIT=matchMedia("(max-width:700px)");
+ETROIT.addEventListener("change",()=>{if(/^#\/edt/.test(location.hash))edt();});/* fenêtre tirée par le bord : un jour ou la semaine */
 let EDTW=0,EDTJ=0;/* semaine affichée : 0 = cette semaine, -1 la précédente, 1 la suivante ; sur téléphone, un seul jour : EDTJ jours après aujourd'hui */
 function edt(sens){
-  const P=plan(),t0=today(),n0=NOW(),tel=matchMedia("(max-width:600px)").matches,[ty,tm,td]=t0.split("-").map(Number),lundi=addDays(t0,-((new Date(ty,tm-1,td).getDay()+6)%7)+7*EDTW);
+  const P=plan(),t0=today(),n0=NOW(),tel=ETROIT.matches,[ty,tm,td]=t0.split("-").map(Number),lundi=addDays(t0,-((new Date(ty,tm-1,td).getDay()+6)%7)+7*EDTW);
   const days=[];if(tel)days.push(addDays(t0,EDTJ));else for(let i=0;i<7;i++)days.push(addDays(lundi,i));
   const nowMin=n0.getHours()*60+n0.getMinutes();
   const H0=7*60+30,H1=23*60,PX=0.78,pos=(a,b,min)=>`top:${(a-H0)*PX+1}px;height:${Math.max(min||22,(b-a)*PX-2)}px`;
