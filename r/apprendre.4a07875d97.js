@@ -165,11 +165,14 @@ function feuilleDe(sid,lid){const L=BYL[sid]&&BYL[sid][lid];if(!L)return null;co
 const aFeuille=(sid,lid)=>{const F=feuilleDe(sid,lid);return !!F&&(F.cartes.length+F.choix.length)>0;};
 function feuilleRoute(args){const sid=args[0],lid=args[1],F=feuilleDe(sid,lid),S=SUBJ[sid];
   if(!F){$("#main").innerHTML=`<div class="page"><h1>Feuille introuvable</h1><p><a class="btn pri" href="#/apprendre">Voir toutes les leçons</a></p></div>`;return;}
-  const {L,cartes,choix,plan}=F,lettre=i=>"abcdefgh"[i]||"?",cc=(S.pages||[]).find(p=>/^rappel/.test(p.id));let n=0;
+  const {L,cartes,choix,plan}=F,lettre=i=>"abcdefgh"[i]||"?";let n=0;
+  /* l'essentiel écrit à la main (rappels.js) : règle, exemple, piège ; et la feuille du chapitre ou de l'épreuve qui résume cette leçon */
+  const R=window.RAPPELS||{},parties=(R[sid]||[]).flatMap(p=>p.parts).filter(x=>x.les.includes(lid)),vers=Object.entries((R.vers||{})[sid]||{}).find(([,l])=>l.includes(lid));
+  const cc=(S.pages||[]).find(p=>(p.les||[]).includes(lid))||vers&&S.pages.find(p=>p.id===vers[0])||(S.pages||[]).find(p=>/^rappel/.test(p.id));
   $("#main").className="s-"+sid;
-  $("#main").innerHTML=`<div class="page s-${sid}"><p class="kick">${S.name} · feuille Rappel · environ ${F.min} min</p><div class="title-row"><h1>${esc(L.t)}</h1></div>
+  $("#main").innerHTML=`<div class="page s-${sid}"><p class="kick">${S.name} · feuille Rappel · environ ${F.min+3*parties.length} min</p><div class="title-row"><h1>${esc(L.t)}</h1></div>
   ${L.goal?`<p class="lead">${L.goal}</p>`:""}${AIDE(`<p class="lead">Réponds dans ta tête avant d'ouvrir chaque réponse : se tester fait mieux retenir que relire.</p>`)}
-  ${cartes.length?sec(++n,"À retenir",cartes.map(c=>cacheRep(c.f,c.b)).join("")):""}
+  ${parties.map(x=>sec(++n,x.t,x.h)).join("")}${cartes.length?sec(++n,"À retenir",cartes.map(c=>cacheRep(c.f,c.b)).join("")):""}
   ${choix.length?sec(++n,"Vérifie-toi",choix.map(q=>cacheRep(`${q.q}<ol class="fr-o" style="list-style:none;padding-left:0;margin:8px 0 0">${q.o.map((o,i)=>`<li><b>${lettre(i)})</b> ${o}</li>`).join("")}</ol>`,`<p><b>${lettre(q.a)})</b> ${q.o[q.a]}</p>${q.e?`<p>${q.e}</p>`:""}`)).join("")):""}
   ${plan.length?sec(++n,"Le plan de la leçon",`<ol>${plan.map(h=>`<li>${h}</li>`).join("")}</ol><p>Une réponse t'a surpris ? Rouvre l'étape dans la leçon.</p>`):""}
   <div class="acts"><a class="btn pri" href="#/lecon/${sid}/${lid}">Ouvrir la leçon</a>${cc?`<a class="btn" href="#/${sid}/p/${cc.id}">${esc(cc.t)}</a>`:""}</div></div>`;
