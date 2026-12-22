@@ -834,9 +834,9 @@ function lierSeances(root,box,refresh){
 /* d'où vient chaque date d'épreuve (le champ src d'une épreuve, dans le fichier de sa matière, passe avant) */
 const SRC={"algo.cc1":"mail de ton chargé de TD du 5/11.",
   "algo.cc2":"page Moodle du cours, lue le 25/11 : « groupe math-A+double licence : jeudi 3 décembre à 16h45 » ; la salle, d'après Prose.",
-  "algo.cc3":"page Moodle du cours, lue le 25/11 : « Le CC3 est prévu le 6 janvier 2027 à 13h » (date provisoire).",
+  "algo.cc3":"calendrier officiel des examens de la Faculté des Sciences (session 1, publié le 15/12, lu le 22/12) : « HAI101IC », mercredi 6/01/2027 de 13 h à 14 h.",
   "ana.cc1":"annonce de l'enseignante sur le forum Moodle, le 9/11.","calc.cc2":"mail de l'enseignant du 6/11.","geo.cc2":"mail du 27/10.",
-  "rai.cc2":"mail du 3/11.","pf.ct":"date supposée, pas encore officielle.","aut.exam":"date supposée, pas encore officielle.","usi.exam":"date supposée, pas encore officielle."};
+  "rai.cc2":"mail du 3/11."};
 const srcDe=(S,e)=>e.src||SRC[S.id+"."+e.id]||"pas encore notée sur le site.";
 function examens(){
   const n0=NOW(),caseNote=(S,x)=>x&&(x.past||x.hors)?`<br><label class="manote">Ma note<br><input type="text" inputmode="decimal" size="4" data-note="${S.id}.${x.id}" value="${x.n!=null?fr(x.n):""}" aria-label="Ma note, ${x.label}, ${S.name}, sur 20"> sur 20</label>`:"";
