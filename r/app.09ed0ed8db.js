@@ -731,11 +731,14 @@ function edt(sens){
   const jour=j=>{const s=j===0?-Math.sign(EDTJ):j;EDTJ=j===0?0:EDTJ+j;edt(s);};
   $("#edtnav").addEventListener("click",e=>{const b=e.target.closest("[data-w],[data-j]");if(!b)return;if(b.dataset.j)return jour(+b.dataset.j);const w=+b.dataset.w;EDTW=w===0?0:EDTW+w;edt();});
   ajuste(M);
-  if(tel){const wr=$(".edt-wrap");let x0=null,y0=0;
-    wr.addEventListener("touchstart",e=>{const t=e.touches[0];x0=e.touches.length>1?null:t.clientX;y0=t.clientY;},{passive:true});
-    wr.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))jour(dx<0?1:-1);},{passive:true});}
+  if(tel)glisse($(".edt-wrap"),jour);
   const tc=$(".edt-col.today");if(tc&&EDTW===0&&!tel){const wr=$(".edt-wrap");wr.scrollLeft=Math.max(0,tc.offsetLeft-60);}
 }
+
+/* glisser du doigt vers la gauche, fait(1), ou vers la droite, fait(-1) ; un geste plutôt vertical reste un défilement */
+function glisse(el,fait){let x0=null,y0=0;
+  el.addEventListener("touchstart",e=>{const t=e.touches[0];x0=e.touches.length>1?null:t.clientX;y0=t.clientY;},{passive:true});
+  el.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))fait(dx<0?1:-1);},{passive:true});}
 
 /* ---------- ses créneaux : bande violette sur la grille, boîte pour ajouter, changer les heures ou enlever ---------- */
 const hhmm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
@@ -758,7 +761,7 @@ function ajuste(root){root.querySelectorAll("[data-ajuste]").forEach(col=>{if(!c
 /* la boîte d'un créneau ou d'un cours : une feuille qui monte du bas au téléphone, une bulle à côté de ce qu'on a touché au PC */
 let TOUCHE=null,AVALE=false;
 const ouverte=()=>document.querySelector(".feuille:not([hidden])");
-document.addEventListener("pointerdown",e=>{const b=ouverte(),t=e.target;
+document.addEventListener("pointerdown",e=>{const b=ouverte(),t=e.target;AVALE=false;/* un glissé ferme la boîte sans clic : le toucher d'après compte */
   if(b&&!b.contains(t)){if(!b.classList.contains("bulle")){b.hidden=true;AVALE=true;return;}if(!(t.closest&&t.closest(".ev,[data-cl],[data-cradd],[data-sautes],.libre,.edt-col,.jbody")))b.hidden=true;}
   const el=t.closest&&t.closest(".ev,.libre,[data-cradd],[data-sautes]");TOUCHE=el?{el,x:e.clientX,y:e.clientY}:{x:e.clientX,y:e.clientY};},true);
 document.addEventListener("click",e=>{if(AVALE){AVALE=false;e.preventDefault();e.stopPropagation();return;}
@@ -1342,9 +1345,26 @@ function render(parts){
   document.body.classList.toggle("in-lesson",first==="lecon"&&!$("#panne"));
   const tab=tabOf(parts);
   document.querySelectorAll("#tabbar a,#topnav a").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
-  renderSide();topInfo();window.scrollTo(0,0);
+  renderSide();topInfo();const la=RETOUR&&RETOUR.h===(location.hash||"#/")?RETOUR:null;RETOUR=null;if(la)remets(la);else window.scrollTo(0,0);
   const h1=$("#main h1");document.title=(h1?h1.textContent+" · ":"")+"Mes révisions";
+  return !!la;
 }
+/* revenir sur la page ne la redessine plus sous ses yeux (sa demande du 10/12 : « a chaque fois que je revais sur la page cc2 geometrie
+   sa se refresh »). place : où il en est et ce qui est ouvert ; remets : le retrouver après un nouveau dessin, ou après un
+   rechargement quand le téléphone a vidé l'onglet */
+const plis=()=>{const n={};return [...$("#main").querySelectorAll("details")].map(d=>{const s=d.querySelector(":scope>summary"),k=(s?s.textContent:"").trim().slice(0,60);n[k]=(n[k]||0)+1;return [d,k+"#"+n[k]];});};
+const place=()=>{const L=plis();return {h:location.hash||"#/",y:Math.round(scrollY),o:L.filter(([d])=>d.open).map(x=>x[1]),f:L.filter(([d])=>!d.open).map(x=>x[1])};};
+function remets(p){const o=new Set(p.o),f=new Set(p.f);plis().forEach(([d,k])=>{if(o.has(k))d.open=true;else if(f.has(k))d.open=false;});
+  const va=()=>scrollTo({top:p.y,behavior:"instant"});va();requestAnimationFrame(()=>requestAnimationFrame(va));}
+let RETOUR=null;try{RETOUR=JSON.parse(sessionStorage.getItem("rev-s1-place")||"null");}catch(e){}
+const garde=()=>{try{sessionStorage.setItem("rev-s1-place",JSON.stringify(place()));}catch(e){}};
+addEventListener("pagehide",garde);document.addEventListener("visibilitychange",()=>{if(document.hidden)garde();});
+/* des réponses (L) arrivent d'un autre appareil : seules les pages qui les montrent se redessinent, au même endroit. Une page de cours,
+   un exercice, une boîte ouverte ou une saisie en cours restent tels quels : la suite se dessinera avec les nouvelles données. */
+function recues(L){const p=CUR.page,sid=CUR.sid,a=document.activeElement,m=$("#main");topInfo();
+  if(sid?!(/^(home|td|annales|c\/)/.test(p)&&L.some(e=>e.s===sid||typeof e.key==="string"&&e.key.includes(":"+sid+"."))):!(["today","edt","examens","annee","apprendre","plus","progres","parcours"].includes(p)||/^#\/(express|entrainer)$/.test(location.hash)))return;
+  if(ouverte()||a&&m.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+  const la=place();render((location.hash||"#/").slice(2).split("/").filter(Boolean));remets(la);}
 /* version en ligne : les générateurs d'une matière et le niveau Débutant n'arrivent que pour une page qui s'en sert
    (window.PARESSEUX, posé par construire-version-telephone.py ; absent de la page des sources, qui charge tout) */
 const SANS_GEN=["edt","examens","synchro","plus","methode","annee"];
@@ -1362,7 +1382,7 @@ function route(force){
   const prev=LASTTAB;LASTTAB=tab;
   if(VIAZOOM){VIAZOOM=false;render(parts);deal();fadeZoom();FIRST=false;return;}
   closeZoom();
-  if(FIRST||REDUCED||busy||tab===prev){render(parts);if(!lesson&&!REDUCED)deal();FIRST=false;return;}
+  if(FIRST||REDUCED||busy||tab===prev){const la=render(parts);if(!lesson&&!REDUCED&&!la)deal();FIRST=false;return;}
   /* pendant le volet, l'adresse a pu changer encore : on affiche la page demandée en dernier */
   wipe(TABS.indexOf(tab)<TABS.indexOf(prev),()=>{const cur=(location.hash||"#/").slice(2).split("/").filter(Boolean);LASTTAB=tabOf(cur);render(cur);if(cur[0]!=="lecon")deal();});
 }
@@ -1380,7 +1400,7 @@ function soirPropose(){const n=NOW(),day=today(),now=n.getHours()*60+n.getMinute
 /* les blocs de parcours posés aujourd'hui, pour le gros bouton et la petite carte « Ta séance du jour » : la même matière partout */
 function blocsDuJour(P){const t0=today(),B=(P||plan()).blocks.find(b=>b.day===t0&&b.tasks.some(x=>/^xp-/.test(x)));if(!B)return null;
   const S=SUBJ[B.sid],e=exam(S),t=S.TB["xp-"+e.id],T=B.tasks.filter(x=>/^xp-/.test(x)).map(x=>S.TB[x]);return t?{sid:B.sid,t,min:T.reduce((s,x)=>s+x.min,0),L:T.map(x=>x.t.slice(t.t.length+3))}:null;}
-Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose,miniNom,AIDE,REPOS,blocsDuJour});
+Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose,miniNom,AIDE,REPOS,blocsDuJour,glisse,recues});
 if(window.EXT)try{APP.ext=window.EXT.init(APP)||{};}catch(err){console.error(err);APP.ext={};noteErr(err,"démarrage");}
 (window.PANNES||[]).forEach(m=>noteErr(m,"chargement"));
 addEventListener("error",e=>{if(e.message)noteErr(e.error||e.message,"page "+location.hash);});

@@ -479,8 +479,11 @@ function suite(){
 /* l'emploi du temps sur « Aujourd'hui » : la journée seule sur téléphone ; hier, aujourd'hui et demain sur ordinateur.
    Agenda compact : plus d'une heure sans rien se replie en une ligne « libre » ; un cours où il ne va pas n'a plus de boîte :
    il est écrit dans la séance qui le remplace, dans la ligne « libre », ou en fine ligne à son heure */
+/* le jour montré sur téléphone : 0 = aujourd'hui. Glisser du doigt sur l'emploi du temps passe au jour d'avant ou d'après (sa demande du
+   10/12), pour changer les cours où il va ; aller sur une autre page ramène à aujourd'hui */
+let JD=0;addEventListener("hashchange",()=>{JD=0;},true);
 function journees(P){
-  const t0=today(),n=NOW(),now=n.getHours()*60+n.getMinutes(),PX=1.2,PLI=28,mm=A.mm;
+  const t0=today(),vu=addDays(t0,JD),n=NOW(),now=n.getHours()*60+n.getMinutes(),PX=1.2,PLI=28,mm=A.mm;
   const acts=d=>[].concat(
     A.creneauxDu(d).map(c=>({k:"mien",a:c.a,b:c.b,c})),
     A.coursJour(d).map(c=>({k:"cls",a:mm(c.start),b:mm(c.end),c})),
@@ -490,7 +493,7 @@ function journees(P){
     P.blocks.filter(b=>b.day===d).map(B=>({k:"rev",a:B.start,b:B.end,B})));
   const saute=x=>x.k==="cls"&&x.c.skip;
   const grille=(days,cls)=>{const L=days.map(acts),all=L.flat();
-    if(!all.length)return `<p class="muted ${cls}">Ni cours ni révision ${days.length>1?"hier, aujourd'hui ou demain":"aujourd'hui"}.</p>`;
+    if(!all.length)return `<p class="muted ${cls}">Ni cours ni révision ${days.length>1?"hier, aujourd'hui ou demain":days[0]===t0?"aujourd'hui":"ce jour-là"}.</p>`;
     const occ=all.filter(x=>!saute(x)).map(x=>[x.a,x.b]).sort((p,q)=>p[0]-q[0]);
     const h0=Math.min(8*60,...occ.map(o=>Math.floor(o[0]/60)*60)),h1=Math.max(22*60,...occ.map(o=>Math.ceil(o[1]/60)*60));
     const seg=[];let t=h0;occ.forEach(([a,b])=>{if(a>t){seg.push([t,a,a-t>60]);t=a;}if(b>t){seg.push([t,b,false]);t=b;}});if(h1>t)seg.push([t,h1,h1-t>60]);
@@ -519,9 +522,14 @@ function journees(P){
       return s;};
     const tete=days.length>1;
     return `<div class="jedt ${cls}"><div class="jhrs">${tete?`<div class="jh"></div>`:""}<div class="jbody" style="height:${H}px">${hrs}</div></div>${days.map((d,i)=>`<div class="jcol${d===t0?" today":""}${d<t0?" past":""}">${tete?`<div class="jh">${d===t0?"Aujourd'hui":d<t0?"Hier":"Demain"}<small>${dayName(d,true,true)}</small></div>`:""}<div class="jbody" data-day="${d}" data-h0="${h0}" data-y="${data}" data-ajuste style="height:${H}px">${col(d,L[i])}</div></div>`).join("")}</div>`;};
-  return tiroir(`Emploi du temps<span class="jedt-date">· ${dayName(t0,true,true)}</span>`,`${grille([addDays(t0,-1),t0,addDays(t0,1)],"jedt-pc")}${grille([t0],"jedt-tel")}<div id="jbox" class="feuille" hidden></div><div class="jlink">${AIDE(`<p class="muted">Touche une boîte pour la changer, un trou pour ajouter un créneau.</p>`)}<a href="#" data-cradd>+ Ajouter un créneau</a> <a href="#/edt">Toute la semaine ›</a></div>`,"jours");}
+  return tiroir(`Emploi du temps<span class="jedt-date">· ${dayName(vu,true,true)}</span>`,`${grille([addDays(t0,-1),t0,addDays(t0,1)],"jedt-pc")}${grille([vu],"jedt-tel")}<div id="jbox" class="feuille" hidden></div><div class="jlink">${AIDE(`<p class="muted">Touche une boîte pour la changer, un trou pour ajouter un créneau. Au téléphone, glisse vers la gauche ou la droite pour voir un autre jour.</p>`)}${JD?`<a href="#" class="jedt-date" data-jd>Revenir à aujourd'hui</a> `:""}<a href="#" data-cradd>+ Ajouter un créneau</a> <a href="#/edt">Toute la semaine ›</a></div>`,"jours");}
 function bindJours(){
-  const box=$("#jbox");if(!box)return;const M=$("#main");
+  const box=$("#jbox");if(!box)return;const M=$("#main"),T=box.closest(".tiroir");
+  /* seul l'emploi du temps se redessine : le reste de la page ne bouge pas */
+  const jour=j=>{const s=j||-Math.sign(JD);JD=j?JD+j:0;const z=document.createElement("div");z.innerHTML=journees(plan());const N=z.firstElementChild;T.replaceWith(N);bindJours();
+    if(window.JOURNEE&&JOURNEE.grille)JOURNEE.grille();const g=N.querySelector(".jedt-tel");if(g)g.classList.add(s>0?"va-suiv":"va-prec");};
+  A.glisse(T,j=>{if(matchMedia("(max-width:700px)").matches)jour(j);});
+  const re=T.querySelector("[data-jd]");if(re)re.addEventListener("click",e=>{e.preventDefault();jour(0);});
   const ouvre=el=>{const[d,h]=el.dataset.cl.split("|"),c=A.coursJour(d).find(x=>x.start===h);if(!c)return;
     const t0=today(),n=NOW(),fini=d<t0||(d===t0&&A.mm(c.end)<=n.getHours()*60+n.getMinutes());
     const O=fini?[["abs","Je n'y suis pas allé"],["","J'y suis allé"]]:[["rev","Je n'y vais pas : je révise à la place"],["dort","Je dors à la place"],["","J'y vais"]];
@@ -531,7 +539,7 @@ function bindJours(){
   box.addEventListener("click",e=>{const b=e.target.closest("[data-sk]");if(!b)return;A.emit({k:"set",key:"skip:"+box.dataset.k,v:b.dataset.sk||"go"});home();});
   A.lierCren(M,box,1.2,col=>+col.dataset.h0,home);A.lierSeances(M,box,home);
   const plus=M.querySelector("[data-cradd]");if(plus)plus.addEventListener("click",e=>{e.preventDefault();const n=NOW(),m=Math.ceil((n.getHours()*60+n.getMinutes()+5)/30)*30;
-    A.boiteCren(box,m>21*60?{day:addDays(today(),1),a:14*60}:{day:today(),a:Math.max(m,8*60)},home);});
+    A.boiteCren(box,JD>0?{day:addDays(today(),JD),a:14*60}:m>21*60?{day:addDays(today(),1),a:14*60}:{day:today(),a:Math.max(m,8*60)},home);});
   A.ajuste(M);}
 
 /* le soir (choix 18a du 20/11) : 5 minutes de feuille blanche pour chaque matière vue en cours aujourd'hui, sur la compréhension
@@ -716,7 +724,7 @@ async function sync(){
     if(tout){/* secours : toute la sauvegarde en une fois */
       const g=await gh("/gists/"+SY.gist);
       for(const f of Object.values(g.files||{}).filter(aLire)){let txt=f.content;if(f.truncated&&f.raw_url)txt=await (await fetch(f.raw_url,{cache:"no-store"})).text();prendre(f,txt);}}
-    const added=A.mergeEvents(recu.ev);await A.importReps(recu.rep);Object.assign(SY.vu,vus);saveSY();
+    const la=new Set(A.journal().map(e=>e.i)),neufs=recu.ev.filter(e=>e&&!la.has(e.i)),added=A.mergeEvents(recu.ev);await A.importReps(recu.rep);Object.assign(SY.vu,vus);saveSY();
     /* 2. les jours de cet appareil qui ont de nouvelles actions ou de nouvelles réponses */
     const dev=A.device()+"-",evs={},reps={},sig={};
     A.journal().forEach(e=>{if(String(e.i).indexOf(dev)===0){const d=jourDe(e.t);(evs[d]=evs[d]||[]).push(e);}});
@@ -728,8 +736,8 @@ async function sync(){
     SY.last=Date.now();SY.err=null;saveSY();
     if(added){const p=A.cur().page;A.seanceArrivee();
       if(p==="reviser"&&RV&&!RV.debute&&!RV.end){const s=A.seanceGet("cartes");if(s&&s.run!==RV.run){RV=null;reviser();}}
-      if(p!=="lecon"&&p!=="reviser"&&p!=="mix"&&p!=="quiz"&&!(p==="express"&&/^#\/express\/[^/]+\/[^/]+\/./.test(location.hash)))A.route();
-      else if(p==="lecon"&&LP){const q=progGet(LP.sid,LP.id);if(q&&q.ts>(LP.saved||0)&&q.i!==LP.i)lessonRoute([LP.sid,LP.id]);}}
+      if(p!=="lecon")A.recues(neufs);
+      else if(LP){const q=progGet(LP.sid,LP.id);if(q&&q.ts>(LP.saved||0)&&q.i!==LP.i)lessonRoute([LP.sid,LP.id]);}}
   }catch(e){if(SY){SY.err=String(e&&e.message||e);saveSY();}}
   finally{syncing=false;syncBadge();if(pending){pending=false;setTimeout(sync,1500);}}}
 function syncBadge(t){const b=$("#syncb");if(!b)return;b.hidden=false;if(!SY||!SY.token){b.textContent="Pas synchro";b.classList.add("err");return;}

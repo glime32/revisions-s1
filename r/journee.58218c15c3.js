@@ -278,5 +278,5 @@ EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;
     setTimeout(()=>{try{const m=A.$("#main");new MutationObserver(()=>{carte();grille();}).observe(m,{childList:true});carte();grille();}catch(e){console.error(e);}},0);
   }catch(e){console.error(e);}
   return ext;};
-window.JOURNEE={agenda:n=>agenda(n||14),niveaux:()=>niveaux(),seance:()=>seance(),joursSport:n=>joursSport(n,A.plan().blocks||[]),journee:d=>journee(d),leverDu:d=>leverDu(d),pause,R,EXOS};
+window.JOURNEE={agenda:n=>agenda(n||14),niveaux:()=>niveaux(),seance:()=>seance(),joursSport:n=>joursSport(n,A.plan().blocks||[]),journee:d=>journee(d),leverDu:d=>leverDu(d),grille,pause,R,EXOS};
 })();

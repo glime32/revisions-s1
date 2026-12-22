@@ -433,6 +433,8 @@ svg .arrow-ok{fill:var(--vert)}
 .steps .why::before{content:"Pourquoi : ";font-weight:700}
 .stepnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .redac{background:var(--feuille);border:2px solid var(--trait);border-radius:14px;padding:16px 18px;font-family:var(--f-math);font-size:1.06rem;line-height:1.7;display:grid;gap:8px}
+/* une réponse faite de texte et de balises en ligne (formule, code, lien) reste une phrase : la grille mettrait chaque morceau sur sa ligne */
+.redac:not(:has(>p,>ol,>ul,>div,>pre,>table,>details,>svg)){display:block}
 .redac p{max-width:75ch}
 
 /* ancien accueil (gardé pour les pages qui s'en servent) */
@@ -580,13 +582,13 @@ details.day summary span{color:var(--graphite);font-size:.9rem}
 .edt-now span{position:absolute;right:4px;top:-18px;font-size:.7rem;font-weight:700;color:var(--violet-hi)}
 .edt-jours{flex-wrap:nowrap;gap:6px}
 .edt-jours .btn{flex:1 1 0;min-width:0;padding-inline:6px;white-space:nowrap}
-.edt.va-suiv>.edt-col,.edt.va-suiv>.edt-h{animation:edt-suiv .2s ease-out}
-.edt.va-prec>.edt-col,.edt.va-prec>.edt-h{animation:edt-prec .2s ease-out}
+.edt.va-suiv>.edt-col,.edt.va-suiv>.edt-h,.jedt.va-suiv>.jcol,p.va-suiv{animation:edt-suiv .2s ease-out}
+.edt.va-prec>.edt-col,.edt.va-prec>.edt-h,.jedt.va-prec>.jcol,p.va-prec{animation:edt-prec .2s ease-out}
 @keyframes edt-suiv{from{transform:translateX(48px);opacity:0}}
 @keyframes edt-prec{from{transform:translateX(-48px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.edt.va-suiv>*,.edt.va-prec>*{animation:none}}
+@media (prefers-reduced-motion:reduce){:is(.edt,.jedt):is(.va-suiv,.va-prec)>*,p:is(.va-suiv,.va-prec){animation:none}}
 /* fenêtre étroite (à côté de Rnote) : un jour jusqu'à 700 px, puis la semaine entière, serrée, sans défiler de côté */
-@media (max-width:700px){.edt-wrap{overflow:hidden;touch-action:pan-y}.edt-h{font-size:.95rem;padding:10px 4px}}
+@media (max-width:700px){.tiroir.jours{touch-action:pan-y}.edt-wrap{overflow:hidden;touch-action:pan-y}.edt-h{font-size:.95rem;padding:10px 4px}}
 @media (min-width:701px) and (max-width:1060px){.edt{min-width:0!important;grid-template-columns:36px repeat(7,minmax(0,1fr))!important}
   .edt .ev{left:5px;right:3px;padding:3px 5px;overflow-wrap:anywhere;hyphens:auto}}
 /* boîtes en écrin : bord de 2 px et ombre dure ; cours en pointillés ; CC en rouge avec son étiquette */
