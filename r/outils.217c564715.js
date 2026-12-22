@@ -381,12 +381,21 @@ function formules(root,tout){
 function mq(root){
   const norm=s=>String(s).normalize("NFKC").toLowerCase().replace(/[−–—]/g,"-").replace(/→/g,"->").replace(/[“”«»"]/g,"").replace(/[’‘′]/g,"'").replace(/\s+/g,"").replace(/;;$/,"")
     .replace(/sqrt/g,"√").replace(/^[a-z]_?[a-z]?'?(\([a-z]\))?=/,"").replace(/[\^*×·{}()]/g,"").replace(/dx$/,"").replace(/\+[ck]$/,"");
+  /* la valeur de la formule en quelques points : « 1/√2 » vaut « √2/2 ». e^2x se lit e^(2x), et une constante s'appelle C, K ou A. */
+  const vals=s=>{s=String(s).replace(/^[^=]*=/,"").replace(/\+\s*[ck]\s*$/i,"").replace(/e\s*\^\s*(-?\d+[a-z])(?![a-z])/gi,"e^($1)");
+    if(!/[a-z√π]/i.test(s))return null;/* « 0 −5 −10 » est une ligne de matrice, pas une soustraction */
+    const L=[[.7,1.3],[1.9,.6],[2.6,2.2]].map(([x,c])=>GEN.outils.calcule(s,{x,n:x+1,t:x+2,e:Math.E,c,k:c,a:c}));return L.every(Number.isFinite)?L:null;};
+  /* un code OCaml se compare tel quel : 3 n'est pas 3. ; un nombre doit être calculé : 1 + 1 n'est pas 2 */
+  const meme=(s,ok,code)=>{const v=norm(s),ecrit=ok.some(a=>v===norm(a)),O=window.GEN&&GEN.outils;if(code||!O)return ecrit;
+    const x=O.nombre(s.replace(/^[^=]*=/,""));if(x)return ok.some(a=>{const y=O.nombre(a);return y?O.egal(x,y):v===norm(a);});
+    if(ok.some(O.nombre))return ecrit;
+    const V=vals(s),A=ok.map(vals).filter(Boolean);
+    return V&&A.some(a=>a.every((y,i)=>Math.abs(y-V[i])<1e-9*Math.max(1,Math.abs(y))))||ecrit&&!(V&&A.length&&s.includes("/"));};
   root.querySelectorAll(".mq").forEach(b=>{
     const inp=b.querySelector("input"),ver=b.querySelector(".verdict"),ex=b.querySelector(".expl"),ok=b.dataset.ok.split("§");
     const valider=()=>{const v=norm(inp.value);ver.hidden=false;
       if(!v){ver.className="verdict info";ver.textContent="Écris d'abord ta réponse.";return;}
-      const O=window.GEN&&GEN.outils,x=O&&O.nombre(inp.value.replace(/^[^=]*=/,""));
-      const bon=ok.some(a=>a[0]==="~"?v.includes(norm(a.slice(1))):v===norm(a)||!!x&&!!O.nombre(a)&&O.egal(x,O.nombre(a)));
+      const bon=ok.some(a=>a[0]==="~"&&v.includes(norm(a.slice(1))))||meme(inp.value,ok.filter(a=>a[0]!=="~"),"code" in b.dataset||/sans parenthèses/.test(b.querySelector(".qtxt").textContent));
       ver.className="verdict "+(bon?"ok":"no");
       ver.textContent=bon?"Juste !":"Pas ça. Réessaie, ou clique sur « Voir la réponse ».";
       if(bon)ex.hidden=false;};

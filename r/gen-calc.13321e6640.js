@@ -1980,7 +1980,7 @@ function feLims(R){const o=feTire(R,R.choix(FE_FAM)),B=o.bornes,ids=B.map((_,i)=
     repFausse:Object.assign({},RB,{l0:b0.pg.length?lmTp(b0.pg[0].L):b0.L.inf?lmTp({inf:-b0.L.inf}):"17"}),nature:o.nat,ens:Object.assign({etude:"lim"},feEns(o))};}
 /* palier 3 : la dérivée, et les valeurs où elle s'annule */
 function feLisZ(t){const s=propre(t).toLowerCase();if(!s)return null;if(/^(aucune?s?|aucun|rien|∅|vide|jamais|non|nulle ?part|pas de (solution|valeur)s?)$/.test(s))return [];
-  const V=[];for(const p of s.split(/;|,|\bet\b/)){const u=p.replace(/^\s*x\s*=\s*/,"").trim();if(!u)continue;const r=lisReel(u);if(r.v===undefined||r.avecI)return null;if(r.dec)return "dec";V.push(r.v);}
+  const V=[];for(const p of s.split(/;|\bet\b/)){const u=p.trim();if(!u)continue;const r=lisReel(u);if(r.v===undefined||r.avecI)return null;if(r.dec)V.dec=true;V.push(r.v);}
   return V.length?V:null;}
 function feDer(R){const o=feTire(R,R.choix(FE_FAM)),D=dmT(o.P),dE=o.dE.map(x=>Object.assign({pts:1},x)),E=dE.concat([{w:o.sgW.w,why:o.sgW.why,pts:1}]),dern=E.length-1;
   const jx=jugeX({ref:o.d,ans:o.dT,fin:dE.length-1,type:"dérivée",pieges:o.dpg.map(p=>[p[0],{etape:dE.length-1,type:p[2],titre:"Où ça part : la dérivée.",msg:p[3]}])});
@@ -1988,8 +1988,8 @@ function feDer(R){const o=feTire(R,R.choix(FE_FAM)),D=dmT(o.P),dE=o.dE.map(x=>Ob
   function juge(rep){const j=jx(rep);if(j.incomplet)return j;const S=suiteNb(rep.z,o.zeros.map(z=>String(z.tp)));if(S.colle)return {incomplet:"Sépare les valeurs de x par « ; », par exemple 2 ; 13."};
     const lu=feLisZ(/^\s*\d+\s*$/.test(String(rep.z||""))&&S.P.length>1?S.P.join(" ; "):rep.z);
     if(lu===null)return {incomplet:"Écris les valeurs de x séparées par « ; », par exemple 2 ; -1, ou « aucune » si f′ ne s'annule pas."};
-    if(lu==="dec")return {incomplet:"Donne les valeurs exactes (une fraction, e, e^(-1)), pas des nombres arrondis."};
     const okZ=lu.length===Z.length&&Z.every(z=>lu.some(v=>pres(v,z)))&&lu.every(v=>Z.some(z=>pres(v,z)));
+    if(!okZ&&lu.dec&&lu.some(v=>Z.some(z=>!pres(v,z)&&Math.abs(v-z)<0.02)))return {incomplet:"Donne les valeurs exactes (une fraction, e, e^(-1)), pas des nombres arrondis."};
     if(j.ok&&okZ)return {ok:true};
     const F=(j.ok?[]:["f"]).concat(okZ?[]:["z"]);if(!j.ok)return {ok:false,faux:F,resume:j.resume,diag:j.diag};
     const bv=lu.find(v=>bords.some(b=>pres(v,b))),T="les valeurs où f′ s'annule.";

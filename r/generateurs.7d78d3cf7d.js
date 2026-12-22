@@ -138,11 +138,30 @@ function predicat(src,vars){let s=String(src==null?"":src).replace(/f\s*\(\s*x\s
   for(let i=1;i<P.length;i+=2){const a=V[(i-1)/2],b=V[(i+1)/2],o=P[i];if(!(o==="<"?a<b:o===">"?a>b:o==="≤"?a<=b:o==="≥"?a>=b:o==="="?Math.abs(a-b)<1e-9:Math.abs(a-b)>=1e-9))return false;}
   return true;}
 
+/* ce qui est tapé dans une case, avant de juger : le nom recopié (« x = 3 »), ½, e^{2x}, et une liste de solutions séparée
+   par « , », « ou », avec ± ou des accolades, reviennent à l'écriture que lisent les générateurs */
+const FRAC={"½":"1/2","⅓":"1/3","⅔":"2/3","¼":"1/4","¾":"3/4","⅕":"1/5","⅙":"1/6","⅛":"1/8"},sansNom=(s,noms)=>{const m=/^\s*([^=<>≤≥≠]{1,14}?)\s*=\s*(?=[^=>\s])/.exec(s);if(!m)return s;
+  const u=x=>propre(String(x).replace(/\$/g,"").replace(/=\s*$/,"")).replace(/[\s_]/g,"").replace(/′/g,"'").toLowerCase(),v=u(m[1]);
+  return noms.some(x=>x&&u(x)===v)||/^[a-zα-ωℓ]\d?'?(\([a-z]\))?$/.test(v)?s.slice(m[0].length):s;};
+function solutions(s,n){const m=/^\s*\{(.*)\}\s*$/.exec(s);if(m)s=m[1];
+  const coupe=r=>s.split(r).map(x=>sansNom(x,[]).trim()).filter(Boolean),L=coupe(/;|\bet\b|\bou\b|,(?!\d)/),T=coupe(/;|\bet\b|\bou\b|,/);
+  return (L.length<n&&T.length===n?T:L).flatMap(x=>/^[^±]*±[^±]*$/.test(x)?[x.replace("±",/^\s*±/.test(x)?"":"+"),x.replace("±","-")]:[x]).join(" ; ");}
+function nettoie(e,rep){if(!rep||!e.champs)return rep;const B=e.repBonne||{},r=Object.assign({},rep);
+  const net=(s,att,c,noms)=>{if(typeof s!=="string"||!s.trim())return s;att=typeof att==="string"?att:"";
+    s=s.replace(/[½⅓⅔¼¾⅕⅙⅛]/g,(x,i)=>/[\d\w]/.test(s[i-1]||"")?x:/[\wπ√(^]/.test(s[i+1]||"")?"("+FRAC[x]+")":FRAC[x]).replace(/\^\{([^{}]*)\}/g,"^($1)");
+    const ex=String(c.ex||"");if(att&&!/[=<>≤≥≠∈←]/.test(att+ex))s=sansNom(s,noms);
+    return /;/.test(ex)&&!/[\[\](]/.test(ex+att.replace(/[()]/g,""))&&/[;,±{]|\bet\b|\bou\b/.test(s)?solutions(s,att.split(";").length):s;};
+  e.champs.forEach(c=>{if(c.k==="champ")r[c.id]=net(rep[c.id],B[c.id],c,[c.id,c.nom,c.label]);
+    else if(c.k==="trous")c.ids.forEach(i=>{r[i]=net(rep[i],B[i],c,[i]);});
+    else if(c.k==="cases"&&rep[c.id]){r[c.id]=Object.assign({},rep[c.id]);c.noms.forEach(x=>{r[c.id][x]=net(rep[c.id][x],(B[c.id]||{})[x],c,[x]);});}});
+  return r;}
+
 const GEN=window.GEN={defs:{},par:{},
   outils:{alea,hache,Q,q,add,sub,mul,div,egal,nul,entier,nb,brut,par,comb,aff,f,fx,sys,mat,ligne,trou,rang,dansLignes,propre,nombre,suiteNb,liste,affine,calcule,predicat},
   /* un tirage : la graine suffit à retrouver l'exercice */
   tire(d,palier,graine){if(GEN.vide(d)){const v=GEN.par[d.id];if(GEN.vide(v)){GEN.charge([v.sid]);throw new Error("générateur "+d.id+" pas encore chargé");}d=v;}
-    const R=alea(graine),e=d.paliers[palier].gen(R);e.g=d.id;e.palier=palier;e.gr=graine;e.cle=hache(d.id+"|"+palier+"|"+e.sig);return e;},
+    const R=alea(graine),e=d.paliers[palier].gen(R);e.g=d.id;e.palier=palier;e.gr=graine;e.cle=hache(d.id+"|"+palier+"|"+e.sig);
+    if(e.juge&&!["pf","usi","aut"].includes(d.sid)){const j=e.juge;e.juge=rep=>j(nettoie(e,rep));}return e;},
   /* version en ligne : la page n'a d'abord que l'index des générateurs (tools/index-generateurs.js) ; le vrai fichier
      arrive à la demande et prend la place de chaque entrée de l'index, sans reposer son étape dans le planning */
   vide:d=>!!(d&&d.indexe),
