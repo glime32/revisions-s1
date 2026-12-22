@@ -1314,6 +1314,51 @@ function projExam(R){let T,A;for(;;){T=tirePlan(R,false,true);A=matProj(T);if(A.
     repBonne:Object.assign({e:rangeeT(T.n),d:rangeeT(T.u)},Object.fromEntries(S.map((l,i)=>["s"+(i+1),rangeeT(l)]))),repFausse:Object.assign({e:rangeeT(T.n),d:rangeeT(T.u)},Object.fromEntries(A.map((l,i)=>["s"+(i+1),rangeeT(l)]))),
     nature:"exam",ens:{k:"exam",n:T.n,u:T.u,A:flottant(A),S:flottant(S),orth:false}};}
 
+/* ---------- AL16 : produit vectoriel et distances (poly du 10/12, chapitre 7, sections 7.2 et 7.3) ---------- */
+const vec3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],pgcd3=v=>v.reduce((a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a;},0);
+const carres=N=>{let s=1;for(let k=2;k*k<=N;k++)while(N%(k*k)===0){N/=k*k;s*=k;}return [s,N];};
+const distT=(l,N)=>{const [s,m]=carres(N),c=Math.abs(l)*s;return m===1?String(c):(c===1?"":c)+"√"+m;};
+const normeT=v=>`√(${v.filter(x=>x).map(x=>par(x)+"²").join(" + ")})`;
+function tireUV(R){for(;;){const u=[0,0,0].map(()=>R.ent(-2,2)),v=[0,0,0].map(()=>R.ent(-2,2)),n=vec3(u,v);if(u.filter(x=>x).length<2||v.filter(x=>x).length<2||pgcd3(n)!==1||n.filter(x=>x).length<2||ps(n,n)>14)continue;return {u,v,n};}}
+/* H dans P, puis M = H + λn : λ entier, donc des nombres qui tombent juste */
+function tireMH(R,n){for(;;){const H=[0,0,0].map(()=>R.ent(-3,3)),l=R.choix([-2,-1,1,2]),M=H.map((x,k)=>x+l*n[k]);if(ps(n,H)||H.every(x=>!x)||M.some(x=>Math.abs(x)>9))continue;return {H,l,M};}}
+const etapeVec=(T,pts)=>({w:`n = u ∧ v = (${[[1,2],[2,0],[0,1]].map(([i,j])=>`${par(T.u[i])} × ${par(T.v[j])} − ${par(T.u[j])} × ${par(T.v[i])}`).join(" ; ")}) = <b>${vt(T.n)}</b>.`,
+  why:`u ∧ v = (u₂v₃ − u₃v₂, u₃v₁ − u₁v₃, u₁v₂ − u₂v₁). Contrôle : ${fx(verifTxt(T.n,T.u)+" = 0")} et ${fx(verifTxt(T.n,T.v)+" = 0")}, n est bien orthogonal à u et à v.`,pts});
+function jugeVec(rep,T,etape){const n=liste(rep.n,3);if(!n)return {incomplet:"Écris les 3 coordonnées de u ∧ v, par exemple (1, -2, 0)."};if(egalV(n,T.n))return null;
+  const opp=egalV(n,T.n.map(x=>-x)),type=opp?"produit dans l'autre ordre":"produit vectoriel";
+  return {ok:false,faux:["n"],resume:"Pas tout à fait : u ∧ v est faux.",diag:{etape,type,titre:"Où ça part : le produit vectoriel.",msg:opp?`Tu as calculé v ∧ u : l'ordre compte, v ∧ u = −(u ∧ v). Ici u ∧ v = ${vt(T.n)}.`:`Chaque coordonnée utilise les deux autres lignes : u ∧ v = ${vt(T.n)}. Vérifie toujours avec deux produits scalaires : ils doivent valoir 0.`}};}
+function jugeHD(rep,H,d,M,e0,qui){const h=liste(rep.h,3),x=G.outils.calcule(sansNom(rep.d),{});
+  if(!h||x===null)return {incomplet:"Écris H avec 3 nombres, et la distance (√5 s'écrit aussi rac(5))."};
+  if(!egalV(h,H))return {ok:false,faux:["h"],resume:"Pas tout à fait : H est faux.",diag:{etape:e0,type:"projeté orthogonal",titre:"Où ça part : le point H.",msg:`${qui} Ici H = ${vt(H)}.`}};
+  if(Math.abs(x-d)>1e-9){const carre=Math.abs(x-d*d)<1e-9&&d!==1,ap=Math.abs(x-d)<0.02;return {ok:false,faux:["d"],resume:"Pas tout à fait : la distance est fausse.",diag:{etape:e0+1,type:carre?"racine oubliée":ap?"valeur approchée":"distance",titre:"Où ça part : la norme de HM.",
+    msg:carre?"Tu as gardé le carré de la distance : il manque la racine.":ap?"C'est une valeur approchée : écris la valeur exacte, avec la racine.":`d = ‖HM‖, avec HM = M − H = ${vt(M.map((a,k)=>a-H[k]))}. On fait la racine de la somme des carrés.`}};}
+  return null;}
+const champsHD=[{k:"champ",id:"h",nom:"H",label:"H =",ex:"par exemple (2, 0, -1)"},{k:"champ",id:"d",nom:"distance",label:"La distance =",ex:"par exemple 2√3 ou 2rac(3)"}];
+const etapesPlan=(n,X)=>[{w:`HM = λn, donc H = M − λn. H est dans P : ${fx(`(${verifTxt(n,X.M)}) − λ × (${verifTxt(n,n)}) = 0`)}, soit ${fx(`${nb(ps(n,X.M))} − ${ps(n,n)}λ = 0`)} et λ = ${nb(X.l)}. <b>H = ${vt(X.H)}</b>.`,why:`Le plus court chemin de M à P suit le vecteur normal n = ${vt(n)}. On remplace les coordonnées de H dans l'équation de P. Contrôle : ${fx(verifTxt(n,X.H)+" = 0")}.`,pts:2},
+  {w:`d(M, P) = ‖HM‖ = |λ| × ‖n‖ = ${Math.abs(X.l)} × ${normeT(n)} = <b>${distT(X.l,ps(n,n))}</b>.`,why:`HM = λn, donc sa norme est |λ| fois celle de n.`,pts:1}];
+function prodVec(R){const T=tireUV(R),j=rep=>jugeVec(rep,T,0)||{ok:true};
+  return {sig:"OV"+JSON.stringify([T.u,T.v]),q:"Calcule le produit vectoriel u ∧ v, un vecteur normal au plan Vect(u, v).",corps:`<p>${fx("u = "+vt(T.u))} et ${fx("v = "+vt(T.v))}</p>`,texte:`u = ${vt(T.u)} ; v = ${vt(T.v)} ; u ∧ v ?`,
+    champs:[{k:"champ",id:"n",nom:"u ∧ v",label:"u ∧ v =",ex:"par exemple (1, -2, 0)"}],juge:j,etapes:[etapeVec(T,2)],bonne:`u ∧ v = ${vt(T.n)}`,bonneTxt:vt(T.n),repBonne:{n:rangeeT(T.n)},repFausse:{n:rangeeT(T.n.map(x=>-x))},nature:"vec",ens:{k:"vec",u:T.u,v:T.v,n:T.n}};}
+function distPlan(R){let n;for(;;){n=[0,0,0].map(()=>R.ent(-3,3));if(n.filter(x=>x).length>=2&&n.find(x=>x)>0&&pgcd3(n)===1&&ps(n,n)<=14)break;}
+  const X=tireMH(R,n),N=ps(n,n),d=Math.abs(X.l)*Math.sqrt(N),P=fx("P : "+comb(n,X3)+" = 0");
+  return {sig:"OP"+JSON.stringify([n,X.M]),q:"Trouve le projeté orthogonal H de M sur le plan P, puis la distance d(M, P) = ‖HM‖, en valeur exacte.",corps:`<p>${fx("M = "+vt(X.M))} et ${P}</p>`,texte:`M = ${vt(X.M)} ; P : ${comb(n,X3)} = 0 ; H et d(M, P) ?`,
+    champs:champsHD,juge:rep=>jugeHD(rep,X.H,d,X.M,0,"H = M − λn, et λ se trouve en écrivant que H vérifie l'équation de P.")||{ok:true},etapes:etapesPlan(n,X),bonne:`H = ${vt(X.H)} et d(M, P) = ${distT(X.l,N)}`,bonneTxt:`${vt(X.H)} ; ${distT(X.l,N)}`,
+    repBonne:{h:rangeeT(X.H),d:distT(X.l,N)},repFausse:{h:rangeeT(X.H),d:String(X.l*X.l*N+1)},nature:"plan",ens:{k:"plan",n,M:X.M,H:X.H,d}};}
+function distDroite(R){for(;;){const u=[0,0,0].map(()=>R.ent(-2,2)),t=R.choix([-2,-1,1,2]),w=[0,0,0].map(()=>R.ent(-3,3));if(u.filter(x=>x).length<2||u.find(x=>x)<0||pgcd3(u)!==1||ps(u,w)||w.every(x=>!x))continue;
+  const H=u.map(x=>x*t),M=H.map((x,k)=>x+w[k]),N=ps(w,w);if(M.some(x=>Math.abs(x)>9)||N>50)continue;const d=Math.sqrt(N);
+  return {sig:"OD"+JSON.stringify([u,M]),q:"Trouve le projeté orthogonal H de M sur la droite D, puis la distance d(M, D) = ‖HM‖, en valeur exacte.",corps:`<p>${fx("M = "+vt(M))} et ${fx("D = Vect("+vt(u)+")")}</p>`,texte:`M = ${vt(M)} ; D = Vect${vt(u)} ; H et d(M, D) ?`,
+    champs:champsHD,juge:rep=>jugeHD(rep,H,d,M,0,"H = t × u, et t se trouve en écrivant HM · u = 0.")||{ok:true},
+    etapes:[{w:`H = t × u, et HM · u = 0 : M · u − t × (u · u) = 0, soit ${fx(`${nb(ps(M,u))} − ${ps(u,u)}t = 0`)} et t = ${nb(t)}. <b>H = ${vt(H)}</b>.`,why:`Ici M · u = ${fx(verifTxt(u,M))} et u · u = ${fx(verifTxt(u,u))}. Pour une droite de l'espace, il y a tout un plan de vecteurs orthogonaux : on cherche H sur D, pas avec un vecteur normal.`,pts:2},
+      {w:`HM = M − H = ${vt(w)}, donc d(M, D) = ${normeT(w)} = <b>${distT(1,N)}</b>.`,why:`Contrôle : HM · u = ${fx(verifTxt(u,w)+" = 0")}.`,pts:1}],
+    bonne:`H = ${vt(H)} et d(M, D) = ${distT(1,N)}`,bonneTxt:`${vt(H)} ; ${distT(1,N)}`,repBonne:{h:rangeeT(H),d:distT(1,N)},repFausse:{h:rangeeT(H),d:String(N+1)},nature:"droite",ens:{k:"droite",u,M,H,d}};}}
+function orthoExam(R){const T=tireUV(R),X=tireMH(R,T.n),N=ps(T.n,T.n),d=Math.abs(X.l)*Math.sqrt(N);
+  return {sig:"OX"+JSON.stringify([T.u,T.v,X.M]),q:"P = Vect(u, v) est un plan de ℝ³. (1) Calcule u ∧ v, un vecteur normal à P. (2) Trouve le projeté orthogonal H de M sur P. (3) Donne la distance d(M, P), en valeur exacte.",
+    corps:`<p>${fx("u = "+vt(T.u))}, ${fx("v = "+vt(T.v))} et ${fx("M = "+vt(X.M))}</p>`,texte:`u = ${vt(T.u)} ; v = ${vt(T.v)} ; M = ${vt(X.M)} ; u ∧ v, H et d(M, P) ?`,
+    champs:[{k:"champ",id:"n",nom:"u ∧ v",label:"(1) u ∧ v =",ex:"par exemple (1, -2, 0)"},Object.assign({},champsHD[0],{label:"(2) H ="}),Object.assign({},champsHD[1],{label:"(3) La distance ="})],
+    juge:rep=>jugeVec(rep,T,0)||jugeHD(rep,X.H,d,X.M,1,`P a pour équation ${comb(T.n,X3)} = 0. H = M − λn, et λ se trouve en écrivant que H est dans P.`)||{ok:true},
+    etapes:[Object.assign(etapeVec(T,2),{w:etapeVec(T,2).w+` P a donc pour équation ${fx(comb(T.n,X3)+" = 0")}.`})].concat(etapesPlan(T.n,X)),bonne:`u ∧ v = ${vt(T.n)}, H = ${vt(X.H)} et d(M, P) = ${distT(X.l,N)}`,bonneTxt:`${vt(T.n)} ; ${vt(X.H)} ; ${distT(X.l,N)}`,
+    repBonne:{n:rangeeT(T.n),h:rangeeT(X.H),d:distT(X.l,N)},repFausse:{n:rangeeT(T.n),h:rangeeT(X.M),d:distT(X.l,N)},nature:"exam",ens:{k:"exam",u:T.u,v:T.v,n:T.n,M:X.M,H:X.H,d}};}
+
 G.add("lin",[
  {id:"AL1",t:"Pivot de Gauss",th:"pivot",pts:4,pages:["m-pivot"],lecons:["l-pivot"],
   paliers:[
@@ -1403,6 +1448,12 @@ G.add("lin",[
    {t:"projection orthogonale : p(v) et s(v) pour un vecteur v",cc:4,gen:R=>projVec(R,true)},
    {t:"projection parallèlement à une droite : p(v) et s(v)",cc:4,gen:R=>projVec(R,false)},
    {t:"la matrice de la projection, puis celle de la symétrie",cc:6,gen:projMat},
-   {t:"comme à l'examen de janvier 2026 : f donnée, trouver P et D, puis la symétrie",cc:7,gen:projExam}]}
+   {t:"comme à l'examen de janvier 2026 : f donnée, trouver P et D, puis la symétrie",cc:7,gen:projExam}]},
+ {id:"AL16",t:"Produit vectoriel et distances",tache:"produit vectoriel, projeté orthogonal et distance",th:"ortho",ex:"ct",pts:3.5,lecons:["l3-ortho"],
+  paliers:[
+   {t:"le produit vectoriel de deux vecteurs de ℝ³",cc:3,gen:prodVec},
+   {t:"la distance d'un point à un plan donné par son équation",cc:5,gen:distPlan},
+   {t:"la distance d'un point à une droite de l'espace",cc:5,gen:distDroite},
+   {t:"un plan donné par deux vecteurs : vecteur normal, projeté, distance",cc:7,gen:orthoExam}]}
 ].concat(RECITS.map(r=>({id:r.id,t:r.t,th:r.th,fixe:true,seuil:1,pages:r.pages||[],lecons:[],paliers:[{t:"à écrire de mémoire, sur papier",cc:r.cc,gen:recit("F"+r.id,r.q,r.corps,r.l)}]}))));
 })();

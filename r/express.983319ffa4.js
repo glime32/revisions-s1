@@ -189,7 +189,8 @@ function carte(){const main=$("#main");if(!main)return;const pg0=main.querySelec
    et une ligne vers « Tes parcours » ; les notes estimées et le temps gagné sous le programme du jour */
 const nomCourt=sid=>({algo:"Algo",rai:"Raisonnement",lin:"Algèbre",geo:"Géométrie",calc:"Calculus",ana:"Analyse",pf:"PF",usi:"USI",aut:"Automates"})[sid]||SUBJ[sid].name;
 const quandEp=x=>x.E.report?"reporté":A.dayName(x.E.day,false,true);
-function accueilJour(pg){const L=proche(),S0=seance(),G=gagne(),BL=aBilanner(),XB=window.ENT&&ENT.blancs?ENT.blancs().filter(x=>x.j===2):[],SO=A.soirPropose?A.soirPropose():null;
+function accueilJour(pg){const L=proche(),S0=seance(),G=gagne(),BL=aBilanner(),/* jamais le jour ni la veille d'une autre épreuve (8a), ni un jour de repos */
+  t0=A.today(),pris=A.REPOS[t0]||A.epreuvesDu(t0).length||A.epreuvesDu(A.addDays(t0,1)).length,XB=window.ENT&&ENT.blancs&&!pris?ENT.blancs().filter(x=>x.j===2):[],SO=A.soirPropose?A.soirPropose():null;
   const edt=[...pg.querySelectorAll(".tiroir")].find(t=>/^Emploi du temps/.test((t.querySelector(".tiroir__title")||{}).textContent||"")),pr=pg.querySelector(".tiroir.prog");
   const ici=edt||pr;if(ici)lignePhotos(ici);if(!ici||!L.length&&!S0&&!BL.length&&!XB.length&&!SO)return;
   ici.insertAdjacentHTML("afterend",(BL.length?carteBilan(BL[0]):"")+XB.map(carteBlanc).join("")+(SO?carteSoir(SO):"")+(S0?carteSeance(S0):"")+(L.length?`<p class="gomore xp-vers"><a href="#/express">Tes parcours : ${L.map(x=>nomCourt(x.sid)+" "+quandEp(x)).join(" · ")}</a></p>`:""));
@@ -206,11 +207,11 @@ const SEKEY="rev-s1-seance",SEANCE=25;
 const seLit=()=>{try{const o=JSON.parse(localStorage.getItem(SEKEY)||"null");return o&&o.jour===A.today()?o:null;}catch(x){return null;}};
 const seEcrit=o=>{try{localStorage.setItem(SEKEY,JSON.stringify(o));}catch(x){}};
 const rouges=sid=>{const S=SUBJ[sid],st=A.ST&&A.ST[sid];return S&&st&&st.review&&S.ORDER?S.ORDER.filter(c=>st.review[c.id]).length:0;};
-function seance(){const x=proche()[0];if(!x)return null;const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),r=Math.min(rouges(x.sid),10),ids=[],R=aRevoir(x.sid);let t=r*0.5;
+function seance(){if(A.REPOS[A.today()])return null;const J=A.blocsDuJour(),x=J&&proche().find(y=>y.sid===J.sid)||proche()[0];if(!x)return null;const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),r=Math.min(rouges(x.sid),10),ids=[],R=aRevoir(x.sid);let t=r*0.5;
   for(const n of C.notions.slice().sort((a,b)=>!!R[b.id]-!!R[a.id])){if(B.ok[n.id])continue;const m=minNotion(n);if(ids.length&&t+m>SEANCE)break;ids.push(n.id);t+=m;}
   if(!ids.length&&!r)return null;return {sid:x.sid,ep:x.ep,x,C,B,ids,rouges:r,min:Math.max(5,Math.round(t))};}
 function carteSeance(S0){const {x,C,B,ids,rouges:r}=S0,quand=x.j===0?"aujourd'hui":x.j===1?"demain":A.dayName(x.E.day,false,true),fait=(seLit()||{}).fin;
-  const de=/^[aeiouyéèêàâîôûh]/i.test(nomCourt(x.sid))?"d'":"de ",quoi=ids.length?`${ids.length} ${ids.length>1?"exercices":"exercice"} du ${x.E.label} ${de}${nomCourt(x.sid)} (${quand}) que tu ne sais pas encore faire${r?`, puis ${r} carte${r>1?"s":""} en rouge`:""}.`:`Le parcours du ${x.E.label} ${de}${nomCourt(x.sid)} est réussi : il reste ${r} carte${r>1?"s":""} en rouge.`;
+  const de=/^[aeiouyéèêàâîôûh]/i.test(nomCourt(x.sid))?"d'":"de ",quoi=ids.length?`${ids.length} ${ids.length>1?"exercices":"exercice"} ${duLab(x.E)} ${de}${nomCourt(x.sid)} (${quand}) que tu ne sais pas encore faire${r?`, puis ${r} carte${r>1?"s":""} en rouge`:""}.`:`Le parcours ${duLab(x.E)} ${de}${nomCourt(x.sid)} est réussi : il reste ${r} carte${r>1?"s":""} en rouge.`;
   const go=ids.length?`${base(x.sid,x.ep)}/seance`:`#/${x.sid}/cartes/rouge`;
   return `<section class="el-recap xp-carte xp-seance"><p class="prekick">Ta séance du jour${fait?" (faite : encore une ?)":""} · ${S0.min} min</p><p>${quoi}</p><div class="acts"><a class="btn pri" href="${go}">Commencer</a></div></section>`;}
 /* choix 78a : les leçons dont toutes les notions du parcours de la prochaine épreuve sont réussies, avec le jour de la réussite */
@@ -252,7 +253,9 @@ function encadreLecon(main,sid,lid){if(LVU===location.hash||main.querySelector("
    qui ont le même exercice ou le même thème qu'une notion ratée ou à moitié passent en tête de la séance du jour. */
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const deNom=sid=>/^[aeiouyéèêàâîôûh]/i.test(nomCourt(sid))?"d'":"de ";
-const duEp=b=>{const E=epDe(b.s,b.ep);return E?"du "+E.label:"";};
+/* « du CC2 », mais « de l'examen » */
+const leLab=(E,A0)=>/^[eé]/i.test(E.label||"")?(A0?"L'":"l'")+E.label.toLowerCase():(A0?"Le ":"le ")+(E.label||"CC"),duLab=E=>leLab(E).replace(/^le /,"du ").replace(/^l'/,"de l'");
+const duEp=b=>{const E=epDe(b.s,b.ep);return E?duLab(E):"";};
 const bils=()=>{const m={};A.journal().forEach(e=>{if(e.k==="bep"&&e.ep)m[e.s+"/"+e.ep]=e;});return m;};
 const epDe=(sid,ep)=>{const S=SUBJ[sid],i=(A.examsOf(S)||[]).findIndex(e=>e.id===ep);return i>=0?A.examAt(S,i):null;};
 function aBilanner(){const n=A.NOW(),t0=A.today(),B=bils(),L=[];
@@ -269,13 +272,13 @@ function aRevoir(sid){const S=SUBJ[sid],E=S&&A.exam(S),C=E&&X(sid,E.id),out={};i
   C.notions.forEach(n=>{const g=n.exo&&n.exo.g,th=g&&GEN.par[g]&&GEN.par[g].th,b=(g&&rg[g])||(th&&rt[th]);if(b)out[n.id]=b;});return out;}
 /* SE3a : 2 ou 3 jours avant une épreuve, l'examen blanc comme le vrai (jamais la veille ni le jour même) */
 function carteBlanc(x){const S=SUBJ[x.sid],E=A.exam(S),h=x.min>=60?Math.floor(x.min/60)+" h"+(x.min%60?" "+String(x.min%60).padStart(2,"0"):""):x.min+" min";
-  return `<section class="el-recap xp-carte xp-blanc"><p class="prekick">${E.label} ${deNom(x.sid)}${nomCourt(x.sid)} · ${x.j===2?"après-demain":"dans 3 jours"}</p><p><b>L'examen blanc, comme le vrai : ${h} chrono.</b> Un sujet neuf au format du ${E.label}, corrigé à la fin, avec ta note prévue et ce qu'il faut revoir d'abord. ${x.j===2?"C'est le bon jour : demain, ce sera la veille.":"Aujourd'hui ou demain, pas la veille."}</p><div class="acts"><a class="btn pri" href="#/entrainer/examen/une/${x.sid}">Faire l'examen blanc</a></div></section>`;}
+  return `<section class="el-recap xp-carte xp-blanc"><p class="prekick">${E.label} ${deNom(x.sid)}${nomCourt(x.sid)} · ${x.j===2?"après-demain":"dans 3 jours"}</p><p><b>L'examen blanc, comme le vrai : ${h} chrono.</b> Un sujet neuf au format ${duLab(E)}, corrigé à la fin, avec ta note prévue et ce qu'il faut revoir d'abord. ${x.j===2?"C'est le bon jour : demain, ce sera la veille.":"Aujourd'hui ou demain, pas la veille."}</p><div class="acts"><a class="btn pri" href="#/entrainer/examen/une/${x.sid}">Faire l'examen blanc</a></div></section>`;}
 /* SE6a : la séance du soir, en option ; une carte les 3 jours avant une épreuve, sinon une ligne discrète */
 const hSoir=m=>Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"");
 function carteSoir(so){const p=so.proches[0],quand=`${hSoir(so.a)} à ${hSoir(so.b)}`,btn=`<button type="button" class="btn${p?" pri":""}" id="xp-soir">Je la prends</button>`;
   setTimeout(()=>{const b=$("#xp-soir");if(b)b.addEventListener("click",()=>{const s=A.soirPropose();if(s)s.prends();});},0);
   if(!p)return `<p class="gomore xp-vers xp-soir">Ce soir, ${quand} : une séance en plus, si tu veux. ${btn}</p>`;
-  return `<section class="el-recap xp-carte xp-soir"><p class="prekick">Ce soir · en option</p><p><b>Une séance de plus, ${quand} ?</b> Le ${p.e.label||"CC"} ${deNom(p.S.id)}${nomCourt(p.S.id)} est ${p.k===1?"demain":p.k===2?"après-demain":"dans 3 jours"}. Si tu la prends, le planning la remplit ; sinon, rien ne compte.</p><div class="acts">${btn}</div></section>`;}
+  return `<section class="el-recap xp-carte xp-soir"><p class="prekick">Ce soir · en option</p><p><b>Une séance de plus, ${quand} ?</b> ${leLab(p.e,1)} ${deNom(p.S.id)}${nomCourt(p.S.id)} est ${p.k===1?"demain":p.k===2?"après-demain":"dans 3 jours"}. Si tu la prends, le planning la remplit ; sinon, rien ne compte.</p><div class="acts">${btn}</div></section>`;}
 function carteBilan(x){const quand=x.j===0?"aujourd'hui":x.j===1?"hier":A.dayName(x.E.day,false,true);
   return `<section class="el-recap xp-carte xp-bilan"><p class="prekick">${x.E.label} ${deNom(x.sid)}${nomCourt(x.sid)} · ${quand}</p><p><b>Qu'est-ce qui est tombé ?</b> Coche les notions tombées et comment ça s'est passé, et ajoute la photo du sujet si tu l'as : 2 minutes, et le site adapte la suite.</p><div class="acts"><a class="btn pri" href="#/bilan/${x.sid}/${x.ep}">Faire le bilan</a></div></section>`;}
 function pageBilan(sid,ep){const E=epDe(sid,ep),I=E?itemsBilan(sid,ep):[];if(!E||!I.length){location.replace("#/");return;}

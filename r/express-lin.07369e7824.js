@@ -208,12 +208,12 @@ $$ {{ x + 3y − 3z = 0 ;; y − 2z − t = 0 }}$$</li>
 },
 ct:{
  t:"L'examen d'Algèbre en 2 h",du:"de l'examen",au:"à l'examen",duree:120,
- lead:"Tout le cours, d'après les examens de janvier 2024 et janvier 2026, dans l'ordre de ce qui y a rapporté le plus (points estimés par moi : aucun barème n'est connu). Les polynômes sont au programme (deux exercices sur sept en janvier 2026) : le prof ne les a pas encore faits cette année, leurs deux notions suivent son poly de 2025-2026 (chapitre 1). Les nombres complexes de janvier 2024 ne sont pas dans le programme de la fiche de l'UE. Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
- carte:"l'examen en 2 h, algèbre linéaire et polynômes, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
- blancLead:"Sept questions de calcul, comme aux examens de janvier 2024 et 2026 : une relation, une famille liée, le noyau et l'image, un sous-espace, une projection, puis une inverse. Fais-les sans revenir aux notions. Les démonstrations de cours ne sont pas dans ce sujet : refais-les sur papier avec leurs notions. La note qui sort est une estimation (barème estimé par moi), sur l'algèbre linéaire seulement.",
+ lead:"Tout le cours, d'après les examens de janvier 2024 et janvier 2026, dans l'ordre de ce qui y a rapporté le plus (points estimés par moi : aucun barème n'est connu). Le chapitre 7 du poly (orthogonalité et distances) est nouveau cette année. Les polynômes, deux exercices sur sept en janvier 2026, ne sont ni dans le poly de cette année (7 chapitres, version du 10/12) ni dans les feuilles de TD 1 à 5 : ils ne tomberont sans doute pas (pas confirmé par le prof), et ils ne sont plus dans ce parcours. Leurs deux leçons restent dans « Apprendre », en dernier, car la fiche de l'UE les cite encore. Les nombres complexes de janvier 2024 ne sont pas dans le programme de la fiche de l'UE. Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
+ carte:"l'examen en 2 h, applications linéaires et distances comprises, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
+ blancLead:"Huit questions de calcul, comme aux examens de janvier 2024 et 2026, plus une distance à un plan (chapitre 7) : une relation, une famille liée, le noyau et l'image, un sous-espace, une projection, une distance, puis une inverse. Fais-les sans revenir aux notions. Les démonstrations de cours ne sont pas dans ce sujet : refais-les sur papier avec leurs notions. La note qui sort est une estimation (barème estimé par moi).",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
- {id:"kerim",t:"Noyau, image, injective, surjective",pts:3.5,ou:"examens de janvier 2024 et 2026, ex. 6",lect:2,exo:{g:"AL13",lv:2},
+ {id:"kerim",t:"Noyau, image, injective, surjective",pts:4,ou:"examens de janvier 2024 et 2026, ex. 6",lect:2,exo:{g:"AL13",lv:2},
   ess:`<ul><li>Quand f est donnée par sa matrice A, on écrit d'abord f(x, y, z) : la ligne i de A donne la i-ème coordonnée.</li>
 <li><b>ker f</b>, ce sont les X tels que AX = 0 : on résout ce système homogène et on l'écrit Vect(…).</li>
 <li><b>im f</b> est le Vect des colonnes de A. Pour une équation, on fait le pivot sur (A | a b c) : chaque ligne nulle à gauche donne une équation entre a, b, c.</li>
@@ -240,36 +240,18 @@ ct:{
 <ol><li>g ∘ f est linéaire : g ∘ f(x + x′) = g(f(x + x′)) = g(f(x) + f(x′)) par linéarité de f, = g(f(x)) + g(f(x′)) par linéarité de g. Même chose pour g ∘ f(λx) = λ g ∘ f(x).</li>
 <li>ker f = {x ∈ ℝⁿ | f(x) = 0} est un sous-espace : ${Z} ∈ ker f car f(${Z}) = 0 ; si x, x′ ∈ ker f, f(x + x′) = f(x) + f(x′) = 0, donc x + x′ ∈ ker f ; si x ∈ ker f et λ ∈ ℝ, f(λx) = λf(x) = 0, donc λx ∈ ker f.</li>
 <li>Si ker f = {${Z}} : soient x, x′ avec f(x) = f(x′). Alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f, x − x′ = ${Z} et x = x′. f est injective.</li></ol>`},
- {id:"polyeq",t:"Polynômes : les P qui vérifient une équation",pts:2.5,ou:"janvier 2026, ex. 2 (pas encore vu en cours cette année)",lect:2,
-  rappel:{min:6,q:`Feuille 1 de 2025-2026, ex. 6 : trouver tous les polynômes P ∈ ℝ[X] tels que P(P) = P.`,
-   r:`<ol><li>P constant, P = c : P(P) = c = P. Tous les polynômes constants conviennent.</li>
-<li>P de degré d ≥ 1 : le terme aₙPⁿ de P(P) est le seul de degré d · d, donc deg P(P) = d² ; d² = d donne d = 1.</li>
-<li>P = aX + b, a ≠ 0 : P(P) = a(aX + b) + b = a²X + ab + b ; a² = a donne a = 1, et ab + b = b donne b = 0.</li>
-<li>Solutions : les polynômes constants et X.</li></ol>`},
-  ess:`<ul><li>Un polynôme est P = a₀ + a₁X + ⋯ + aₙXⁿ ; si aₙ ≠ 0, n est son degré (le polynôme nul est de degré −∞).</li>
-<li>deg(PQ) = deg(P) + deg(Q), et deg(P(X²)) = 2 deg(P) : remplacer X par X² double chaque puissance.</li>
-<li>Méthode : les constantes à part ; puis le degré, en comparant les degrés des deux côtés ; puis P écrit avec ses coefficients inconnus, et on identifie les coefficients.</li>
-<li>On vérifie les solutions trouvées, et on regroupe les cas si possible.</li></ul>`,
-  piege:`P(X + 1) ou P(X²) est une composée : on remplace X dans P. Ce n'est pas le produit de P par X + 1. Et le cas « P constant » se traite à part, car le calcul de degré suppose deg P ≥ 1.`,
-  meth:`<p>Janvier 2026, ex. 2 (corrigé du prof) : les P ∈ ℝ[X] tels que P(X²) = (X² − X + 1)P(X).</p>
-<ol><li>P constant, P = a : a = a(X² − X + 1) ⟺ a(X² − X) = 0 ⟺ a = 0.</li>
-<li>P non constant : 2 deg P = 2 + deg P, donc deg P = 2, P = aX² + bX + c avec a ≠ 0.</li>
-<li>aX⁴ + bX² + c = (X² − X + 1)(aX² + bX + c) = aX⁴ + (b − a)X³ + (c − b + a)X² + (b − c)X + c.</li>
-<li>Identification : b − a = 0, b = c − b + a, b − c = 0, soit a = b = c.</li>
-<li>Avec le cas constant : ℰ = {a(X² + X + 1) | a ∈ ℝ}. Vérification : (X² − X + 1)(X² + X + 1) = X⁴ + X² + 1.</li></ol>`},
- {id:"polydiv",t:"Polynômes : division euclidienne, reste et racines multiples",pts:2.5,ou:"janvier 2026, ex. 3 (pas encore vu en cours cette année)",lect:2,
-  rappel:{min:5,q:`Feuille 1 de 2025-2026, ex. 16 : soit n ∈ ℕ*. Montrer que X² divise (X + 1)ⁿ − nX − 1.`,
-   r:`<p>P = (X + 1)ⁿ − nX − 1. P(0) = 1 − 0 − 1 = 0 ; P′ = n(X + 1)ⁿ⁻¹ − n, donc P′(0) = 0. 0 est racine multiple de P, donc (X − 0)² = X² divise P.</p>`},
-  ess:`<ul><li>Pour B ≠ 0, il existe un unique couple (Q, R) tel que A = BQ + R et deg(R) &lt; deg(B) : c'est la division euclidienne.</li>
-<li>Le reste de la division de P par X − a est P(a). Donc a est racine de P ⟺ X − a divise P.</li>
-<li>a est racine multiple de P ⟺ P(a) = P′(a) = 0 ⟺ (X − a)² divise P.</li>
-<li>Pour trouver un reste sans diviser : écrire sa forme (degré &lt; deg B), puis évaluer, et dériver si besoin, en a.</li></ul>`,
-  piege:`Par (X − a)², le reste est de degré ≤ 1 : R = αX + β, pas une constante. Il faut donc deux équations, P(a) et P′(a).`,
-  meth:`<p>Janvier 2026, ex. 3 (corrigé du prof) : P ∈ ℝ[X], a ∈ ℝ. Le reste R de la division de P par (X − a)².</p>
-<ol><li>B = (X − a)² ≠ 0 : il existe Q, R uniques avec P = (X − a)²Q + R et deg R &lt; 2, donc R = αX + β.</li>
-<li>En a : P(a) = 0 × Q(a) + R(a), donc P(a) = αa + β.</li>
-<li>En dérivant : P′ = 2(X − a)Q + (X − a)²Q′ + R′, et en a : P′(a) = R′(a) = α.</li>
-<li>Donc α = P′(a), β = P(a) − aP′(a), et R = P′(a)(X − a) + P(a).</li></ol>`},
+ {id:"ortho",t:"Produit vectoriel, projeté orthogonal, distance",pts:3.5,ou:"poly du 10/12, chapitre 7 ; un exercice serait garanti d'après un camarade, pas confirmé par le prof",lect:2.5,exo:{g:"AL16",lv:3},
+  ess:`<ul><li>x · y = x₁y₁ + … + xₙyₙ, ‖x‖ = √(x · x), et d(A, B) = ‖AB‖. x et y sont orthogonaux quand x · y = 0.</li>
+<li><b>u ∧ v</b> = (u₂v₃ − u₃v₂, u₃v₁ − u₁v₃, u₁v₂ − u₂v₁) est orthogonal à u et à v : c'est un vecteur normal au plan Vect(u, v).</li>
+<li><b>Distance à un plan</b> P : ax + by + cz = 0 : n = (a, b, c), H = M − λn, on écrit H ∈ P pour trouver λ, et d(M, P) = |λ| ‖n‖.</li>
+<li><b>Distance à une droite</b> D = Vect(u) de l'espace : H = tu, on écrit HM · u = 0 pour trouver t, et d(M, D) = ‖HM‖.</li></ul>`,
+  piege:`Pour une droite de l'espace, HM n'est pas un multiple d'un vecteur normal : on part de H = tu. Et la distance est une norme : n'oublie pas la racine.`,
+  meth:`<p>Deux exemples du poly réunis (chapitre 7) : P = Vect((1, 1, 0), (0, 1, 1)), et M = (3, 0, 0).</p>
+<ol><li>n = (1, 1, 0) ∧ (0, 1, 1) = (1, −1, 1). Contrôle : n · (1, 1, 0) = 0 et n · (0, 1, 1) = 0.</li>
+<li>P a pour équation x − y + z = 0.</li>
+<li>H = M − λn = (3 − λ, λ, −λ). H ∈ P : 3 − λ − λ − λ = 0, donc λ = 1 et H = (2, 1, −1).</li>
+<li>d(M, P) = |λ| ‖n‖ = √3.</li></ol>
+<p>Une droite (poly, 7.3.2) : M = (1, 3, 1), D = Vect((1, 2, −1)). H = (t, 2t, −t), HM · u = 6 − 6t = 0, donc t = 1, H = (1, 2, −1), HM = (0, 1, 2) et d(M, D) = √5.</p>`},
  {id:"abab",t:"AB = A + B : deux matrices inverses l'une de l'autre",pts:2,ou:"janvier 2024, ex. 5 et janvier 2026, ex. 4",lect:1,
   rappel:{min:4,q:`Janvier 2024, ex. 5 : A et B sont deux matrices carrées n × n telles que AB = A + B. (1) Montre que (A − Iₙ)(B − Iₙ) = Iₙ. (2) Qu'en déduis-tu sur A − Iₙ et B − Iₙ ? (3) Montre que A et B commutent.`,
    r:`<ol><li>(A − Iₙ)(B − Iₙ) = AB − A − B + Iₙ = (A + B) − A − B + Iₙ = Iₙ.</li>
@@ -285,7 +267,7 @@ ct:{
 <li>I − A et I − B sont donc inverses l'une de l'autre : (I − A)⁻¹ = I − B.</li>
 <li>Alors (I − B)(I − A) = I aussi, soit I − A − B + BA = I : BA = A + B.</li>
 <li>Comme AB = A + B, on a AB = BA.</li></ol>`},
- {id:"proj",t:"Projection et symétrie par rapport à un plan",pts:2,ou:"janvier 2026, ex. 7 ; CC2 2024-2025, ex. 4",lect:2.5,exo:{g:"AL15",lv:2},
+ {id:"proj",t:"Projection et symétrie par rapport à un plan",pts:2.5,ou:"janvier 2026, ex. 7 ; CC2 2024-2025, ex. 4",lect:2.5,exo:{g:"AL15",lv:2},
   ess:`<ul><li>P a pour équation ax + by + cz = 0, et D = Vect(u) n'est pas dans P. Tout v s'écrit <b>v = w + λu</b>, avec w ∈ P.</li>
 <li>On trouve λ en écrivant que w = v − λu vérifie l'équation de P : λ = (ax + by + cz)/(au₁ + bu₂ + cu₃).</li>
 <li>La <b>projection</b> sur P parallèlement à D : p(v) = v − λu. La <b>symétrie</b> : s(v) = v − 2λu = 2p(v) − v, donc Mat(s) = 2Mat(p) − I₃.</li>
@@ -299,7 +281,7 @@ ct:{
 <li>Pour tout X : (2x − y + z) − (3x − 2y + 3z) + (x − y + 2z) = 0, donc f(X) ∈ P ; et f(X) − X = (x − y + z)(1, 3, 1) ∈ D. f est la projection sur P parallèlement à D.</li>
 <li>La symétrie σ = 2f − Id a pour matrice 2A − I₃ = ${M([[3,-2,2],[6,-5,6],[2,-2,3]])}</li></ol>
 <p>La projection orthogonale sur le même plan (CC2 2024-2025, ex. 4) : u = n = (1, −1, 1), donc λ = (x − y + z)/3, car 1² + (−1)² + 1² = 3. Alors p(v) = v − λn = ⅓(2x + y − z, x + 2y + z, −x + y + 2z), Mat(p) = ⅓ ${M([[2,1,-1],[1,2,1],[-1,1,2]])} et Mat(s) = 2Mat(p) − I₃ = ⅓ ${M([[1,2,-2],[2,1,2],[-2,2,1]])}</p>`},
- {id:"relation",t:"Inverser grâce à une relation",pts:1.5,ou:"janvier 2024, ex. 4 ; CC2 2022 à 2024",lect:1.5,exo:{g:"AL10",lv:2},
+ {id:"relation",t:"Inverser grâce à une relation",pts:2,ou:"janvier 2024, ex. 4 ; CC2 2022 à 2024",lect:1.5,exo:{g:"AL10",lv:2},
   ess:`<ul><li>On calcule A², puis A² − kA, et on reconnaît un multiple de I.</li>
 <li>On factorise par A : par exemple A² − 3A = 4I donne A(A − 3I) = 4I, donc A × ¼(A − 3I) = I.</li>
 <li>Conclusion : A est inversible et A⁻¹ = ¼(A − 3I).</li>
@@ -344,11 +326,12 @@ ct:{
 <li>v est une combinaison des vᵢ : v ∈ Vect(v₁, …, vₖ).</li></ol>`}],
  blanc:[
   {t:"Inverser grâce à une relation",ou:"comme l'ex. 4 de janvier 2024",pts:3,g:"AL10",lv:1},
-  {t:"Une famille liée : la relation",ou:"CC2, ex. 6",pts:3,g:"AL11",lv:2},
+  {t:"Une famille liée : la relation",ou:"CC2, ex. 6",pts:2,g:"AL11",lv:2},
   {t:"Le noyau",ou:"comme l'ex. 6 des deux examens",pts:3,g:"AL13",lv:0},
-  {t:"L'image",ou:"comme l'ex. 6 des deux examens",pts:4,g:"AL13",lv:1},
-  {t:"Une famille génératrice d'un sous-espace",ou:"comme l'ex. 3 de janvier 2024",pts:3,g:"AL14",lv:0},
+  {t:"L'image",ou:"comme l'ex. 6 des deux examens",pts:3,g:"AL13",lv:1},
+  {t:"Une famille génératrice d'un sous-espace",ou:"comme l'ex. 3 de janvier 2024",pts:2,g:"AL14",lv:0},
   {t:"Une projection et sa symétrie",ou:"comme l'ex. 7 de janvier 2026",pts:2,g:"AL15",lv:3},
+  {t:"La distance d'un point à un plan",ou:"poly, chapitre 7",pts:3,g:"AL16",lv:1},
   {t:"Inverser une matrice 3 × 3",ou:"CC2, ex. 2",pts:2,g:"AL8",lv:1}]
 }};
 const L=window.EXPRESS.lin;

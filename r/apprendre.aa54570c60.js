@@ -470,12 +470,9 @@ function nextTask(P){
   return null;}
 
 /* ================= Aujourd'hui ================= */
-/* #/continuer (le « Mode révision » du nouvel onglet) : va là où mène le gros bouton
-   de l'accueil, dans le même ordre que home() : leçon commencée, cartes du jour, suite du programme */
+/* #/continuer (le « Mode révision » du nouvel onglet) : va là où mène le gros bouton de l'accueil, dans le même ordre que home() */
 function suite(){
-  const nextT=nextTask(plan());
-  if(nextT&&nextT.resume)return hrefTask(nextT.sid,nextT.t);
-  if(dueCards().length)return "#/reviser";
+  const P=plan(),X1=seance1h(P),nextT=X1||nextTask(P);
   return nextT?hrefTask(nextT.sid,nextT.t):"#/apprendre";
 }
 
@@ -549,10 +546,10 @@ function ceSoir(t0,n){const vus=A.coursJour(t0).filter(c=>!c.skip&&SUBJ[c.sid]);
     L.push({x:"dm",t:"2 min · demain",m:`${dj.k>1?"Rien en cours demain. "+jr.charAt(0).toUpperCase()+jr.slice(1):"Demain"} ${hh(A.mm(dj.c.start))} : ${typ(dj.c).replace(/^le /,"")} ${W.de(S.name)}. ${der?`Relis ta dernière leçon de ${S.name}, « ${esc(der.t)} » : tu arriveras en sachant où on en est.`:`Relis tes notes du dernier cours ${W.de(S.name)}.`}`});}
   const fait=x=>!!A.hub.soir[t0+"|"+x];
   return tiroir(`Ce soir · ${dayName(t0).split(" ").slice(0,2).join(" ")}`,`<ol class="todo">${L.map(o=>`<li class="task${fait(o.x)?" done":""}"><button class="tick" data-soir="${o.x}" aria-pressed="${fait(o.x)}" aria-label="${fait(o.x)?"Décocher":"Cocher"}">${fait(o.x)?"✓":""}</button><div><div class="tt">${o.t}</div><div class="meta">${o.m}</div></div></li>`).join("")}</ol>`,"soir");}
-/* la séance d'1 h du jour : le parcours en 1 h (il finit par un sujet blanc) de l'épreuve la plus proche qui en a encore un à finir,
-   à 14 jours au plus */
-function seance1h(){const n=NOW(),t0=today();for(const id of upcoming()){const S=SUBJ[id],e=exam(S);if(e.report||t0<(e.from||S.from||""))continue;if(examStart(S)-n>14*864e5)break;
-  const t=A.pendingTasks(id).find(t=>t.first);if(t)return {sid:id,t};}return null;}
+/* la séance d'1 h du jour : les blocs de parcours que le planning pose aujourd'hui (l = leurs notions), sinon le parcours de l'épreuve
+   la plus proche qui en a encore un à finir, à 14 jours au plus */
+function seance1h(P){const n=NOW(),t0=today(),J=A.blocsDuJour(P);if(J)return {sid:J.sid,t:J.t,l:J.L,min:J.min};for(const id of upcoming()){const S=SUBJ[id],e=exam(S);if(e.report||t0<(e.from||S.from||""))continue;if(examStart(S)-n>14*864e5)break;
+  const t=A.pendingTasks(id).find(t=>t.first);if(t)return {sid:id,t,min:Math.min(60,t.min)};}return null;}
 function home(){
   const t0=today(),n=NOW(),P=plan(),up=upcoming(),due=dueCards();
   const tb=P.blocks.filter(b=>b.day===t0);
@@ -568,9 +565,10 @@ function home(){
      « Où j'en suis », l'entretien, le mini-contrôle et les cartes sont en liens dessous. */
   const lessonInfo=t=>{if(t&&t.plus)return `Des exercices des méthodes que tu as déjà vues, mélangés, environ ${hm(t.min)}`;if(!t||!t.lesson)return "Sur papier, comme au CC";const L=BYL[nextT.sid][t.lesson],np=L?parts(L,nextT.sid).length:1;return `Leçon pas à pas${np>1?`, en ${np} parties`:""}, environ ${hm(t.min)}`;};
   let go;
-  const DGS=A.diagAFaire(),MD=A.miniDu(),EJ=window.ENT?ENT.jour():null,X1=seance1h(),suite=X1||nextT,faitJ=doneTodayMin();
-  if(suite&&faitJ>=60)go={href:hrefTask(suite.sid,suite.t),c:"c-vert",tile:"✓",kick:"Aujourd'hui",name:"C'est fini pour aujourd'hui",sub:`Repose-toi : ton heure est faite (${hm(faitJ)} de travail). Pour avancer quand même : ${esc(suite.t.t)} (${SUBJ[suite.sid].name}).`,done:true};
-  else if(X1){const S=SUBJ[X1.sid];go={href:hrefTask(X1.sid,X1.t),c:"s-"+X1.sid,tile:"▶",kick:`Ta séance du jour · environ ${hm(X1.t.min)}`,name:esc(X1.t.t),sub:`${exW(S)} ${W.de(S.name)} ${jx(S)} : ce qui rapporte le plus de points d'abord, puis un sujet noté sur 20.`};}
+  const DGS=A.diagAFaire(),MD=A.miniDu(),EJ=window.ENT?ENT.jour():null,X1=seance1h(P),suite=X1||nextT,faitJ=doneTodayMin();
+  if(suite&&A.REPOS[t0]&&faitJ<60)go={href:hrefTask(suite.sid,suite.t),c:"c-vert",tile:"✓",kick:"Aujourd'hui",name:"Jour de repos",sub:`Rien n'est prévu, et rien ne s'ajoute aux autres jours. Pour avancer quand même : ${esc(suite.t.t)} (${SUBJ[suite.sid].name}).`,done:true};
+  else if(suite&&faitJ>=60)go={href:hrefTask(suite.sid,suite.t),c:"c-vert",tile:"✓",kick:"Aujourd'hui",name:"C'est fini pour aujourd'hui",sub:`Repose-toi : ton heure est faite (${hm(faitJ)} de travail). Pour avancer quand même : ${esc(suite.t.t)} (${SUBJ[suite.sid].name}).`,done:true};
+  else if(X1){const S=SUBJ[X1.sid];go={href:hrefTask(X1.sid,X1.t),c:"s-"+X1.sid,tile:"▶",kick:`Ta séance du jour · environ ${hm(X1.min)}`,name:esc(X1.t.t),sub:X1.l?`${exW(S)} ${W.de(S.name)} ${jx(S)}. ${X1.l.length>1?`${X1.l.length} blocs, une pause entre chaque`:"Un bloc"} : ${(N=>N.slice(0,2).join(" ; ")+(N.length>2?`, puis ${N.length-2} ${plural(N.length-2,"notion")} de plus`:""))(X1.l.join(" ; ").split(" ; "))}.`:`${exW(S)} ${W.de(S.name)} ${jx(S)} : ce qui rapporte le plus de points d'abord, puis un sujet noté sur 20.`};}
   else if(nextT&&nextT.resume){const L=BYL[nextT.sid][nextT.t.lesson],PT=parts(L,nextT.sid),pk=PT.filter(x=>x<=nextT.resume.i).length;
     go={href:hrefTask(nextT.sid,nextT.t),c:"s-"+nextT.sid,tile:"▶",kick:`Continuer · ${nS.name}`,name:esc(nextT.t.t),sub:`Tu reprends à l'écran ${nextT.resume.i+1} sur ${nextT.resume.n}${PT.length>1?`, partie ${pk} sur ${PT.length}`:""}.`};}
   else if(nextT)go={href:hrefTask(nextT.sid,nextT.t),c:"s-"+nextT.sid,tile:nL?String(nL.i+1):ico("i-pen"),kick:`Ta séance du jour · ${nS.name}`,name:esc(nextT.t.t),sub:lessonInfo(nextT.t)+"."};
