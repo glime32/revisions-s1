@@ -1,4 +1,4 @@
-/* L'examen d'USI en 2 h (vendredi 15/01, date supposée, 100 % de la note, aucun document).
+/* L'examen d'USI en 2 h (mercredi 13/01/2027, 16 h, 100 % de la note, aucun document).
    Moitié Pompidor (10 points) : la forme de ses sujets de 2023 à 2026, regex et find 2 à 3 points, Bash 2 à 2,5,
    Python 4,5 à 6 (CSV, dictionnaire, parcours récursif en 2025 et 2026). Moitié Meynard (10 points) : aucun ancien
    sujet, points estimés d'après la place de chaque chapitre dans son cours et ses TD (thèmes de matiere-usi.js).

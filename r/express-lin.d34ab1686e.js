@@ -225,7 +225,7 @@ ct:{
 <li>L₃ ← 2L₃ − L₂ : (0 0 0 | a − b + 2c).</li>
 <li>Noyau (a = b = c = 0) : 4y − 4z = 0, donc y = z, puis −x + 3y − 3z = 0 donne x = 0. ker f = Vect((0, 1, 1)) : f n'est pas injective.</li>
 <li>Image : (a, b, c) ∈ im f ⇔ a − b + 2c = 0. (1, 0, 0) n'y est pas, car 1 ≠ 0 : f n'est pas surjective.</li></ol>`},
- {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"janvier 2026, ex. 1",lect:2,
+ {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"janvier 2026, ex. 1",lect:2,base:"logique",
   rappel:{min:6,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que ker f est un sous-espace vectoriel de ℝⁿ ; (4) montre que si ker f = {${Z}}, alors f est injective.`,
    r:`<ol><li>f est linéaire si, pour tous x, x′ ∈ ℝⁿ et tout λ ∈ ℝ : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x).</li>
 <li>g ∘ f(x + x′) = g(f(x) + f(x′)) (f linéaire) = g(f(x)) + g(f(x′)) (g linéaire) = g ∘ f(x) + g ∘ f(x′). De même, g ∘ f(λx) = g(λf(x)) = λg(f(x)) = λ g ∘ f(x).</li>
@@ -267,7 +267,7 @@ ct:{
 <li>I − A et I − B sont donc inverses l'une de l'autre : (I − A)⁻¹ = I − B.</li>
 <li>Alors (I − B)(I − A) = I aussi, soit I − A − B + BA = I : BA = A + B.</li>
 <li>Comme AB = A + B, on a AB = BA.</li></ol>`},
- {id:"proj",t:"Projection et symétrie par rapport à un plan",pts:2.5,ou:"janvier 2026, ex. 7 ; CC2 2024-2025, ex. 4",lect:2.5,exo:{g:"AL15",lv:2},
+ {id:"proj",t:"Projection et symétrie par rapport à un plan",pts:2.5,ou:"janvier 2026, ex. 7 ; CC2 2024-2025, ex. 4",lect:2.5,base:"fractions",exo:{g:"AL15",lv:2},
   ess:`<ul><li>P a pour équation ax + by + cz = 0, et D = Vect(u) n'est pas dans P. Tout v s'écrit <b>v = w + λu</b>, avec w ∈ P.</li>
 <li>On trouve λ en écrivant que w = v − λu vérifie l'équation de P : λ = (ax + by + cz)/(au₁ + bu₂ + cu₃).</li>
 <li>La <b>projection</b> sur P parallèlement à D : p(v) = v − λu. La <b>symétrie</b> : s(v) = v − 2λu = 2p(v) − v, donc Mat(s) = 2Mat(p) − I₃.</li>
@@ -335,5 +335,5 @@ ct:{
   {t:"Inverser une matrice 3 × 3",ou:"CC2, ex. 2",pts:2,g:"AL8",lv:1}]
 }};
 const L=window.EXPRESS.lin;
-L.ct.notions.push(Object.assign({},L.cc2.notions.find(n=>n.id==="inverse"),{pts:0.5,ou:"CC2 2022 à 2024, ex. 2 (pas tombé aux examens de 2024 et 2026)",exo:{g:"AL8",lv:2}}));
+L.ct.notions.push(Object.assign({},L.cc2.notions.find(n=>n.id==="inverse"),{pts:0.5,base:"fractions",ou:"CC2 2022 à 2024, ex. 2 (pas tombé aux examens de 2024 et 2026)",exo:{g:"AL8",lv:2}}));
 })();

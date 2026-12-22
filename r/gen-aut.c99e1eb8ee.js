@@ -89,7 +89,7 @@ function dessin(A){const n=A.n,dx=88,R=17,X=i=>40+dx*i,Y=0,arcs=new Map();
   const W=X(n-1)+40,H=bas-haut;
   return `<svg class="aut-dessin" viewBox="0 ${Math.round(haut)} ${W} ${Math.round(H)}" width="${W}" style="max-width:100%;height:auto;font-size:14px;display:block;margin:8px 0" role="img" aria-label="Automate dessiné : ${et(A.noms)}">${P.join("")}${etats}${init}</svg>`;}
 function tableau(A){const cel=(p,c)=>{const L=(A.d[p][c]||[]).map(q=>A.noms[q]);return L.length?L.join(", "):"—";};
-  return `<details class="aut-tab"><summary>Le même automate en tableau</summary><table class="tbl"><thead><tr><th>état</th><th>a</th><th>b</th></tr></thead><tbody>${A.noms.map((nm,p)=>`<tr><td>${A.init.includes(p)?"→ ":""}${nm}${A.fin[p]?" (acceptant)":""}</td><td>${cel(p,"a")}</td><td>${cel(p,"b")}</td></tr>`).join("")}</tbody></table></details>`;}
+  return `<details class="aut-tab"><summary>Le même automate en tableau</summary><table class="tbl"><thead><tr><th class="var">état</th><th class="var">a</th><th class="var">b</th></tr></thead><tbody>${A.noms.map((nm,p)=>`<tr><td>${A.init.includes(p)?"→ ":""}${nm}${A.fin[p]?" (acceptant)":""}</td><td>${cel(p,"a")}</td><td>${cel(p,"b")}</td></tr>`).join("")}</tbody></table></details>`;}
 const montre=A=>dessin(A)+tableau(A);
 
 /* ---------- lire ce qui est tapé ---------- */

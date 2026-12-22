@@ -1,4 +1,4 @@
-/* L'examen d'Automates en 1 h (session 1, entre le 4 et le 15/01, date pas encore publiée ; 100 % de la note, aucun document).
+/* L'examen d'Automates en 1 h (jeudi 7/01/2027, 13 h ; 100 % de la note, aucun document).
    Modèle : le sujet de janvier 2026 de la même enseignante (A.-E. Baert), 1 h : QCM 5 points (sous-mot, deux questions
    d'expressions régulières, mots acceptés), ex. 1 automate complet à 3 états (1), ex. 2 expression et automate (2),
    ex. 3 déterminisation (3), ex. 4 quotients à gauche (9). Les sujets de 2023 et 2024 (2 h) posent la même chose avec
@@ -8,7 +8,7 @@
 const U=window.GEN&&window.GEN.aut;if(!U)return;
 const E=s=>U.erH(s),D=(noms,init,fin,T)=>U.dessin(U.auto(noms,init,fin,T));
 const Lu=u=>`L<sub>${u}</sub>`;
-const tab=(tete,L)=>`<table class="tbl"><thead><tr>${tete.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const tab=(tete,L)=>`<table class="tbl"><thead><tr>${tete.map(x=>`<th class="var">${x}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 (window.EXPRESS=window.EXPRESS||{}).aut={exam:{
  t:"L'examen d'Automates en 1 h",du:"de l'examen",au:"à l'examen",
  lead:"Tout l'examen de janvier, sans document, dans l'ordre de ce qui rapporte le plus au sujet de janvier 2026 (même enseignante, 1 h, barème QCM 5, exercices 1, 2, 3 et 9 points). Les sujets de 2023 et 2024 (en 2 h) posent les mêmes questions avec une autre opération que le quotient : le parcours les signale. Les équations de langages (2023 à 2025) et l'automate combiné (2025), absents du sujet de 2026, n'y sont pas : ils ont leurs entraînements à part, et l'automate combiné a sa leçon. Pour chaque notion : l'essentiel, la méthode sur l'exercice du sujet, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20.",

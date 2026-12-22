@@ -1219,6 +1219,7 @@ fd.close()`}<p>${k`str()`} est obligatoire : on ne colle pas une chaîne et un e
 /* ---------- annales : la partie de Pierre Pompidor (10 points), corrigés officiels réécrits ---------- */
 const MOI="Corrigé écrit par moi (pas de corrigé officiel pour cette session)";
 const OFF="Corrigé officiel de Pierre Pompidor";
+const BLM="Sujet et corrigé écrits par moi d'après le cours et les TD de Michel Meynard (pas un sujet officiel) ; commandes, scripts et programme exécutés";
 const ann=[
  {src:"Janvier 2026 · question 1 (2 points)",t:"Les fichiers .jpg ou .jpeg du dossier courant",en:`<p>Donnez une commande linux qui <b>en utilisant une expression régulière</b> affiche les noms de fichiers du dossier courant qui se terminent par .jpg ou .jpeg.</p>`,go:"usi-regex",who:OFF+", avec deux corrections signalées",sol:`${SH`ls | grep -E "\.jpe?g$"
 ls | grep -E "\.(jpg|jpeg)$"
@@ -1391,7 +1392,61 @@ for n in liste:
         nliste.append(n)`}<p>Celle-là plante, car nliste est vide au premier tour (« index out of range ») :</p>${PY`nliste = []
 for n in liste:
     if n != nliste[-1]:
-        nliste.append(n)`}`}];
+        nliste.append(n)`}`},
+ /* la moitié de Meynard n'a pas d'ancien sujet : celui-ci est écrit d'après son cours et ses TD, chaque réponse exécutée (22/12) */
+ {src:"Sujet blanc Meynard (écrit par moi, 1 h, sur 10) · Ex. 1 · Droits et umask · 2 points",t:"Droits d'un fichier et d'un répertoire après umask 037",go:"usi-umask",who:BLM,
+  en:`<p>Dans un répertoire vide, dupont, du groupe etu, tape :</p>${SH`umask 037
+touch f
+mkdir d
+touch d/g`}<ol><li>(1 point) Donner les droits de f et de d, en octal puis en rwx.</li><li>(0,5 point) martin est aussi du groupe etu. Peut-il afficher les noms contenus dans d avec ${k`ls d`} ? Peut-il lire le contenu de d/g ?</li><li>(0,5 point) De quels droits a-t-on besoin pour supprimer d/g ? Les droits de g comptent-ils ?</li></ol>`,
+  sol:`<p><b>1.</b> On part de 666 pour un fichier et de 777 pour un répertoire, et on enlève les bits de 037 (rien au propriétaire, w et x au groupe, tout aux autres). f : <b>640</b>, <span class="nf">rw-r-----</span>. d : <b>740</b>, <span class="nf">rwxr-----</span>.</p><p><b>2.</b> Le groupe a r sur d, sans x. r permet de lire la liste des noms : <b>oui</b> pour les noms. Sans x, on ne peut pas traverser d : <b>non</b> pour le contenu de d/g, quels que soient les droits de g.</p><p><b>3.</b> Il faut <b>w et x sur le répertoire d</b>, car supprimer un fichier, c'est enlever une ligne du répertoire. Les droits de g ne comptent pas.</p><p><b>Barème</b> : 0,25 par valeur juste au 1 ; 0,25 par réponse au 2 et au 3.</p>`},
+ {src:"Sujet blanc Meynard · Ex. 2 · Inodes et liens · 2 points",t:"Lien physique, lien symbolique, puis on supprime l'original",go:"usi-liens",who:BLM,
+  en:`<p>Dans un répertoire vide t, on tape :</p>${SH`echo bonjour > a
+ln a b
+ln -s a c`}<ol><li>(0,5 point) Combien d'inodes ces trois noms utilisent-ils ? Quel est le nombre de liens de a ?</li><li>(1 point) On tape ensuite ${k`rm a`}. Que donnent ${k`cat b`} et ${k`cat c`} ? Expliquer.</li><li>(0,5 point) On crée deux répertoires x et y dans t. Quel est le nombre de liens du répertoire t ?</li></ol>`,
+  sol:`<p><b>1.</b> <b>Deux inodes</b> : a et b sont deux noms du même inode ; c a le sien, qui contient le chemin « a ». Le nombre de liens de a est <b>2</b> (a et b). Le lien symbolique ne compte pas.</p><p><b>2.</b> ${k`cat b`} affiche <b>bonjour</b> : l'inode a encore un lien, b, donc ses blocs sont gardés. ${k`cat c`} donne une <b>erreur</b> (« Aucun fichier ou dossier de ce nom ») : c désigne le nom a, qui n'existe plus.</p><p><b>3.</b> <b>4</b> : son nom dans le répertoire père, son propre « . », et le « .. » de x et de y.</p><p><b>Barème</b> : 0,25 par nombre au 1 ; 0,25 par résultat et 0,25 par explication au 2 ; 0,5 au 3.</p>`},
+ {src:"Sujet blanc Meynard · Ex. 3 · Taille maximale d'un fichier · 1,5 point",t:"Blocs de 1 Kio, adresses de 4 octets",go:"usi-taille",who:BLM,
+  en:`<p>Un système de fichiers a des blocs de 1 Kio et des adresses de blocs codées sur 4 octets. Un inode contient 10 pointeurs directs, un pointeur de simple indirection, un de double et un de triple.</p><ol><li>(0,5 point) Combien d'adresses tiennent dans un bloc ?</li><li>(0,5 point) Quelle est la taille maximale d'un fichier ? Donner la formule, puis l'ordre de grandeur.</li><li>(0,5 point) Un fichier fait 300 Kio. Combien de blocs d'adresses faut-il, en plus des 300 blocs de données ?</li></ol>`,
+  sol:`<p><b>1.</b> 1024 / 4 = <b>256</b> adresses.</p><p><b>2.</b> (10 + 256 + 256² + 256³) blocs de 1 Kio, soit 16 843 018 Kio, <b>environ 16 Gio</b> : le terme 256³ compte presque pour tout.</p><p><b>3.</b> 10 blocs par les pointeurs directs, 256 par la simple indirection : 266. Il en reste 300 − 266 = 34, atteints par la double indirection. Blocs d'adresses : 1 pour la simple, puis 1 + 1 pour la double. Total : <b>3</b>.</p><p><b>Barème</b> : au 2, 0,25 pour la formule et 0,25 pour la valeur.</p>`},
+ {src:"Sujet blanc Meynard · Ex. 4 · Processus, redirections, tubes · 1,5 point",t:"Enchaînements, arrière-plan, et une suite de filtres",go:"usi-redir",who:BLM,
+  en:`<ol><li>(0,5 point) Le répertoire /nexistepas n'existe pas. Qu'affiche la ligne suivante, en dehors du message d'erreur ?${SH`ls /nexistepas && echo A || echo B ; echo C`}</li><li>(0,5 point) Dans quel ordre les nombres s'affichent-ils ?${SH`(sleep 2 ; echo 1) & echo 2 ; wait ; echo 3`}</li><li>(0,5 point) Que fait cette commande ? (Le 7<sup>e</sup> champ de /etc/passwd est le shell de l'utilisateur.)${SH`cut -d: -f7 /etc/passwd | sort | uniq -c | sort -n`}</li></ol>`,
+  sol:`<p><b>1.</b> <b>B puis C.</b> ls échoue (code de retour non nul) : ce qui suit && est sauté, ce qui suit || est exécuté. Le ; enchaîne dans tous les cas.</p><p><b>2.</b> <b>2, 1, 3.</b> La parenthèse part en arrière-plan et attend 2 secondes ; 2 s'affiche tout de suite ; wait attend la fin de l'arrière-plan, donc 1 passe avant 3.</p><p><b>3.</b> Elle affiche <b>chaque shell avec son nombre d'utilisateurs, du moins utilisé au plus utilisé</b>. Le premier sort est nécessaire : uniq ne regroupe que les lignes égales qui se suivent.</p>`},
+ {src:"Sujet blanc Meynard · Ex. 5 · Script bash · 1,5 point",t:"compte.sh : les fichiers et les répertoires d'un répertoire",go:"usi-bash-scripts",who:BLM,
+  en:`<p>Écrire un script bash compte.sh qui reçoit un répertoire en paramètre et affiche le nombre de fichiers réguliers et le nombre de répertoires qu'il contient, sans descendre dans les sous-répertoires. S'il n'y a pas exactement un paramètre, ou si ce n'est pas un répertoire, le script affiche un message d'usage sur la sortie d'erreur et se termine avec le code 1.</p>`,
+  sol:`${SH`#!/bin/bash
+if [ $# -ne 1 ] || [ ! -d "$1" ]; then
+  echo "usage : $0 repertoire" >&2
+  exit 1
+fi
+f=0
+d=0
+for e in "$1"/*; do
+  if [ -f "$e" ]; then
+    f=$((f+1))
+  elif [ -d "$e" ]; then
+    d=$((d+1))
+  fi
+done
+echo "$f fichiers, $d répertoires"`}<p>Dans un répertoire vide, ${k`"$1"/*`} reste écrit tel quel : ce n'est ni un fichier ni un répertoire, et le script affiche bien 0 et 0.</p><p><b>Barème</b> : 0,5 pour le test des paramètres (message sur >&2 et exit 1), 0,5 pour la boucle, 0,5 pour les deux compteurs.</p>`},
+ {src:"Sujet blanc Meynard · Ex. 6 · C · 1,5 point",t:"max.c : le plus grand des paramètres",go:"usi-c-compil",who:BLM,
+  en:`<ol><li>(1,25 point) Écrire un programme C max.c qui affiche le plus grand des entiers passés en paramètres : ${k`./max 5 8 12 3`} affiche 12. Sans paramètre, il affiche un message d'usage sur la sortie d'erreur et renvoie 1.</li><li>(0,25 point) Donner la commande qui le compile en exécutable max, avec les avertissements.</li></ol>`,
+  sol:`${CC`#include <stdio.h>
+#include <stdlib.h>
+
+int main(int argc, char *argv[]) {
+  if (argc < 2) {
+    fprintf(stderr, "usage : %s entier...\n", argv[0]);
+    return 1;
+  }
+  int max = atoi(argv[1]);
+  for (int i = 2; i < argc; i++) {
+    int n = atoi(argv[i]);
+    if (n > max)
+      max = n;
+  }
+  printf("%d\n", max);
+  return 0;
+}`}<p>max part du <b>premier paramètre</b>, pas de 0 : avec ${k`./max -4 -9`}, partir de 0 afficherait 0 au lieu de -4.</p><p><b>2.</b> ${k`gcc -Wall -o max max.c`}</p><p><b>Barème</b> : 0,25 pour argc et le message, 0,25 pour atoi, 0,5 pour la boucle à partir de argv[1], 0,25 pour l'affichage.</p>`}];
 
 /* ---------- quiz ---------- */
 const quiz=[
@@ -1557,7 +1612,7 @@ SUBJ.usi={name:"USI",code:"HAI103I",color:"#5BF29A",coef:4,share:1,key:"rev-usi-
  chapters:{1:"1. Système, fichiers, chemins, droits",2:"2. Inodes et liens",3:"3. Processus, redirections, tubes",4:"4. find et expressions régulières",5:"5. Scripts Bash",6:"6. Python",7:"7. Le C sous Unix"},
  concepts,quiz,td,ann,tdTitle:"Exercices corrigés",tdPrefix:"Ex.",
  tdIntro:"Toute la feuille de TD/TP de Meynard (sauf les exercices 6, 15 et 41, qui ne se font que sur les machines de la fac), les exercices et exemples de son cours, les TP et le poly Python de Pompidor, puis des entraînements au format de l'examen. Les énoncés sont recopiés des feuilles. Les corrigés sont écrits par moi, sauf ceux qui portent une étiquette : les réponses de Meynard au TD 4 (exercices 45, 46, 53, 54) et celles de son cours. Tous les codes ont été essayés. Les ★★★ ressemblent le plus à l'examen.",
- annIntro:"Ce sont les sujets de Pompidor, sa moitié de l'examen (10 points), recopiés mot pour mot avec ses corrigés officiels : fais chaque session en 1 h. Quand le corrigé officiel a une erreur ou une coquille, c'est écrit dessous. Pour la moitié de Meynard, aucun ancien sujet : travaille ses exercices corrigés.",
+ annIntro:"Ce sont les sujets de Pompidor, sa moitié de l'examen (10 points), recopiés mot pour mot avec ses corrigés officiels : fais chaque session en 1 h. Quand le corrigé officiel a une erreur ou une coquille, c'est écrit dessous. Pour la moitié de Meynard, aucun ancien sujet : le « Sujet blanc Meynard » est écrit par moi d'après son cours et ses TD, et chaque réponse a été exécutée. Pour un examen complet en 2 h, fais-le juste après une session de Pompidor.",
  pages:[{id:"infos",t:"L'examen en bref",html:infos},{id:"rappel-examen",t:"Rappel examen : l'USI (40 min)",html:rappelEx},{id:"memo",t:"Aide-mémoire",html:memo}],
  /* thèmes de l'examen. Moitié Pompidor : barèmes de 2023 à 2026. Moitié Meynard : aucun ancien sujet,
     points estimés d'après la place de chaque chapitre dans son cours et ses TD. */
@@ -1578,6 +1633,7 @@ SUBJ.usi={name:"USI",code:"HAI103I",color:"#5BF29A",coef:4,share:1,key:"rev-usi-
  {id:"tdpy",t:"Python sur papier : indexation par suffixe et deux entraînements",min:50,p:1,td:["Py6","X6","X7"],links:[["td","Exercices corrigés"]]},
  {id:"tdc",t:"Le C sur papier : moyenne des paramètres (ex. 54), puis ce qu'affichent les exemples du cours (C3, C4)",min:35,p:1,td:["54","C3","C4"],links:[["td","Exercices corrigés"]]},
  {id:"blanc1",t:"Examen blanc : la partie Pompidor de janvier 2026 en 1 h, puis correction",min:70,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"find, regex, Bash et parcours récursif en Python : la forme exacte de l'examen."},
+ {id:"blancM",suj:"Sujet blanc Meynard",t:"Sujet blanc Meynard en 1 h : l'autre moitié de l'examen, puis correction et note sur 10",min:70,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"Aucun ancien sujet de Meynard n'existe : celui-ci est écrit d'après son cours et ses TD. Droits, liens, taille d'un fichier, processus, script bash, C."},
  {id:"blanc2",t:"Annale de janvier 2025 (partie Pompidor) en 1 h, puis correction",min:65,p:1,manual:true,links:[["annales","Annales et chrono"]]},
  {id:"blanc3",t:"Annale de juin 2025 (session 2) en 1 h",min:60,p:2,manual:true,links:[["annales","Annales et chrono"]]},
  {id:"memo",t:"Réécrire l'aide-mémoire de tête, puis comparer",min:25,p:1,manual:true,links:[["p/memo","Aide-mémoire"]]},

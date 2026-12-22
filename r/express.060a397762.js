@@ -81,11 +81,14 @@ function cadre(sid,ep,kicker,pts){const C=X(sid,ep);
 const pied=h=>{$("#xp-pied").innerHTML=h;};
 const presse=(sid,ep)=>ecoule(sid,ep)>presseMin(X(sid,ep))*60e3?`<a class="btn" href="${base(sid,ep)}/sujet">Passer au sujet express</a>`:"";
 
+/* une base qui manque (fractions, puissances…) : la feuille de 5 min de rappels.js, dans la matière si elle y est ; la place dans le parcours est gardée */
+const lienBase=(sid,k)=>{const f=(window.BASES||{})[k];if(!f)return "";const s=(SUBJ[sid].pages||[]).some(p=>p.id==="rappel-"+k)?sid:f[0];
+  return `<p class="muted">Une base te manque ? <a href="#/${s}/p/rappel-${k}">${f[1]}, en ${f[2]} min</a>.</p>`;};
 function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(p.i>=N)return sujet(sid,ep);
   const n=C.notions[p.i],B=bilan(sid,ep),S=SUBJ[sid];
   cadre(sid,ep,p.st>=2?`${p.i+1}/${N} · ${virg(n.pts)} pt${n.pts>1?"s":""} · ${exoMin(n)} min`:`Notion ${p.i+1} sur ${N} · ${virg(n.pts)} point${n.pts>1?"s":""} ${C.du} · ${n.ou}`,B.pts);const b=$("#lpb");
   const va=st=>{tic();const q=posDe(sid,ep);q.st=st;garde(sid,ep,q);notion(sid,ep);};
-  if(p.st===0){b.innerHTML=tx(`<p class="prekick">L'essentiel · ${virg(Math.max(1,n.lect))} min</p><h2>${n.t}</h2>${n.ess}`);
+  if(p.st===0){b.innerHTML=tx(`<p class="prekick">L'essentiel · ${virg(Math.max(1,n.lect))} min</p><h2>${n.t}</h2>${n.ess}${n.base?lienBase(sid,n.base):""}`);
     pied(`${presse(sid,ep)}<button class="btn pri big" id="xp-go">La méthode ${C.du}</button>`);$("#xp-go").addEventListener("click",()=>va(1));return;}
   if(p.st===1){b.innerHTML=tx(`<p class="prekick">La méthode ${C.du}</p><h2>${n.t}</h2>${n.meth}${n.piege?`<div class="piege"><b>Le piège.</b>${/^\s*<(p|ul|ol)[ >]/.test(n.piege)?n.piege:`<p>${n.piege}</p>`}</div>`:""}`);/* le piège après la méthode : il cite souvent son exemple */
     pied(`<button class="btn" id="xp-av">Revoir l'essentiel</button><button class="btn pri big" id="xp-go">À toi : l'exercice</button>`);

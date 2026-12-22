@@ -103,7 +103,7 @@
 const C2=window.EXPRESS.geo.cc2.notions,prend=(id,o)=>Object.assign({},C2.find(n=>n.id===id),o);
 window.EXPRESS.geo.ccf={
  t:"Le CC final de Géométrie en 2 h",du:"du CC final",au:"au CC final",duree:120,
- lead:"Le CC final porte sur tout le cours. Moodle l'annonce ainsi : toutes les feuilles de TD, des questions de cours pour 5 à 7 points, des exercices pour 13 à 15 points ; date provisoire le lundi 11 janvier, de 9 h à 11 h. Le site suit le CC3 du 6 janvier 2026 (2 h) et les examens de janvier 2024 et 2025 : des questions de cours, un exercice de figure, la trigonométrie et un gros exercice en nombres complexes. Les notions viennent dans l'ordre de ce qui a rapporté le plus à ces trois sujets. Les points sont estimés : seul le CC3 donnait un barème. Pour chaque notion : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Pas dans les 2 h, faute de temps : les équations de cercles (§6.2) et les symétries axiales en complexes (§7.4).",
+ lead:"Le CC final porte sur tout le cours. Moodle l'annonce ainsi : toutes les feuilles de TD, des questions de cours pour 5 à 7 points, des exercices pour 13 à 15 points ; le lundi 11 janvier 2027, de 9 h à 11 h (calendrier officiel). Le site suit le CC3 du 6 janvier 2026 (2 h) et les examens de janvier 2024 et 2025 : des questions de cours, un exercice de figure, la trigonométrie et un gros exercice en nombres complexes. Les notions viennent dans l'ordre de ce qui a rapporté le plus à ces trois sujets. Les points sont estimés : seul le CC3 donnait un barème. Pour chaque notion : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Pas dans les 2 h, faute de temps : les équations de cercles (§6.2) et les symétries axiales en complexes (§7.4).",
  carte:"tout le cours en 2 h, les nombres complexes d'abord, puis un sujet express noté sur 20.",
  blancLead:"Six questions dans l'ordre du CC3 de l'an dernier : les définitions du cours, l'angle inscrit, une rotation, les triangles isométriques, Al-Kashi, puis une distance en nombres complexes. Fais-les sans revenir aux notions : la note qui sort est une estimation de la tienne.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
@@ -126,7 +126,7 @@ window.EXPRESS.geo.ccf={
 <li>$z_{B} − z_{A} = −√3 − i$, puis $((−1 + i√3)/2)(−√3 − i) = (2√3 − 2i)/2 = √3 − i$.</li>
 <li>On rajoute $z_{A}$ : $r(z_{B}) = √3 − i + 1 + i = 1 + √3$.</li></ol>`,
   piege:`Ne pas oublier de retirer ω avant de multiplier, puis de le rajouter : $e^{iα}z_{B}$ seul fait tourner B autour de l'origine.`},
- {id:"cours",t:"Les questions de cours qui sont tombées",pts:2,ou:"CC3 2026, questions de cours (1) à (5) ; janvier 2025, question de cours",lect:1.5,
+ {id:"cours",t:"Les questions de cours qui sont tombées",pts:2,ou:"CC3 2026, questions de cours (1) à (5) ; janvier 2025, question de cours",lect:1.5,base:"logique",
   rappel:{min:4,q:`Écris de mémoire : la définition d'une isométrie ; la preuve que s([AB]) ⊂ [s(A)s(B)] ; le théorème 5.1.1 (ii) et sa preuve ; le théorème des milieux ; cos(π/3) et sin(π/4).`,
    r:`<ol><li>Une isométrie du plan est une application f : P → P bijective telle que f(A)f(B) = AB pour tous A, B ∈ P (définition 2.1.1).</li>
 <li>Soit M ∈ [AB] : AM + MB = AB. Comme s préserve les distances, s(A)s(M) + s(M)s(B) = s(A)s(B), ce qui veut dire s(M) ∈ [s(A)s(B)].</li>

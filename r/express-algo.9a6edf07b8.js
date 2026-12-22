@@ -149,14 +149,14 @@ Renvoyer cond(deb&lt;taille(T) et T[deb]=e, deb, -1)</pre>
   {t:"Le master theorem, à partir d'une procédure",ou:"janvier 2023 ex. 3 q. 5",pts:2,g:"AG7",lv:2}]
 }};
 
-/* Le CC3 d'Algo en 1 h (mercredi 6/01/2027, 13 h, provisoire) : recherche et tris (TD 9 et 10, diapos 88 à 114). Ni la date ni le programme
-   ne sont annoncés : partage supposé d'après le mail du 24/9 et l'ordre du cours, comme dans matiere-algo.js. Pas encore de CC3 aux
+/* Le CC3 d'Algo en 1 h (mercredi 6/01/2027, 13 h, calendrier officiel) : recherche et tris (TD 9 et 10, diapos 88 à 114). Le programme
+   n'est pas annoncé : partage supposé d'après le mail du 24/9 et l'ordre du cours, comme dans matiere-algo.js. Pas encore de CC3 aux
    annales : l'ordre suit les questions déjà tombées (CC1 2024 q. 2 et 3, janvier 2023 ex. 4, PEIP mai 2023 ex. 4) et les TD.
    Corrigé le 24/11 d'après la relecture de menthe (partie 2). Les exemples sont exécutés par tools/verif/express/algo.js.
    Les exercices sont tirés de gen-algo.js ; aucune question du sujet express ne reprend le générateur et le palier d'une notion. */
 window.EXPRESS.algo.cc3={
  t:"Le CC3 d'Algo en 1 h",du:"du CC",au:"au CC",
- lead:"Le programme supposé du CC3 (recherche et tris, TD 9 et 10 : ni la date ni le programme ne sont encore annoncés), dans l'ordre de ce qui est déjà tombé : les questions 2 et 3 du CC1 de 2024, l'exercice 4 de janvier 2023 et celui de mai 2023. Pour chaque notion : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Le CC3 peut aussi reprendre les CC1 et CC2 : tes cartes de Réviser s'en occupent.",
+ lead:"Le programme supposé du CC3 (recherche et tris, TD 9 et 10 : le prof ne l'a pas encore annoncé), dans l'ordre de ce qui est déjà tombé : les questions 2 et 3 du CC1 de 2024, l'exercice 4 de janvier 2023 et celui de mai 2023. Pour chaque notion : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Le CC3 peut aussi reprendre les CC1 et CC2 : tes cartes de Réviser s'en occupent.",
  carte:"recherche et tris en 1 h, ce qui est déjà tombé d'abord, puis un sujet express noté sur 20.",
  blancLead:"Cinq questions comme celles des anciens sujets et des TD 9 et 10 : la question de cours, la recherche linéaire, la recherche dichotomique qui renvoie le dernier indice, reconnaître un tri, le tri fusion. Le barème du CC3 n'est pas annoncé : celui-ci est le mien. Fais-les sans revenir aux notions : la note qui sort est une estimation de celle que tu aurais eue.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],

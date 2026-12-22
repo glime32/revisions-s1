@@ -1100,6 +1100,103 @@ function reciproque(R){const t=R();let o;
     texte:`f(x) = ${o.F} sur ${o.I}, g sa réciproque : g(${Y}) et g′(${Y})`,champs:[{k:"cases",id:"c",noms:["a","b"],aide:`a = g(${Y}) est le x tel que f(x) = ${Y}.`}],juge,etapes:E.map(x=>({w:x[0],why:x[1],pts:x[2]})),
     bonne:`${fx(`g(${Y}) = ${X}`)} et ${fx(`g′(${Y}) = ${nb(d)}`)}`,bonneTxt:`g(${Y}) = ${X}, g′(${Y}) = ${nb(d)}`,repBonne:{c:{a:String(o.x0),b:brut(d)}},repFausse:{c:{a:String(o.x0),b:brut(add(d,1))}},nature:o.sig[0],ens:{type:"recip",f:o.f,lo:o.lo,hi:o.hi,x0:o.x0,y0:o.y0.n/o.y0.d,d:d.n/d.d}};}
 
+/* AN16 : étude de fonction, comme l'exercice 3 des examens de janvier 2025 (ln(x)/x) et de janvier 2026 (x/(1 + |x|)) */
+const EXPO=n=>String(n).replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+/* k × eⁿ + m, écrit comme sur une copie (2e³, 3/e, 1/e² + 1), sa valeur, et de quoi le taper */
+function valE(k,n,m){m=m||0;if(!n)return {v:k+m,t:nb(k+m),tape:String(k+m)};const a=Math.abs(k);
+  return {v:k*Math.exp(n)+m,t:(k<0?"−":"")+(n>0?(a>1?a:"")+"e"+(n>1?EXPO(n):""):a+"/e"+(n<-1?EXPO(-n):""))+(m?(m>0?" + ":" − ")+Math.abs(m):""),tape:`${k}*e^(${n})${m?(m>0?"+":"")+m:""}`};}
+const numE=s=>{if(s==null||!propre(s))return null;const v=O.calcule(String(s).replace(/^[^=]*=/,""),{e:Math.E});return v===null||!Number.isFinite(v)?null:v;};
+const pareil=(u,V)=>Math.abs(u-V.v)<=1e-9*Math.max(1,Math.abs(V.v)),presque=(u,V)=>Math.abs(u-V.v)<=0.006*Math.max(1,Math.abs(V.v));
+const coefT=k=>Math.abs(k)>1?nb(k)+" ":k<0?"−":"",plusT=m=>m?(m>0?" + ":" − ")+Math.abs(m):"",infT=s=>s>0?"+∞":"−∞";
+const limG=(g,l)=>fx(`lim_{x→${g}} f(x) = ${l}`);
+/* k(ln x + j)/x sur ]0 ; +∞[ */
+function etLn(R,haut){const k=R.choix(haut?[1,1,2,3]:[1,1,2,3,-1,-2]),j=R.ent(-2,2),kj=k*j,s=k>0?1:-1,N=coefT(k)+"ln x"+plusT(kj),D=k-kj,H=D?nb(D)+(k>0?" − ":" + ")+(Math.abs(k)>1?Math.abs(k)+" ":"")+"ln x":coefT(-k)+"ln x",x0=valE(1,1-j),mx=valE(k,j-1);
+  return {sig:"L"+[k,j],I:"]0 ; +∞[",g:"0⁺",F:k===1&&!j?"ln(x)/x":`(${N})/x`,f:x=>k*(Math.log(x)+j)/x,l1:{inf:-s},l2:{v:Q(0)},x0,mx,sens:s>0?"cd":"dc",
+    w1:[`${limG("0⁺",infT(-s))}.`,`En 0⁺, ${fx(N)} tend vers ${infT(-s)} et ${fx("1/x")} vers +∞. Ce n'est pas une forme indéterminée.`],
+    w2:[`${limG("+∞","0")}.`,`Par croissance comparée : en +∞, x l'emporte sur ln x, donc ${fx("ln(x)/x")} tend vers 0.`],
+    as:["x = 0 et y = 0",["y = 0 seulement","x = 0 seulement","aucune asymptote"]],asW:`La limite infinie en 0⁺ donne la droite verticale ${fx("x = 0")}. La limite finie 0 en +∞ donne la droite horizontale ${fx("y = 0")}.`,
+    der:[`${fx(`f′(x) = (${H})/x²`)}.`,`On dérive un quotient : ${fx("(u/v)′ = (u′v − uv′)/v²")}, avec ${fx(`u′(x) = ${nb(k)}/x`)}. Comme ${fx("x² &gt; 0")}, f′ a le signe du haut.`],
+    zero:`${fx(`${H} = 0`)} quand ${fx(`ln x = ${nb(1-j)}`)}, donc ${fx(`x₀ = ${x0.t}`)}.`,piege:{v:1-j,msg:`Tu as donné ${fx("ln x₀")}. Il reste à prendre l'exponentielle : ${fx(`x₀ = ${x0.t}`)}.`},
+    haut:`En ${fx("x₀")}, ${fx(`ln x₀ = ${nb(1-j)}`)}, donc le haut de f vaut ${nb(k)} : ${fx(`f(x₀) = ${nb(k)}/x₀ = ${mx.t}`)}.`};}
+/* k(x + j)e⁻ˣ + m sur ℝ */
+function etExp(R,haut){const k=R.choix(haut?[1,1,2,3]:[1,1,2,3,-1,-2]),j=R.ent(-3,3),m=R()<0.5?0:R.nz(-4,4),kj=k*j,s=k>0?1:-1,P=polyX([kj,k]),H=polyX([k-kj,-k]),x0={v:1-j,t:nb(1-j),tape:String(1-j)},mx=valE(k,j-1,m),M=nb(m);
+  return {sig:"E"+[k,j,m],I:"ℝ",g:"−∞",F:`${kj?`(${P})`:P}e⁻ˣ${plusT(m)}`,f:x=>k*(x+j)*Math.exp(-x)+m,l1:{inf:-s},l2:{v:Q(m)},x0,mx,sens:s>0?"cd":"dc",
+    w1:[`${limG("−∞",infT(-s))}.`,`En −∞, ${fx(P)} tend vers ${infT(-s)} et ${fx("e⁻ˣ")} vers +∞.`],
+    w2:[`${limG("+∞",M)}.`,`Par croissance comparée : en +∞, l'exponentielle l'emporte, donc ${fx("xe⁻ˣ")} et ${fx("e⁻ˣ")} tendent vers 0${m?`. Il reste ${M}`:""}.`],
+    as:[`y = ${M} seulement`,["aucune asymptote",`x = ${M} seulement`,m?`x = 0 et y = ${M}`:"x = 0 et y = 0"]],asW:`La limite finie ${M} en +∞ donne la droite horizontale ${fx(`y = ${M}`)}. En −∞, la limite est infinie : pas d'asymptote horizontale de ce côté. Et f est définie partout, donc pas d'asymptote verticale.`,
+    der:[`${fx(`f′(x) = ${k-kj?`(${H})`:H}e⁻ˣ`)}.`,`On dérive un produit : ${fx("(uv)′ = u′v + uv′")}, et la dérivée de ${fx("e⁻ˣ")} est ${fx("−e⁻ˣ")}. Comme ${fx("e⁻ˣ &gt; 0")}, f′ a le signe de ${fx(H)}.`],
+    zero:`${fx(`${H} = 0`)} quand ${fx(`x₀ = ${x0.t}`)}.`,haut:`${fx(`f(${par(1-j)}) = ${nb(k)} × ${j===1?"e⁰":`e${j>1?(j-1>1?EXPO(j-1):""):"⁻"+EXPO(1-j)}`}${plusT(m)} = ${mx.t}`)}.`};}
+/* kx + ks²/x sur ]0 ; +∞[ : un minimum */
+function etInv(R){const k=R.ent(1,3),s=R.ent(1,5),K=k>1?k:"";
+  return {sig:"I"+[k,s],I:"]0 ; +∞[",F:`${K}x + ${k*s*s}/x`,f:x=>k*x+k*s*s/x,x0:{v:s,t:String(s),tape:String(s)},mx:{v:2*k*s,t:String(2*k*s),tape:String(2*k*s)},sens:"dc",
+    der:[`${fx(`f′(x) = ${k} − ${k*s*s}/x² = ${K}(x² − ${s*s})/x²`)}.`,`La dérivée de ${fx("1/x")} est ${fx("−1/x²")}. On met tout sur x² pour lire le signe : c'est celui de ${fx(`x² − ${s*s}`)}.`],
+    zero:`${fx(`x² − ${s*s} = 0`)} donne ${fx(`x₀ = ${s}`)}, car ${fx("x &gt; 0")}.`,haut:`${fx(`f(${s}) = ${k*s} + ${s>1?`${k*s*s}/${s}`:k} = ${2*k*s}`)}.`};}
+/* (ax + b)/(x − c) sur ]c ; +∞[ */
+function etHom(R){let a,b,c,s;do{a=R.nz(-4,4);b=R.ent(-6,6);c=R.ent(-4,4);s=a*c+b;}while(!s||a===c);const C=nb(c),A=nb(a),N=polyX([b,a]);
+  return {sig:"H"+[a,b,c],I:`]${C} ; +∞[`,g:C+"⁺",c,F:`(${N})/${c?`(${moins("x",c)})`:"x"}`,f:x=>(a*x+b)/(x-c),l1:{inf:s>0?1:-1},l2:{v:Q(a)},
+    w1:[`${limG(C+"⁺",infT(s))}.`,`En ${C}⁺, le haut tend vers ${nb(s)}, et le bas tend vers 0 en restant positif.`],
+    w2:[`${limG("+∞",A)}.`,`En +∞, un quotient de polynômes se comporte comme le quotient des termes de plus haut degré : ${fx(`${polyX([0,a])}/x = ${A}`)}.`],
+    as:[`x = ${C} et y = ${A}`,[`x = ${A} et y = ${C}`,`y = ${A} seulement`,`x = ${C} seulement`]],asW:`La limite infinie en ${C}⁺ donne la droite verticale ${fx(`x = ${C}`)}. La limite finie ${A} en +∞ donne la droite horizontale ${fx(`y = ${A}`)}.`};}
+/* ax/(b + |x|) sur ℝ */
+function etAbs(R){const a=R.ent(1,6),b=R.ent(1,6),A=a>1?a:"";
+  return {sig:"V"+[a,b],I:"ℝ",g:"−∞",a,b,F:`${A}x/(${b} + |x|)`,f:x=>a*x/(b+Math.abs(x)),l1:{v:Q(-a)},l2:{v:Q(a)},
+    w1:[`${limG("−∞","−"+a)}.`,`Pour ${fx("x &lt; 0")}, ${fx("|x| = −x")}, donc ${fx(`f(x) = ${A}x/(${b} − x)`)}, qui se comporte comme ${fx(`${A}x/(−x) = −${a}`)}.`],
+    w2:[`${limG("+∞",a)}.`,`Pour ${fx("x &gt; 0")}, ${fx("|x| = x")}, donc ${fx(`f(x) = ${A}x/(${b} + x)`)}, qui se comporte comme ${fx(`${A}x/x = ${a}`)}.`],
+    as:[`y = −${a} et y = ${a}`,[`y = ${a} seulement`,`x = −${a} et x = ${a}`,"aucune asymptote"]],asW:`Chaque limite finie en l'infini donne une droite horizontale : ${fx(`y = −${a}`)} en −∞ et ${fx(`y = ${a}`)} en +∞. Le bas ne s'annule jamais : pas d'asymptote verticale.`};}
+const champLim=(id,g)=>({k:"champ",id,nom:`limite en ${g}`,label:`$lim_{x→${g}} f(x) =$`,ex:"un nombre, +∞ ou −∞",sym:LIMS.slice(0,2).concat([["/","/"]])}),tapeLim=L=>L.inf?(L.inf>0?"+∞":"-∞"):brut(L.v);
+const SYME=[["e","e"],["^","^"],["(","("],[")",")"],["/","/"]],AIDEE="Donne des valeurs exactes. Tu peux écrire e^2, 1/e ou 2/e^3.";
+const ligneE=L=>L.map(x=>({w:x[0],why:x[1],pts:x[2]})),exact=(u,V)=>presque(u,V)?" Ta valeur est approchée : écris la valeur exacte.":"";
+/* les deux limites lues, avec le premier faux ; null si tout est juste */
+function deuxLim(rep,o){const u=lisLim(rep.l1),v=lisLim(rep.l2);if(!u||!v)return {incomplet:"Écris les deux limites : un nombre, +∞ ou −∞."};
+  const F=[["l1",u,o.l1,o.g,o.w1],["l2",v,o.l2,"+∞",o.w2]].filter(([,x,L])=>!memeLim(x,L));if(!F.length)return null;const [,,L,g,w]=F[0];
+  return {ok:false,faux:F.map(x=>x[0]),resume:`Pas tout à fait : ${F.length>1?"les deux limites sont à revoir":`la limite en ${g} est à revoir`}.`,diag:{etape:0,type:L.inf?"limite infinie":"limite finie à l'infini",titre:"Où ça part : les limites.",msg:`${w[1]} Donc ${w[0]}`}};}
+function limAsym(R){const t=R(),o=t<0.3?etHom(R):t<0.6?etLn(R):t<0.82?etExp(R):etAbs(R),C=[["ok",o.as[0]]].concat(o.as[1].map((x,i)=>["f"+i,x]));
+  for(let i=C.length-1;i>0;i--){const k=R.ent(0,i);[C[i],C[k]]=[C[k],C[i]];}
+  const juge=rep=>{const l=deuxLim(rep,o);if(l)return l;if(!rep.as)return {incomplet:"Choisis les asymptotes."};
+    return rep.as==="ok"?{ok:true}:{ok:false,faux:["as"],resume:"Les limites sont justes, mais pas les asymptotes.",diag:{etape:2,type:"asymptotes",titre:"Où ça part : les asymptotes.",msg:o.asW}};};
+  return {sig:"EA"+o.sig,q:`Soit f la fonction définie sur ${fx(o.I)} par ${fx(`f(x) = ${o.F}`)}. Donne ses limites aux bornes de ${fx(o.I)}, puis les asymptotes de sa courbe.`,corps:"",texte:`f(x) = ${o.F} sur ${o.I} : limites et asymptotes`,
+    champs:[champLim("l1",o.g),champLim("l2","+∞"),{k:"choix",id:"as",titre:"Les asymptotes de la courbe de f :",o:C}],juge,etapes:ligneE([[o.w1[0],o.w1[1],1.5],[o.w2[0],o.w2[1],1.5],[`<b>Asymptotes : ${o.as[0]}</b>.`,o.asW,1]]),
+    bonne:`${limG(o.g,limT(o.l1))}, ${limG("+∞",limT(o.l2))} ; asymptotes : ${o.as[0]}`,bonneTxt:`limites ${limT(o.l1)} et ${limT(o.l2)} ; asymptotes : ${o.as[0]}`,repBonne:{l1:tapeLim(o.l1),l2:tapeLim(o.l2),as:"ok"},repFausse:{l1:tapeLim(o.l1),l2:tapeLim(o.l2),as:"f0"},nature:o.sig[0],
+    ens:{type:"lim",f:o.f,l1:o.l1,l2:o.l2,as:o.as[0],autres:o.as[1]}};}
+const SENS2=[["cd","croissante, puis décroissante"],["dc","décroissante, puis croissante"]],motS=s=>SENS2.find(x=>x[0]===s)[1];
+const etapesVar=o=>[[o.der[0],o.der[1],1.5],[o.zero,`On cherche où f′ s'annule : c'est là que f peut changer de sens.`,1],
+  [`f est <b>${motS(o.sens)}</b>, avec un ${o.sens==="cd"?"maximum":"minimum"} en ${fx(`x₀ = ${o.x0.t}`)}.`,`f′ est ${o.sens==="cd"?"positive avant x₀, négative après":"négative avant x₀, positive après"}.`,1],[`<b>${fx(`f(x₀) = ${o.mx.t}`)}</b>.`,o.haut,1]];
+/* x₀ et f(x₀) lus ; e0 : rang de l'étape où l'on résout f′ = 0 */
+function deuxVar(rep,o,e0){const c=casesDe(rep,"c"),u=numE(c["x₀"]),v=numE(c["f(x₀)"]);if(u===null||v===null)return {incomplet:"Écris x₀ et f(x₀). Par exemple e^2 et 1/e."};
+  const x=pareil(u,o.x0),m=pareil(v,o.mx);if(x&&m)return null;const F=[];if(!x)F.push("x₀");if(!m)F.push("f(x₀)");
+  return {ok:false,faux:F,resume:`Pas tout à fait : ${F.length>1?"x₀ et f(x₀) sont à revoir":F[0]+" est à revoir"}.`,diag:!x?{etape:e0,type:o.piege&&Math.abs(u-o.piege.v)<1e-9?"ln x₀ donné à la place de x₀":"zéro de la dérivée",titre:"Où ça part : x₀.",msg:o.piege&&Math.abs(u-o.piege.v)<1e-9?o.piege.msg:`${o.der[0]} ${o.zero}${exact(u,o.x0)}`}
+    :{etape:e0+2,type:"valeur de l'extremum",titre:"Où ça part : f(x₀).",msg:`On remplace x par ${fx(o.x0.t)} dans ${fx("f(x)")}. ${o.haut}${exact(v,o.mx)}`}};}
+function variations(R){const t=R(),o=t<0.42?etLn(R):t<0.84?etExp(R):etInv(R),autre=o.sens==="cd"?"dc":"cd";
+  const juge=rep=>{if(!rep.sens)return {incomplet:"Choisis d'abord le sens de variation."};const d=deuxVar(rep,o,1);if(d)return d;
+    return rep.sens===o.sens?{ok:true}:{ok:false,faux:["sens"],resume:"x₀ et f(x₀) sont justes, mais pas le sens de variation.",diag:{etape:2,type:"signe de la dérivée",titre:"Où ça part : le signe de f′.",msg:`${o.der[0]} Prends un nombre avant ${fx("x₀")} pour lire le signe : f est ${motS(o.sens)}.`}};};
+  return {sig:"EV"+o.sig,q:`Soit f la fonction définie sur ${fx(o.I)} par ${fx(`f(x) = ${o.F}`)}. Sa dérivée s'annule en un seul point, noté ${fx("x₀")}. Donne le sens de variation de f, puis ${fx("x₀")} et ${fx("f(x₀)")}.`,corps:"",texte:`f(x) = ${o.F} sur ${o.I} : variations, x₀ et f(x₀)`,
+    champs:[{k:"choix",id:"sens",titre:"Sur son domaine, f est :",o:SENS2},{k:"cases",id:"c",noms:["x₀","f(x₀)"],sym:SYME,aide:AIDEE}],juge,etapes:ligneE(etapesVar(o)),
+    bonne:`${motS(o.sens)} ; ${fx(`x₀ = ${o.x0.t}`)} et ${fx(`f(x₀) = ${o.mx.t}`)}`,bonneTxt:`${motS(o.sens)} ; x₀ = ${o.x0.t}, f(x₀) = ${o.mx.t}`,repBonne:{sens:o.sens,c:{"x₀":o.x0.tape,"f(x₀)":o.mx.tape}},repFausse:{sens:autre,c:{"x₀":o.x0.tape,"f(x₀)":o.mx.tape}},nature:o.sig[0],
+    ens:{type:"var",f:o.f,x0:o.x0.v,mx:o.mx.v,sens:o.sens}};}
+function etudeAbs(R){const o=etAbs(R),{a,b}=o,A=a>1?a:"",s=R.nz(-6,6),y=Q(a*s,b+Math.abs(s)),Y=nb(y),d=Q(a,b);
+  const E=[[`${o.w1[0].slice(0,-1)} et ${o.w2[0]} Les droites ${fx(`y = −${a}`)} et ${fx(`y = ${a}`)} sont asymptotes.`,`${o.w1[1]} ${o.w2[1]}`,1.5],
+    [`Pour ${fx("x ≠ 0")}, ${fx(`(f(x) − f(0))/(x − 0) = ${a}/(${b} + |x|)`)}, qui tend vers ${fx(nb(d))}. Donc f est dérivable en 0 et <b>${fx(`f′(0) = ${nb(d)}`)}</b>.`,`|x| n'est pas dérivable en 0, donc on revient à la définition : le taux d'accroissement a la même limite à gauche et à droite.`,1.5],
+    [`${fx(`f′(x) = ${a*b}/(${b} + |x|)² &gt; 0`)} : f est continue et strictement croissante sur ℝ. C'est une bijection de ℝ sur ${fx(`I = ]−${a} ; ${a}[`)}.`,`Les bornes de I sont les deux limites. Elles sont ouvertes, car f ne les atteint jamais.`,1.5],
+    [`<b>${fx(`g(${Y}) = ${nb(s)}`)}</b>.`,`On résout ${fx(`f(x) = ${Y}`)}. x a le signe de ${Y}, donc ${fx(`|x| = ${s>0?"x":"−x"}`)} : ${fx(`${A}x = ${y.d>1&&y.n>0?`(${Y})`:par(y)}(${b} ${s>0?"+":"−"} x)`)}, et on trouve ${fx(`x = ${nb(s)}`)}. Contrôle : ${fx(`f(${nb(s)}) = ${nb(a*s)}/${b+Math.abs(s)}${`${nb(a*s)}/${b+Math.abs(s)}`===Y?"":" = "+Y}`)}.`,1.5]];
+  const juge=rep=>{const l=deuxLim(rep,o);if(l)return l;const c=casesDe(rep,"c"),u=qLu(c["f′(0)"]),v=qLu(c["g(y₀)"]);if(!u||!v)return {incomplet:"Écris f′(0) et g(y₀) : deux nombres, par exemple 2/3 et -4."};
+    const ok=[egal(u,d),egal(v,s)];if(ok[0]&&ok[1])return {ok:true};const F=["f′(0)","g(y₀)"].filter((_,i)=>!ok[i]);
+    return {ok:false,faux:F,resume:`Pas tout à fait : ${F.length>1?"f′(0) et g(y₀) sont à revoir":F[0]+" est à revoir"}.`,diag:!ok[0]?{etape:1,type:"nombre dérivé en 0",titre:"Où ça part : f′(0).",msg:E[1][0]}:{etape:3,type:egal(v,-s)?"signe de l'antécédent":"valeur de la réciproque",titre:"Où ça part : la réciproque.",msg:egal(v,-s)?`f est croissante et ${fx("f(0) = 0")} : x et f(x) ont le même signe.`:E[3][1]}};};
+  return {sig:"EB"+o.sig+","+s,q:`Soit f la fonction définie sur ℝ par ${fx(`f(x) = ${o.F}`)}. (1) Donne ses limites en −∞ et en +∞. (2) Montre qu'elle est dérivable en 0 et donne ${fx("f′(0)")}. (3) Montre que f est une bijection de ℝ sur un intervalle I. On note g sa réciproque : donne ${fx("g(y₀)")} pour ${fx(`y₀ = ${Y}`)}.`,corps:"",
+    texte:`f(x) = ${o.F} sur ℝ : limites, f′(0), et g(${Y}) où g est la réciproque`,champs:[champLim("l1","−∞"),champLim("l2","+∞"),{k:"cases",id:"c",noms:["f′(0)","g(y₀)"],aide:`g(y₀) est le x tel que f(x) = ${Y}.`}],juge,etapes:ligneE(E),
+    bonne:`limites −${a} et ${a} ; ${fx(`f′(0) = ${nb(d)}`)} ; ${fx(`g(${Y}) = ${nb(s)}`)}`,bonneTxt:`limites −${a} et ${a} ; f′(0) = ${nb(d)} ; g(${Y}) = ${nb(s)}`,repBonne:{l1:String(-a),l2:String(a),c:{"f′(0)":brut(d),"g(y₀)":String(s)}},repFausse:{l1:String(-a),l2:String(a),c:{"f′(0)":brut(d),"g(y₀)":String(s+1)}},nature:"V",
+    ens:{type:"abs",f:o.f,l1:o.l1,l2:o.l2,d:d.n/d.d,s,y:y.n/y.d}};}
+function etudeTout(R){const o=R()<0.6?etLn(R,true):etExp(R,true),V=etapesVar(o),al={v:o.l2.v.n/o.l2.v.d,t:limT(o.l2),tape:brut(o.l2.v)},J=`]${al.t} ; ${o.mx.t}]`;
+  const E=[[`${o.w1[0].slice(0,-1)} et ${o.w2[0]} Asymptotes : ${o.as[0]}.`,`${o.w1[1]} ${o.w2[1]}`,1.5],[V[0][0],V[0][1],1.5],[V[1][0]+` f est croissante jusqu'à ${fx("x₀")}, puis décroissante.`,V[2][1],1],[V[3][0],V[3][1],1],
+    [`Sur ${fx(`[${o.x0.t} ; +∞[`)}, f est continue et strictement décroissante : c'est une bijection sur <b>${fx(`J = ${J}`)}</b>.`,`Une borne est la valeur ${fx("f(x₀)")}, atteinte, donc fermée. L'autre est la limite en +∞, jamais atteinte, donc ouverte.`,1.5]];
+  const juge=rep=>{const l=deuxLim(rep,o);if(l)return l;const d=deuxVar(rep,o,2);if(d)return d.diag&&d.diag.etape===4?Object.assign(d,{diag:Object.assign(d.diag,{etape:3})}):d;
+    const c=casesDe(rep,"j"),u=numE(c["α"]),v=numE(c["β"]);if(u===null||v===null)return {incomplet:"Écris les deux bornes α et β de J."};const F=[];if(!pareil(u,al))F.push("α");if(!pareil(v,o.mx))F.push("β");if(!F.length)return {ok:true};
+    return {ok:false,faux:F,resume:`Tout est juste jusqu'à J : ${F.length>1?"α et β sont à revoir":F[0]+" est à revoir"}.`,diag:{etape:4,type:pareil(u,o.mx)&&pareil(v,al)?"bornes de J échangées":"image d'un intervalle",titre:"Où ça part : l'intervalle J.",msg:`f décroît de ${fx(`f(x₀) = ${o.mx.t}`)} vers sa limite ${al.t} : ${fx(`J = ${J}`)}. La plus petite borne s'écrit en premier.`}};};
+  return {sig:"EC"+o.sig,q:`Soit f la fonction définie sur ${fx(o.I)} par ${fx(`f(x) = ${o.F}`)}. (1) Donne ses limites aux bornes de ${fx(o.I)}. (2) Sa dérivée s'annule en un seul point ${fx("x₀")} : donne ${fx("x₀")} et ${fx("f(x₀)")}, puis dresse le tableau de variation. (3) La restriction de f à ${fx("[x₀ ; +∞[")} est une bijection sur ${fx("J = ]α ; β]")} : donne α et β.`,corps:"",
+    texte:`f(x) = ${o.F} sur ${o.I} : limites, x₀, f(x₀), et J = f([x₀ ; +∞[)`,champs:[champLim("l1",o.g),champLim("l2","+∞"),{k:"cases",id:"c",noms:["x₀","f(x₀)"],sym:SYME,aide:AIDEE},{k:"cases",id:"j",noms:["α","β"],sym:SYME}],juge,etapes:ligneE(E),
+    bonne:`limites ${limT(o.l1)} et ${al.t} ; ${fx(`x₀ = ${o.x0.t}`)}, ${fx(`f(x₀) = ${o.mx.t}`)} ; ${fx(`J = ${J}`)}`,bonneTxt:`limites ${limT(o.l1)} et ${al.t} ; x₀ = ${o.x0.t}, f(x₀) = ${o.mx.t} ; J = ${J}`,
+    repBonne:{l1:tapeLim(o.l1),l2:tapeLim(o.l2),c:{"x₀":o.x0.tape,"f(x₀)":o.mx.tape},j:{"α":al.tape,"β":o.mx.tape}},repFausse:{l1:tapeLim(o.l1),l2:tapeLim(o.l2),c:{"x₀":o.x0.tape,"f(x₀)":o.mx.tape},j:{"α":o.mx.tape,"β":al.tape}},nature:o.sig[0],
+    ens:{type:"tout",f:o.f,l1:o.l1,l2:o.l2,x0:o.x0.v,mx:o.mx.v,sens:o.sens,al:al.v,be:o.mx.v}};}
+
 /* AQ3 : la question de cours du CC2 (énoncés écrits de façon classique : le chapitre 4 n'est pas encore sur Moodle) */
 function coursCC2(R){const t=R();
   if(t<1/3){const m=R.nz(-6,6),p=R.ent(-9,9),x0=R.ent(-5,5),F=polyX([p,m]),M=Math.abs(m),X=nb(x0);
@@ -1199,6 +1296,12 @@ G.add("ana",[
    {t:"une inégalité des accroissements finis, sur papier",cc:6,min:15,gen:iaf}]},
  {id:"AN15",t:"Bijection et réciproque",tache:"bijection et réciproque",th:"continuite",ex:"cc2",pts:2,lecons:[],
   paliers:[{t:"la bijection, puis g(y₀) et g′(y₀)",cc:4,gen:reciproque}]},
+ {id:"AN16",t:"Étude de fonction",tache:"étude de fonction (limites, asymptotes, variations, bijection)",th:"etude",ex:"ct",pts:7,lecons:[],
+  paliers:[
+   {t:"les limites et les asymptotes",cc:4,min:140,gen:limAsym},
+   {t:"la dérivée, les variations, l'extremum",cc:5,min:80,gen:variations},
+   {t:"comme à l'examen de janvier 2026 : une valeur absolue, f′(0), la réciproque",cc:6,min:160,gen:etudeAbs},
+   {t:"comme à l'examen de janvier 2025 : limites, variations, bijection",cc:9,min:50,gen:etudeTout}]},
  {id:"AQ3",t:"Connaissance du cours : continuité et dérivabilité",th:"continuite",ex:"cc2",fixe:true,seuil:1,lecons:[],paliers:[{t:"à écrire de mémoire, sur papier",cc:4,gen:coursCC2}]}
 ]);
 })();

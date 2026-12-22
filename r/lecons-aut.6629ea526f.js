@@ -13,7 +13,7 @@ const P=(h,x,sol,check,min,o)=>Object.assign({k:"paper",h,x,sol,check,min},o||{}
 const K=(f,b)=>({k:"card",f,b});
 const O=(q,lines,e,x)=>Object.assign({k:"order",q,lines,e,lang:"txt"},x||{});
 const E=s=>U.erH(s),D=(noms,init,fin,T)=>U.dessin(U.auto(noms,init,fin,T));
-const tb=(head,rows)=>`<div style="overflow-x:auto"><table class="tbl"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const tb=(head,rows)=>`<div style="overflow-x:auto"><table class="tbl"><thead><tr>${head.map(h=>`<th class="var">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 const box=s=>`<div class="formula">${s}</div>`;
 const Lu=u=>`L<sub>${u}</sub>`,q=i=>`q<sub>${i}</sub>`;
 const CTX={diag:false,ctx:true};

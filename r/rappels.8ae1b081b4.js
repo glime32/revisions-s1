@@ -4,7 +4,8 @@
 (function(){
 "use strict";
 const RAPPELS=window.RAPPELS={};
-const rep=(q,r)=>`<p>${q}</p><details class="ex"><summary><span>Voir la réponse</span></summary><div class="redac">${r}</div></details>`;
+/* la réponse dans un paragraphe : .redac est une grille, qui mettrait chaque formule et chaque lien sur sa ligne */
+const rep=(q,r)=>`<p>${q}</p><details class="ex"><summary><span>Voir la réponse</span></summary><div class="redac">${/^\s*<(p|ul|ol|div|pre|table)\b/.test(r)?r:`<p style="margin:0">${r}</p>`}</div></details>`;
 const v=s=>`<span class="vec">${s}</span>`,ang=s=>`<span class="ang">${s}</span>`;
 const mat=(R,aug)=>{const c=R[0].length;return `<span class="mat" style="--n:${c}">${R.map(r=>r.map((x,j)=>`<span${aug&&j===c-1?' class="au"':""}>${String(x).replace(/^-/,"−")}</span>`).join("")).join("")}</span>`;};
 /* une partie : leçons résumées, titre, texte, puis des couples question, réponse */
@@ -101,7 +102,7 @@ P("","Le test final","",
 page("aut","rappel-combine","Rappel : expressions régulières et automate combiné",12,"Deux points que la feuille de l'examen ne détaille pas. L'automate combiné valait 7,5 points en janvier 2025.",[
 P("au-er","Lire et écrire une expression régulière",`<p>E + F : un mot de E <b>ou</b> de F. EF : un mot de E suivi d'un mot de F. E* : des mots de E bout à bout, zéro fois ou plus, donc ε compris. Priorités : l'étoile, puis la concaténation, puis +.</p><p>Exemples sur {a, b} : finit par a, (a + b)*a ; contient ba, (a + b)*ba(a + b)* ; longueur 2, (a + b)(a + b).</p><p><b>Piège</b> : ab* veut dire a(b*), pas (ab)*.</p>`,
 ["(a + b)* et a* + b* décrivent-elles le même langage ?","Non : ab est décrit par la première, pas par la seconde. Un seul mot suffit pour dire non."]),
-P("au-combine","Construire l'automate combiné",`<p>On lit le mot dans deux automates déterministes <b>complets</b> en même temps. États : les couples (q<sub>1</sub>, q<sub>2</sub>) ; départ : le couple des départs ; lire une lettre fait avancer les deux.</p><p>Exemple (feuille 3, ex. 6) : A<sub>1</sub> reconnaît les mots avec un nombre impair de a (états 1 et 2, arrivée 2), A<sub>2</sub> les mots qui finissent par a (états 3 et 4, arrivée 4). On part de (1, 3).</p><table class="tbl"><thead><tr><th>état</th><th>a</th><th>b</th></tr></thead><tbody><tr><td>1,3</td><td>2,4</td><td>1,3</td></tr><tr><td>2,4</td><td>1,4</td><td>2,3</td></tr><tr><td>1,4</td><td>2,4</td><td>1,3</td></tr><tr><td>2,3</td><td>1,4</td><td>2,3</td></tr></tbody></table><p><b>Piège</b> : si un des deux n'est pas complet, on lui ajoute d'abord un état puits.</p>`,
+P("au-combine","Construire l'automate combiné",`<p>On lit le mot dans deux automates déterministes <b>complets</b> en même temps. États : les couples (q<sub>1</sub>, q<sub>2</sub>) ; départ : le couple des départs ; lire une lettre fait avancer les deux.</p><p>Exemple (feuille 3, ex. 6) : A<sub>1</sub> reconnaît les mots avec un nombre impair de a (états 1 et 2, arrivée 2), A<sub>2</sub> les mots qui finissent par a (états 3 et 4, arrivée 4). On part de (1, 3).</p><table class="tbl"><thead><tr><th class="var">état</th><th class="var">a</th><th class="var">b</th></tr></thead><tbody><tr><td>1,3</td><td>2,4</td><td>1,3</td></tr><tr><td>2,4</td><td>1,4</td><td>2,3</td></tr><tr><td>1,4</td><td>2,4</td><td>1,3</td></tr><tr><td>2,3</td><td>1,4</td><td>2,3</td></tr></tbody></table><p><b>Piège</b> : si un des deux n'est pas complet, on lui ajoute d'abord un état puits.</p>`,
 ["Où mène le mot aab depuis (1, 3) ?","(1, 3), puis a : (2, 4), a : (1, 4), b : (1, 3)."]),
 P("au-combine","Les états d'arrivée, l'inclusion, l'égalité",`<p><b>Union</b> : au moins un des deux est d'arrivée. <b>Intersection</b> : les deux. <b>Différence</b> L(A<sub>1</sub>) \\ L(A<sub>2</sub>) : le premier oui, le second non.</p><p>Dans l'exemple : union 2,4 ; 1,4 ; 2,3. Intersection 2,4. Différence 2,3.</p><p><b>Inclusion</b> : L(A<sub>1</sub>) ⊆ L(A<sub>2</sub>) si et seulement si aucun chemin ne mène du départ à un état d'arrivée de la différence. <b>Égalité</b> : les deux inclusions.</p><p><b>Piège</b> : au sujet de 2025, une réponse sans l'automate combiné n'était pas comptée.</p>`,
 ["Dans l'exemple, a-t-on L(A<sub>1</sub>) ⊆ L(A<sub>2</sub>) ?","Non : ab mène à 2,3, état d'arrivée de la différence. ab a un seul a, donc un nombre impair, mais ne finit pas par a."]),
@@ -326,6 +327,84 @@ P("","Le test final","",
 ["1. Que vaut <code>List.hd (List.tl [4; 5; 6])</code> ?","5."],
 ["2. Écris <code>appartient x l</code> avec un itérateur.","<code>let appartient x l = List.exists (fun e -> e = x) l</code>."],
 ["3. Le type de <code>List.map</code> ?",`<code>('a -> 'b) -> 'a list -> 'b list</code>. Une erreur ? Rouvre ${lec("pf","p2-match","le filtrage")}, ${lec("pf","p2-iter","les itérateurs")} ou ${lec("pf","p2-record","les enregistrements")}.`])]);
+
+/* ---------- les bases qui bloquent partout (sa demande du 10/12 : « des feuilles facile pour les bases ») ----------
+   Quatre feuilles très courtes, rangées dans les matières où elles servent. Un parcours y renvoie par le champ base d'une notion. */
+const BASES=window.BASES={fractions:["calc","Les fractions",5],puissances:["calc","Puissances, racines, exp et ln",7],equations:["calc","Équations et inéquations",7],logique:["ana","La logique",6]};
+const feuilleBase=(id,sids,lead,parts)=>{const [,t,min]=BASES[id],fin=parts[parts.length-1];
+  fin.h+=`<p>Les autres bases : ${Object.keys(BASES).filter(k=>k!==id).map(k=>`<a href="#/${BASES[k][0]}/p/rappel-${k}">${BASES[k][1]}</a>`).join(", ")}.</p>`;
+  parts.forEach(x=>{x.h=x.h.replace(/« /g,"«\u00a0").replace(/ »/g,"\u00a0»");});
+  sids.split(" ").forEach(sid=>{page(sid,"rappel-"+id,"Bases : "+t.charAt(0).toLowerCase()+t.slice(1),min,lead,parts);
+    const p=((window.SUBJ||{})[sid]||{pages:[]}).pages.find(x=>x.id==="rappel-"+id);if(p){const h=p.html;p.html=o=>window.W&&W.tx?W.tx(h(o)):h(o);}});};
+
+feuilleBase("fractions","calc lin","Ce qu'il faut pour le pivot, les inverses de matrices et les primitives.",[
+P("","Simplifier",`<p>Dans $2/3$, le haut (2) s'appelle le numérateur et le bas (3) le dénominateur. On peut multiplier ou diviser le haut <b>et</b> le bas par un même nombre non nul : la fraction ne change pas.</p><p>Exemple : on divise 12 et 18 par 6.</p>$$ 12/18 = 2/3 $$<p><b>Piège</b> : on ne simplifie que ce qui <b>multiplie</b> tout le haut et tout le bas. Dans $(x + 3)/3$, on ne barre pas les 3 : avec $x = 3$, la fraction vaut 2, pas 3.</p>`,
+["Simplifie $15/25$.","On divise le haut et le bas par 5 : $3/5$."],
+["Simplifie $(2x + 4)/2$.","$2x + 4 = 2(x + 2)$ : ici, le 2 multiplie tout le haut. On simplifie, il reste $x + 2$."]),
+P("","Additionner, soustraire",`<p>Il faut d'abord <b>le même bas</b>. Ensuite, on additionne les hauts et on garde le bas.</p><p>Exemple, avec 6 en bas :</p>$$ 1/2 + 1/3 = 3/6 + 2/6 ;; = 5/6 $$<p><b>Piège</b> : on n'additionne jamais les bas. $2/5$ est plus petit que $1/2$ : ça ne peut pas être la somme de $1/2$ et $1/3$.</p>`,
+["Calcule $3/4 − 1/6$.","Avec 12 en bas : $9/12 − 2/12 = 7/12$."],
+["Calcule $1 + 2/5$.","$1 = 5/5$, donc $5/5 + 2/5 = 7/5$."]),
+P("","Multiplier, diviser",`<p>Multiplier : haut × haut, bas × bas. Diviser par une fraction, c'est <b>multiplier par la fraction retournée</b>.</p><p>Exemples :</p>$$ 2/3 × 5/4 = 10/12 = 5/6 $$$$ 2/3 ÷ 5/4 = 2/3 × 4/5 = 8/15 $$<p><b>Piège</b> : un entier ne multiplie que le haut. $3 × 2/5 = 6/5$, pas $6/15$.</p>`,
+["Calcule $1/2 ÷ 3$.","Diviser par 3, c'est multiplier par $1/3$ : $1/2 × 1/3 = 1/6$."],
+["Calcule $2 ÷ 3/4$ (2 divisé par trois quarts).","$2 × 4/3 = 8/3$."]),
+P("","Avec des lettres",`<p>Les règles sont les mêmes. Pour avoir le même bas, on multiplie les deux bas entre eux.</p><p>Exemple :</p>$$ 1/x + 1/(x + 1) = ((x + 1) + x)/(x(x + 1)) ;; = (2x + 1)/(x(x + 1)) $$<p><b>Piège</b> : $1/(a + b)$ n'est pas $1/a + 1/b$. Avec $a = 1$ et $b = 1$, on a $1/2$ d'un côté et 2 de l'autre.</p>`,
+["Calcule $1/x − 1/(x + 1)$.","$((x + 1) − x)/(x(x + 1)) = 1/(x(x + 1))$."]),
+P("","Le test final","",
+["1. Calcule $5/6 − 3/4$.","$10/12 − 9/12 = 1/12$."],
+["2. Calcule $3/4 × 8/9$.","$24/36 = 2/3$."],
+["3. Vrai ou faux : $(a + b)/a = b$ ?","Faux. $(a + b)/a = 1 + b/a$. On ne barre pas $a$ : il ne multiplie pas tout le haut."])]);
+
+feuilleBase("puissances","calc ana","Ce qu'il faut pour les dérivées, les limites et les équations différentielles.",[
+P("","Les puissances",`<p>$a^{n}$, c'est le produit de $n$ facteurs égaux à $a$. Les règles (avec $a ≠ 0$) :</p>$$ a^{m} × a^{n} = a^{m + n} ;; a^{m}/a^{n} = a^{m − n} ;; (a^{m})^{n} = a^{mn} ;; a^{−n} = 1/a^{n} ;; a^{0} = 1 $$<p>Exemples : $2^{3} × 2^{4} = 2^{7} = 128$ ; $x^{5}/x^{2} = x^{3}$ ; $2^{−3} = 1/8$.</p><p><b>Piège</b> : $x^{2} + x^{3}$ ne se simplifie pas. On ajoute les exposants dans un <b>produit</b>, jamais dans une somme.</p>`,
+["Calcule $3^{2} × 3^{−1}$.","$3^{2 − 1} = 3^{1} = 3$."],
+["Développe $(2x)^{3}$.","Le 2 aussi est au cube : $2^{3} × x^{3} = 8x^{3}$."]),
+P("","Les racines",`<p>Pour $a ≥ 0$, $√a$ est le nombre <b>positif</b> dont le carré vaut $a$. On a $√(ab) = √a × √b$, et $√a = a^{1/2}$.</p><p>Exemple : $√12 = √4 × √3 = 2√3$.</p><p><b>Piège</b> : $√(a + b)$ n'est pas $√a + √b$. $√(9 + 16) = √25 = 5$, alors que $√9 + √16 = 7$. Et $√(x^{2}) = |x|$, pas $x$.</p>`,
+["Simplifie $√50$.","$√25 × √2 = 5√2$."],
+["Que vaut $√((−3)^{2})$ ?","$√9 = 3$. C'est bien $|−3|$."]),
+P("","Exponentielle et logarithme",`<p>L'exponentielle transforme une somme en produit, le logarithme fait le contraire (avec $a > 0$ et $b > 0$ pour ln) :</p>$$ e^{a + b} = e^{a} × e^{b} ;; e^{−a} = 1/e^{a} ;; ln(ab) = ln a + ln b ;; ln(a/b) = ln a − ln b ;; ln(a^{n}) = n ln a $$<p>Et ils s'annulent : $ln(e^{x}) = x$, et $e^{ln x} = x$ pour $x > 0$.</p><p>Exemples : $e^{2x} × e^{−x} = e^{x}$ ; $ln 8 = ln(2^{3}) = 3 ln 2$.</p><p><b>Piège</b> : $ln(a + b)$ et $e^{a} + e^{b}$ ne se transforment pas. Et $ln x$ n'existe que pour $x > 0$.</p>`,
+["Calcule $e^{3 ln 2}$.","$3 ln 2 = ln(2^{3}) = ln 8$, donc $e^{ln 8} = 8$."],
+["Calcule $ln(√e)$.","$√e = e^{1/2}$, donc $ln(√e) = 1/2$."]),
+P("","Développer, factoriser",`<p>Les trois identités à savoir dans les deux sens :</p>$$ (a + b)^{2} = a^{2} + 2ab + b^{2} ;; (a − b)^{2} = a^{2} − 2ab + b^{2} ;; (a − b)(a + b) = a^{2} − b^{2} $$<p>Exemples : $(x + 3)^{2} = x^{2} + 6x + 9$ ; $x^{2} − 9 = (x − 3)(x + 3)$ ; $x^{2} − 5x = x(x − 5)$.</p><p><b>Piège</b> : $(a + b)^{2}$ n'est pas $a^{2} + b^{2}$, il manque $2ab$.</p>`,
+["Développe $(2x − 1)^{2}$.","$4x^{2} − 4x + 1$."],
+["Factorise $x^{3} − 4x$.","On met $x$ devant, puis on reconnaît $x^{2} − 2^{2}$ : $x(x^{2} − 4) = x(x − 2)(x + 2)$."]),
+P("","Le test final","",
+["1. Calcule $10^{3} × 10^{−5}$.","$10^{−2} = 1/100$."],
+["2. Calcule $√18 × √2$.","$√(18 × 2) = √36 = 6$."],
+["3. Simplifie $ln(xe^{2}) − ln x$, avec $x > 0$.","$ln x + 2 − ln x = 2$, car $ln(e^{2}) = 2$."])]);
+
+feuilleBase("equations","calc ana","Ce qu'il faut pour les domaines, les études de fonctions et l'équation caractéristique.",[
+P("","Premier degré",`<p>On fait <b>la même chose des deux côtés</b> : ajouter, enlever, multiplier ou diviser par un nombre non nul.</p><p>Exemple : $3x − 5 = 7$. On ajoute 5, puis on divise par 3.</p>$$ 3x = 12 ;; x = 4 $$<p>On vérifie en remettant 4 : $3 × 4 − 5 = 7$.</p><p><b>Piège</b> : pour enlever un facteur, on <b>divise</b>. $2x = 6$ donne $x = 3$, pas $x = 4$.</p>`,
+["Résous $5 − 2x = 1$.","$−2x = −4$, donc $x = 2$."],
+["Résous $x/3 + 1 = 2x$.","On multiplie tout par 3 : $x + 3 = 6x$. Donc $5x = 3$ et $x = 3/5$."]),
+P("","Un produit nul",`<p>Un produit vaut 0 quand <b>un de ses facteurs</b> vaut 0. La méthode : tout d'un côté, on factorise, puis on annule chaque facteur.</p><p>Exemple : $x^{2} = 3x$.</p>$$ x^{2} − 3x = 0 ;; x(x − 3) = 0 $$<p>Donc $x = 0$ ou $x = 3$.</p><p><b>Piège</b> : ne divise pas par $x$, tu perdrais la solution 0.</p>`,
+["Résous $(x − 1)(2x + 6) = 0$.","$x = 1$ ou $x = −3$."],
+["Résous $x^{2} = 16$.","$x = 4$ ou $x = −4$. La solution négative compte aussi."]),
+P("","Second degré",`<p>Pour $ax^{2} + bx + c = 0$ avec $a ≠ 0$, on calcule $Δ = b^{2} − 4ac$.</p><ul><li>$Δ &gt; 0$ : deux solutions, $(−b − √Δ)/(2a)$ et $(−b + √Δ)/(2a)$.</li><li>$Δ = 0$ : une seule, $−b/(2a)$.</li><li>$Δ &lt; 0$ : aucune solution réelle.</li></ul><p>Exemple : $x^{2} − 5x + 6 = 0$. $Δ = 25 − 24 = 1$, donc $x = (5 − 1)/2 = 2$ ou $x = (5 + 1)/2 = 3$.</p><p><b>Piège</b> : $b$ garde son signe. Ici $b = −5$, donc $−b = 5$.</p>`,
+["Résous $2x^{2} + x − 1 = 0$.","$Δ = 1 + 8 = 9$ et $√Δ = 3$. $x = (−1 − 3)/4 = −1$ ou $x = (−1 + 3)/4 = 1/2$."],
+["Résous $x^{2} + x + 1 = 0$ dans ℝ.","$Δ = 1 − 4 = −3$, négatif : aucune solution réelle."]),
+P("","Inéquations",`<p>Comme une équation, avec une règle de plus : quand on multiplie ou divise par un nombre <b>négatif</b>, on <b>retourne</b> le signe.</p><p>Exemple : $−2x &lt; 6$ donne $x &gt; −3$.</p><p>Avec une valeur absolue : $|x − a| ≤ r$ veut dire $a − r ≤ x ≤ a + r$.</p><p><b>Piège</b> : ne multiplie jamais par $x$ sans connaître son signe. Pour un produit ou un quotient, fais un tableau de signes.</p>`,
+["Résous $3 − x ≥ 5$.","$−x ≥ 2$, puis on retourne le signe : $x ≤ −2$."],
+["Résous $|x − 1| &lt; 2$.","$−2 &lt; x − 1 &lt; 2$, donc $−1 &lt; x &lt; 3$."],
+["Résous $x^{2} &lt; 4$.","$(x − 2)(x + 2) &lt; 0$ : les deux facteurs ont des signes contraires, donc $−2 &lt; x &lt; 2$."]),
+P("","Le test final","",
+["1. Résous $4(x − 1) = 2x + 3$.","$4x − 4 = 2x + 3$, donc $2x = 7$ et $x = 7/2$."],
+["2. Résous $x^{3} = 4x$.","$x(x − 2)(x + 2) = 0$ : $x = 0$, $x = 2$ ou $x = −2$."],
+["3. Résous $(x − 1)/(x + 2) &gt; 0$.","Le haut et le bas ont le même signe : $x &lt; −2$ ou $x &gt; 1$."])]);
+
+feuilleBase("logique","ana lin geo","Ce qu'il faut pour lire un énoncé et écrire une démonstration.",[
+P("","Et, ou, non",`<p>« A et B » est vrai quand <b>les deux</b> sont vrais. « A ou B » est vrai dès que <b>l'un des deux</b> est vrai, et aussi quand les deux le sont.</p><p>Pour dire le contraire, « et » devient « ou », et « ou » devient « et ».</p><p>Exemple : le contraire de « $x &gt; 0$ et $x &lt; 5$ » est « $x ≤ 0$ ou $x ≥ 5$ ».</p><p><b>Piège</b> : le contraire de $x &gt; 0$ est $x ≤ 0$, pas $x &lt; 0$. Il ne faut pas oublier 0.</p>`,
+["Le contraire de « n est pair ou n est plus grand que 10 » ?","« n est impair <b>et</b> n est plus petit ou égal à 10 »."]),
+P("","Si A, alors B",`<p>« A ⇒ B » veut dire : chaque fois que A est vrai, B est vrai aussi. Pour le démontrer, on <b>suppose A</b> et on arrive à B. Pour montrer que c'est faux, il suffit d'un cas où A est vrai et B est faux.</p><p>Exemple : « si $x = 2$, alors $x^{2} = 4$ » est vrai. Dans l'autre sens, « si $x^{2} = 4$, alors $x = 2$ » est faux : $x = −2$ marche aussi.</p><p><b>Piège</b> : l'autre sens s'appelle la <b>réciproque</b>. A ⇒ B peut être vrai sans que B ⇒ A le soit. Les deux ensemble, c'est A ⇔ B.</p>`,
+["« Si n est un multiple de 6, alors n est pair. » Vrai ? Et la réciproque ?","Vrai : $6k = 2 × 3k$. La réciproque est fausse : 4 est pair, mais ce n'est pas un multiple de 6."]),
+P("","La contraposée",`<p>« A ⇒ B » dit exactement la même chose que « <b>non B ⇒ non A</b> », sa contraposée. On démontre celle des deux qui est la plus facile.</p><p>Exemple : montrer « si $n^{2}$ est pair, alors $n$ est pair ». On montre plutôt « si $n$ est impair, alors $n^{2}$ est impair » :</p>$$ n = 2k + 1 ;; n^{2} = 4k^{2} + 4k + 1 ;; n^{2} = 2(2k^{2} + 2k) + 1 $$<p><b>Piège</b> : la contraposée n'est pas la réciproque. On échange <b>et</b> on prend les contraires.</p>`,
+["La contraposée de « s'il pleut, je prends mon parapluie » ?","« Si je ne prends pas mon parapluie, il ne pleut pas. »"]),
+P("","Pour tout, il existe",`<p>∀ se lit « pour tout », ∃ se lit « il existe au moins un ». Pour dire le contraire, ∀ devient ∃, ∃ devient ∀, et on prend le contraire de la fin.</p><p>Exemple : le contraire de « ∀x ∈ ℝ, $x^{2} &gt; 0$ » est « ∃x ∈ ℝ, $x^{2} ≤ 0$ ». Ce contraire est vrai, avec $x = 0$ : la première phrase est donc fausse.</p><p><b>Piège</b> : un seul contre-exemple suffit pour montrer qu'un « pour tout » est faux. Mais cent exemples ne suffisent pas pour montrer qu'il est vrai : on écrit « soit x quelconque ».</p>`,
+["Le contraire de « ∃n ∈ ℕ, $n^{2} = 2$ » ?","« ∀n ∈ ℕ, $n^{2} ≠ 2$ »."],
+["« ∀x ∈ ℝ, ∃y ∈ ℝ, $x + y = 0$ » est-il vrai ? Et « ∃y ∈ ℝ, ∀x ∈ ℝ, $x + y = 0$ » ?","Le premier est vrai : on prend $y = −x$, qui dépend de x. Le second est faux : un même y devrait marcher pour tous les x. L'ordre compte."]),
+P("","Le test final","",
+["1. Quand « A ⇒ B » est-il faux ?","Quand A est vrai et B est faux, et seulement dans ce cas."],
+["2. « Si $x &gt; 3$, alors $x &gt; 1$. » Vrai ? Et la réciproque ?","Vrai. La réciproque est fausse : avec $x = 2$, on a $x &gt; 1$ mais pas $x &gt; 3$."],
+["3. Par quoi commence la démonstration de « pour tout $x ∈ F$, … » ?","Par « Soit $x ∈ F$. » On ne choisit pas x : on travaille avec un x quelconque de F."])]);
 
 /* les autres leçons : la feuille d'épreuve qui les résume déjà */
 RAPPELS.vers={

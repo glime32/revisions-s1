@@ -1,4 +1,4 @@
-/* L'examen de Prog. fonctionnelle en 2 h (lundi 11/01, date supposée, 67 % de la note, une feuille A4 recto-verso).
+/* L'examen de Prog. fonctionnelle en 2 h (mercredi 6/01/2027, 16 h, 67 % de la note, une feuille A4 recto-verso).
    Les trois anciens sujets (janvier 2022, juin 2022, janvier 2024) ont la même forme : un type somme à manipuler
    (7 points, 13 en 2024), un exercice d'arithmétique avec une fonction auxiliaire et une exception (7), une fonction
    « de trois façons » (6 ou 7). Les notions suivent cet ordre. Les exemples des méthodes sont exécutés par

@@ -86,7 +86,7 @@
 (()=>{const C2=window.EXPRESS.calc.cc2.notions,prend=(id,o)=>Object.assign({},C2.find(n=>n.id===id),o);
 window.EXPRESS.calc.ccf={
  t:"Le CC final de Calculus en 2 h",du:"du CC final",au:"au CC final",duree:120,
- lead:"Le CC final porte sur tout le cours. Sa date n'est pas encore fixée. Les notions sont rangées dans l'ordre de ce qui rapporte le plus au CC3 de l'an dernier (05/01/2026, 2 h), aux CC1 de 2025 et 2026 et aux CC2. Les points sont estimés : le CC3 n'avait pas de barème. Pour chacune : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express dans l'ordre du CC3, noté sur 20. Le CC3 entier, avec son corrigé officiel, est dans les annales.",
+ lead:"Le CC final porte sur tout le cours : vendredi 8 janvier 2027, de 9 h à 11 h (calendrier officiel). Les notions sont rangées dans l'ordre de ce qui rapporte le plus au CC3 de l'an dernier (05/01/2026, 2 h), aux CC1 de 2025 et 2026 et aux CC2. Les points sont estimés : le CC3 n'avait pas de barème. Pour chacune : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express dans l'ordre du CC3, noté sur 20. Le CC3 entier, avec son corrigé officiel, est dans les annales.",
  carte:"tout le cours en 2 h, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
  blancLead:"Cinq questions dans l'ordre du CC3 de l'an dernier : une étude de fonction, un changement de variable, une intégration par parties, une équation d'ordre 1 avec sa condition initiale, puis le module et l'argument d'un produit. Fais-les sans revenir aux notions : la note qui sort est une estimation de la tienne.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
@@ -101,7 +101,7 @@ window.EXPRESS.calc.ccf={
 <li>= [(x²/2) ln x]<sub>1</sub><sup>2</sup> − ∫<sub>1</sub><sup>2</sup> x/2 dx = 2 ln 2 − [x²/4]<sub>1</sub><sup>2</sup> = 2 ln 2 − 3/4.</li>
 <li>∫<sub>0</sub><sup>π/4</sup> x sin x dx : u = x, v′ = sin x, donc u′ = 1 et v = −cos x.</li>
 <li>= [−x cos x]<sub>0</sub><sup>π/4</sup> + ∫<sub>0</sub><sup>π/4</sup> cos x dx = −π√2/8 + [sin x]<sub>0</sub><sup>π/4</sup> = √2/2 − π√2/8.</li></ol>`},
- {id:"etude",t:"Étudier une fonction : domaine, limites, dérivée, signe",pts:3,ou:"CC3 2026 ex. 1, CC1 2025 et 2026 ex. 1",lect:2.5,exo:{g:"CA9",lv:3},
+ {id:"etude",t:"Étudier une fonction : domaine, limites, dérivée, signe",pts:3,ou:"CC3 2026 ex. 1, CC1 2025 et 2026 ex. 1",lect:2.5,base:"equations",exo:{g:"CA9",lv:3},
   ess:`<ol><li><b>Domaine</b> : un dénominateur non nul, sous une racine ≥ 0, dans un ln &gt; 0.</li>
 <li><b>Limites</b> aux bornes du domaine : en ±∞, le terme de plus haut degré ; en une valeur interdite, le signe du dénominateur (si le numérateur s'annule aussi, simplifie d'abord).</li>
 <li><b>Dérivable</b> : f est faite de fonctions dérivables (somme, produit, quotient dont le dénominateur ne s'annule pas).</li>
@@ -113,7 +113,7 @@ window.EXPRESS.calc.ccf={
 <li>f est un quotient de polynômes, dérivable là où le dénominateur ne s'annule pas : sur D.</li>
 <li>f′(x) = (−(x² − 4) − (2 − x) × 2x)/(x² − 4)² = (x² − 4x + 4)/(x² − 4)² = (x − 2)²/(x² − 4)².</li>
 <li>Signe : un carré sur un carré, f′(x) &gt; 0 sur D. f est croissante sur chacun des trois intervalles.</li></ol>`},
- {id:"ed1",t:"Ordre 1 : la variation de la constante et la condition initiale",pts:3,ou:"CC3 2026 ex. 3, CC2 2025 ex. 1, CC1 2026 ex. 3",lect:2.5,exo:{g:"CA13",lv:4},
+ {id:"ed1",t:"Ordre 1 : la variation de la constante et la condition initiale",pts:3,ou:"CC3 2026 ex. 3, CC2 2025 ex. 1, CC1 2026 ex. 3",lect:2.5,base:"puissances",exo:{g:"CA13",lv:4},
   ess:`<ol><li>y′ + a(x)y = b(x). Sans second membre : y = Ce<sup>−A(x)</sup>, où A est une primitive de a.</li>
 <li>Une solution particulière : une évidente (une constante, un polynôme), ou la <b>variation de la constante</b> : y = C(x)e<sup>−A(x)</sup> donne C′(x) = b(x)e<sup>A(x)</sup>.</li>
 <li>Toutes les solutions : y = y<sub>p</sub> + Ce<sup>−A(x)</sup>.</li>
@@ -142,8 +142,8 @@ window.EXPRESS.calc.ccf={
 <li>z = uv : module 2√2, argument π/4 + π/3 = 7π/12.</li>
 <li>En forme algébrique : z = 1 + i√3 + i + i²√3 = (1 − √3) + i(1 + √3).</li>
 <li>On identifie : cos(7π/12) = (1 − √3)/(2√2) = (√2 − √6)/4 et sin(7π/12) = (1 + √3)/(2√2) = (√2 + √6)/4.</li></ol>`},
- prend("ed2",{pts:2,lect:2,ou:"CC2 2025 ex. 3, CC2 2023 ex. 1"}),
- {id:"prim",t:"Primitives : reconnaître la forme",pts:1.5,ou:"CC1 2025 ex. 3, CC3 2026 ex. 3 d",lect:1.5,exo:{g:"CA10",lv:3},
+ prend("ed2",{pts:2,lect:2,base:"equations",ou:"CC2 2025 ex. 3, CC2 2023 ex. 1"}),
+ {id:"prim",t:"Primitives : reconnaître la forme",pts:1.5,ou:"CC1 2025 ex. 3, CC3 2026 ex. 3 d",lect:1.5,base:"fractions",exo:{g:"CA10",lv:3},
   ess:`<ul><li>u′uⁿ a pour primitive u<sup>n+1</sup>/(n + 1) (n ≠ −1).</li>
 <li>u′/u a pour primitive ln|u|.</li>
 <li>u′e<sup>u</sup> a pour primitive e<sup>u</sup> ; u′cos u a pour primitive sin u ; u′sin u a pour primitive −cos u.</li></ul>`,
