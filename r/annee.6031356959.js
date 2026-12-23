@@ -21,7 +21,7 @@ const AUTRES=[
   {id:"cg",nom:"Culture générale (UE au choix)",b:"h",s:2,coef:2,ep:[["n","Note",1]]}];
 const BLOCS={m:"Bloc maths",i:"Bloc informatique"};
 
-let ET={n:-1,v:{}},EDIT=false;
+let ET={n:-1,v:{}};
 function etat(){const J=A.journal();if(ET.n===J.length)return ET.v;const v={};
   J.forEach(e=>{if(e.k!=="set"||typeof e.key!=="string"||e.key.indexOf("annee:")!==0)return;const k=e.key.slice(6);if(typeof e.v==="number")v[k]=e.v;else delete v[k];});
   ET={n:J.length,v};return v;}
@@ -29,7 +29,7 @@ const pose=(k,v)=>A.emit({k:"set",key:"annee:"+k,v});
 const nb=(x,max)=>typeof x==="number"&&x>=0&&x<=max?x:null;
 /* le texte d'une case (n: note, w: pourcentage, c: coefficient) : un nombre, null si la case est vide, undefined s'il ne va pas */
 const MAX={n:20,w:100,c:99},lit=(k,t)=>{t=t.trim().replace(",",".");if(!t)return null;const v=nb(Number(t),MAX[k[0]]);return v==null?undefined:v;};
-/* la fiche ouverte sur téléphone : matière, case choisie, texte pas encore validé (compté tout de suite, écrit dans le journal à OK) */
+/* la fiche ouverte : matière, case choisie, texte pas encore validé (compté tout de suite, écrit dans le journal à OK) */
 let F=null;
 const enCours=()=>{const v=F&&F.t!=null?lit(F.k,F.t):undefined;return v===undefined?etat():Object.assign({},etat(),{[F.k]:v});};
 
@@ -65,28 +65,11 @@ function verdict(U){const m=bloc(U,"m"),i=bloc(U,"i"),H=U.filter(u=>u.b==="h");
    <div><b>${BLOCS.m}</b>, sur l'année : ${phraseBloc(m)}</div><div><b>${BLOCS.i}</b>, sur l'année : ${phraseBloc(i)}</div>
    ${H.map(u=>`<div><b>${u.nom}</b> : ${u.moy!=null?sur20(u.fin!=null?u.fin:u.moy):"pas encore de note"} · <span class="muted">règle à confirmer</span></div>`).join("")}
    <div style="margin-top:8px">${an}</div>`;}
-const noteUE=u=>u.moy==null?`<span class="muted">pas encore de note</span>`:`<b>${sur20(u.fin!=null?u.fin:u.moy)}</b>${u.fin==null?` <span class="muted">pour l'instant</span>`:""}${u.efface?` <span class="muted">· ${u.efface} effacé (seconde chance)</span>`:""}`;
 const moyB=(L,b)=>{const B=bloc(L,b);return B.moy!=null?fr(B.moy):"—";};
-const resume=(U,s)=>{const L=U.filter(u=>u.s===s);return `${L.length} matières · maths ${moyB(L,"m")} · info ${moyB(L,"i")}`;};
-const titreBloc=(L,b)=>b==="h"?"règle à confirmer":moyB(L,b)==="—"?"pas encore de note":moyB(L,b);
-const champ=(k,v,ph,nom,l)=>`<span class="manote"><input class="en-in" type="text" inputmode="decimal" autocomplete="off" data-an="${k}" value="${v!=null?fr(v):""}"${ph!=null?` placeholder="${fr(ph)}"`:""} aria-label="${nom}"${l?` style="width:${l}"`:""}></span>`;
-function ligneUE(u){
-  return `<div data-ue="${u.id}" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.12)"><b>${u.nom}</b> <span class="muted">· coef ${EDIT?champ("c:"+u.id,u.coef!==u.coef0?u.coef:null,u.coef0,"Coefficient, "+u.nom,"3.2em"):fr(u.coef)} ·</span> <span data-note>${noteUE(u)}</span>
-   <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px">${u.E.map(x=>`<label style="white-space:nowrap">${x.label} (${EDIT?champ("w:"+x.k,x.w!==x.w0?x.w*100:null,x.w0*100,"Pourcentage, "+x.label+", "+u.nom,"3.6em")+" %":pct(x.w)}) ${champ("n:"+x.k,x.essai,x.reel,(x.reel!=null?"Note d'essai, ":"Note, ")+x.label+", "+u.nom)}${x.reel!=null?` <span class="muted">vraie note : ${fr(x.reel)}</span>`:""}</label>`).join("")}</div>
-   ${u.egal?`<div class="muted" style="font-size:.9rem;margin-top:4px">Les modalités donnent 40 % aux deux CC ensemble : la moitié chacun est supposée.</div>`:""}${u.note?`<div class="muted" style="font-size:.9rem;margin-top:4px">${u.note}</div>`:""}</div>`;}
-/* les matières du semestre rangées par bloc (champ b), puis celles hors blocs */
-function sem(U,s,ouvert){const L=U.filter(u=>u.s===s);
-  const grp=b=>{const G=L.filter(u=>u.b===b);return G.length?`<h3 style="margin:14px 0 4px">${BLOCS[b]||"Hors blocs"} <span class="muted" data-moy="${b}">· ${titreBloc(L,b)}</span></h3>${G.map(ligneUE).join("")}`:"";};
-  return `<details class="day blkfold" data-sem="${s}"${ouvert?" open":""} style="margin-top:12px"><summary><b>Semestre ${s}</b><span data-res>${resume(U,s)}</span></summary><div style="padding:0 12px 12px">${["m","i","h"].map(grp).join("")}</div></details>`;}
-function maj(){const U=ues(),m=$("#main");const v=m.querySelector("#an-v");if(!v)return;v.innerHTML=verdict(U);
-  U.forEach(u=>{const el=m.querySelector(`[data-ue="${u.id}"] [data-note]`);if(el)el.innerHTML=noteUE(u);});
-  [1,2].forEach(s=>{const el=m.querySelector(`[data-sem="${s}"] [data-res]`);if(el)el.textContent=resume(U,s);
-    m.querySelectorAll(`[data-sem="${s}"] [data-moy]`).forEach(x=>{x.textContent="· "+titreBloc(U.filter(u=>u.s===s),x.dataset.moy);});});
-  const K=Object.keys(etat()),r=m.querySelector("#an-raz"),c=m.querySelector("#an-mcc");if(r)r.hidden=!K.some(k=>k[0]==="n");if(c)c.hidden=!K.some(k=>k[0]!=="n");}
 const ESSAI=`Une case vide prend ta vraie note quand tu en as une (page <a href="#/examens">Examens et coefficients</a>). Ce que tu tapes ici est un essai : il reste dans ton journal privé, ne change pas tes vraies notes ni ton planning.`;
 const REGLES=`Tes modalités (document officiel du 11/09/2026) : 10 de moyenne sur l'année dans le bloc maths et dans le bloc informatique, les matières se compensent à l'intérieur d'un bloc. Elles ne disent pas en toutes lettres ce qui arrive à l'anglais et à la culture générale, qui sont hors des blocs : à confirmer auprès de la scolarité. La seconde chance est comptée comme sur la page Examens : à confirmer auprès des enseignants.`;
 
-/* ---- sur téléphone (sa réponse AN1a du 10/12) : deux anneaux, une carte par matière, et une fiche qui monte du bas ---- */
+/* la page (ses réponses AN1a et AN2a) : deux anneaux, une carte par matière, et une fiche qui monte du bas, ou au milieu sur le PC */
 const TEINTE={m:"var(--violet-hi)",i:"#3BE8F0",h:"var(--cornflower)"},COURT={m:"Bloc maths",i:"Bloc info",h:"Hors blocs"};
 let VUE=0;
 const laNote=u=>u.fin!=null?u.fin:u.moy,tiret=v=>v!=null?fr(v):"—";
@@ -138,18 +121,7 @@ function fiche(id){const d=document.createElement("dialog"),y=scrollY;d.classNam
   d.addEventListener("touchend",e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>70)d.close();},{passive:true});
   d.addEventListener("close",()=>{garde();F=null;if(!d.isConnected)return;tel();scrollTo(0,y);const b=$(`[data-fiche="${id}"]`);if(b)b.focus({preventScroll:true});});}
 
-function page(){F=null;if(!VUE)VUE=A.today()<"2027-01-25"?1:2;if(matchMedia("(max-width:700px)").matches)return tel();
-  const U=ues(),m=$("#main"),o=s=>{const d=m.querySelector(`[data-sem="${s}"]`);return d?d.open:s===1;},o1=o(1),o2=o(2),V=etat();
-  m.innerHTML=`<div class="page wide"><h1 class="stitle">Mon année</h1><p class="hlead">Change les notes comme tu veux : le calcul se refait tout de suite.</p>
-   <section class="check" id="an-v">${verdict(U)}</section>${sem(U,1,o1)}${sem(U,2,o2)}
-   <p style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px"><button type="button" class="btn" id="an-coef">${EDIT?"J'ai fini":"Changer les coefficients et les pourcentages"}</button>${EDIT?`<button type="button" class="linkbtn" id="an-mcc"${Object.keys(V).some(k=>k[0]!=="n")?"":" hidden"}>Remettre ceux des modalités</button>`:""}<button type="button" class="linkbtn" id="an-raz"${Object.keys(V).some(k=>k[0]==="n")?"":" hidden"}>Effacer mes notes d'essai</button></p>
-   <p class="muted" style="font-size:.9rem">${ESSAI}</p>
-   <p class="muted" style="font-size:.9rem">${REGLES}</p></div>`;
-  m.querySelector("#an-coef").addEventListener("click",()=>{EDIT=!EDIT;page();});
-  m.querySelector("#an-raz").addEventListener("click",()=>vide(k=>k[0]==="n"));
-  const r=m.querySelector("#an-mcc");if(r)r.addEventListener("click",()=>vide(k=>k[0]!=="n"));
-  m.querySelector(".page").addEventListener("change",e=>{const i=e.target.closest("[data-an]");if(!i)return;const v=lit(i.dataset.an,i.value);
-    if(v===undefined)i.value="";pose(i.dataset.an,v===undefined?null:v);maj();});}
+function page(){F=null;if(!VUE)VUE=A.today()<"2027-01-25"?1:2;tel();}
 const init0=EXT.init;
 EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;ext.routes=ext.routes||{};ext.routes.annee=page;return ext;};
 window.ANNEE={ues,bloc,note};

@@ -687,7 +687,7 @@ function hubHome(){
 
 /* ---------- emploi du temps ---------- */
 const ETROIT=matchMedia("(max-width:700px)");
-ETROIT.addEventListener("change",()=>{if(/^#\/edt/.test(location.hash))edt();else if(location.hash==="#/annee")route();});/* fenêtre tirée par le bord : un jour ou la semaine, et la page « Mon année » du téléphone */
+ETROIT.addEventListener("change",()=>{if(/^#\/edt/.test(location.hash))edt();});/* fenêtre tirée par le bord : un jour ou la semaine */
 let EDTW=0,EDTJ=0;/* semaine affichée : 0 = cette semaine, -1 la précédente, 1 la suivante ; sur téléphone, un seul jour : EDTJ jours après aujourd'hui */
 function edt(sens){
   const P=plan(),t0=today(),n0=NOW(),tel=ETROIT.matches,[ty,tm,td]=t0.split("-").map(Number),lundi=addDays(t0,-((new Date(ty,tm-1,td).getDay()+6)%7)+7*EDTW);
@@ -1305,7 +1305,7 @@ addEventListener("pageshow",e=>{if(e.persisted)closeZoom();});
 
 /* ---------- routage ---------- */
 function tabOf(parts){const first=parts[0]||"";if(SIDS.includes(first))return ["quiz","td","annales"].includes(parts[1])?"entrainer":"apprendre";
-  return ({"":"today",apprendre:"apprendre",lecon:"apprendre",reviser:"reviser",mix:"reviser",entrainer:"entrainer",express:"entrainer"})[first]||"plus";}
+  return ({"":"today",apprendre:"apprendre",lecon:"apprendre",mini:"apprendre",reviser:"reviser",mix:"reviser",entrainer:"entrainer",express:"entrainer"})[first]||"plus";}
 /* une erreur n'affiche plus une page vide : elle s'écrit dans la page, les onglets restent, et elle est notée dans le journal,
    qui la porte jusqu'à l'autre appareil (au plus 8 par jour, jamais deux fois la même au même endroit) */
 function noteErr(err,ou){try{const m=String(err&&err.message||err).slice(0,200),j=today(),D=J.filter(e=>e.k==="err"&&ymd(new Date(e.t))===j);
