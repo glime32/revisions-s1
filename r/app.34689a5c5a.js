@@ -1351,7 +1351,8 @@ function render(parts){
 const plis=()=>{const n={};return [...$("#main").querySelectorAll("details")].map(d=>{const s=d.querySelector(":scope>summary"),k=(s?s.textContent:"").trim().slice(0,60);n[k]=(n[k]||0)+1;return [d,k+"#"+n[k]];});};
 const place=()=>{const L=plis();return {h:location.hash||"#/",y:Math.round(scrollY),o:L.filter(([d])=>d.open).map(x=>x[1]),f:L.filter(([d])=>!d.open).map(x=>x[1])};};
 function remets(p){const o=new Set(p.o),f=new Set(p.f);plis().forEach(([d,k])=>{if(o.has(k))d.open=true;else if(f.has(k))d.open=false;});
-  const va=()=>scrollTo({top:p.y,behavior:"instant"});va();requestAnimationFrame(()=>requestAnimationFrame(va));}
+  /* les blocs que les modules ajoutent juste après feraient sauter la page un instant (ancrage du défilement) */
+  const m=$("#main"),va=()=>scrollTo({top:p.y,behavior:"instant"});m.style.overflowAnchor="none";va();requestAnimationFrame(()=>requestAnimationFrame(()=>{va();m.style.overflowAnchor="";}));}
 let RETOUR=null;try{RETOUR=JSON.parse(sessionStorage.getItem("rev-s1-place")||"null");}catch(e){}
 const garde=()=>{try{sessionStorage.setItem("rev-s1-place",JSON.stringify(place()));}catch(e){}};
 addEventListener("pagehide",garde);document.addEventListener("visibilitychange",()=>{if(document.hidden)garde();});
