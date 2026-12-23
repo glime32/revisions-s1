@@ -770,11 +770,12 @@ function elan(){const J=A.journal(),der=J.length?J[J.length-1].i:"";if(EL.n===J.
   let serie=0,run=[];const semR={};
   jours.forEach(j=>{if(j.x===t0)return;const l=lundiDe(j.x);
     if(j.utile){j.st="u";serie++;run=[];}
+    else if((A.REPOS||{})[j.x]){j.st="r";j.plan=true;}/* repos prévu au planning (24, 25, 31/12, 1/01) : la série ne bouge pas, et le repos de la semaine reste à prendre */
     else{j.st=semR[l]?"m":(semR[l]=1,"r");run.push(j.st);if(run.length>=3||(run.length===2&&!run.includes("r"))){serie=0;j.casse=true;}}
     j.serie=serie;});
   const auj=jr(t0);if(!jours.length){auj.travail=0;auj.ent=auj.dus===0;auj.obj=false;auj.utile=false;auj.rang=0;}
-  auj.st=auj.utile?"u":"?";auj.serie=serie+(auj.utile?1:0);
-  const stAuj=semR[lundiDe(t0)]?"m":"r",run2=run.concat(stAuj),danger=!auj.utile&&serie>0&&(run2.length>=3||(run2.length===2&&!run2.includes("r")));
+  auj.st=auj.utile?"u":"?";auj.serie=serie+(auj.utile?1:0);auj.plan=!auj.utile&&!!(A.REPOS||{})[t0];
+  const stAuj=semR[lundiDe(t0)]?"m":"r",run2=run.concat(stAuj),danger=!auj.utile&&!auj.plan&&serie>0&&(run2.length>=3||(run2.length===2&&!run2.includes("r")));
   const ouverts=Object.keys(dern).filter(id=>dern[id].r===0&&GEN.par[id]&&!(E[id]&&E[id].val)).map(id=>({d:GEN.par[id],x:dern[id].x})).sort((a,b)=>b.x<a.x?-1:1);
   const R={D,jours,auj,serie:auj.serie,run,danger,ouverts,semR,debut};
   EL={n:J.length,der,R};return R;}
@@ -791,7 +792,7 @@ function pastille(){const el=document.getElementById("elan");if(!el)return;let R
 /* le temps prévu aujourd'hui (pour l'objectif du rang) : Aujourd'hui l'écrit dans le journal quand il grandit */
 function prevu(reste){const R=elan(),j=R.auj,v=Math.round((j.travail||0)+reste);if(j.prevu==null||v>=j.prevu+5)A.emit({k:"pj",d:A.today(),min:v});}
 const plusTxt=j=>{const m=[];if(!j.ent)m.push(`ton entretien (il en reste ${j.dus})`);if(!j.obj)m.push(j.prevu==null?"l'objectif du jour (ouvre Aujourd'hui pour le calculer)":`l'objectif du jour (encore ${A.hm(Math.max(5,Math.round(j.prevu*2/3)-j.travail))})`);if(!j.rep)m.push("répare un exercice raté");return m;};
-function suivant(j){if(j.rang===4)return "Rang le plus haut : rien à ajouter aujourd'hui.";
+function suivant(j){if(j.plan&&!j.act)return "Jour de repos, prévu au planning : rien à faire.";if(j.rang===4)return "Rang le plus haut : rien à ajouter aujourd'hui.";
   if(j.rang===0)return "Pour passer C : un exercice, une leçon ou un examen blanc qui te fait progresser.";
   const m=plusTxt(j);
   if(j.rang===3)return "Pour passer A+ : refais un exercice raté et réussis-le.";
@@ -802,7 +803,7 @@ function critJour(j){const fait=j.gains.filter(g=>g.k==="rep").map(g=>g.det);
 function recapBloc(){const R=elan(),t0=A.today(),hier=A.addDays(t0,-1);if(!R.debut||R.debut>hier)return "";
   const lundi=lundiDe(t0)===t0;
   if(lundi){const l=A.addDays(t0,-7),W=semaine(l),G=W.L.flatMap(j=>j.gains),vl=G.filter(g=>g.k==="val").map(g=>g.det),xb=G.filter(g=>g.k==="xb").map(g=>g.det),rp=W.L.reduce((s,j)=>s+j.rep,0);
-    const li=[];if(vl.length)li.push(`Méthodes validées : ${[...new Set(vl)].join(", ")}`);if(xb.length)li.push(`Examen blanc : ${xb.join(", ")}`);li.push(`${W.utiles} ${plur(W.utiles,"jour utile","jours utiles")} sur 7, ${rp} ${plur(rp,"raté réparé","ratés réparés")}`);
+    const li=[],rv=W.L.filter(k=>k.plan&&!k.act).length;if(vl.length)li.push(`Méthodes validées : ${[...new Set(vl)].join(", ")}`);if(xb.length)li.push(`Examen blanc : ${xb.join(", ")}`);li.push(`${W.utiles} ${plur(W.utiles,"jour utile","jours utiles")} sur ${7-rv}${rv?` (${rv} ${plur(rv,"repos prévu","repos prévus")} en plus)`:""},${rp} ${plur(rp,"raté réparé","ratés réparés")}`);
     li.push(...ratesTxt(R));const ep=prochaines();if(ep)li.push(`Cette semaine : ${ep}`);
     return `<div class="el-recap"><span class="kick">La semaine dernière · du ${A.dayName(l,false,true).replace(/^\S+ /,"")} au ${A.dayName(A.addDays(l,6),false,true).replace(/^\S+ /,"")}</span><div class="el-chif nf"><div><b>${RANGS[W.rang]}</b>rang</div><div><b>${nb(W.pts)}</b>points</div><div><b>${R.D[hier]?R.D[hier].serie||0:0}</b>jours</div></div><ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;}
   const j=R.D[hier];if(!j)return "";
@@ -811,23 +812,23 @@ function recapBloc(){const R=elan(),t0=A.today(),hier=A.addDays(t0,-1);if(!R.deb
     if(pal.length)f.push(pal.slice(0,3).join(", "));const ne=j.gains.filter(g=>g.k==="eok").length;if(j.e)f.push(`${ne} ${plur(j.e,"entretien")} sur ${j.e}`);if(j.rep)f.push(`${j.rep} ${plur(j.rep,"raté réparé","ratés réparés")}`);
     const ls=j.gains.filter(g=>g.k==="les").length;if(ls)f.push(`${ls} ${plur(ls,"leçon finie","leçons finies")}`);const xb=j.gains.filter(g=>g.k==="xb");if(xb.length)f.push(`examen blanc ${xb.map(g=>g.det).join(", ")}`);
     li.push(`Fait : ${f.length?f.join(", "):`${A.hm(j.travail)} de travail`}`);}
-  else li.push(j.st==="r"?"Hier : ton jour de repos de la semaine, pris tout seul.":"Hier sans révision : pas grave. Un jour manqué ne casse rien, deux de suite oui.");
+  else li.push(j.plan?`Hier : jour de repos, prévu au planning.${j.serie>0?" Ta série n'a pas bougé.":""}`:j.st==="r"?"Hier : ton jour de repos de la semaine, pris tout seul.":"Hier sans révision : pas grave. Un jour manqué ne casse rien, deux de suite oui.");
   li.push(...ratesTxt(R));
-  return `<div class="el-recap"><span class="kick">Hier, ${A.dayName(hier)}</span><div class="el-chif nf"><div><b>${RANGS[j.rang]}</b>rang</div><div><b>${nb(j.pts)}</b>points</div><div><b>${j.serie||0}</b>jours</div></div><ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;}
+  return `<div class="el-recap"><span class="kick">Hier, ${A.dayName(hier)}</span><div class="el-chif nf"><div><b>${j.plan&&!j.act?"—":RANGS[j.rang]}</b>rang</div><div><b>${nb(j.pts)}</b>points</div><div><b>${j.serie||0}</b>jours</div></div><ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;}
 function ratesTxt(R){const L=R.ouverts.slice(0,2);if(!L.length)return [];const ent=new Set(entretien(true).map(x=>x.d.id));
   return L.map(({d})=>`Raté encore : ${d.t.charAt(0).toLowerCase()+d.t.slice(1)} (${SUBJ[d.sid].name}) : ${ent.has(d.id)?"il est dans ton entretien d'aujourd'hui":`à refaire dans <a href="#/entrainer/${d.sid}/${d.id}">S'entraîner</a>`}`);}
 function prochaines(){const t0=A.today(),fin=A.addDays(t0,6),L=[];for(let x=t0;x<=fin;x=A.addDays(x,1))A.epreuvesDu(x).forEach(({S,e})=>L.push(`${e.label||"CC"} ${S.name} ${x===t0?"aujourd'hui":A.dayName(x,false,true)}`));return L.join(", ");}
 /* la page du détail (« un onglet qui détaille bien ») */
 function pageElan(){$("#main").className="";const R=elan(),j=R.auj,t0=A.today(),l=lundiDe(t0),W=semaine(l),tir=(t,b)=>`<section class="tiroir"><h2 class="tiroir__title">${t}</h2>${b}</section>`;
-  const JL=["L","M","M","J","V","S","D"],cell=x=>{const k=R.D[x];if(x>t0)return "<i></i>";if(x===t0)return j.utile?'<i class="ok">✓</i>':'<i class="auj">?</i>';if(!k||!R.debut||x<R.debut)return "<i></i>";return k.st==="u"?'<i class="ok">✓</i>':k.st==="r"?'<i class="rep">R</i>':'<i class="non"></i>';};
+  const JL=["L","M","M","J","V","S","D"],cell=x=>{const k=R.D[x];if(x>t0)return "<i></i>";if(x===t0)return j.utile?'<i class="ok">✓</i>':j.plan?'<i class="rep">R</i>':'<i class="auj">?</i>';if(!k||!R.debut||x<R.debut)return "<i></i>";return k.st==="u"?'<i class="ok">✓</i>':k.st==="r"?'<i class="rep">R</i>':'<i class="non"></i>';};
   let sem=`<div class="el-sem nf">${JL.map(x=>`<span>${x}</span>`).join("")}${JL.map((x,i)=>cell(A.addDays(l,i))).join("")}</div>`;
   const pr=j.prog[0],hier=R.D[A.addDays(t0,-1)];
   let s=`<div class="el-gros"><span class="el-n">${R.serie}</span><span>${plur(R.serie,"jour utile","jours utiles")} d'affilée ${FL}</span></div>${sem}`;
-  s+=j.cc&&!j.utile?`<div class="examcard" style="--sc:var(--aqua)"><b>Aujourd'hui, jour d'épreuve : il compte de toute façon.</b></div>`:`<div class="examcard" style="--sc:var(--aqua)"><b>${j.utile?"Aujourd'hui compte déjà :":"Aujourd'hui compte quand :"}</b><div class="el-crit"><span class="${j.ent?"":"no"}">ton entretien dû est fait${j.ent?"":` (il en reste ${j.dus})`}</span><span class="${pr?"":"no"}">une chose qui fait progresser${pr?` (fait : ${pr.k==="val"?pr.det+" validée":pr.k==="rep"?pr.det+" réparé":pr.det})`:" : un palier, un raté réparé, un examen blanc ou une leçon"}</span></div></div>`;
+  s+=j.cc&&!j.utile?`<div class="examcard" style="--sc:var(--aqua)"><b>Aujourd'hui, jour d'épreuve : il compte de toute façon.</b></div>`:j.plan?`<div class="examcard" style="--sc:var(--aqua)"><b>Aujourd'hui, jour de repos prévu au planning.</b><p class="muted" style="margin:0">Rien à faire : ta série ne bouge pas.</p></div>`:`<div class="examcard" style="--sc:var(--aqua)"><b>${j.utile?"Aujourd'hui compte déjà :":"Aujourd'hui compte quand :"}</b><div class="el-crit"><span class="${j.ent?"":"no"}">ton entretien dû est fait${j.ent?"":` (il en reste ${j.dus})`}</span><span class="${pr?"":"no"}">une chose qui fait progresser${pr?` (fait : ${pr.k==="val"?pr.det+" validée":pr.k==="rep"?pr.det+" réparé":pr.det})`:" : un palier, un raté réparé, un examen blanc ou une leçon"}</span></div></div>`;
   if(hier&&hier.st==="m"&&!hier.casse&&R.serie>0)s+=`<div class="examcard" style="--sc:var(--ambre)"><b>Hier sans révision : pas grave.</b><p class="muted" style="margin:0">Un jour manqué ne casse rien, deux de suite oui. ${R.danger?"Aujourd'hui compte pour garder ta série.":"Aujourd'hui, un jour sans serait ton repos de la semaine."}</p></div>`;
   else if(R.danger)s+=`<div class="examcard" style="--sc:var(--ambre)"><b>Aujourd'hui compte pour garder ta série.</b></div>`;
-  const rp=W.L.find(k=>k.st==="r");
-  s+=`<p class="muted el-pt">${rp?`${A.dayName(rp.x,true).split(" ")[0]} : ton jour de repos de la semaine, pris tout seul. `:""}Un jour de CC compte toujours. Un jour sans ne casse rien ; deux de suite cassent la série, sauf si l'un des deux est ton jour de repos (le premier jour sans de la semaine) ; trois de suite la cassent toujours.</p>`;
+  const rp=W.L.find(k=>k.st==="r"&&!k.plan),rv=W.L.filter(k=>k.plan&&!k.act&&k.x<t0).map(k=>A.dayName(k.x,true).split(" ")[0].toLowerCase());
+  s+=`<p class="muted el-pt">${rv.length?`Repos prévu ${rv.join(" et ")} : la série n'a pas bougé. `:""}${rp?`${A.dayName(rp.x,true).split(" ")[0]} : ton jour de repos de la semaine, pris tout seul. `:""}Un jour de CC compte toujours. Un jour sans ne casse rien ; deux de suite cassent la série, sauf si l'un des deux est ton jour de repos (le premier jour sans de la semaine) ; trois de suite la cassent toujours.</p>`;
   let h=`<div class="page"><div class="title-row"><h1>Ta progression</h1></div><p class="lead">Ta série, tes points et ton rang du jour viennent de ce que tu fais sur le site : ils suivent ta synchronisation entre téléphone et ordinateur.</p>`;
   h+=tir("Ta série",s);
   const grp={};j.gains.forEach(g=>{const o=grp[g.k]||(grp[g.k]={n:0,c:0,det:[]});o.n+=g.n;o.c++;if(g.det&&!o.det.includes(g.det))o.det.push(g.det);});
@@ -836,8 +837,8 @@ function pageElan(){$("#main").className="";const R=elan(),j=R.auj,t0=A.today(),
   h+=tir(`Tes points · ${A.dayName(t0).split(" ")[0]}`,`<div class="el-gros"><span class="el-n">${nb(j.pts)}</span><span>${plur(j.pts,"point")} aujourd'hui</span></div>${lignes?`<div class="el-bar nf">${lignes}</div>`:`<p class="muted">Pas encore de point aujourd'hui : ils viennent de ce qui te fait progresser.</p>`}
    <h3 class="el-h3">Cette semaine : ${nb(W.pts)} ${plur(W.pts,"point")}</h3><div class="el-bar nf">${W.L.map(k=>`<div${k.pts?"":' class="zero"'}><span>${A.dayName(k.x,true,true)}${k.x===t0?" (aujourd'hui)":""}</span><b>${nb(k.pts)}</b></div>`).join("")}</div>
    <details class="day"><summary><b>Le barème</b><span>ce qui donne des points</span></summary><div class="el-bar nf" style="padding:0 12px 12px">${bar.map(([t,v,z])=>`<div${z?' class="zero"':""}><span>${t}</span><b>${v}</b></div>`).join("")}</div></details>`);
-  h+=tir("Ta journée",`<div class="el-jour">${lettre(j.rang).replace("el-rang ","el-rang grand ")}${critJour(j)}</div><p class="el-suite nf"><b>${suivant(j)}</b></p><p class="muted el-pt nf">A+ = entretien + objectif + un raté réparé · A = entretien + objectif · B = l'un des deux · C = quelque chose d'utile · D = rien. L'objectif : les deux tiers du temps prévu sur Aujourd'hui. Le rang de la semaine = la moyenne des jours.</p>
-   <h3 class="el-h3 nf">Ta semaine : rang ${RANGS[W.rang]}</h3><div class="el-jrs nf">${W.L.map(k=>`<span>${A.dayName(k.x,false,true).split(" ")[0]} ${k.st==="r"?"repos":lettre(k.rang)}</span>`).join("")}</div>`);
+  h+=tir("Ta journée",`${j.plan&&!j.act?"":`<div class="el-jour">${lettre(j.rang).replace("el-rang ","el-rang grand ")}${critJour(j)}</div>`}<p class="el-suite nf"><b>${suivant(j)}</b></p><p class="muted el-pt nf">A+ = entretien + objectif + un raté réparé · A = entretien + objectif · B = l'un des deux · C = quelque chose d'utile · D = rien. L'objectif : les deux tiers du temps prévu sur Aujourd'hui. Le rang de la semaine = la moyenne des jours.</p>
+   <h3 class="el-h3 nf">Ta semaine : rang ${RANGS[W.rang]}</h3><div class="el-jrs nf">${W.L.map(k=>`<span>${A.dayName(k.x,false,true).split(" ")[0]} ${k.st==="r"||k.plan&&!k.act?"repos":lettre(k.rang)}</span>`).join("")}</div>`);
   const rc=recapBloc();h+=tir(lundiDe(t0)===t0?"Le récap de la semaine":"Le récap d'hier",rc||`<p class="muted">Le récap arrive demain matin, en haut d'Aujourd'hui : rang, points, série, ce que tu as fait et ce qui reste raté.</p>`);
   $("#main").innerHTML=h+`</div>`;}
 /* le « shot » (choix 15a) : une étiquette qui monte 1 s avec la raison, sans son, quand une réponse fait progresser */
