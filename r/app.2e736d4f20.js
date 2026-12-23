@@ -415,9 +415,10 @@ const work=len=>len>60?len-PAUSE:len;
 const lenFor=u=>u>45?u+PAUSE:u;
 /* minutes révisées aujourd'hui, chacune comptée une seule fois : le calcul commun d'activite.js, avec les durées prévues du site
    (le 15/12 affichait 275 min pour 127 de travail) */
-function doneTodayMin(){const t0=today();return ACTIVITE.minutes(J,t0,e=>{const S=SUBJ[e.s],T=S&&S.TB[e.k==="les"?"L-"+e.l:e.x];if(!T)return e.k==="les"&&S?15:0;
-  /* « Réviser » coché après de vraies cartes : leur temps est connu */
-  return T.review&&J.some(x=>x.k==="card"&&x.ms&&x.s===e.s&&ymd(new Date(x.t))===t0)?0:T.min||0;});}
+const doneTodayMin=()=>ACTIVITE.minutes(J,today(),dureePrevue);
+/* la durée prévue d'une case cochée ou d'une leçon sans chrono ; aucune pour « Réviser » coché après de vraies cartes */
+function dureePrevue(e){const S=SUBJ[e.s],T=S&&S.TB[e.k==="les"?"L-"+e.l:e.x];if(!T)return e.k==="les"&&S?15:0;
+  return T.review&&J.some(x=>x.k==="card"&&x.ms&&x.s===e.s&&ACTIVITE.jourDe(x.t)===ACTIVITE.jourDe(e.t))?0:T.min||0;}
 function dayCap(day){if(SANS_REVISION[day]||REPOS[day])return 0;const n=addDays(day,1);return capBase(day)+(SANS_REVISION[n]?capBase(n):0);}
 /* temps d'une carte : 1 min au départ, puis le temps mesuré (retours des ratées compris) prend le dessus : moitié après 20 cartes, presque tout après 60 */
 function tempsCarte(){const L=CARTES.L.slice(-300);let ms=0,n=0;L.forEach(([m,p])=>{ms+=m;n+=p;});
@@ -1393,7 +1394,7 @@ function soirPropose(){const n=NOW(),day=today(),now=n.getHours()*60+n.getMinute
 /* les blocs de parcours posés aujourd'hui, pour le gros bouton et la petite carte « Ta séance du jour » : la même matière partout */
 function blocsDuJour(P){const t0=today(),B=(P||plan()).blocks.find(b=>b.day===t0&&b.tasks.some(x=>/^xp-/.test(x)));if(!B)return null;
   const S=SUBJ[B.sid],e=exam(S),t=S.TB["xp-"+e.id],T=B.tasks.filter(x=>/^xp-/.test(x)).map(x=>S.TB[x]);return t?{sid:B.sid,ep:e.id,t,min:T.reduce((s,x)=>s+x.min,0),L:T.map(x=>x.t.slice(t.t.length+3)),N:T.map(x=>({ids:x.notions||[],min:x.min}))}:null;}/* N : les notions de chaque bloc ; aucune, c'est le sujet express */
-Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose,miniNom,AIDE,REPOS,blocsDuJour,glisse,recues});
+Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose,miniNom,AIDE,REPOS,blocsDuJour,glisse,recues,dureePrevue});
 if(window.EXT)try{APP.ext=window.EXT.init(APP)||{};}catch(err){console.error(err);APP.ext={};noteErr(err,"démarrage");}
 (window.PANNES||[]).forEach(m=>noteErr(m,"chargement"));
 addEventListener("error",e=>{if(e.message)noteErr(e.error||e.message,"page "+location.hash);});

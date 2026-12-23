@@ -733,10 +733,8 @@ function duLe(d,g,x){if(!g.val||!g.du)return null;const ex=A.exam(SUBJ[d.sid]);l
 /* minutes d'un jour avec le calcul commun (activite.js) : les parcours et les leçons pas finies comptent (le 10/12 : 140 min, et rang D).
    Les jours passés ne sont refaits que si la synchronisation leur ajoute quelque chose */
 let TPS={k:"",R:{}};
-const dureePrevue=e=>{const S=SUBJ[e.s],T=S&&S.TB[e.k==="les"?"L-"+e.l:e.x];if(!T)return e.k==="les"&&S?15:0;
-  return T.review&&A.journal().some(x=>x.k==="card"&&x.ms&&x.s===e.s&&ACTIVITE.jourDe(x.t)===ACTIVITE.jourDe(e.t))?0:T.min||0;};
 function temps(J,t0){const [y,m,d]=t0.split("-"),minuit=+new Date(y,m-1,d),L=J.filter(e=>e.t<minuit),k=t0+"|"+L.length;
-  if(TPS.k!==k)TPS={k,R:ACTIVITE.jours(L,{prevu:dureePrevue})};
+  if(TPS.k!==k)TPS={k,R:ACTIVITE.jours(L,{prevu:A.dureePrevue})};
   return x=>x===t0?A.doneTodayMin():Math.round((TPS.R[x]||{min:0}).min);}
 let EL={n:-1,der:"",R:null};
 function elan(){const J=A.journal(),der=J.length?J[J.length-1].i:"";if(EL.n===J.length&&EL.der===der)return EL.R;
