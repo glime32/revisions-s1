@@ -1220,6 +1220,84 @@ function coursCC2(R){const t=R();
     {type:"derdef",f:x=>x*x+be*x,a,d:2*a+be},"dérivée");}
 
 G.ana={val,rac,pc,unir,dansP,lisEns,memeEns,negation,phraseQ,phraseFr,atome,finPhrase,quantQ,SYMQ,papierQ};/* repris par le Raisonnement */
+/* AN17 : arcsin, arccos, arctan (chapitre 7). Les angles sont des multiples de π/12 */
+const S12={0:"0",2:"1/2",3:"√2/2",4:"√3/2",6:"1"},T12={0:"0",2:"√3/3",3:"1",4:"√3"};
+const piT=k=>{const x=Q(k,12),a=Math.abs(x.n);return !x.n?"0":(x.n<0?"−":"")+(a>1?a:"")+"π"+(x.d>1?"/"+x.d:"");},moinsT=(v,t)=>(v<0&&t!=="0"?"−":"")+t;
+const sinT=k=>{const v=Math.round(1e6*Math.sin(k*Math.PI/12))/1e6;return moinsT(v,S12[[0,2,3,4,6].find(j=>Math.abs(Math.abs(v)-Math.sin(j*Math.PI/12))<1e-5)]);},cosT=k=>sinT(6-k);
+const tanT=k=>{const v=Math.round(1e6*Math.tan(k*Math.PI/12))/1e6;return moinsT(v,T12[[0,2,3,4].find(j=>Math.abs(Math.abs(v)-Math.tan(j*Math.PI/12))<1e-5)]);};
+const ARC={arcsin:{tr:"sin",v:sinT,I:"[−π/2 ; π/2]",K:[-6,-4,-3,-2,0,2,3,4,6],hors:[8,9,10,12,14,15,16,-8,-9,-10,-12],ram:k=>{k=((k%24)+36)%24-12;return k>6?12-k:k<-6?-12-k:k;}},
+  arccos:{tr:"cos",v:cosT,I:"[0 ; π]",K:[0,2,3,4,6,8,9,10,12],hors:[-2,-3,-4,-6,-8,-9,-10,14,15,16,18,20,21,22],ram:k=>Math.abs(((k%24)+36)%24-12)},
+  arctan:{tr:"tan",v:tanT,I:"]−π/2 ; π/2[",K:[-4,-3,-2,0,2,3,4],hors:[8,9,10,12,14,15,16,-8,-9,-10,-12],ram:k=>{k=((k%12)+12)%12;return k>6?k-12:k;}}};
+const SYMPI=[["π","π"],["/","/"]],rad=k=>k*Math.PI/12,presqueE=(a,b)=>Math.abs(a-b)<1e-9;
+/* pourquoi un angle lu est faux : degrés, bon sinus mais hors de l'intervalle, ou autre valeur */
+function diagArc(f,k,lu,quoi){const A=ARC[f],F=x=>Math[A.tr](x),bon=piT(k);
+  if(k&&presqueE(lu,k*15))return ["angle en degrés",`${quoi} se donne en radians, pas en degrés : ${fx(bon)}.`];
+  if(Math.abs(F(lu)-F(rad(k)))<1e-9)return ["hors de l'intervalle",`${fx(`${A.tr}(${piT(Math.round(lu*12/Math.PI))}) = ${A.v(k)}`)} est vrai, mais ${f} donne toujours un nombre de ${fx(A.I)}. Dans cet intervalle, c'est ${fx(bon)}.`];
+  return ["valeur à connaître",`On cherche le nombre de ${fx(A.I)} dont ${A.tr==="tan"?"la tangente":A.tr==="sin"?"le sinus":"le cosinus"} vaut ${fx(A.v(k))} : c'est ${fx(bon)}.`];}
+function arcValeurs(R){const [f,g]=R.mel(Object.keys(ARC)).slice(0,2),kf=R.choix(ARC[f].K),kg=R.choix(ARC[g].K),L=[["A",f,kf],["B",g,kg]],tx=([n,u,k])=>`${n} = ${u}(${ARC[u].v(k)})`;
+  const juge=rep=>{const C=casesDe(rep,"c"),V=L.map(([n])=>numLu(C[n]));if(V.some(v=>v===null))return {incomplet:"Écris A et B. Par exemple π/6, −π/4 ou 0."};
+    const i=L.findIndex(([,,k],j)=>!presqueE(V[j],rad(k)));if(i<0)return {ok:true};const [n,u,k]=L[i],[type,msg]=diagArc(u,k,V[i],n);
+    return {ok:false,faux:L.filter(([,,k],j)=>!presqueE(V[j],rad(k))).map(x=>x[0]),resume:`Pas tout à fait : ${n} est à revoir.`,diag:{etape:i,type,titre:`Où ça part : ${n}.`,msg}};};
+  return {sig:"RV"+[f,kf,g,kg],q:`Donne la valeur exacte de ${fx(tx(L[0]))} et de ${fx(tx(L[1]))}, en radians.`,corps:"",texte:`${tx(L[0])} et ${tx(L[1])}, en radians`,
+    champs:[{k:"cases",id:"c",noms:["A","B"],sym:SYMPI,aide:"Tu peux écrire π ou pi : par exemple 2π/3."}],juge,
+    etapes:L.map(([n,u,k])=>({w:`<b>${fx(`${n} = ${piT(k)}`)}</b>, car ${fx(`${ARC[u].tr}(${piT(k)}) = ${ARC[u].v(k)}`)} et ${fx(piT(k))} est dans ${fx(ARC[u].I)}.`,why:`${u}(y) est le seul nombre de ${fx(ARC[u].I)} dont ${ARC[u].tr==="tan"?"la tangente":ARC[u].tr==="sin"?"le sinus":"le cosinus"} vaut y.`,pts:1})),
+    bonne:`${fx("A = "+piT(kf))} et ${fx("B = "+piT(kg))}`,bonneTxt:`A = ${piT(kf)}, B = ${piT(kg)}`,repBonne:{c:{A:piT(kf).replace("−","-"),B:piT(kg).replace("−","-")}},repFausse:{c:{A:piT(kf).replace("−","-"),B:piT(kg+5).replace("−","-")}},nature:f+" et "+g,ens:{type:"arc",L:L.map(([,u,k])=>[u,rad(k)])}};}
+function arcPiege(R){const f=R.choix(Object.keys(ARC)),A=ARC[f],k=R.choix(A.hors),r=A.ram(k),D=`${f}(${A.tr}(${piT(k)}))`;
+  const juge=rep=>{const v=numLu(rep.a);if(v===null)return {incomplet:"Écris A. Par exemple π/6, −π/4 ou 0."};if(presqueE(v,rad(r)))return {ok:true};const [type,msg]=diagArc(f,r,v,"A");
+    return {ok:false,faux:["a"],resume:"Pas tout à fait : A est à revoir.",diag:{etape:presqueE(v,rad(k))?0:1,type:presqueE(v,rad(k))?"angle recopié":type,titre:"Où ça part : l'intervalle.",msg:presqueE(v,rad(k))?`Tu as gardé ${fx(piT(k))}, mais il n'est pas dans ${fx(A.I)}. ${f} donne toujours un nombre de cet intervalle : ici ${fx(piT(r))}.`:msg}};};
+  return {sig:"RP"+[f,k],q:`Simplifie ${fx("A = "+D)}.`,corps:"",texte:`A = ${D}`,champs:[{k:"champ",id:"a",nom:"A",label:"$A =$",ex:"un multiple de π",sym:SYMPI}],juge,
+    etapes:[{w:`${fx(piT(k))} n'est pas dans ${fx(A.I)}, donc la réponse n'est pas ${fx(piT(k))}.`,why:`${f}(${A.tr} x) = x seulement quand x est dans ${fx(A.I)}.`,pts:1},
+      {w:`${fx(`${A.tr}(${piT(k)}) = ${A.v(k)}`)}, et aussi ${fx(`${A.tr}(${piT(r)}) = ${A.v(k)}`)}, avec ${fx(piT(r))} dans ${fx(A.I)}. <b>${fx("A = "+piT(r))}</b>.`,why:`On cherche, dans le bon intervalle, l'angle qui a ${A.tr==="tan"?"la même tangente":A.tr==="sin"?"le même sinus":"le même cosinus"}. Le cercle trigonométrique le donne.`,pts:1}],
+    bonne:fx("A = "+piT(r)),bonneTxt:"A = "+piT(r),repBonne:{a:piT(r).replace("−","-")},repFausse:{a:piT(k).replace("−","-")},nature:f,ens:{type:"arc",L:[[f,rad(r)]],dedans:[A.tr,rad(k)]}};}
+function arcDerive(R){const t=R();let F,f,d,x0,E,sansU,sg=1;
+  if(t<0.4){let a,b,u;do{a=R.nz(-5,5);b=R.ent(-6,6);x0=R.ent(-3,3);u=a*x0+b;}while(Math.abs(u)>4||(a===1&&!b));const U=polyX([b,a]);d=Q(a,1+u*u);sansU=Q(1,1+u*u);F=`arctan(${U})`;f=x=>Math.atan(a*x+b);
+    E=[[`On pose ${fx(`u(x) = ${U}`)}, donc ${fx(`u′(x) = ${nb(a)}`)}.`,`f est une composée : arctan, avec ${fx(U)} dedans.`],[`${fx("f′(x) = u′(x)/(1 + u(x)²)")}, donc ${fx(`f′(x) = ${nb(a)}/(1 + (${U})²)`)}.`,`La dérivée de arctan est ${fx("1/(1 + y²)")}, et on multiplie par ${fx("u′(x)")}.`],
+      [`${fx(`u(${nb(x0)}) = ${nb(u)}`)}, donc <b>${fx(`f′(${nb(x0)}) = ${nb(d)}`)}</b>.`,`${fx(`1 + ${par(u)}² = ${1+u*u}`)}.`]];}
+  else if(t<0.6){x0=R.choix([-2,-1,1,2,3,-3]);const m=R.ent(1,4),M=m>1?m:"";d=Q(2*m*x0,1+m*m*x0**4);sansU=Q(1,1+m*m*x0**4);F=`arctan(${M}x²)`;f=x=>Math.atan(m*x*x);
+    E=[[`On pose ${fx(`u(x) = ${M}x²`)}, donc ${fx(`u′(x) = ${2*m}x`)}.`,`f est une composée : arctan, avec ${fx(M+"x²")} dedans.`],[`${fx("f′(x) = u′(x)/(1 + u(x)²)")}, donc ${fx(`f′(x) = ${2*m}x/(1 + ${m>1?m*m:""}x⁴)`)}.`,`La dérivée de arctan est ${fx("1/(1 + y²)")}, et on multiplie par ${fx("u′(x)")}. Attention : ${fx(`(${M}x²)² = ${m>1?m*m:""}x⁴`)}.`],
+      [`<b>${fx(`f′(${nb(x0)}) = ${nb(d)}`)}</b>.`,`En haut ${fx(`${2*m} × ${par(x0)} = ${nb(2*m*x0)}`)}, en bas ${fx(`1 + ${m>1?m*m+" × ":""}${x0**4} = ${1+m*m*x0**4}`)}.`]];}
+  else{const [a,b,c]=R.choix([[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17],[15,8,17]]),k=R.ent(1,5),s=R.choix([1,-1]),co=R()<0.4,X=Q(s*a,k*c),K=k>1?k:"",nm=co?"arccos":"arcsin";sg=co?-1:1;x0=X.n/X.d;d=Q(sg*k*c,b);sansU=Q(sg*c,b);F=`${nm}(${K}x)`;f=x=>(co?Math.acos:Math.asin)(k*x);
+    const y=nb(Q(s*a,c));E=[[`On pose ${fx(`u(x) = ${K}x`)}, donc ${fx(`u′(x) = ${k}`)}.`,`f est une composée : ${nm}, avec ${fx(K+"x")} dedans.`],[`${fx(`f′(x) = ${sg<0?"−":""}${k}/√(1 − ${k>1?k*k:""}x²)`)}, pour ${fx(k>1?`−1/${k} &lt; x &lt; 1/${k}`:"−1 &lt; x &lt; 1")}.`,`La dérivée de ${nm} est ${fx(`${sg<0?"−":""}1/√(1 − y²)`)}, et on multiplie par ${fx("u′(x)")}.`],
+      [`${fx(`u(x₀) = ${y}`)}, donc ${fx(`√(1 − ${a*a}/${c*c}) = ${b}/${c}`)} et <b>${fx(`f′(x₀) = ${nb(d)}`)}</b>.`,`${fx(`1 − ${a*a}/${c*c} = ${b*b}/${c*c}`)}, dont la racine est ${fx(`${b}/${c}`)}. Diviser par ${fx(`${b}/${c}`)}, c'est multiplier par ${fx(`${c}/${b}`)}.`]];
+    x0=X;}
+  const xT=nb(x0),juge=rep=>{const v=qLu(rep.d);if(!v)return {incomplet:"Écris f′(x₀) : un nombre exact, par exemple 3/5."};if(egal(v,d))return {ok:true};
+    const oubli=!egal(sansU,d)&&egal(v,sansU),opp=egal(v,mul(d,-1));return {ok:false,faux:["d"],resume:"Pas tout à fait : f′(x₀) est à revoir.",diag:{etape:oubli?1:opp?1:2,type:oubli?"u′ oublié":opp?"signe":"dérivée d'une composée",titre:"Où ça part : la dérivée.",msg:oubli?`Tu as oublié de multiplier par ${fx("u′(x)")}. ${E[1][0]}`:opp?`Le signe est à revoir. ${E[1][1]}`:`${E[1][0]} ${E[2][0]}`}};};
+  return {sig:"RD"+[F,xT],q:`Soit f la fonction définie par ${fx(`f(x) = ${F}`)}. Calcule ${fx("f′(x₀)")} pour ${fx(`x₀ = ${xT}`)}.`,corps:"",texte:`f(x) = ${F} : f′(x₀) pour x₀ = ${xT}`,champs:[{k:"champ",id:"d",nom:"f′(x₀)",label:"$f′(x₀) =$",ex:"un nombre exact, par exemple 3/5",sym:[["/","/"]]}],juge,
+    etapes:E.map(x=>({w:x[0],why:x[1],pts:1})),bonne:fx(`f′(x₀) = ${nb(d)}`),bonneTxt:`f′(x₀) = ${nb(d)}`,repBonne:{d:brut(d)},repFausse:{d:brut(add(d,1))},nature:F.slice(0,6),ens:{type:"der",x0:q(x0).n/q(x0).d,d:d.n/d.d}};}
+
+/* AN18 : suites extraites (TD 2, exercice 10) */
+const CV=[["conv","(uₙ) converge"],["inf","(uₙ) tend vers +∞ ou −∞"],["sans","(uₙ) n'a pas de limite"]],limU=(i,l)=>fx(`lim ${i} = ${l}`);
+function extraites2(R){const t=R(),c=R.nz(-4,4),b=R.ent(-5,5),sgT=(x,s)=>x?(x>0?" + ":" − ")+Math.abs(x)+(s||""):"";let U,f,L,P;
+  if(t<0.3){const a=R.nz(-5,5),cn=R()<0.35,p=cn?"cos(nπ)":"(−1)ⁿ";U=`${a===1?"":a===-1?"−":nb(a)+" × "}${p}${sgT(b)}${R()<0.6?sgT(c,"/n"):""}`;const k=/\/n$/.test(U)?c:0;f=n=>a*(n%2?-1:1)+b+k/n;L=[{v:Q(a+b)},{v:Q(b-a)}];
+    P=[`${cn?`${fx("cos(2nπ) = 1")}`:`${fx("(−1)²ⁿ = 1")}`}, donc ${fx("u₂ₙ")} tend vers ${fx(`${nb(a)}${sgT(b)} = ${nb(a+b)}`)}.`,`${cn?`${fx("cos((2n + 1)π) = −1")}`:`${fx("(−1)²ⁿ⁺¹ = −1")}`}, donc ${fx("u₂ₙ₊₁")} tend vers ${fx(`${nb(-a)}${sgT(b)} = ${nb(b-a)}`)}.`];}
+  else if(t<0.5){const a=R.ent(1,5),d=R.ent(1,6),e=R.ent(1,6);U=`(−1)ⁿ × (${a>1?a:""}n + ${d})/(n + ${e})`;f=n=>(n%2?-1:1)*(a*n+d)/(n+e);L=[{v:Q(a)},{v:Q(-a)}];
+    P=[`Pour les rangs pairs, le signe est + et ${fx(`(${a>1?a:""}n + ${d})/(n + ${e})`)} tend vers ${a} : ${fx("u₂ₙ")} tend vers ${a}.`,`Pour les rangs impairs, le signe est −, donc ${fx("u₂ₙ₊₁")} tend vers −${a}.`];}
+  else if(t<0.75){const pw=R()<0.35;U=`${b?nb(b)+(c>0?" + ":" − "):c>0?"":"−"}${Math.abs(c)===1?"":Math.abs(c)+" × "}(−1)ⁿ/${pw?"n²":"n"}`;f=n=>b+c*(n%2?-1:1)/(pw?n*n:n);L=[{v:Q(b)},{v:Q(b)}];
+    P=[`Le terme en ${fx(pw?"1/n²":"1/n")} tend vers 0, quel que soit le signe devant : ${fx("u₂ₙ")} tend vers ${nb(b)}.`,`Même chose pour les rangs impairs : ${fx("u₂ₙ₊₁")} tend vers ${nb(b)}.`];}
+  else if(t<0.88){const a=R.nz(-4,4),A=Math.abs(a)>1?Math.abs(a):"";U=`${a<0?"−":""}${A}n(1 ${c>0?"+":"−"} (−1)ⁿ)${sgT(b)}`;const s=c>0?1:-1;f=n=>a*n*(1+s*(n%2?-1:1))+b;const I={inf:a>0?1:-1},Z={v:Q(b)};L=s>0?[I,Z]:[Z,I];
+    const inf=`la parenthèse vaut 2 : la suite extraite tend vers ${infT(I.inf)}.`,nul=`la parenthèse vaut 0 : la suite extraite vaut toujours ${nb(b)}.`;P=[`Rangs pairs : ${s>0?inf:nul}`,`Rangs impairs : ${s>0?nul:inf}`];}
+  else{const a=R.nz(-3,3),A=Math.abs(a)>1?Math.abs(a):"",k=R.ent(2,6);U=`${a<0?"−":""}${A}n + ${k} × (−1)ⁿ`;f=n=>a*n+k*(n%2?-1:1);const I={inf:a>0?1:-1};L=[I,I];P=[`${fx(`${a<0?"−":""}${A}n`)} tend vers ${infT(I.inf)}, et ajouter ${k} n'y change rien.`,`Même chose quand on enlève ${k} : la limite est encore ${infT(I.inf)}.`];}
+  const meme=memeL(L[0],L[1]),cv=!meme?"sans":L[0].inf?"inf":"conv",w=[[`${limU("u₂ₙ",limT(L[0]))}.`,P[0]],[`${limU("u₂ₙ₊₁",limT(L[1]))}.`,P[1]]];
+  const concl=!meme?`Les deux limites sont différentes : <b>(uₙ) n'a pas de limite</b>.`:L[0].inf?`Les deux suites extraites ont la même limite infinie : <b>(uₙ) tend vers ${infT(L[0].inf)}</b>, elle ne converge pas.`:`Les deux suites extraites ont la même limite finie : <b>(uₙ) converge vers ${limT(L[0])}</b>.`;
+  const juge=rep=>{const u=lisLim(rep.l0),v=lisLim(rep.l1);if(!u||!v)return {incomplet:"Écris les deux limites : un nombre, +∞ ou −∞."};
+    const F=[["l0",u,0],["l1",v,1]].filter(([,x,i])=>!memeLim(x,L[i]));if(F.length){const i=F[0][2],inverse=!meme&&memeLim(u,L[1])&&memeLim(v,L[0]);return {ok:false,faux:F.map(x=>x[0]),resume:`Pas tout à fait : ${F.length>1?"les deux limites sont à revoir":`la limite de ${i?"u₂ₙ₊₁":"u₂ₙ"} est à revoir`}.`,diag:{etape:i,type:inverse?"pairs et impairs échangés":"limite d'une suite extraite",titre:"Où ça part : les suites extraites.",msg:inverse?`Tu as échangé les rangs pairs et impairs. ${P[0]}`:P[i]}};}
+    if(!rep.cv)return {incomplet:"Choisis la conclusion pour (uₙ)."};return rep.cv===cv?{ok:true}:{ok:false,faux:["cv"],resume:"Les deux limites sont justes, mais pas la conclusion.",diag:{etape:2,type:"conclusion",titre:"Où ça part : la conclusion.",msg:concl}};};
+  return {sig:"SX"+U,q:`Pour n ≥ 1, on pose ${fx(`uₙ = ${U}`)}. Donne la limite de ${fx("u₂ₙ")} et celle de ${fx("u₂ₙ₊₁")}, puis conclus pour ${fx("(uₙ)")}.`,corps:"",texte:`uₙ = ${U} : limites de u₂ₙ et de u₂ₙ₊₁, conclusion`,
+    champs:[["l0","u₂ₙ"],["l1","u₂ₙ₊₁"]].map(([id,n])=>({k:"champ",id,nom:"limite de "+n,label:`$lim ${n} =$`,ex:"un nombre, +∞ ou −∞",sym:LIMS.slice(0,2)})).concat([{k:"choix",id:"cv",titre:"Donc :",o:CV}]),juge,
+    etapes:w.map(x=>({w:x[0],why:x[1],pts:1})).concat([{w:concl,why:"Si (uₙ) a une limite, toutes ses suites extraites ont la même. Et si les rangs pairs et impairs ont la même limite, (uₙ) l'a aussi.",pts:1}]),
+    bonne:`${limU("u₂ₙ",limT(L[0]))}, ${limU("u₂ₙ₊₁",limT(L[1]))} ; ${CV.find(x=>x[0]===cv)[1]}`,bonneTxt:`limites ${limT(L[0])} et ${limT(L[1])} ; ${CV.find(x=>x[0]===cv)[1]}`,repBonne:{l0:tapeLim(L[0]),l1:tapeLim(L[1]),cv},repFausse:{l0:tapeLim(L[0]),l1:tapeLim(L[1]),cv:cv==="sans"?"conv":"sans"},nature:cv,ens:{type:"ext",f,p:2,l:L.map(x=>x.inf?{inf:x.inf}:x.v.n/x.v.d),cv}};}
+const memeL=(a,b)=>a.inf||b.inf?a.inf===b.inf:egal(a.v,b.v);
+function extraitesP(R){const T=R.choix([["cos(2nπ/3)",3,[1,-0.5,-0.5]],["sin(nπ/2)",4,[0,1,0,-1]],["cos(nπ/2)",4,[1,0,-1,0]]]),[n0,p,V]=T,a=R.choix([2,4,6,-2,-4,-6].concat(p===4?[1,3,5,-1,-3,-5]:[])),b=R.ent(-5,5),c=R.nz(-3,3),u=`${a===1?"":a===-1?"−":nb(a)+" × "}${n0}${b?(b>0?" + ":" − ")+Math.abs(b):""}`,U=u+(R()<0.6?`${c>0?" + ":" − "}${Math.abs(c)}/n`:""),k=/\/n$/.test(U)?c:0;
+  const f=n=>a*V[n%p]+b+k/n,L=V.map(v=>a*v+b),nb0=new Set(L).size,ind=i=>i?`${p}n + ${i}`:`${p}n`,sub=i=>`u_{${ind(i)}}`,I=p===3?[0,1]:R.choix([[0,1],[1,2],[1,3],[0,2]].filter(([i,j])=>L[i]!==L[j]));
+  const juge=rep=>{const X=I.map((i,j)=>qLu(rep["l"+j])),m=qLu(rep.m);if(X.some(x=>!x)||!m)return {incomplet:"Écris les deux limites et le nombre de valeurs d'adhérence."};
+    const F=I.map((i,j)=>j).filter(j=>!egal(X[j],L[I[j]]));if(F.length){const i=I[F[0]];return {ok:false,faux:F.map(j=>"l"+j),resume:"Pas tout à fait : une limite est à revoir.",diag:{etape:F[0],type:"valeur de cos ou de sin",titre:"Où ça part : une suite extraite.",msg:`Pour les rangs ${fx(ind(i))}, ${fx(n0)} vaut toujours ${fx(nb(V[i]===-0.5?Q(-1,2):V[i]))}. La limite est ${nb(L[i])}.`}};}
+    return egal(m,nb0)?{ok:true}:{ok:false,faux:["m"],resume:"Les deux limites sont justes, mais pas le nombre de valeurs d'adhérence.",diag:{etape:2,type:egal(m,p)?"même valeur comptée deux fois":"valeurs d'adhérence",titre:"Où ça part : le compte.",msg:`Les ${p} suites extraites tendent vers ${et(L.map(x=>nb(x)))} : cela fait ${nb0} valeurs différentes.`}};};
+  const ligne=i=>({w:`<b>${fx(`lim ${sub(i)} = ${nb(L[i])}`)}</b>.`,why:`Pour les rangs ${fx(ind(i))}, ${fx(n0)} vaut toujours ${fx(nb(V[i]===-0.5?Q(-1,2):V[i]))}${k?`, et ${fx(`${Math.abs(k)}/n`)} tend vers 0`:""}.`,pts:1});
+  return {sig:"SP"+U+I,q:`Pour n ≥ 1, on pose ${fx(`uₙ = ${U}`)}. Donne la limite de ${fx(sub(I[0]))} et celle de ${fx(sub(I[1]))}, puis le nombre de valeurs d'adhérence de ${fx("(uₙ)")}.`,corps:`<p class="muted">Une valeur d'adhérence est la limite d'une suite extraite.</p>`,texte:`uₙ = ${U} : deux suites extraites, nombre de valeurs d'adhérence`,
+    champs:I.map((i,j)=>({k:"champ",id:"l"+j,nom:"limite "+(j+1),label:`$lim ${sub(i)} =$`,ex:"un nombre"})).concat([{k:"champ",id:"m",nom:"nombre de valeurs d'adhérence",label:"Nombre de valeurs d'adhérence :",ex:"un entier"}]),juge,
+    etapes:I.map(ligne).concat([{w:`Les ${p} suites extraites tendent vers ${et(L.map(x=>nb(x)))}. <b>Il y a ${nb0} valeurs d'adhérence</b>, donc (uₙ) n'a pas de limite.`,why:`Les rangs ${et(L.map((_,i)=>fx(ind(i))))} donnent tous les termes de la suite. On compte une seule fois une limite qui revient.`,pts:1}]),
+    bonne:`${I.map(i=>fx(`lim ${sub(i)} = ${nb(L[i])}`)).join(", ")} ; ${nb0} valeurs d'adhérence`,bonneTxt:`limites ${nb(L[I[0]])} et ${nb(L[I[1]])} ; ${nb0} valeurs d'adhérence`,repBonne:{l0:String(L[I[0]]),l1:String(L[I[1]]),m:String(nb0)},repFausse:{l0:String(L[I[0]]),l1:String(L[I[1]]),m:String(nb0+1)},nature:n0,ens:{type:"ext",f,p,I,l:I.map(i=>L[i]),m:nb0}};}
+
 G.add("ana",[
  {id:"AN1",t:"Le tableau : intervalle, inf, min, max, sup",tache:"le tableau inf, min, max, sup",th:"bornes",pts:5.5,lecons:["a-bornes"],
   paliers:[
@@ -1274,34 +1352,43 @@ G.add("ana",[
    {t:"une phrase en français : écrire son contraire",cc:3,gen:R=>negation(phraseFr(R)),min:12}]},
  {id:"AQ1",t:"Connaissance du cours : caractériser la borne supérieure",th:"bornes",fixe:true,seuil:1,lecons:[],paliers:[{t:"à écrire de mémoire, sur papier",cc:6,gen:coursSup}]},
  {id:"AQ2",t:"Connaissance du cours : point adhérent",th:"bornes",fixe:true,seuil:1,lecons:[],paliers:[{t:"à écrire de mémoire, sur papier",cc:6,gen:coursAdh}]},
- {id:"AN9",t:"Continuité en un point : prolongement, raccord",tache:"continuité en un point",th:"continuite",ex:"cc2",pts:3,lecons:[],
+ {id:"AN9",t:"Continuité en un point : prolongement, raccord",tache:"continuité en un point",th:"continuite",ex:"cc2",pts:3,lecons:["a2-continuite"],
   paliers:[
    {t:"prolonger par continuité",cc:3,min:150,gen:prolong},
    {t:"une fonction définie par morceaux : le paramètre qui la rend continue",cc:3,gen:morceaux}]},
- {id:"AN10",t:"Le théorème des valeurs intermédiaires",tache:"théorème des valeurs intermédiaires",th:"continuite",ex:"cc2",pts:3,lecons:[],
+ {id:"AN10",t:"Le théorème des valeurs intermédiaires",tache:"théorème des valeurs intermédiaires",th:"continuite",ex:"cc2",pts:3,lecons:["a2-tvi"],
   paliers:[
    {t:"situer la solution entre deux entiers",cc:4,gen:tvi},
    {t:"la rédaction complète, sur papier",cc:8,gen:redacTVI}]},
  {id:"AN11",t:"Image d'un segment : minimum et maximum",tache:"image d'un segment",th:"continuite",ex:"cc2",pts:2,lecons:[],
   paliers:[{t:"un polynôme sur un segment",cc:4,gen:imageSeg}]},
- {id:"AN12",t:"Dérivabilité en un point",tache:"dérivabilité en un point",th:"derivabilite",ex:"cc2",pts:3,lecons:[],
+ {id:"AN12",t:"Dérivabilité en un point",tache:"dérivabilité en un point",th:"derivabilite",ex:"cc2",pts:3,lecons:["a2-point","a2-raccord"],
   paliers:[
    {t:"dérivées à gauche et à droite",cc:4,gen:derivPoint},
    {t:"trouver a et b pour qu'elle soit dérivable",cc:4,gen:abDeriv}]},
- {id:"AN13",t:"Tangente en un point",tache:"tangente en un point",th:"derivabilite",ex:"cc2",pts:2,lecons:[],
+ {id:"AN13",t:"Tangente en un point",tache:"tangente en un point",th:"derivabilite",ex:"cc2",pts:2,lecons:["a2-derivees"],
   paliers:[{t:"l'équation y = mx + p",cc:3,gen:tangente}]},
- {id:"AN14",t:"Rolle et accroissements finis",tache:"accroissements finis",th:"derivabilite",ex:"ct",pts:2,lecons:[],
+ {id:"AN14",t:"Rolle et accroissements finis",tache:"accroissements finis",th:"theoremes",ex:"ct",pts:2,lecons:["a2-rolle"],
   paliers:[
    {t:"trouver le c du théorème",cc:3,gen:taf},
    {t:"une inégalité des accroissements finis, sur papier",cc:6,min:15,gen:iaf}]},
- {id:"AN15",t:"Bijection et réciproque",tache:"bijection et réciproque",th:"continuite",ex:"cc2",pts:2,lecons:[],
+ {id:"AN15",t:"Bijection et réciproque",tache:"bijection et réciproque",th:"continuite",ex:"cc2",pts:2,lecons:["a2-bijection"],
   paliers:[{t:"la bijection, puis g(y₀) et g′(y₀)",cc:4,gen:reciproque}]},
- {id:"AN16",t:"Étude de fonction",tache:"étude de fonction (limites, asymptotes, variations, bijection)",th:"etude",ex:"ct",pts:7,lecons:[],
+ {id:"AN16",t:"Étude de fonction",tache:"étude de fonction (limites, asymptotes, variations, bijection)",th:"etude",ex:"ct",pts:7,lecons:["a2-derivees"],
   paliers:[
    {t:"les limites et les asymptotes",cc:4,min:140,gen:limAsym},
    {t:"la dérivée, les variations, l'extremum",cc:5,min:80,gen:variations},
    {t:"comme à l'examen de janvier 2026 : une valeur absolue, f′(0), la réciproque",cc:6,min:160,gen:etudeAbs},
    {t:"comme à l'examen de janvier 2025 : limites, variations, bijection",cc:9,min:50,gen:etudeTout}]},
+ {id:"AN17",t:"arcsin, arccos, arctan",tache:"arcsin, arccos et arctan",th:"derivabilite",ex:"cc2",pts:1,p:2,lecons:["a2-usuelles"],
+  paliers:[
+   {t:"les valeurs à connaître",cc:2,min:120,gen:arcValeurs},
+   {t:"le piège : arcsin(sin x) ne vaut pas toujours x",cc:2,min:24,gen:arcPiege},
+   {t:"dériver une composée, et calculer f′(x₀)",cc:3,min:90,gen:arcDerive}]},
+ {id:"AN18",t:"Suites extraites",tache:"suites extraites",th:"plus",pts:0.5,p:2,lecons:["a-extraites"],
+  paliers:[
+   {t:"les rangs pairs, les rangs impairs, puis conclure",cc:3,gen:extraites2},
+   {t:"trois ou quatre suites extraites : les valeurs d'adhérence",cc:4,min:120,gen:extraitesP}]},
  {id:"AQ3",t:"Connaissance du cours : continuité et dérivabilité",th:"continuite",ex:"cc2",fixe:true,seuil:1,lecons:[],paliers:[{t:"à écrire de mémoire, sur papier",cc:4,gen:coursCC2}]}
 ]);
 })();

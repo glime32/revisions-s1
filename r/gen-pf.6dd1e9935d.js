@@ -743,7 +743,7 @@ const SYMV=[["[","["],["]","]"],[";","; "],["true","true"],["false","false"],['"
 /* les boutons de symboles d'un palier (choix P0b du 19/11) */
 const symDe=(L,noms)=>L.filter(s=>noms.includes(s[0]));
 const ST1=["int","float","bool","string"],SV1=["true","false",'"',"."];
-const constante=e=>["int","float","bool","str","char","unit"].includes(e.k)||((e.k==="list"||e.k==="tuple")&&e.L.every(constante))||(e.k==="ctor"&&(!e.arg||constante(e.arg)));
+const constante=e=>["int","float","bool","str","char","unit"].includes(e.k)||((e.k==="list"||e.k==="tuple")&&e.L.every(constante))||(e.k==="ctor"&&(!e.arg||constante(e.arg)))||(e.k==="enr"&&e.F.every(f=>constante(f[1])));
 function lisTypeRep(S,texte){const t=normalise(texte).trim();if(!t)return {vide:true};
   try{return {t:S.lisType(t)};}catch(x){if(!x.faute)throw x;return {pb:x.msg+(/^Le type « [a-z] »/.test(x.msg)?" Une variable de type s'écrit avec une apostrophe : 'a.":"")};}}
 function lisValeurRep(S,texte){const t=normalise(texte).trim();if(!t)return {vide:true};
@@ -863,7 +863,7 @@ const SUPF=[
 /* ---------- PF2 : que renvoie cette fonction pour cette entrée ? ---------- */
 const NOMSF=["f","g","h","mystere"];
 const lst=L=>`[${L.join("; ")}]`;
-const SYMR=SYMV.filter(s=>s[0]!=="<fun>");
+const SYMR=SYMV.filter(s=>s[0]!=="<fun>"),SYME=[["{","{"],["}","}"],["="," = "]];
 const finLigne=s=>s.replace(/\s*\n\s*/g," ");
 const estValeur=t=>{try{return constante(analyse(t,"expr").arbre);}catch(x){if(!x.faute)throw x;return false;}};
 /* une valeur fausse plausible, du même type, pour les essais */
@@ -931,7 +931,7 @@ function exoRenvoie(def,appel,o){o=o||{};
   return {sig:"R"+def.replace(/\s+/g," ")+"|"+appel,code:def,
     q:`Voici une fonction${rec?" récursive":""} OCaml. Que renvoie ${c(appel)} ? Écris la valeur comme OCaml l'affiche.`,
     corps:bloc((pre?pre+"\n\n":"")+def),texte:finLigne((pre?pre+" ":"")+def)+" — valeur de "+appel,
-    champs:[{k:"champ",id:"v",nom:"valeur",label:`Valeur de ${esc(appel)} :`,ex:"comme OCaml l'écrit",apercu:false,sym:o.sym?symDe(SYMR,o.sym):SYMR}],juge,etapes:E,
+    champs:[{k:"champ",id:"v",nom:"valeur",label:`Valeur de ${esc(appel)} :`,ex:"comme OCaml l'écrit",apercu:false,sym:o.sym?symDe(SYMR.concat(SYME),o.sym):SYMR}],juge,etapes:E,
     bonne:c(ecrit),bonneTxt:ecrit,repBonne:{v:ecrit},repFausse:{v:fausse},nature:o.nat||"valeur",
     ens:{code:def,appel,type,ecrit,coupe:(r=>coupe(r)!==r)(avant.split("\n").slice(1).join("\n")),ocaml:[{code:(pre?pre+"\n;;\n":"")+def+" in "+appel,attendu:"T:"+type+"|V:"+ecrit}]}};}
 /* une famille rend [définition, appel] ou [définition, appel, itérateur] */
@@ -1720,6 +1720,19 @@ const CC8=[
 ];
 const tireFonction=(R,B,sym,o)=>{for(;;){const e=exoFonction(Object.assign(R.choix(B)(R),{sym},o));if(e)return e;}};
 
+/* ---------- PF9 : application partielle, curryfiée ou couple ; PF10 : enregistrements ---------- */
+const CURRY=[
+ R=>{const a=R.ent(2,9),b=R.ent(2,9);return R.choix([`let add x y = x + y in\nadd ${a}`,`let add x y = x + y in\nadd ${a} ${b}`,`let mul (x, y) = x * y in\nmul (${a}, ${b})`,`let f x y z = x * y + z in\nf ${a} ${b}`,`let f x y z = x * y + z in\nf ${a}`,`let moins = fun x -> fun y -> x - y in\nmoins ${a}`,`(fun x -> fun y -> x - y) ${a+b} ${b}`,`let moins x y = x - y in\nlet g = moins ${a+b} in\ng ${b}`,`let f (x, y) = x + y in\nf`]);},
+ R=>{const a=R.ent(2,9),b=R.ent(2,9),k=R.ent(2,5),m=R.choix(MOTSF);return R.choix([`let ajoute x li = x :: li in\najoute ${a}`,`let ajoute x li = x :: li in\najoute ${a} [${b}; ${k}]`,`let comp f g x = f (g x) in\ncomp (fun n -> n + ${a}) (fun n -> n * ${k})`,`let comp f g x = f (g x) in\ncomp (fun n -> n + ${a})\n  (fun n -> n * ${k}) ${b}`,
+   `let app f x = f x in\napp (fun n -> n > ${k}) ${a}`,`let egal x y = x = y in\negal "${m}"`,`let colle x y = x ^ y in\ncolle "${m}"`,`let fois k li =\n  List.map (fun x -> k * x) li in\nfois ${k}`,`let fois k li =\n  List.map (fun x -> k * x) li in\nfois ${k} [${a}; ${b}]`]);}];
+const CURRYF=[R=>{const a=R.ent(2,9),b=R.ent(2,9),d="let add x y = x + y in\n",m="let mul (x, y) = x * y in\n";return R.choix([[`${d}add (${a}, ${b})`,`${d}add ${a} ${b}`],[`${m}mul ${a} ${b}`,`${m}mul (${a}, ${b})`],[`${d}add ${a} + ${b}`,`${d}add ${a} ${b}`],[`let f x = x + ${a} in\nf ${a} ${b}`,`let f x = x + ${a} in\nf ${b}`]]);}];
+const POINT="type point = {x : int; y : int}",PERS="type personne =\n  {nom : string; age : int}",ART="type article =\n  {prix : int; stock : int}",NOMP=["Ada","Alan","Emmy","Kurt","Alonzo","Grace"];
+const ENRF=[
+ R=>{const a=R.ent(1,9),b=R.ent(1,9),k=R.ent(2,5);return [`${POINT}\nlet a = {x = ${a}; y = ${b}}`].concat(R.choix([[`let f : point -> int = function p ->\n  ${k} * p.x + p.y`,"f a"],[`let f : point -> int = function p ->\n  p.x - ${k} * p.y`,"f a"],["let miroir : point -> point =\n  function p -> {x = p.y; y = p.x}","miroir a"],["let decale : int -> point -> point =\n  fun k p -> {x = p.x + k; y = p.y}",`decale ${k} a`],["let axe : point -> bool = function p ->\n  p.x = 0 || p.y = 0","axe a"],["let double : point -> point =\n  function p ->\n  {x = 2 * p.x; y = 2 * p.y}","double a"]]));},
+ R=>{const [n,m]=R.mel(NOMP),i=R.ent(12,60);let j;do j=R.ent(12,60);while(j===i);return [`${PERS}\nlet a = {nom = "${n}"; age = ${i}}\nlet b = {nom = "${m}"; age = ${j}}`].concat(R.choix([["let majeur : personne -> bool =\n  function p -> p.age >= 18",R.choix(["majeur a","majeur b"])],["let vieillir : personne -> personne =\n  function p ->\n  {nom = p.nom; age = p.age + 1}",R.choix(["vieillir a","vieillir b"])],["let aine :\n  personne -> personne -> string =\n  fun p q ->\n  if p.age > q.age then p.nom\n  else q.nom","aine a b"],["let ecart : personne -> personne -> int =\n  fun p q -> abs (p.age - q.age)","ecart a b"]]));},
+ R=>{const [p,s,u,t]=[1,2,3,4].map(()=>R.ent(1,9));return [`${ART}\nlet a = {prix = ${p}; stock = ${s}}\nlet b = {prix = ${u}; stock = ${t}}`].concat(R.choix([["let valeur : article -> int =\n  function a -> a.prix * a.stock",R.choix(["valeur a","valeur b"])],["let vendre : article -> article =\n  function a ->\n  {prix = a.prix; stock = a.stock - 1}",R.choix(["vendre a","vendre b"])],["let rec total : article list -> int =\n  function\n  | [] -> 0\n  | e :: r -> e.prix * e.stock + total r","total [a; b]"],["let rec stocks : article list -> int list =\n  function\n  | [] -> []\n  | e :: r -> e.stock :: stocks r","stocks [a; b]"]]));}];
+const tireEnr=R=>{for(;;){const [pre,def,appel]=R.choix(ENRF)(R),e=exoRenvoie(def,appel,{pre,nat:"enregistrement",sym:["[","]",";",'"',"true","false","{","}","="]});if(e){e.sig+="|"+pre;return e;}}};
+
 G.add("pf",[
  {id:"PF1",t:"Type et valeur d'une expression",tache:"type et valeur d'une expression",th:"types",pts:3,lecons:["p-types","p-iflet"],
   paliers:[
@@ -1765,6 +1778,10 @@ G.add("pf",[
  {id:"PF7",t:"Exceptions : la valeur, ou l'exception levée",tache:"exceptions",th:"exceptions",ex:"ct",pts:1,lecons:["p2-exc"],apres:["PF2"],
   paliers:[
    {t:"raise et failwith",cc:2,min:40,gen:R=>tireExc(R,0)},
-   {t:"try … with",cc:2,min:40,gen:R=>tireExc(R,1)}]}
+   {t:"try … with",cc:2,min:40,gen:R=>tireExc(R,1)}]},
+ {id:"PF9",t:"Curryfiée ou couple, application partielle",tache:"curryfication et application partielle",th:"curry",ex:"ct",pts:0.5,p:2,lecons:["p2-curry","p2-poly"],apres:["PF1"],
+  paliers:[{t:"un appel complet, un appel à qui il manque un argument, un couple",cc:2,min:150,gen:R=>tireParmi(R,CURRY,CURRYF,0.22,{fun:true,symT:["int","bool","string","list","->","*","(",")"],symV:["[","]",";","true","false",'"',"(",")","<fun>"]})}]},
+ {id:"PF10",t:"Enregistrements : lire un champ, en fabriquer un",tache:"enregistrements",th:"record",ex:"ct",pts:0.5,p:2,lecons:["p2-record"],apres:["PF2"],
+  paliers:[{t:"que renvoie cette fonction sur un enregistrement ?",cc:2,gen:tireEnr}]}
 ]);
 })();

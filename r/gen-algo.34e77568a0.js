@@ -757,7 +757,7 @@ G.add("algo",[
    {t:"une boucle qui compte",cc:3,gen:R=>arret(R,"compte"),min:65},
    {t:"une division ou un doublement, deux conditions",cc:3,gen:R=>arret(R,"moitie"),min:45},
    {t:"la preuve rédigée, sur papier, comme aux examens de 2023",cc:5,gen:redacArret,min:90}]},
- {id:"AG4",t:"Algorithme récursif : valeur, affichages, appels",tache:"algorithmes récursifs",th:"preuves",ex:"cc2",pts:3,lecons:["a2-recursif"],
+ {id:"AG4",t:"Algorithme récursif : valeur, affichages, appels",tache:"algorithmes récursifs",th:"preuves",ex:"cc2",pts:3,lecons:["a2-recursif","a-affichage"],
   paliers:[
    {t:"la valeur renvoyée",cc:3,gen:valeurRec,min:60},
    {t:"l'ordre des affichages : avant ou après l'appel",cc:3,gen:ordreAff,min:60},
@@ -1168,6 +1168,77 @@ G.add("algo",[
  {id:"AGQ4",t:"Question de cours : l'arrêt et la complexité de la recherche dichotomique",th:"dicho",ex:"cc3",fixe:true,seuil:1,lecons:[],paliers:[{t:"à écrire de mémoire, sur papier",cc:5,gen:coursDic}]},
  {id:"AGQ5",t:"Question de cours : complexités et propriétés des tris",th:"tris",ex:"cc3",fixe:true,seuil:1,lecons:[],paliers:[{t:"à écrire de mémoire, sur papier",cc:5,gen:coursTris}]},
  {id:"AGQ6",t:"Question de cours : quel tri, quelles complexités possibles",th:"valeurs",ex:"cc3",fixe:true,seuil:1,lecons:[],paliers:[{t:"à écrire de mémoire, sur papier",cc:4,gen:coursQuelTri}]}
+]);
+/* ---------- AG15 et AG16 : le programme du CC1, redemandé au CC3 (listes, piles, tableaux, boucles) ---------- */
+const lisT=L=>L.length?`[${L.join(", ")}]`:"[ ]",ecritV=v=>Array.isArray(v)?lisT(v):String(v);
+const PETIT=(R,n,a,b)=>Array.from({length:n},()=>R.ent(a,b));
+function lisV(s){const t=propre(s).toLowerCase().replace(/ /g," ").trim();if(!t)return null;if(/^(true|vrai)$/.test(t))return true;if(/^(false|faux)$/.test(t))return false;
+  if(/^[[(]/.test(t)){const x=t.replace(/^[[(]|[\])]$/g,"").split(/[\s,;]+/).filter(Boolean).map(Number);return x.every(Number.isInteger)?x:null;}
+  const x=Number(t);if(Number.isInteger(x))return x;const S=t.split(/[\s,;]+/).filter(Boolean).map(Number);return S.length>1&&S.every(Number.isInteger)?S:null;}/* 2 5 6 : une liste sans ses crochets */
+const memeV=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+/* une expression sur li, du dedans vers le dehors ; null : erreur */
+function exprListe(R){const li=PETIT(R,R.ent(2,4),1,9);let t="li",v=li,pas=[];const n=R.ent(2,3);
+  for(let i=0;i<n;i++){const L=Array.isArray(v),fin=i===n-1,op=L?R.choix(fin?["tête","queue","cons","estVide","tête"]:["queue","queue","cons","tête"]):R.choix(["consTete","consTete","tête","estVide"]);let w,u;
+    if(op==="consTete"){u=`cons(${t}, li)`;w=[v].concat(li);}
+    else if(op==="cons"){const x=R.ent(1,9);u=`cons(${x}, ${t})`;w=[x].concat(v);}
+    else{u=`${op}(${t})`;w=!L?null:op==="estVide"?!v.length:!v.length?null:op==="tête"?v[0]:v.slice(1);}
+    pas.push([u,w,op,v]);t=u;v=w;if(w===null||typeof w==="boolean")break;}
+  return {li,t,v,pas};}
+function listeExpr(R){let e;do e=exprListe(R);while(e.pas.length<2||(e.v===null&&R()<0.5));const {li,t,v,pas}=e,bon=v===null?"erreur":ecritV(v),A={"tête":"tête rend le premier élément d'une liste non vide : un élément, pas une liste.","queue":"queue rend la liste sans son premier élément : c'est toujours une liste.","cons":"cons(x, L) met x devant la liste L.","consTete":"cons(x, L) met x devant la liste L.","estVide":"estVide(L) vaut true si la liste L n'a aucun élément."};
+  const E=pas.map(([u,w,op,av])=>({w:w===null?`${h(u)} : <b>erreur</b>.`:`${h(u)} vaut <b>${ecritV(w)}</b>.`,why:w===null?(Array.isArray(av)?`La liste ${lisT(av)} est vide : elle n'a ni tête, ni queue.`:`${ecritV(av)} est un nombre, pas une liste : ${op} ne s'y applique pas.`):A[op],pts:1}));
+  const juge=rep=>{if(!rep.ok)return {incomplet:"Dis d'abord si l'expression a une valeur, ou si c'est une erreur."};
+    if((rep.ok==="err")!==(v===null))return {ok:false,faux:["ok"],resume:v===null?"Non : cette expression est une erreur.":"Non : cette expression a une valeur.",diag:{etape:E.length-1,type:v===null?"erreur non vue":"erreur imaginée",titre:"Où ça part : la dernière opération.",msg:E[E.length-1].w+" "+E[E.length-1].why}};
+    if(v===null)return {ok:true};const x=lisV(rep.v);if(x===null)return {incomplet:"Écris la valeur : un nombre, true, false, ou une liste comme [3, 2]."};if(memeV(x,v))return {ok:true};
+    const k=pas.findIndex(p=>memeV(p[1],x)),el=(Array.isArray(v)&&v.length===1&&x===v[0])||(Array.isArray(x)&&x.length===1&&x[0]===v);
+    return {ok:false,faux:["v"],resume:"Pas tout à fait : ce n'est pas la valeur.",diag:{etape:k>=0?k:0,type:el?"élément et liste confondus":k>=0?"calcul arrêté trop tôt":"opérations sur les listes",titre:"Où ça part : le calcul, du dedans vers le dehors.",msg:el?`${ecritV(v)} et ${ecritV(x)} ne sont pas la même chose : l'un est une liste, l'autre un élément.`:`${E[0].w} ${E[0].why}`}};};
+  return {sig:"LE"+t+li,q:`On donne li = ${lisT(li)}. Que vaut ${h(t)} ?`,corps:"",texte:`li = ${lisT(li)} ; ${t} ?`,champs:[{k:"choix",id:"ok",o:[["val","Elle a une valeur"],["err","C'est une erreur"]]},{k:"champ",id:"v",nom:"valeur",label:"La valeur :",ex:"un nombre, true, ou [3, 2]",si:{ok:"val"},apercu:false,sym:[["[","["],["]","]"],["true","true"],["false","false"]]}],juge,etapes:E,
+    bonne:bon,bonneTxt:bon,repBonne:v===null?{ok:"err"}:{ok:"val",v:bon},repFausse:v===null?{ok:"val",v:"0"}:{ok:"err"},nature:v===null?"erreur":Array.isArray(v)?"liste":typeof v,ens:{k:"expr",li,t}};}
+/* « si c alors s » sur une ligne devient le bloc du cours, avec « fin si; » */
+const enBloc=l=>{const m=/^( *)si (.*?) alors (.+)$/.exec(l);return m?[`${m[1]}si ${m[2]} alors`,`${m[1]}    ${m[3]}`,`${m[1]}fin si;`]:[l];};
+/* une fonction (texte du cours, calcul, trace), un appel : que renvoie-t-elle ? */
+function queRenvoie(sig,nom,tete,corps,arg,argT,val,pas,pourquoi,ens,nat){const T=[tete,"DÉBUT",...corps.flatMap(enBloc).map(l=>"    "+l),"FIN"].join("\n"),B=ecritV(val);
+  const juge=rep=>{const x=lisV(rep.v);if(x===null)return {incomplet:"Écris la valeur renvoyée : un nombre, true, false, ou une liste comme [3, 2]."};if(memeV(x,val))return {ok:true};
+    const k=pas.findIndex(p=>p[1]!==undefined&&memeV(p[1],x));return {ok:false,faux:["v"],resume:"Pas tout à fait : ce n'est pas la valeur renvoyée.",diag:{etape:0,type:k>=0?"calcul arrêté trop tôt":"déroulement de l'algorithme",titre:"Où ça part : le déroulement.",msg:k>=0?`${ecritV(x)} apparaît pendant le calcul, mais ce n'est pas encore la fin.`:`Suis l'algorithme pas à pas : ${pas[0][0]} ; ${pas[1]?pas[1][0]:""}.`}};};
+  return {sig,q:`Que renvoie ${h(nom)}(${argT}) ?`,corps:code(T),texte:`${T.replace(/\s+/g," ")} — ${nom}(${argT}) ?`,champs:[{k:"champ",id:"v",nom:"valeur",label:"Valeur renvoyée :",ex:typeof val==="boolean"?"true ou false":Array.isArray(val)?"par exemple [3, 2]":"un nombre",apercu:false}],juge,
+    etapes:[{w:pas.map(p=>h(p[0])).join("<br>"),why:pourquoi,pts:2},{w:`${h(nom)}(${argT}) renvoie <b>${B}</b>.`,why:"C'est la valeur donnée à Renvoyer.",pts:1}],bonne:B,bonneTxt:B,repBonne:{v:B},repFausse:{v:Array.isArray(val)?lisT(val.concat([1])):typeof val==="boolean"?String(!val):String(val+1)},nature:nat,ens:Object.assign({k:"code",code:T,nom,arg},ens||{})};}
+function listeRec(R){const L=PETIT(R,R.ent(3,4),1,9),k=R.ent(3,6),K=R.choix([
+    ["somme","entier",`si estVide(L) alors Renvoyer 0`,"Renvoyer tête(L) + F(queue(L))",0,(x,r)=>x+r,(x,r)=>`${x} + ${r}`],
+    ["compte","entier",`si estVide(L) alors Renvoyer 0`,`si tête(L) > ${k} alors Renvoyer 1 + F(queue(L))`,0,(x,r)=>x>k?1+r:r,(x,r)=>x>k?`1 + ${r}`:String(r),"Renvoyer F(queue(L))"],
+    ["double","liste d'entier","si estVide(L) alors Renvoyer L",`Renvoyer cons(2*tête(L), F(queue(L)))`,[],(x,r)=>[2*x].concat(r),(x,r)=>`cons(${2*x}, ${lisT(r)})`],
+    ["grands","liste d'entier","si estVide(L) alors Renvoyer L",`si tête(L) > ${k} alors Renvoyer cons(tête(L), F(queue(L)))`,[],(x,r)=>x>k?[x].concat(r):r,(x,r)=>x>k?`cons(${x}, ${lisT(r)})`:lisT(r),"Renvoyer F(queue(L))"]]);
+  const nom=R.choix(["mystere","calcul","F1","G1"]),[nat,type,base,suite,z,f,dit,fin]=K,c=s=>s.replace(/F\(/g,nom+"(");const pas=[[`${nom}([ ]) = ${ecritV(z)}`,z]];let r=z;
+  for(let i=L.length-1;i>=0;i--){const n=f(L[i],r);pas.push([`${nom}(${lisT(L.slice(i))}) = ${dit(L[i],r)}${dit(L[i],r)===ecritV(n)?"":" = "+ecritV(n)}`,n]);r=n;}
+  return queRenvoie("LR"+[nat,k,L,nom],nom,`FONCTION : ${nom} (E L : liste d'entier) : ${type}`,[base,c(suite)].concat(fin?[c(fin)]:[]),[L],lisT(L),r,pas,"On descend jusqu'à la liste vide, puis on remonte : chaque appel utilise la valeur de l'appel sur la queue.",{},"récursive : "+nat);}
+function pileFile(R){const file=R()<0.4,n=R.ent(5,7),X=R.mel([1,2,3,4,5,6,7,8,9]),pas=[],ops=[];let P=[],y=null;
+  for(let i=0;i<n;i++){if(P.length>1&&R()<0.42||i===n-1&&!ops.some(o=>/^x/.test(o))&&P.length>1){y=file?P.shift():P.pop();ops.push(`x ← ${file?"defiler":"depiler"}(P)`);}else{const v=X.pop();P.push(v);ops.push(`${file?"enfiler":"empiler"}(${v}, P)`);}pas.push(`${ops[i]} : P contient ${P.length?P.join(", "):"rien"}`);}
+  if(y===null)return pileFile(R);const E=[{w:pas.map(h).join("<br>"),why:file?"Une file : le premier arrivé est le premier sorti. On enfile à la fin, on défile au début.":"Une pile : le dernier arrivé est le premier sorti. On empile et on dépile au sommet, à droite ici.",pts:2},{w:`<b>x = ${y}</b>, et P contient <b>${lisT(P)}</b>.`,why:"x garde seulement la dernière valeur enlevée.",pts:1}];
+  const autre=(()=>{let Q=[],z=null;ops.forEach(o=>{const m=/\((\d+), P\)/.exec(o);if(m)Q.push(+m[1]);else z=file?Q.pop():Q.shift();});return {Q,z};})();
+  const juge=rep=>{const x=lisV(rep.x),q=lisV(rep.p);if(typeof x!=="number"||q===null)return {incomplet:"Écris x, puis le contenu de P entre crochets, par exemple [4, 7]."};const p=Array.isArray(q)?q:[q];if(x===y&&memeV(p,P))return {ok:true};
+    const inv=memeV(p,autre.Q)||x===autre.z&&x!==y,F=[];if(x!==y)F.push("x");if(!memeV(p,P))F.push("p");return {ok:false,faux:F,resume:`Pas tout à fait : ${F.length>1?"x et P sont à revoir":F[0]==="x"?"x est à revoir":"le contenu de P est à revoir"}.`,diag:{etape:0,type:inv?"pile et file confondues":memeV(p,P.slice().reverse())?"ordre inversé":"état après chaque instruction",titre:"Où ça part : une instruction après l'autre.",msg:inv?(file?"Tu as enlevé le dernier arrivé. Dans une file, c'est le premier arrivé qui sort.":"Tu as enlevé le premier arrivé. Dans une pile, c'est le dernier arrivé qui sort."):memeV(p,P.slice().reverse())?`Ce sont les bonnes valeurs, dans l'autre sens. On demande ${file?"du premier arrivé au dernier":"du fond au sommet"}.`:`Écris P après chaque ligne : ${h(pas[0])} ; ${h(pas[1])}…`}};};
+  return {sig:"PF"+ops.join(";"),q:`P est une ${file?"file":"pile"} vide. On exécute ces instructions. Que vaut x à la fin, et que contient P, ${file?"du premier arrivé au dernier":"du fond au sommet"} ?`,corps:code(ops.join("\n")),texte:`${file?"file":"pile"} : ${ops.join(" ; ")} ; x et P ?`,champs:[{k:"champ",id:"x",nom:"x",label:"x =",ex:"un nombre",apercu:false},{k:"champ",id:"p",nom:"P",label:"P =",ex:"par exemple [4, 7]",apercu:false,sym:[["[","["],["]","]"]]}],juge,etapes:E,
+    bonne:`x = ${y}, P = ${lisT(P)}`,bonneTxt:`x = ${y}, P = ${lisT(P)}`,repBonne:{x:String(y),p:lisT(P)},repFausse:{x:String(y),p:lisT(P.concat([y]))},nature:file?"file":"pile",ens:{k:"pile",file,ops}};}
+function tabBoucle(R){const T=PETIT(R,R.ent(4,5),1,9),k=R.ent(3,6),n=T.length,K=R.choix([["somme","s",0,`s ← s + T[i]`,(s,x)=>s+x,0],["compte","c",0,`si T[i] > ${k} alors c ← c + 1`,(s,x)=>x>k?s+1:s,0],["max","m",T[0],`si T[i] > m alors m ← T[i]`,(s,x)=>x>s?x:s,1,"T[0]"],["indice","m",0,`si T[i] < T[m] alors m ← i`,(s,x,i)=>x<T[s]?i:s,1],["pairs","s",0,`si T[i] mod 2 = 0 alors s ← s + T[i]`,(s,x)=>x%2?s:s+x,0],["alterne","s",0,"si i mod 2 = 0 alors s ← s + T[i]",(s,x,i)=>i%2?s:s+x,0]]),[nat,v,z,ligne,f,deb,zT]=K,nom=R.choix(["mystere","calcul","F1","G1"]);
+  let s=z;const pas=[[`avant la boucle : ${v} = ${z}`,z]];for(let i=deb;i<n;i++){s=f(s,T[i],i);pas.push([`i = ${i}, T[i] = ${T[i]} : ${v} = ${s}`,s]);}
+  return queRenvoie("TB"+[nat,k,T,nom],nom,`FONCTION : ${nom} (E T : tableau d'entier) : entier`,[`${v} ← ${zT||z}`,`pour i de ${deb} à taille(T)-1 faire`,"    "+ligne,"fin pour;",`Renvoyer ${v}`],[T],lisT(T),s,pas,`Une ligne par tour de boucle. Les indices vont de 0 à ${n-1}.`,{},"boucle : "+nat);}
+function tabCherche(R){const T=PETIT(R,R.ent(4,5),1,9),k=R.ent(2,7),tous=R()<0.5,op=R.choix([">","<"]),C=x=>op===">"?x>k:x<k,nom=R.choix(["mystere","test","F1","G1"]),cont=op===">"?"≤":"≥",j=T.findIndex(x=>tous?!C(x):C(x)),val=j<0?tous:!tous;
+  const pas=T.slice(0,j<0?T.length:j+1).map((x,i)=>[`i = ${i}, T[i] = ${x} : ${x} ${tous?cont:op} ${k} est ${(tous?!C(x):C(x))?"vrai, on renvoie "+val:"faux, on continue"}`]);if(j<0)pas.push([`la boucle est finie : on renvoie ${val}`]);
+  return queRenvoie("TC"+[tous,op,k,T,nom],nom,`FONCTION : ${nom} (E T : tableau d'entier) : booléen`,["pour i de 0 à taille(T)-1 faire",`    si T[i] ${tous?cont:op} ${k} alors Renvoyer ${!tous}`,"fin pour;",`Renvoyer ${tous}`],[T],lisT(T),val,pas,`Renvoyer arrête tout de suite la fonction. Celle-ci teste si ${tous?"tous les éléments sont":"au moins un élément est"} ${op===">"?"plus grand"+(tous?"s":""):"plus petit"+(tous?"s":"")} que ${k}.`,{},tous?"tous":"il existe");}
+function etoiles(R){const n=R.ent(4,7),K=R.choix([["i","1","i",(i)=>i],["n-i+1","1","n-i+1",(i)=>n-i+1],["2*i-1","1","2*i-1",(i)=>2*i-1],["n","1","n",()=>n],["i+1","1","i+1",i=>i+1]]),l=R.ent(2,n),f=K[3],L=Array.from({length:n},(_,i)=>f(i+1)),tot=L.reduce((a,b)=>a+b,0),T=["pour i de 1 à n faire",`    pour j de 1 à ${K[2]} faire`,"        affEtoile()","    fin pour;","    affRL()","fin pour;"].join("\n");
+  const juge=rep=>{const a=entier(rep.a),b=entier(rep.b);if(a===null||b===null)return {incomplet:"Écris les deux nombres."};const F=[];if(a!==f(l))F.push("a");if(b!==tot)F.push("b");return F.length?{ok:false,faux:F,resume:"Pas tout à fait.",diag:{etape:F[0]==="a"?0:1,type:"nombre d'étoiles",titre:F[0]==="a"?`Où ça part : la ligne ${l}.`:"Où ça part : le total.",msg:F[0]==="a"?`Sur la ligne i, la boucle sur j fait ${K[0]} tours, donc ${f(l)} étoiles pour i = ${l}.`:`Il faut additionner toutes les lignes : ${L.join(" + ")} = ${tot}.`}}:{ok:true};};
+  return {sig:"ET"+[n,K[0],l],q:`Pour n = ${n}, combien ce programme affiche-t-il d'étoiles sur la ligne ${l} ? Et en tout ?`,corps:code(T)+`<p class="muted">affEtoile() affiche une étoile, affRL() passe à la ligne.</p>`,texte:`${T.replace(/\s+/g," ")} — n = ${n} : étoiles sur la ligne ${l}, et en tout ?`,champs:[{k:"champ",id:"a",nom:"ligne "+l,label:`Sur la ligne ${l} :`,ex:"un nombre",apercu:false},{k:"champ",id:"b",nom:"total",label:"En tout :",ex:"un nombre",apercu:false}],juge,
+    etapes:[{w:`Sur la ligne i, la boucle sur j fait ${K[0]} tour${K[0]==="i"?"(s)":"s"} : pour i = ${l}, <b>${f(l)} étoiles</b>.`,why:"Un tour de la boucle sur j affiche une étoile.",pts:1},{w:`${L.join(" + ")} = <b>${tot} étoiles</b>.`,why:`Une ligne par valeur de i, de 1 à ${n}.`,pts:1}],bonne:`${f(l)} sur la ligne ${l}, ${tot} en tout`,bonneTxt:`${f(l)} et ${tot}`,repBonne:{a:String(f(l)),b:String(tot)},repFausse:{a:String(f(l)),b:String(tot+1)},nature:"étoiles "+K[0],ens:{k:"etoiles",n,l,borne:K[2]}};}
+
+G.add("algo",[
+ {id:"AG15",t:"Listes et piles : valeur d'une expression, fonction récursive",tache:"listes, piles et files",th:"listes",pts:3,p:2,lecons:["a-listes","a-recursif","a-piles"],
+  paliers:[
+   {t:"tête, queue, cons, estVide",cc:2,gen:listeExpr},
+   {t:"une fonction récursive sur une liste",cc:3,gen:listeRec},
+   {t:"une pile ou une file, instruction par instruction",cc:3,gen:pileFile}]},
+ {id:"AG16",t:"Tableaux et boucles : que renvoie cet algorithme ?",tache:"tableaux et boucles",th:"tableaux",pts:3,p:2,lecons:["a-tableaux","a-boucles","a-motifs"],
+  paliers:[
+   {t:"une boucle pour qui accumule",cc:2,gen:tabBoucle},
+   {t:"chercher : « tous », « il existe »",cc:2,gen:tabCherche},
+   {t:"un motif d'étoiles : compter",cc:2,min:60,gen:etoiles}]}
 ]);
 G.algo={joueT,texteT,ecritT,lignesTn,execute,compte,joue,colonnes,texteProg,ecrit,vaut,aff,pour,tq,si,ret,prog,code,tableTrace};
 })();

@@ -237,19 +237,21 @@ SUBJ.aut={name:"Automates",code:"HAI104I",color:"#FF9470",coef:3,share:1,key:"re
  docs:"aucun",examMinutes:60,examMorning:"Refais de tête une déterminisation et les quotients de a*b* avec leur automate, puis relis la preuve « Lu est reconnaissable ».",
  prog:"Tout le cours : mots et langages (préfixe, suffixe, facteur, sous-mot, ordre lexicographique), expressions régulières, automates déterministes et non déterministes, déterminisation, complémentaire, automate combiné (union, intersection, inclusion, égalité), automates standards, union, produit et étoile, langages reconnaissables et opérations sur les langages (quotient, miroir, préfixes), équations de langages.",
  chapters:{1:"1. Mots et langages",2:"2. Expressions régulières",3:"3. Automates, déterminisation",4:"4. Opérations sur les langages"},
- concepts:[],quiz:[],td:tdA,ann,
+ concepts:[],quiz:[],td:tdA,ann,/* le quiz est écrit dans lecons-aut.js, après gen-aut.js : il a des dessins */
+ quizIntro:"Des questions courtes dans le style du QCM de janvier (5 points), thème par thème.",
  tdTitle:"Exercices corrigés",tdPrefix:"Ex.",
  tdIntro:"La feuille de TD « Jouons aux automates » (partie automates, 15 exercices, numérotés A1 à A15), la feuille 1 (mots et langages : 1.1 à 1.23), la feuille 2 (expressions régulières : 2.1 à 2.6, les exercices 6 à 11 réunis en 2.6), la feuille 3 (propriétés de fermeture : union, complémentaire, automate combiné, standards, produit, étoile : 3.1 à 3.10) et la feuille 4 (expressions régulières et automates, fermeture préfixe : 4.1 à 4.4) : énoncés recopiés, dessins refaits d'après ceux de la feuille, corrigés écrits par moi (pas de corrigé officiel) et vérifiés par programme sur tous les mots jusqu'à 10 lettres. Les ★★★ ressemblent le plus à l'examen : construire, décrire, déterminiser.",
  pages:[{id:"infos",t:"L'examen en bref",html:infos},{id:"rappel",t:"Rappel examen : les automates (30 min)",html:rappel}],
  /* thèmes : points du sujet de janvier 2026 (1 h), le modèle de l'examen */
  themes:[
-  {id:"quotients",t:"Quotients à gauche et opérations sur les langages",pts:9,src:"exercice 4 en 2026 (9 points) ; une opération sur les langages tous les ans (9 à 11 points sur 20 en 2023 et 2024, la fermeture préfixe pour 7 points en 2025)"},
-  {id:"er",t:"Expressions régulières",pts:3.5,src:"QCM 2 et 3 (2,5 points) et exercice 2 (1 point) en 2026"},
-  {id:"det",t:"Déterminiser, complémentaire et automate combiné",pts:3,src:"exercice 3 en 2026 ; 3 à 4 points en 2023 et 2024 ; l'automate combiné (union, intersection, inclusion, égalité) : 7,5 points en 2025, pas en 2026"},
-  {id:"construire",t:"Construire un automate pour un langage décrit",pts:2,src:"exercice 1 et exercice 2 en 2026 ; question 1 en 2023 et 2024"},
-  {id:"lire",t:"Lire un automate : les mots acceptés",pts:1.25,src:"QCM 4 en 2026"},
-  {id:"mots",t:"Mots : préfixe, suffixe, facteur, sous-mot",pts:1.25,src:"QCM 1 en 2026 ; l'ordre lexicographique en 2024"}],
+  {id:"quotients",t:"Quotients à gauche et opérations sur les langages",les:["au-quotients"],pts:9,src:"exercice 4 en 2026 (9 points) ; une opération sur les langages tous les ans (9 à 11 points sur 20 en 2023 et 2024, la fermeture préfixe pour 7 points en 2025)"},
+  {id:"er",t:"Expressions régulières",les:["au-er"],pts:3.5,src:"QCM 2 et 3 (2,5 points) et exercice 2 (1 point) en 2026"},
+  {id:"det",t:"Déterminiser, complémentaire et automate combiné",les:["au-det","au-combine"],pts:3,src:"exercice 3 en 2026 ; 3 à 4 points en 2023 et 2024 ; l'automate combiné (union, intersection, inclusion, égalité) : 7,5 points en 2025, pas en 2026"},
+  {id:"construire",t:"Construire un automate pour un langage décrit",les:["au-construire"],pts:2,src:"exercice 1 et exercice 2 en 2026 ; question 1 en 2023 et 2024"},
+  {id:"lire",t:"Lire un automate : les mots acceptés",les:["au-lire"],pts:1.25,src:"QCM 4 en 2026"},
+  {id:"mots",t:"Mots : préfixe, suffixe, facteur, sous-mot",les:["au-mots"],pts:1.25,src:"QCM 1 en 2026 ; l'ordre lexicographique en 2024"}],
  tasks:[
+ {id:"quiz",ex:"exam",t:"Quiz de cours : au moins 80 %",min:12,p:2,quiz:0.8,last:true,links:[["quiz","Quiz de cours"]],why:"Le QCM vaut 5 points, et une mauvaise case en coûte 0,5."},
  {id:"blancA26",ex:"exam",suj:"Janvier 2026",t:"Examen blanc : janvier 2026 en 1 h, puis correction",min:70,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"Même enseignante, même durée : QCM, deux constructions, une déterminisation, les quotients."},
  {id:"blancA25",ex:"exam",suj:"Examen blanc 2025-2026",t:"Examen blanc de l'enseignante (2025-2026) en 1 h, puis correction",min:70,p:2,manual:true,links:[["annales","Annales et chrono"]],why:"Déposé sur Moodle : QCM, ordre lexicographique, union déterminisée, quotient droit."},
  {id:"tdauto1",ex:"exam",t:"TD ★★★ : déterminiser, construire, décrire un langage, sur papier",min:60,p:1,td:["A15","A13","A8","A7"],links:[["td","Exercices corrigés"]],why:"Construire un automate et déterminiser : les exercices 1 et 2 du sujet de janvier 2026. Aucun exercice de cette feuille n'est noté comme fait en TD."},

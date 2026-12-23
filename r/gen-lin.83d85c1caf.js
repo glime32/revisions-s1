@@ -1359,6 +1359,63 @@ function orthoExam(R){const T=tireUV(R),X=tireMH(R,T.n),N=ps(T.n,T.n),d=Math.abs
     etapes:[Object.assign(etapeVec(T,2),{w:etapeVec(T,2).w+` P a donc pour équation ${fx(comb(T.n,X3)+" = 0")}.`})].concat(etapesPlan(T.n,X)),bonne:`u ∧ v = ${vt(T.n)}, H = ${vt(X.H)} et d(M, P) = ${distT(X.l,N)}`,bonneTxt:`${vt(T.n)} ; ${vt(X.H)} ; ${distT(X.l,N)}`,
     repBonne:{n:rangeeT(T.n),h:rangeeT(X.H),d:distT(X.l,N)},repFausse:{n:rangeeT(T.n),h:rangeeT(X.M),d:distT(X.l,N)},nature:"exam",ens:{k:"exam",u:T.u,v:T.v,n:T.n,M:X.M,H:X.H,d}};}
 
+/* ---------- AL17 : bases et intersection de deux plans (CC2 2022-2023 et 2023-2024, ex. 6) ---------- */
+function coordBase(R,n){for(;;){const V=tireLibres(R,n,n,n===2?3:2),c=V.map(()=>R.ent(-4,4)),w=combV(c,V).map(x=>q(x).n);if(c.every(x=>!x)||w.some(x=>Math.abs(x)>12))continue;
+  const G=GV.slice(0,n),e=combinaison(V,w,{force:true,gen:G,cible:"X"}),B=`B = (${G.join(", ")})`;
+  return Object.assign(e,{sig:"BC"+JSON.stringify([V,w]),q:`La famille ${fx(B)} est une base de ${Rn(n)}. Donne les coordonnées de X dans cette base : les nombres ${et(CL.slice(0,n))} tels que ${fx("X = "+G.map((g,i)=>CL[i]+g).join(" + "))}.`,
+    texte:`${G.map((g,i)=>g+" = "+vt(V[i])).join(", ")} ; X = ${vt(w)} ; coordonnées de X dans la base ?`,nature:"R"+n,ens:{k:"coord",V,w}});}}
+const eqP=n=>comb(n,X3)+" = 0";
+function normaleP(R){for(;;){const n=[0,0,0].map(()=>R.ent(-3,3));if(n.filter(x=>x).length>=2&&n.find(x=>x)>0&&pgcd3(n)===1)return n;}}
+function interPlans(R){const meme=R()<0.2,n=normaleP(R);let m;
+  if(meme){const k=R.choix([2,-1,3,-2]);m=n.map(x=>k*x);}else for(;;){m=normaleP(R);const d=vec3(n,m);if(d.some(x=>x)&&d.every(x=>Math.abs(x)<=12))break;}
+  const d0=vec3(n,m),g=pgcd3(d0)||1,s=d0.find(x=>x)<0?-1:1,d=d0.map(x=>s*x/g),k=meme?div(m.find(x=>x),n.find(x=>x)):null,F=`F : ${eqP(n)}`,H=`G : ${eqP(m)}`;
+  const E=meme?[{w:`L'équation de G est celle de F multipliée par ${nb(k)} : <b>F = G, donc F ∩ G = F, de dimension 2</b>.`,why:"Deux équations proportionnelles ont les mêmes solutions : c'est le même plan.",pts:2}]
+    :[{w:`Les deux équations ne sont pas proportionnelles : F et G sont deux plans différents. <b>F ∩ G est une droite, de dimension 1.</b>`,why:"Deux plans différents qui passent par 0 se coupent toujours selon une droite. L'intersection ne peut pas être {0} dans ℝ³.",pts:1},
+      {w:`On résout les deux équations ensemble : ${sys([n,m],[0,0],X3)} Les solutions sont les multiples de <b>${vt(d)}</b>.`,why:`Raccourci : un vecteur de F ∩ G est orthogonal aux deux vecteurs normaux ${vt(n)} et ${vt(m)}, donc le produit vectoriel ${vt(d0)} convient${g>1||s<0?`, et on peut le diviser par ${nb(s*g)}`:""}.`,pts:1},
+      {w:`Contrôle : ${fx(verifTxt(n,d)+" = 0")} et ${fx(verifTxt(m,d)+" = 0")}.`,why:"Le vecteur vérifie les deux équations : il est dans F et dans G.",pts:0.5}];
+  const juge=rep=>{if(!rep.dim)return {incomplet:"Choisis d'abord la dimension de F ∩ G."};
+    if(rep.dim!==(meme?"2":"1"))return {ok:false,faux:["dim"],resume:"Non : ce n'est pas la bonne dimension.",diag:{etape:0,type:meme?"plans confondus non vus":rep.dim==="0"?"deux plans jamais réduits à {0}":"plans pris pour égaux",titre:"Où ça part : la comparaison des deux équations.",msg:E[0].why+" "+E[0].w}};
+    if(meme)return {ok:true};const v=liste(rep.v,3);if(!v)return {incomplet:"Écris un vecteur de F ∩ G : 3 nombres, par exemple (1, -2, 0)."};
+    if(v.every(x=>nul(x)))return {ok:false,faux:["v"],resume:"Le vecteur nul n'engendre pas une droite.",diag:{etape:1,type:"vecteur nul",titre:"Où ça part : le vecteur choisi.",msg:`(0, 0, 0) est bien dans F ∩ G, mais ses multiples ne donnent que lui-même. Par exemple ${vt(d)} convient.`}};
+    const val=[n,m].map(l=>l.reduce((s,x,i)=>add(s,mul(x,v[i])),Q(0))),i=val.findIndex(x=>!nul(x));if(i<0)return {ok:true};
+    return {ok:false,faux:["v"],resume:`Pas tout à fait : ce vecteur n'est pas dans ${i?"G":"F"}.`,diag:{etape:1,type:"vecteur hors de l'intersection",titre:"Où ça part : la résolution du système.",msg:`Dans l'équation de ${i?"G":"F"}, ton vecteur donne ${nb(val[i])}, pas 0. Par exemple ${vt(d)} convient, et tous ses multiples non nuls aussi.`}};};
+  return {sig:"BI"+JSON.stringify([n,m]),q:"F et G sont deux sous-espaces de ℝ³. Quelle est la dimension de F ∩ G ? Si c'est une droite, donne un vecteur qui l'engendre.",corps:`<p>${fx(F)}<br>${fx(H)}</p>`,texte:`${F} ; ${H} ; F ∩ G ?`,
+    champs:[{k:"choix",id:"dim",titre:"F ∩ G est :",o:[["0","{0}, de dimension 0"],["1","une droite, de dimension 1"],["2","un plan, de dimension 2"]]},{k:"champ",id:"v",nom:"vecteur",si:{dim:"1"},label:"F ∩ G = Vect(v), avec v =",ex:"par exemple (1, -2, 0)"}],juge,etapes:E,
+    bonne:meme?"F = G, de dimension 2":`une droite, engendrée par ${vt(d)}`,bonneTxt:meme?"plan, F = G":`Vect${vt(d)}`,repBonne:meme?{dim:"2"}:{dim:"1",v:rangeeT(d)},repFausse:meme?{dim:"1",v:rangeeT([1,1,1])}:{dim:"1",v:rangeeT(d.map((x,i)=>i===n.findIndex(y=>y)?x+1:x))},nature:meme?"confondus":"droite",ens:{k:"inter",dim:meme?2:1}};}
+function basePlan(R){let n;do n=normaleP(R);while(!n.includes(1)&&!n.includes(-1)||n.some(x=>Math.abs(x)>4));const p=n.findIndex(x=>Math.abs(x)===1),L=[0,1,2].filter(i=>i!==p),U=L.map(j=>{const u=[0,0,0];u[j]=1;u[p]=-n[j]/n[p];return u;}),ex=comb(L.map(j=>-n[j]/n[p]),L.map(j=>X3[j]));
+  const E=[{w:`On isole ${X3[p]} : ${fx(`${X3[p]} = ${ex}`)}. Les inconnues ${X3[L[0]]} et ${X3[L[1]]} sont libres.`,why:"Une équation, trois inconnues : il reste 3 − 1 = 2 inconnues libres, donc F est de dimension 2.",pts:1},
+    {w:`${fx(`${X3[L[0]]} = 1`)} et ${fx(`${X3[L[1]]} = 0`)} donnent ${vt(U[0])} ; ${fx(`${X3[L[0]]} = 0`)} et ${fx(`${X3[L[1]]} = 1`)} donnent ${vt(U[1])}.`,why:"On met 1 dans une inconnue libre et 0 dans l'autre, chacune son tour.",pts:1},
+    {w:`<b>(${vt(U[0])}, ${vt(U[1])}) est une base de F.</b>`,why:`Ils engendrent F, et ils sont libres : aucun des deux n'est un multiple de l'autre. Il y a beaucoup d'autres bases : deux vecteurs de F non colinéaires suffisent.`,pts:0.5}];
+  const juge=rep=>{const V=[liste(rep.u,3),liste(rep.v,3)];if(V.some(x=>!x))return {incomplet:"Écris les deux vecteurs, avec 3 nombres chacun."};
+    for(let i=0;i<2;i++){const s=n.reduce((s,x,j)=>add(s,mul(x,V[i][j])),Q(0));if(!nul(s))return {ok:false,faux:[i?"v":"u"],resume:`Pas tout à fait : ${i?"v":"u"} n'est pas dans F.`,diag:{etape:1,type:"vecteur hors du sous-espace",titre:`Où ça part : le vecteur ${i?"v":"u"}.`,msg:`Dans l'équation de F, ${i?"v":"u"} donne ${nb(s)}, pas 0.`}};}
+    const [a,b]=V,c=[[1,2],[2,0],[0,1]].every(([i,j])=>nul(sub(mul(a[i],b[j]),mul(a[j],b[i]))));return c?{ok:false,faux:["u","v"],resume:"Pas tout à fait : u et v sont colinéaires.",diag:{etape:2,type:"famille liée",titre:"Où ça part : la famille n'est pas libre.",msg:`Tes deux vecteurs sont dans F, mais l'un est un multiple de l'autre${a.concat(b).some(x=>!nul(x))&&(a.every(x=>nul(x))||b.every(x=>nul(x)))?" (le vecteur nul n'est jamais dans une base)":""} : ils n'engendrent qu'une droite. Par exemple ${vt(U[0])} et ${vt(U[1])} conviennent.`}}:{ok:true};};
+  return {sig:"BP"+JSON.stringify(n),q:"Donne une base de ce sous-espace de ℝ³ : deux vecteurs u et v.",corps:`<p>${fx(`F = {(x, y, z) ∈ ℝ³ | ${eqP(n)}}`)}</p>`,texte:`F : ${eqP(n)} ; une base de F ?`,champs:["u","v"].map(x=>({k:"champ",id:x,nom:x,label:x+" =",ex:"par exemple (1, 0, -2)"})),juge,etapes:E,
+    bonne:`par exemple ${vt(U[0])} et ${vt(U[1])}`,bonneTxt:`${vt(U[0])} et ${vt(U[1])}`,repBonne:{u:rangeeT(U[0]),v:rangeeT(U[1])},repFausse:{u:rangeeT(U[0]),v:rangeeT(U[0].map(x=>2*x))},nature:"base",ens:{k:"basep"}};}
+
+/* ---------- AL18 : composer deux applications linéaires (CC2 2022-2023, ex. 5) ---------- */
+const appM=A=>A.map(a=>({a,c:0})),tireM=(R,m,n,k)=>{for(;;){const A=Array.from({length:m},()=>Array.from({length:n},()=>R.choix([0,1,1,2,-1,-1,k,-2])));if(A.every(l=>l.some(x=>x))&&A[0].every((_,j)=>A.some(l=>l[j]))&&!(m===n&&egalM(A,A[0].map((_,j)=>A.map(l=>l[j])))))return A;}};
+const calculL=(B,A,i)=>`Ligne ${i+1} : ${A[0].map((_,j)=>fx(`${verifTxt(B[i],A.map(l=>l[j]))||"0"} = ${nb(B[i].reduce((s,x,k)=>s+x*A[k][j],0))}`)).join(" ; ")}.`;
+function composee(R,t){const [p,n,m]=t,A=tireM(R,n,p,3),B=tireM(R,m,n,3),M=prod(B,A),X=appM(M),autre=p===m&&!egalM(M,prod(A,B))&&n===p?prod(A,B):null;if(M.flat().some(x=>Math.abs(x)>15)||M.some(l=>l.every(x=>!x)))return composee(R,t);
+  const E=[{w:`g ∘ f : f d'abord, puis g. f va de ${Rn(p)} dans ${Rn(n)}, et g part de ${Rn(n)} : elle existe, de ${Rn(p)} dans ${Rn(m)}.`,why:"g ∘ f existe si g part de l'espace où f arrive. On lit de droite à gauche.",pts:0.5},
+    {w:`La matrice de f est ${matH(A)}, celle de g est ${matH(B)}.`,why:"Une ligne par coordonnée d'arrivée : ses coefficients devant chaque variable.",pts:1},
+    {w:`Mat(g ∘ f) = Mat(g) × Mat(f). ${M.map((_,i)=>calculL(B,A,i)).join("<br>")}<br><b>Mat(g ∘ f) = ${matH(M)}</b>.`,why:"La matrice de l'application faite en dernier, g, s'écrit à gauche. On multiplie chaque ligne de Mat(g) par chaque colonne de Mat(f).",pts:2}];
+  const juge=rep=>{const Y=lignesLues(rep,"l",m,p);if(Y&&autre&&egalM(Y,autre))return {ok:false,faux:M.map((_,i)=>"l"+(i+1)),resume:"Pas tout à fait : c'est la matrice de f ∘ g.",diag:{etape:2,type:"produit dans l'autre ordre",titre:"Où ça part : l'ordre du produit.",msg:"Tu as calculé Mat(f) × Mat(g). Pour g ∘ f, on fait f en premier, donc Mat(f) est à droite : Mat(g) × Mat(f)."}};
+    if(!Y)return {incomplet:`Écris les ${m} lignes de la matrice, chacune avec ${p} nombres.`};if(egalM(Y,M))return {ok:true};const i=M.findIndex((l,k)=>!egalM([Y[k]],[l]));
+    return {ok:false,faux:M.map((_,k)=>k).filter(k=>!egalM([Y[k]],[M[k]])).map(k=>"l"+(k+1)),resume:`Pas tout à fait : la ligne ${i+1} est à revoir.`,diag:{etape:2,type:"produit de matrices",titre:`Où ça part : la ligne ${i+1} du produit.`,msg:calculL(B,A,i)}};};
+  return {sig:"KO"+JSON.stringify([A,B]),q:`f va de ${Rn(p)} dans ${Rn(n)}, et g de ${Rn(n)} dans ${Rn(m)}. Écris la matrice de ${fx("g ∘ f")}, ligne par ligne.`,corps:`<p>${fx(appT("f",appM(A),p,true))}<br>${fx(appT("g",appM(B),n,true))}</p>`,texte:`${appT("f",appM(A),p,false)} ; ${appT("g",appM(B),n,false)} ; matrice de g ∘ f ?`,
+    champs:champsMat(m,p,"de g ∘ f"),juge,etapes:E,bonne:`Mat(g ∘ f) = ${matH(M)}`,bonneTxt:M.map(rangeeT).join(" ; "),repBonne:Object.fromEntries(M.map((l,i)=>["l"+(i+1),rangeeT(l)])),repFausse:Object.fromEntries(M.map((l,i)=>["l"+(i+1),rangeeT(i?l:l.map((x,j)=>j?x:x+1))])),nature:t.join("-"),ens:{k:"mat",A,B,M}};}
+const CARRE=[["id","f ∘ f = id"],["f","f ∘ f = f"],["zero","f ∘ f = 0"],["rien","aucune des trois"]];
+function carreApp(R){const n=R.choix([2,2,3]),t=R.choix(["id","f","zero","rien"]);let A,M;const id=A=>A.map((l,i)=>l.map((_,j)=>+(i===j)));
+  for(;;){if(t==="rien")A=tireM(R,n,n,3);else{const u=Array.from({length:n},()=>R.ent(-2,2)),v=Array.from({length:n},()=>R.ent(-2,2)),s=ps(u,v);if(t==="zero"?s!==0||u.every(x=>!x)||v.every(x=>!x):s!==1)continue;A=u.map((x,i)=>v.map((y,j)=>t==="zero"?x*y:(i===j?1:0)-(t==="id"?2:1)*x*y));}
+    M=prod(A,A);if(A.flat().some(x=>Math.abs(x)>6)||A.flat().filter(x=>x).length<n+1||A.some(l=>l.every(x=>!x)))continue;if((egalM(M,id(A))?"id":egalM(M,A)?"f":M.flat().every(x=>!x)?"zero":"rien")===t)break;}
+  const dit={id:"f ∘ f = id : faire f deux fois ramène au départ, comme une symétrie",f:"f ∘ f = f : la deuxième fois ne change plus rien, comme une projection",zero:"f ∘ f = 0 : la deuxième fois, tout arrive sur 0",rien:"ce n'est ni l'identité, ni f, ni 0"}[t];
+  const E=[{w:`La matrice de f est ${matH(A)}.`,why:"Une ligne par coordonnée, avec les coefficients dans l'ordre des variables.",pts:0.5},{w:`Mat(f ∘ f) = A × A. ${M.map((_,i)=>calculL(A,A,i)).join("<br>")}<br><b>Mat(f ∘ f) = ${matH(M)}</b>.`,why:"Composer f avec elle-même, c'est multiplier sa matrice par elle-même.",pts:1.5},{w:`Donc ${dit}. <b>${CARRE.find(x=>x[0]===t)[1][0].toUpperCase()+CARRE.find(x=>x[0]===t)[1].slice(1)}.</b>`,why:`On compare avec la matrice identité, avec A, puis avec la matrice nulle.`,pts:0.5}];
+  const juge=rep=>{const Y=lignesLues(rep,"l",n,n);if(!Y)return {incomplet:`Écris les ${n} lignes de la matrice, chacune avec ${n} nombres.`};
+    if(!egalM(Y,M)){const i=M.findIndex((l,k)=>!egalM([Y[k]],[l])),car=egalM(Y,A.map(l=>l.map(x=>x*x)));return {ok:false,faux:M.map((_,k)=>k).filter(k=>!egalM([Y[k]],[M[k]])).map(k=>"l"+(k+1)),resume:`Pas tout à fait : la ligne ${i+1} est à revoir.`,diag:{etape:1,type:car?"carré case par case":"produit de matrices",titre:"Où ça part : le produit A × A.",msg:(car?"Tu as mis chaque nombre au carré. Un produit de matrices se fait ligne par colonne. ":"")+calculL(A,A,i)}};}
+    if(!rep.t)return {incomplet:"Choisis la conclusion."};return rep.t===t?{ok:true}:{ok:false,faux:["t"],resume:"La matrice est juste, mais pas la conclusion.",diag:{etape:2,type:"conclusion",titre:"Où ça part : la conclusion.",msg:`Compare Mat(f ∘ f) à l'identité, à A et à 0 : ${dit}.`}};};
+  return {sig:"KC"+JSON.stringify(A),q:`Écris la matrice de ${fx("f ∘ f")}, ligne par ligne, puis conclus.`,corps:`<p>${fx(appT("f",appM(A),n,true))}</p>`,texte:`${appT("f",appM(A),n,false)} ; matrice de f ∘ f, conclusion ?`,champs:champsMat(n,n,"de f ∘ f").concat([{k:"choix",id:"t",titre:"Donc :",o:CARRE}]),juge,etapes:E,
+    bonne:`Mat(f ∘ f) = ${matH(M)} ; ${CARRE.find(x=>x[0]===t)[1]}`,bonneTxt:`${M.map(rangeeT).join(" ; ")} ; ${CARRE.find(x=>x[0]===t)[1]}`,repBonne:Object.assign(Object.fromEntries(M.map((l,i)=>["l"+(i+1),rangeeT(l)])),{t}),repFausse:Object.assign(Object.fromEntries(M.map((l,i)=>["l"+(i+1),rangeeT(l)])),{t:t==="rien"?"id":"rien"}),nature:t,ens:{k:"mat",A,B:A,M,t}};}
+
 G.add("lin",[
  {id:"AL1",t:"Pivot de Gauss",th:"pivot",pts:4,pages:["m-pivot"],lecons:["l-pivot"],
   paliers:[
@@ -1454,6 +1511,17 @@ G.add("lin",[
    {t:"le produit vectoriel de deux vecteurs de ℝ³",cc:3,gen:prodVec},
    {t:"la distance d'un point à un plan donné par son équation",cc:5,gen:distPlan},
    {t:"la distance d'un point à une droite de l'espace",cc:5,gen:distDroite},
-   {t:"un plan donné par deux vecteurs : vecteur normal, projeté, distance",cc:7,gen:orthoExam}]}
+   {t:"un plan donné par deux vecteurs : vecteur normal, projeté, distance",cc:7,gen:orthoExam}]},
+ {id:"AL17",t:"Bases, coordonnées, intersection de deux plans",tache:"bases et intersections",th:"bases",ex:"ct",pts:1,p:2,lecons:["l2-base","l3-inter"],
+  paliers:[
+   {t:"les coordonnées d'un vecteur dans une base de ℝ²",cc:3,gen:R=>coordBase(R,2)},
+   {t:"trouver une base d'un plan de ℝ³",cc:3,min:60,gen:basePlan},
+   {t:"l'intersection de deux plans de ℝ³",cc:4,gen:interPlans},
+   {t:"comme au CC : les coordonnées dans une base de ℝ³",cc:6,gen:R=>coordBase(R,3)}]},
+ {id:"AL18",t:"Composer deux applications linéaires",tache:"composer des applications linéaires",th:"composee",ex:"ct",pts:1,p:2,lecons:["l2-composee"],
+  paliers:[
+   {t:"g ∘ f dans ℝ² : le bon ordre du produit",cc:3,gen:R=>composee(R,[2,2,2])},
+   {t:"f ∘ f : identité, projection, ou rien de tout ça",cc:4,min:100,gen:carreApp},
+   {t:"comme au CC : des espaces de tailles différentes",cc:5,gen:R=>composee(R,R.choix([[2,3,2],[3,2,3],[3,2,2],[2,3,3],[3,3,2]]))}]}
 ].concat(RECITS.map(r=>({id:r.id,t:r.t,th:r.th,fixe:true,seuil:1,pages:r.pages||[],lecons:[],paliers:[{t:"à écrire de mémoire, sur papier",cc:r.cc,gen:recit("F"+r.id,r.q,r.corps,r.l)}]}))));
 })();
