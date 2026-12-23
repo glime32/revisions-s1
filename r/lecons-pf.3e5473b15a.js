@@ -205,7 +205,7 @@ let rec liDivInf : int -> int -> int list = fun n i ->
  K("Une fonction récursive g fabrique une liste en gardant certains éléments de li. Qu'écrit-on quand on garde le premier élément ? Et quand on l'enlève ?","Pour la liste vide : []. On garde le premier : List.hd li :: g (List.tl li). On l'enlève : g (List.tl li).")]},
 
 /* ------------------------------------------------------------------ */
-{id:"p-match",ex:"ct",t:"Lire un filtrage (match)",min:8,p:3,goal:"Pour l'examen de janvier (le CC du 13/11 est sans filtrage, mail du prof) : savoir évaluer un match (TD, exercice 32).",steps:[
+{id:"p-match",ex:"ct",t:"Lire un filtrage (match)",min:12,p:3,goal:"Savoir évaluer un match et lire function avec des cas (TD, exercices 32 et 33) : presque tout le code des examens de janvier est écrit ainsi.",steps:[
  L("match … with",`<p>match compare une valeur à des <b>motifs, de haut en bas</b>, et prend le <b>premier qui correspond</b>. when ajoute une condition, _ attrape tout. Sur les listes, x :: r donne un nom à la tête (x) et à la queue (r).</p><p>Les premières leçons sont écrites avec if, les leçons de la deuxième partie avec match : apprends d'abord la forme avec if.</p>`,{fig:"pf-match"}),
  Q("Avec le match de l'exercice 32, que vaut le résultat pour n = 6 ?",["3","7","0","2"],0,"6 n'est pas 1, n'est pas négatif, et il est pair : on prend n / 2 = 3.",{code:`match n with
 | 1 -> 1
@@ -215,6 +215,20 @@ let rec liDivInf : int -> int -> int list = fun n i ->
 | 3 -> 0
 | _ -> 2`,lang:"ml"}),
  Q("Et pour n = 3 ?",["0","4","2"],1,"3 est impair : le cas « i when i mod 2 = 1 » passe avant « 3 », donc on obtient 3 + 1 = 4. Le cas « 3 » n'est jamais atteint.",{diag:false,ctx:true}),
+ P("TD, exercice 33, sur papier","Compare les fonctions z1, z2 et z3 : que font-elles, quel est leur type, et laquelle est la plus courte ? "+M(`let z1 = function
+  x -> if x = 0 then true
+       else false
+
+let z2 = function
+  x -> match x with
+       | 0 -> true
+       | _ -> false
+
+let z3 = function
+  | 0 -> true
+  | _ -> false`)+"Puis écris une fonction estUn, sur le modèle de z3, qui teste si un entier vaut 1.",`<p>Les trois font la même chose : elles rendent true pour 0 et false pour tout autre entier. Leur type est int -> bool. z1 utilise un if ; z2 nomme le paramètre x, puis le filtre ; z3 est la plus courte, car <b>function filtre directement le paramètre</b>, sans lui donner de nom.</p>${M(`let estUn = function
+  | 1 -> true
+  | _ -> false`)}`,["Même résultat pour les trois","Le type int -> bool","function suivi de cas : pas besoin de match x with"],6),
  K("Dans un match qui a plusieurs cas, lequel est choisi ?","Le premier qui correspond, de haut en bas. Un cas placé après un cas plus général n'est jamais atteint.")]}
 ];
 /* ================== leçons de l'examen de janvier (ex:"ct") ==================
@@ -255,7 +269,7 @@ let rec liSuff = function
  K("Dans quel ordre faut-il écrire les cas d'un match ?","De haut en bas, le premier qui correspond. Les cas particuliers d'abord, le cas général (_ ou un nom) en dernier.")]}),
 
 /* ------------------------------------------------------------------ */
-CT({id:"p2-curry",t:"Curryfication, fun et application partielle",min:10,goal:"Écrire les fonctions à plusieurs arguments sous forme curryfiée, comme l'exige chaque sujet, et lire leur type.",steps:[
+CT({id:"p2-curry",t:"Curryfication, fun et application partielle",min:14,goal:"Écrire les fonctions à plusieurs arguments sous forme curryfiée, comme l'exige chaque sujet, et lire leur type.",steps:[
  Q("Les sujets demandent la forme curryfiée. Laquelle l'est ?",[kc`let add x y = x + y`,kc`let add (x, y) = x + y`,kc`let add = (x, y) -> x + y`],0,"Curryfiée : les arguments l'un après l'autre, sans couple. Appel : add 3 4."),
  L("Curryfiée ou pas",`${M(MLr`let add x y = x + y        (* int -> int -> int *)
 let add_c (x, y) = x + y     (* int * int -> int *)`)}<ul><li>${kc`add`} prend x, puis y : type ${kc`int -> int -> int`}, qui se lit ${kc`int -> (int -> int)`}.</li><li>${kc`add_c`} prend <b>un seul</b> argument, un couple.</li><li>Appels : ${kc`add 3 4`} ; ${kc`add_c (3, 4)`}.</li></ul>`),
@@ -265,8 +279,15 @@ let double = fun x -> 2 * x     (* fonction anonyme *)
 List.map (fun x -> x + 1) [1; 2; 3]   (* [2; 3; 4] *)
 
 let comp f g x = f (g x)
-(* ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b *)`)}<p>${kc`let f x y = e`} est une écriture courte de ${kc`let f = fun x y -> e`}.</p>`),
+(* ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b *)`)}<p>${kc`List.map f l`} applique f à chaque élément de la liste l (une leçon y revient plus loin). ${kc`let f x y = e`} est une écriture courte de ${kc`let f = fun x y -> e`}.</p>`),
  Q("Type de let comp f g x = f (g x) ?",[kc`('a -> 'b) -> ('c -> 'a) -> 'c -> 'b`,kc`('a -> 'b) -> ('b -> 'c) -> 'a -> 'c`,kc`('a -> 'b) -> ('c -> 'a) -> 'b`,kc`'a -> 'b -> 'c -> 'b`],0,"comp f g x calcule f (g x) : on applique g à x, puis f au résultat. Si x est de type 'c, g doit prendre un 'c et rendre quelque chose, disons un 'a. f prend ce 'a et rend un 'b. D'où ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b. Le type ('a -> 'b) -> ('b -> 'c) -> 'a -> 'c serait celui de fun f g x -> g (f x), l'autre ordre. Sans le 'c -> du milieu, on oublierait l'argument x."),
+ P("TD, exercice 20, sur papier","On donne "+M(MLr`let gg : float -> float -> bool = function
+  x -> function
+    y -> x < (y /. 2.)`)+"(1) Quel est le type de l'expression gg 3.2 ? (2) Quelle expression avec gg donne la valeur pour x = 3.2 et y = 4.4 ? Que vaut-elle ? (3) Redéfinis la fonction min, <b>de signature int -> int -> int</b>, qui calcule le minimum de 2 entiers. (4) Écris somInt a b, la somme des entiers de l'intervalle [a ; b], <b>avec la signature int -> int -> int</b>. (somInt 3 6) vaut 18.",`<p>(1) ${kc`float -> bool`} : gg 3.2 attend encore y. (2) ${kc`gg 3.2 4.4`}, qui vaut false : 3.2 n'est pas plus petit que 2.2.</p>${M(MLr`let min x y = if x < y then x else y
+
+let rec somInt a b =
+  if a > b then 0
+  else a + somInt (a + 1) b`)}<p>Pour imposer int à min, on écrit la signature : ${kc`let min : int -> int -> int = fun x y -> …`}. Sans elle, OCaml trouve ${kc`'a -> 'a -> 'a`}, car &lt; compare n'importe quel type.</p>`,["gg 3.2 est une fonction, de type float -> bool","Pas de virgule entre les deux arguments","somInt : les parenthèses autour de a + 1","Le cas de base a > b rend 0"],8),
  K("Qu'est-ce qu'une fonction curryfiée ? Quelle est la différence avec une fonction qui prend un couple ?","let f x y = … : type a -> b -> c, appel f x y. Avec un couple, let f (x, y) = …, type a * b -> c : pas curryfiée.")]}),
 
 /* ------------------------------------------------------------------ */
@@ -274,7 +295,7 @@ CT({id:"p2-poly",t:"Polymorphisme : deviner le type",min:12,goal:"Trouver le typ
  Q("Type de let f e l = e :: l ?",[kc`'a -> 'a list -> 'a list`,kc`int -> int list -> int list`,kc`'a -> 'b -> 'a list`],0,"e :: l met e devant la liste l. Donc l est une liste d'éléments du même type que e. Rien d'autre n'impose ce type : c'est 'a. f prend un 'a, puis une 'a list, et rend une 'a list."),
  L("Les 'a",`<p>Quand rien n'impose un type précis, OCaml met une <b>variable de type</b> : ${kc`'a`}, ${kc`'b`}… La fonction marche alors pour <b>tous</b> les types.</p>${M(MLr`let id x = x                 (* 'a -> 'a *)
 let cons_last x l = l @ [x]  (* 'a -> 'a list -> 'a list *)
-let proj1 (a, _) = a         (* 'a * 'b -> 'a *)`)}<p>Méthode : un type par paramètre, puis chaque opération ajoute une contrainte. ${kc`e mod 2`} force int ; ${kc`if c then`} force bool ; ${kc`e :: l`} force « même type que les éléments de l ».</p>`),
+let proj1 (a, _) = a         (* 'a * 'b -> 'a *)`)}<p>Méthode : un type par paramètre, puis chaque opération ajoute une contrainte. ${kc`e mod 2`} force int ; ${kc`if c then`} force bool ; ${kc`e :: l`} force « même type que les éléments de l ».</p><p>Quatre outils qui reviennent dans ces exercices : ${kc`l1 @ l2`} colle deux listes du même type ; ${kc`fst c`} et ${kc`snd c`} rendent le premier et le second élément d'un couple c ; ${kc`failwith "…"`} arrête le calcul avec un message, et convient à la place de n'importe quel type (leçon sur les exceptions).</p>`),
  Q("Type de let rec k a = function [] -> a | e :: tl -> if e mod 2 = 0 then k a tl else failwith \"stop\" ?",[kc`'a -> int list -> 'a`,kc`int -> int list -> int`,kc`'a -> 'a list -> 'a`],0,"e mod 2 force des int dans la liste ; a ne subit aucune contrainte, et c'est le résultat (TD ex. 37)."),
  Q("Type de let g c x l = if fst c then snd c :: l else [x] ?",[kc`bool * 'a -> 'a -> 'a list -> 'a list`,kc`'a * 'b -> 'a -> 'b list`,kc`bool -> 'a -> 'a list -> 'a list`],0,"fst c sert de condition, donc c'est un couple (bool, 'a) ; snd c :: l et [x] ont le même type."),
  P("TD ex. 40 : dup_list, sur papier","dup_list n l : chaque élément de l répété n fois (dup_list 2 [1; 2; 3] = [1; 1; 2; 2; 3; 3]). Donne aussi son type.",`${M(MLr`let rec repete n x = if n <= 0 then [] else x :: repete (n - 1) x
@@ -345,7 +366,7 @@ type 'a tree = Empty | Node of 'a * 'a tree * 'a tree`)}<p>Ces trois types vienn
  K("Comment écrit-on une fonction sur un type récursif (une liste maison, un arbre) ?","Comme sur une liste : un cas par constructeur ; le constructeur sans donnée est le cas de base ; on rappelle la fonction sur la partie du même type.")]}),
 
 /* ------------------------------------------------------------------ */
-CT({id:"p2-record",t:"Enregistrements",min:8,goal:"Définir un type enregistrement, lire un champ, fabriquer une copie modifiée (TD ex. 46).",steps:[
+CT({id:"p2-record",t:"Enregistrements",min:12,goal:"Définir un type enregistrement, lire un champ, fabriquer une copie modifiée (TD ex. 46).",steps:[
  Q("p a le type {nom : string; age : int}. Comment lire son âge ?",[kc`p.age`,kc`age p`,kc`p[age]`],0,"Pour lire un champ d'un enregistrement, on écrit le nom de la variable, un point, puis le nom du champ : p.age. De même, p.nom donne le nom."),
  L("Champs nommés",`${M(MLr`type personne = {nom : string; prenom : string; age : int}
 
@@ -353,6 +374,13 @@ let p = {nom = "Church"; prenom = "Alonzo"; age = 92}
 let nom_complet p = p.prenom ^ " " ^ p.nom
 let vieillir p = {p with age = p.age + 1}`)}<ul><li>Dans le type : ${kc`champ : type`} ; dans la valeur : ${kc`champ = valeur`}.</li><li>${kc`{p with age = …}`} crée une copie modifiée ; p ne change pas.</li><li>Un type abréviation donne un autre nom à un type : ${kc`type entier = int`}.</li></ul>`),
  Q("Que fait {p with age = 30} ?",["Une copie de p avec age = 30","Modifie p : son champ age vaut maintenant 30","Une erreur : with ne s'utilise que dans un match"],0,"{p with age = 30} fabrique un nouvel enregistrement : une copie de p où seul le champ age vaut 30. p lui-même n'est pas modifié, car en OCaml les valeurs ne changent pas. Le with des enregistrements n'a rien à voir avec match … with : il fabrique une copie."),
+ P("TD, exercice 46, sur papier","Avec le type personne de cette leçon : (1) Écris la fonction afficher_personne qui, étant donnée une personne, affiche ses informations selon la forme « Alonzo Church a 92 ans ». (Indice, qui n'est pas dans le TD : print_endline s affiche la string s, et string_of_int transforme un int en string.) (2) Écris la fonction changer_nom qui, étant donnés un nom et une personne, crée une nouvelle personne avec ce nouveau nom, le reste des champs étant inchangé. (3) Écris la fonction plus_age qui, étant données deux personnes p1 et p2, teste si p1 est plus âgée que p2. Elle rend false si elles ont le même âge.",`${M(MLr`let afficher_personne p =
+  print_endline (p.prenom ^ " " ^ p.nom ^ " a "
+                 ^ string_of_int p.age ^ " ans")
+
+let changer_nom n p = {p with nom = n}
+
+let plus_age p1 p2 = p1.age > p2.age`)}<p>Types : ${kc`personne -> unit`} (un affichage ne calcule rien), ${kc`string -> personne -> personne`} et ${kc`personne -> personne -> bool`}. Pas de if dans plus_age : la comparaison est déjà un bool, et elle vaut false pour deux âges égaux.</p>`,["Un point pour lire un champ : p.age","string_of_int avant de coller l'âge avec ^","{p with nom = n} : une copie, p ne change pas","Forme curryfiée : p1 p2, sans virgule"],8),
  K("Pour un enregistrement : comment définit-on le type, crée-t-on une valeur, lit-on un champ, fait-on une copie modifiée ?","type t = {a : int; b : string} ; valeur {a = 1; b = \"x\"} ; lecture v.a ; copie modifiée {v with a = 2}.")]}),
 
 /* ------------------------------------------------------------------ */
@@ -371,8 +399,16 @@ exception Negatif of int             (* ta propre exception *)
 let verifie x = if x < 0 then raise (Negatif x) else x`)}<ul><li>Prédéfinies : Failure, Invalid_argument, Not_found, Division_by_zero, Match_failure.</li><li>Un nom d'exception commence par une majuscule ; ${kc`of`} pour un argument.</li><li>${kc`raise`} a le type ${kc`exn -> 'a`} : il convient à n'importe quel résultat.</li></ul>`),
  L("Rattraper avec try … with",`${M(MLr`let my_tl l = try List.tl l with Failure _ -> []
 
+exception Found of int
+
+let rec plus_petit_que_exc n = function
+  | [] -> raise Not_found
+  | e :: tl ->
+     if e < n then raise (Found e)       (* trouvé : on arrête tout *)
+     else plus_petit_que_exc n tl
+
 let plus_petit_que n l =
-  try plus_petit_que_exc n l with Found e -> e`)}<ul><li>Si l'expression du ${kc`try`} ne lève rien, c'est son résultat.</li><li>Sinon l'exception est filtrée par les cas du ${kc`with`} ; si aucun ne correspond, elle continue de remonter.</li></ul>`),
+  try plus_petit_que_exc n l with Found e -> e`)}<p>plus_petit_que 4 [9; 2; 7] vaut 2 : l'exception Found 2 arrête le parcours, et le ${kc`with`} récupère le 2.</p><ul><li>Si l'expression du ${kc`try`} ne lève rien, c'est son résultat.</li><li>Sinon l'exception est filtrée par les cas du ${kc`with`} ; si aucun ne correspond, elle continue de remonter.</li></ul>`),
  Q("f n = match n with i when i >= 0 -> 1 / i | i when i >= -10 && i <= -1 -> (try g n with Failure _ -> 0). g (-10) lève Invalid_argument. Que donne f (-10) ?",["L'exception Invalid_argument, qui n'est pas rattrapée","0 : le try … with rattrape l'erreur de g","-10 : f renvoie n quand g échoue"],0,"Le with ne filtre que Failure : Invalid_argument passe à travers (TD ex. 47). try … with Failure _ ne rattrape que Failure : Invalid_argument passe au travers."),
  Q("Et f (-11) ?",["Match_failure : aucun cas ne correspond","0 : le try … with rattrape tout","Invalid_argument : g (-11) échoue comme g (-10)"],0,"Le match de f n'a que deux cas : les nombres ≥ 0, et ceux entre -10 et -1. -11 n'entre dans aucun des deux. Quand aucun cas ne correspond, OCaml lève l'exception Match_failure. −11 n'est ni ≥ 0 ni entre −10 et −1 : on n'entre dans aucun cas, donc g n'est même pas appelée.",{diag:false,ctx:true}),
  B("Complète somme_sous_liste (TD ex. 50)",MLr`exception Impossible
@@ -392,7 +428,7 @@ let trouve_pytha x z = trouve_aux x 1 z`)}`,["Une fonction auxiliaire qui essaie
  K("Que devient une exception que le with ne filtre pas ?","Elle continue de remonter jusqu'au try suivant (ou arrête le programme).")]}),
 
 /* ------------------------------------------------------------------ */
-CT({id:"p2-ordre-sup",t:"Ordre supérieur : map, filter, fold à la main",min:14,goal:"Écrire une fonction qui prend une fonction en paramètre et donner son type (TD ex. 52 et 53, examens 2022 : map_sum et prodFonc).",steps:[
+CT({id:"p2-ordre-sup",t:"Ordre supérieur : map, filter, fold à la main",min:18,goal:"Écrire une fonction qui prend une fonction en paramètre et donner son type (TD ex. 52 et 53, examens 2022 : map_sum et prodFonc).",steps:[
  Q("Type de let f g x = g x ?",[kc`('a -> 'b) -> 'a -> 'b`,kc`'a -> 'b -> 'c`,kc`('a -> 'a) -> 'a`],0,"g est appliquée à x : g prend le type de x et rend autre chose."),
  L("Une fonction en paramètre",`${M(MLr`let rec my_map f = function
   | [] -> []
@@ -411,6 +447,9 @@ let rec my_filter p = function
  B("Complète my_fold_right (TD ex. 53)",MLr`let rec my_fold_right f l init = match l with
   | [] -> [[0]]
   | e :: tl -> f e ([[1]])`,[{o:["init","[]","0"],a:0},{o:["my_fold_right f tl init","my_fold_right f l init","f tl init"],a:0}],"f a1 (f a2 (… (f an init))) : init pour la liste vide."),
+ P("TD, exercice 52, sur papier","Infère le type des deux fonctions suivantes (la première de l'exercice, f, vient d'être vue), dis ce qu'elles font, et donne un exemple d'application de chacune. "+M(MLr`let g f x y = f (x, y)
+
+let h f (x, y) = f x y`),`<ul><li>g : ${kc`('a * 'b -> 'c) -> 'a -> 'b -> 'c`}. f reçoit un couple ; g reçoit x et y l'un après l'autre et fabrique ce couple. g transforme une fonction sur les couples en fonction curryfiée. Exemple : ${kc`g fst 1 2`} vaut 1 (fst rend le premier élément d'un couple).</li><li>h : ${kc`('a -> 'b -> 'c) -> 'a * 'b -> 'c`}. C'est l'inverse : f est curryfiée, et h lui donne les deux morceaux d'un couple. Exemple : ${kc`h (fun a b -> a + b) (1, 2)`} vaut 3.</li></ul>`,["Le type de f entre parenthèses, car c'est un seul argument","Un couple s'écrit avec une étoile, 'a * 'b","Le résultat de f, 'c, est aussi celui de g et de h"],6),
  K("Qu'est-ce qu'une fonction d'ordre supérieur ?","Elle prend une fonction en paramètre (ou en rend une). my_map f l, my_filter p l : le parcours est écrit une fois, f décide du traitement.")]}),
 
 /* ------------------------------------------------------------------ */

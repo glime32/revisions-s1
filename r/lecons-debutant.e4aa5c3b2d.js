@@ -255,7 +255,7 @@ ${C(`let f : int -> int = function
 <p><b>Lecture mot par mot :</b></p>
 <ul><li><code>let f</code> : je crée quelque chose qui s'appelle f ;</li><li><code>: int -> int</code> : c'est une fonction qui prend un int et rend un int. Cette partie s'appelle la <b>signature</b> ;</li><li><code>= function x -> x + 1</code> : la règle. « Quand on me donne x, je rends x + 1. »</li></ul>
 <p><b>L'appeler</b> : on écrit son nom, un espace, puis la valeur. <code>f 3</code> vaut 4.</p>
-<p><b>Le piège des parenthèses.</b> <code>f 2 + 3</code> se lit <code>(f 2) + 3</code>, donc 3 + 3 = 6. Pour donner 2 + 3 à la fonction, il faut écrire <code>f (2 + 3)</code>, qui vaut 6 aussi ici, mais ce n'est pas le même calcul : c'est f 5.</p>
+<p><b>Le piège des parenthèses.</b> <code>f 2 * 3</code> se lit <code>(f 2) * 3</code> : f 2 vaut 3, donc on trouve 9. Pour donner 2 * 3 à la fonction, il faut écrire <code>f (2 * 3)</code> : c'est f 6, qui vaut 7.</p>
 <p><b>Un deuxième exemple</b>, qui rend un bool :</p>
 ${C(`let estPositif : int -> bool = function
   x -> x > 0`)}
@@ -272,7 +272,7 @@ ${C(`let maxi_b : int -> int -> int = fun
 <p>Appel : <code>maxi_b 3 7</code>, qui vaut 7. Dans <code>int -> int -> int</code>, les deux premiers <code>int</code> sont les deux paramètres, le dernier est le résultat.</p>
 <p><b>Les trois différences à repérer :</b></p>
 <ul><li>la signature : une étoile (<code>int * int -> int</code>) ou deux flèches (<code>int -> int -> int</code>) ;</li><li>le mot : <code>function (x, y)</code> ou <code>fun x y</code> ;</li><li>l'appel : <code>maxi_a (3, 7)</code> avec parenthèses et virgule, ou <code>maxi_b 3 7</code> avec des espaces.</li></ul>
-<p><b>Au contrôle</b>, l'énoncé donne la signature : c'est elle qui dit quelle écriture utiliser.</p>`,
+<p><b>À l'examen de janvier</b>, la consigne demande l'écriture 2 dès qu'il y a plusieurs arguments. Au CC, c'était la signature ou l'exemple de l'énoncé qui décidait.</p>`,
   "Trouver une signature":`<p><b>La question type</b> : on te donne le corps d'une fonction, tu dois dire sa signature. La méthode : regarder ce que la fonction <b>fait</b> de chaque paramètre. Chaque opération trahit un type.</p>
 <ul><li><code>x + 1</code>, <code>x * 2</code>, <code>x mod 2</code> : x est un <code>int</code> ;</li><li><code>x +. 1.</code> : x est un <code>float</code> ;</li><li><code>if y then …</code> ou <code>not y</code> : y est un <code>bool</code> ;</li><li><code>s ^ "a"</code> : s est une <code>string</code> ;</li><li><code>List.hd li</code> : li est une liste.</li></ul>
 <p>Le type du résultat, c'est le type de ce que la fonction rend à la fin.</p>
