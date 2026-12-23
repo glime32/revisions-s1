@@ -1759,7 +1759,7 @@ G.add("pf",[
    {t:"une erreur de type",cc:3,min:30,gen:R=>tireFausse(R,Object.assign({},FL,FI),"type",["List.hd","List.tl","::","[]"])},
    {t:"une erreur de logique",cc:3,min:30,gen:R=>tireFausse(R,Object.assign({},FL,FM,FI),"logique",["List.hd","List.tl","::","[]","&&","||"])},
    {t:"un cas oublié dans un match",cc:3,min:20,gen:R=>tireFausse(R,FM,"match")}]},
- {id:"PF8",t:"Écrire une fonction entière",tache:"écrire une fonction entière",th:"fonctions",pts:3,lecons:["p-fonctions","p-rec","p-listes","p-schema"],apres:["PF3"],
+ {id:"PF8",t:"Écrire une fonction entière",tache:"écrire une fonction entière",th:"fonctions",aussi:["rec","listes"],pts:3,lecons:["p-fonctions","p-rec","p-listes","p-schema"],apres:["PF3"],
   paliers:[
    {t:"sans récursivité : un test ou un calcul",cc:4,min:30,gen:R=>tireFonction(R,SANS1,["->","mod","&&","||","<>"])},
    {t:"récursive sur un entier",cc:6,min:28,gen:R=>tireFonction(R,RECENT8,["let rec","->","mod","&&","||"],{rec:true})},

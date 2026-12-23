@@ -436,6 +436,8 @@ function xUse(d,base){if(d.fixe)return false;const g=etat(d.id);if(!Object.keys(
    On sert toujours le chapitre le plus en retard sur son temps ; une méthode ne revient une 2e fois que si son chapitre en a encore besoin. */
 function xCompose(sid,court,base,evite){const S=SUBJ[sid],R=GEN.outils.alea(parseInt(GEN.outils.hache(base+"|"+sid),36)),D=Math.round(dureeEp(S)*(court?0.5:1)),G={},m=d=>ccMin(d,dernier(d));
   defs(sid).filter(d=>d.blanc!==false).forEach(d=>{const T=theme(d),k=T?T.id:"-"+d.id;(G[k]=G[k]||{pts:(T&&T.pts)||d.pts||1,L:[],u:0}).L.push(d);});
+  /* aussi : une méthode qui sert à d'autres chapitres du sujet (écrire une fonction entière, en PF) */
+  defs(sid).forEach(d=>(d.aussi||[]).forEach(k=>{if(G[k])G[k].L.push(d);}));
   const TH=Object.values(G),tot=TH.reduce((s,x)=>s+x.pts,0),nb={},pris=[];let libre=D;
   /* les rédactions les moins travaillées passent d'abord : d'un sujet à l'autre, ce ne sont pas les mêmes */
   TH.forEach(x=>{x.b=D*x.pts/tot;x.L=R.mel(x.L).sort((a,b)=>(a.fixe?etat(a.id).n:0)-(b.fixe?etat(b.id).n:0));const n=x.L.filter(d=>!xUse(d,base));if(n.length)x.L=n;});
@@ -567,7 +569,10 @@ function xDessine(){const multi=X.sids.length>1,S0=SUBJ[X.sids[0]],ex=A.exam(S0)
   c.addEventListener("focusin",ev=>{const z=ev.target.closest(".xb-exo");if(z)xVoit(+z.dataset.k);});
   c.addEventListener("scroll",()=>{if(!XR)XR=requestAnimationFrame(()=>{XR=0;if(X&&X.phase==="sujet")xSuit(c);});},{passive:true});
   $("#xb-rendre").addEventListener("click",xRendre);
-  longues(c);if(X.cur)xVa(X.cur,true);
+  longues(c);
+  /* copie rouverte : l'exercice en cours reste en haut quand les polices ou les formules, arrivées après, changent les hauteurs ; plus rien dès qu'il touche la page */
+  if(X.cur){const k0=X.cur;let touche=false;["pointerdown","wheel","keydown"].forEach(t=>c.addEventListener(t,()=>{touche=true;},{passive:true,once:true}));
+    const place=()=>{if(!touche&&c.isConnected&&X&&X.phase==="sujet")xVa(k0,true);};place();setTimeout(place,400);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(place));}
   XT=Date.now();stop();xTic();TIC=setInterval(xTic,1000);}
 /* avant de rendre : ce qui est resté sans réponse, et ce que le site n'arrive pas à lire (sans dire si c'est juste) */
 function xRendre(){xSauve();stop();const vides=[],flou=[];
