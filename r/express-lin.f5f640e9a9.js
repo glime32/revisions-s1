@@ -226,22 +226,25 @@ ct:{
 <li>Noyau (a = b = c = 0) : 4y − 4z = 0, donc y = z, puis −x + 3y − 3z = 0 donne x = 0. ker f = Vect((0, 1, 1)) : f n'est pas injective.</li>
 <li>Image : (a, b, c) ∈ im f ⇔ a − b + 2c = 0. (1, 0, 0) n'y est pas, car 1 ≠ 0 : f n'est pas surjective.</li></ol>`},
  {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"janvier 2026, ex. 1",lect:2,base:"logique",
-  rappel:{min:6,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que ker f est un sous-espace vectoriel de ℝⁿ ; (4) montre que si ker f = {${Z}}, alors f est injective.`,
+  rappel:{min:6,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que ker f est un sous-espace vectoriel de ℝⁿ ; (4) montre que si ker f = {${Z}}, alors f est injective ; (5) avec A = Mat(f) et B = Mat(g), montre que la matrice de g ∘ f est BA.`,
    r:`<ol><li>f est linéaire si, pour tous x, x′ ∈ ℝⁿ et tout λ ∈ ℝ : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x).</li>
 <li>g ∘ f(x + x′) = g(f(x) + f(x′)) (f linéaire) = g(f(x)) + g(f(x′)) (g linéaire) = g ∘ f(x) + g ∘ f(x′). De même, g ∘ f(λx) = g(λf(x)) = λg(f(x)) = λ g ∘ f(x).</li>
 <li>${Z} ∈ ker f, car f(${Z}) = 0. Si x, x′ ∈ ker f : f(x + x′) = f(x) + f(x′) = 0 + 0 = 0. Si x ∈ ker f et λ ∈ ℝ : f(λx) = λf(x) = λ × 0 = 0.</li>
-<li>Si f(x) = f(x′), alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f = {${Z}}, et x = x′.</li></ol>`},
+<li>Si f(x) = f(x′), alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f = {${Z}}, et x = x′.</li>
+<li>Pour tout X : (g ∘ f)(X) = g(f(X)) = B(AX) = (BA)X, car le produit matriciel est associatif. Donc Mat(g ∘ f) = BA.</li></ol>`},
   ess:`<ul><li>f est linéaire : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x), pour tous x, x′ et tout λ.</li>
 <li>Une application linéaire envoie 0 sur 0 : f(${Z}) = f(0 · ${Z}) = 0 · f(${Z}) = 0<sub>ℝᵖ</sub>.</li>
 <li>Chaque égalité d'une démonstration a sa raison : « f linéaire », « g linéaire », « définition de g ∘ f ».</li>
-<li>Injective veut dire : f(x) = f(x′) ⇒ x = x′. On s'y ramène en montrant que x − x′ est dans ker f.</li></ul>`,
+<li>Injective veut dire : f(x) = f(x′) ⇒ x = x′. On s'y ramène en montrant que x − x′ est dans ker f.</li>
+<li>Deux démonstrations à cœur dans le poly : Mat(g ∘ f) = Mat(g) Mat(f), et « f : ℝⁿ → ℝⁿ est bijective si et seulement si Mat(f) est inversible ».</li></ul>`,
   piege:`Pour l'injectivité, on part de f(x) = f(x′) et on arrive à x = x′ : partir de f(x) = 0 redit seulement l'hypothèse. Et ker f est une partie de ℝⁿ, l'espace de départ, pas de ℝᵖ.`,
   meth:`<p>Janvier 2026, ex. 1 (corrigé officiel), avec f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> linéaires.</p>
 <ol><li>g ∘ f est linéaire : g ∘ f(x + x′) = g(f(x + x′)) = g(f(x) + f(x′)) par linéarité de f, = g(f(x)) + g(f(x′)) par linéarité de g. Même chose pour g ∘ f(λx) = λ g ∘ f(x).</li>
 <li>ker f = {x ∈ ℝⁿ | f(x) = 0} est un sous-espace : ${Z} ∈ ker f car f(${Z}) = 0 ; si x, x′ ∈ ker f, f(x + x′) = f(x) + f(x′) = 0, donc x + x′ ∈ ker f ; si x ∈ ker f et λ ∈ ℝ, f(λx) = λf(x) = 0, donc λx ∈ ker f.</li>
 <li>Si ker f = {${Z}} : soient x, x′ avec f(x) = f(x′). Alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f, x − x′ = ${Z} et x = x′. f est injective.</li></ol>`},
- {id:"ortho",t:"Produit vectoriel, projeté orthogonal, distance",pts:3.5,ou:"poly du 10/12, chapitre 7 ; un exercice serait garanti d'après un camarade, pas confirmé par le prof",lect:2.5,exo:{g:"AL16",lv:3},
+ {id:"ortho",t:"Angle, produit vectoriel, projeté orthogonal, distance",pts:3.5,ou:"poly du 10/12, chapitre 7 ; un exercice serait garanti d'après un camarade, pas confirmé par le prof",lect:2.5,exo:{g:"AL16",lv:3},
   ess:`<ul><li>x · y = x₁y₁ + … + xₙyₙ, ‖x‖ = √(x · x), et d(A, B) = ‖AB‖. x et y sont orthogonaux quand x · y = 0.</li>
+<li><b>Angle</b> θ ∈ [0, π] entre x et y non nuls : x · y = ‖x‖ ‖y‖ cos θ. À savoir démontrer (cœur du poly) : on calcule ‖x − y‖² avec Al-Kashi, ‖x‖² + ‖y‖² − 2‖x‖ ‖y‖ cos θ, puis en développant, ‖x‖² + ‖y‖² − 2x · y, et on compare.</li>
 <li><b>u ∧ v</b> = (u₂v₃ − u₃v₂, u₃v₁ − u₁v₃, u₁v₂ − u₂v₁) est orthogonal à u et à v : c'est un vecteur normal au plan Vect(u, v).</li>
 <li><b>Distance à un plan</b> P : ax + by + cz = 0 : n = (a, b, c), H = M − λn, on écrit H ∈ P pour trouver λ, et d(M, P) = |λ| ‖n‖.</li>
 <li><b>Distance à une droite</b> D = Vect(u) de l'espace : H = tu, on écrit HM · u = 0 pour trouver t, et d(M, D) = ‖HM‖.</li></ul>`,
