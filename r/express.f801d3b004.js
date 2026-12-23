@@ -114,6 +114,7 @@ function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(
       const bar=$(".xp-j i");if(bar)setTimeout(()=>{bar.style.width=Math.min(100,(B.pts+n.pts)/20*100)+"%";},200);}
     const se=enSeance(sid,ep,n.id),dansSe=!!se,nx=dansSe?se.ids[se.ids.indexOf(n.id)+1]:null,kx=nx?C.notions.findIndex(m=>m.id===nx):-1;
     const suite=dansSe?(kx>=0?`Suite de ta séance : ${C.notions[kx].t}`:se.rouges?"Fin de la séance : tes cartes en rouge":"Fin de la séance"):p.i+1<N?`Notion suivante : ${C.notions[p.i+1].t}`:"Le sujet express";
+    if(dansSe&&kx<0)envoie();/* le temps du bloc compte tout de suite : ce message et l'accueil disent la même chose */
     const msg=(r.ok?(nouveau?`<p class="muted">${virg(B.pts+n.pts)} points ${C.du} sur 20 assurés.</p>`:""):`<p class="muted">Refais-en un tout de suite, avec d'autres nombres : c'est là que ça rentre. ${lienLecon(sid,n)}</p>`)+(dansSe?tx(motPause(se,r.ok&&kx<0,q.ms)):"");
     $("#xp-fb").insertAdjacentHTML("beforeend",msg);const pause=!!$("#xp-pause");
     pied(r.ok?pause&&kx>=0?`<a class="btn" href="#/">Faire une pause</a><button class="btn pri big" id="xp-go">Continuer</button>`:`<button class="btn" id="xp-re">Encore un, pour être sûr</button><button class="btn pri big" id="xp-go">${suite}</button>`
@@ -170,8 +171,10 @@ function route(sid,ep,parts){const C=X(sid,ep);if(!C||!SUBJ[sid]){location.repla
   if(a==="sujet"){const p=posDe(sid,ep);if(p.i<C.notions.length||p.st===0||p.bq>=C.blanc.length){p.i=C.notions.length;p.st=0;p.bq=0;p.bres=[];garde(sid,ep,p);}return sujet(sid,ep);}
   if(a==="notion"&&parts[1]){const k=C.notions.findIndex(n=>n.id===parts[1]);if(k>=0){const p=posDe(sid,ep);p.i=k;p.st=parts[2]==="exo"&&C.notions[k].exo?2:0;garde(sid,ep,p);}return notion(sid,ep);}
   if(a==="seance"){const S0=seance();if(S0&&S0.sid===sid&&S0.ep===ep&&S0.sujet){location.replace(base(sid,ep)+"/sujet");return;}
-    if(!S0||S0.sid!==sid||S0.ep!==ep||!S0.ids.length){location.replace("#/");return;}
-    const se=seLit(),reprise=se&&se.sid===sid&&se.ep===ep&&!se.fin&&se.ids.some(id=>!S0.B.ok[id]);const o=reprise?se:{jour:A.today(),sid,ep,ids:S0.ids,rouges:S0.rouges};o.ms0=posDe(sid,ep).ms;seEcrit(o);
+    const bon=S0&&S0.sid===sid&&S0.ep===ep&&S0.ids.length,ok=bilan(sid,ep).ok,se=seLit(),reprise=se&&se.sid===sid&&se.ep===ep&&!se.fin&&se.ids.some(id=>!ok[id]);
+    /* le planning a changé entre l'affichage du bouton et le clic (le temps du jour vient d'être compté) : on ouvre quand même un bloc de cette matière */
+    const ids=bon?S0.ids:[];if(!bon&&!reprise){let t=0;for(const n of C.notions){if(ok[n.id])continue;const m=minNotion(n);if(ids.length&&t+m>30)break;ids.push(n.id);t+=m;}if(!ids.length){location.replace(base(sid,ep));return;}}
+    const o=reprise?se:{jour:A.today(),sid,ep,ids,rouges:bon?S0.rouges:0};o.ms0=posDe(sid,ep).ms;seEcrit(o);
     const id=o.ids.find(x=>!bilan(sid,ep).ok[x])||o.ids[0],k=C.notions.findIndex(n=>n.id===id),p=posDe(sid,ep);if(p.i!==k){p.i=k;p.st=0;garde(sid,ep,p);}return notion(sid,ep);}
   accueil(sid,ep);}
 
@@ -264,9 +267,13 @@ function replie(pg,lib){let dep=false;try{dep=sessionStorage.getItem("rev-s1-dep
 let LVU=null;
 function notionsDeLecon(sid,lid){const S=SUBJ[sid],E=S&&A.exam(S),C=E&&X(sid,E.id);if(!C)return null;
   const NS=C.notions.filter(n=>n.exo&&GEN.par[n.exo.g]&&(GEN.par[n.exo.g].lecons||[]).includes(lid));return NS.length?{sid,ep:E.id,E,C,NS}:null;}
+/* la séance du jour est faite et le planning n'a plus de bloc aujourd'hui : l'accueil dit « C'est fini », comme la fin du bloc */
+const seanceFinie=()=>{const o=seLit();if(!o||!X(o.sid,o.ep))return false;const ok=bilan(o.sid,o.ep).ok;return (o.fin||o.ids.every(id=>ok[id]))&&!A.blocsDuJour();};
+/* une leçon ouverte depuis la séance du jour (« Trop flou ? ») : la croix ramène à la séance, pas à la liste des leçons */
+const retourSeance=(sid,lid)=>{const o=seLit(),C=o&&!o.fin&&o.sid===sid&&X(sid,o.ep);return C&&C.notions.some(n=>o.ids.includes(n.id)&&n.exo&&(GEN.par[n.exo.g].lecons||[]).includes(lid))?base(sid,o.ep)+"/seance":"";};
 function encadreLecon(main,sid,lid){if(LVU===location.hash||main.querySelector(".xp-lecon"))return;const D=notionsDeLecon(sid,lid);if(!D)return;
   const pg=main.querySelector(".page")||main,B=bilan(D.sid,D.ep),pts=D.NS.reduce((s,n)=>s+n.pts,0);LVU=location.hash;
-  const html=`<section class="el-recap xp-lecon"><p class="prekick">Elle prépare ${virg(pts)} point${pts>1?"s":""} du ${D.E.label}</p><p>Dans le parcours : ${D.NS.map(n=>n.t.charAt(0).toLowerCase()+n.t.slice(1)).join(", ")}. La leçon, puis <b>un exercice du niveau du CC</b> à faire avant de voir la correction.</p>${jauge(D.C,B.pts)}</section>`;
+  const html=`<section class="el-recap xp-lecon"><p class="prekick">Elle prépare ${virg(pts)} point${pts>1?"s":""} ${duLab(D.E)}</p><p>Dans le parcours : ${D.NS.map(n=>n.t.charAt(0).toLowerCase()+n.t.slice(1)).join(", ")}. La leçon, puis <b>un exercice du niveau ${duLab(D.E)}</b> à faire avant de voir la correction.</p>${jauge(D.C,B.pts)}</section>`;
   const h1=pg.querySelector("h1");if(h1)h1.insertAdjacentHTML("afterend",html);else pg.insertAdjacentHTML("afterbegin",html);}
 
 /* SE4a (sa réponse du 30/11) : le soir d'une épreuve, matin envoie une notif qui ouvre #/bilan, et Aujourd'hui garde une carte
@@ -370,5 +377,5 @@ EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;
     document.addEventListener("visibilitychange",()=>{if(document.hidden){if(CH)tic();envoie();}else if(CH)CH.t=Date.now();},true);
     setTimeout(()=>{try{new MutationObserver(carte).observe($("#main"),{childList:true});carte();}catch(e){console.error(e);}},0);}catch(e){console.error(e);}
   return ext;};
-window.EXPRESS_OUTILS={aBilanner,aRevoir,bilan,prevu,minNotion,minBlanc,surBlanc,posDe,proche,seance,aVenir,notionsDeLecon:(s,l)=>notionsDeLecon(s,l),leconsReussies:s=>leconsReussies(s),gagne:()=>gagne()};/* pour les essais */
+window.EXPRESS_OUTILS={aBilanner,aRevoir,bilan,prevu,minNotion,minBlanc,surBlanc,posDe,proche,seance,aVenir,notionsDeLecon:(s,l)=>notionsDeLecon(s,l),leconsReussies:s=>leconsReussies(s),gagne:()=>gagne(),retourSeance:(s,l)=>retourSeance(s,l),seanceFinie:()=>seanceFinie()};/* pour les essais */
 })();

@@ -14,6 +14,8 @@ const upcoming=()=>SIDS.filter(id=>examStart(SUBJ[id])>NOW()).sort((a,b)=>examSt
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const plural=(n,s,p)=>n>1?(p||s+"s"):s;
 const examLine=S=>{const e=exam(S);return e.report?"reporté, date à venir":`${dayName(e.day,false)} à ${e.start.replace(":","h")}`;};
+/* où mène la croix d'une leçon : la séance du jour si elle vient de là, sinon la liste des leçons */
+const sortieLecon=()=>{const [,,s,l]=location.hash.split("/");let h="";try{h=window.EXPRESS_OUTILS?EXPRESS_OUTILS.retourSeance(s,l):"";}catch(e){}return h||"#/apprendre";};
 const hrefTask=(sid,t)=>t.lesson?`#/lecon/${sid}/${t.lesson}`:t.td?`#/${sid}/td`:t.links&&t.links.length?(t.links[0][0].startsWith("#")?t.links[0][0]:`#/${sid}/${t.links[0][0]}`):`#/${sid}`;
 const A4={algo:"A5, à recopier ligne par ligne",pf:"A4 recto-verso, à recopier ligne par ligne"};
 
@@ -207,7 +209,7 @@ function drawStep(){
   const PT=parts(L,LP.sid),MN=stepMins(L,LP.sid),pk=PT.filter(x=>x<=LP.i).length,left=Math.max(1,Math.round(MN.slice(LP.i).reduce((a,b)=>a+b,0)/5)*5),resumed=LP.resumed;LP.resumed=false;LP.ss=LP.ss||{};
   const marks=PT.slice(1).map(j=>`<span class="lp-mark" style="left:${j/N*100}%"></span>`).join("");
   if(LP.cp===LP.i&&LP.i>0){const end=PT[pk]||N,pm=Math.max(5,Math.round(MN.slice(LP.i,end).reduce((a,b)=>a+b,0)/5)*5),vals=Object.values(LP.got),ok=vals.filter(v=>v>=1).length;
-    $("#main").innerHTML=`<div class="lp s-${LP.sid}"><div class="lp-top"><a class="lp-x" href="#/apprendre" aria-label="Quitter la leçon">✕</a><div class="lp-bar"><i style="width:${pct}%"></i>${marks}</div><span class="lp-n">${LP.i}/${N}</span></div>
+    $("#main").innerHTML=`<div class="lp s-${LP.sid}"><div class="lp-top"><a class="lp-x" href="${sortieLecon()}" aria-label="Quitter la leçon">✕</a><div class="lp-bar"><i style="width:${pct}%"></i>${marks}</div><span class="lp-n">${LP.i}/${N}</span></div>
      <div class="cp"><p class="kick">${S.name} · ${esc(L.t)}</p><h2>Partie ${pk-1} sur ${PT.length} terminée</h2>${vals.length?`<p>${ok} ${plural(ok,"bonne réponse","bonnes réponses")} sur ${vals.length} depuis le début de la leçon.</p>`:""}
       <p class="muted">Bon moment pour une pause si tu en as besoin : ta position est gardée, même si tu fermes le site ou si tu passes sur ton autre appareil.</p>
       <div class="acts"><button class="btn pri big" id="cp-go">Continuer : partie ${pk} sur ${PT.length}, environ ${pm} min</button><a class="btn" href="#/">Faire une pause</a></div></div>
@@ -215,7 +217,7 @@ function drawStep(){
     $("#cp-go").addEventListener("click",()=>{LP.cp=null;drawStep();});$("#lp-prev").addEventListener("click",()=>{LP.cp=null;LP.i=Math.max(0,LP.i-1);LP.back=true;drawStep();});
     progSave();window.scrollTo(0,0);return;}
   $("#main").innerHTML=`<div class="lp s-${LP.sid}">
-   <div class="lp-top"><a class="lp-x" href="#/apprendre" aria-label="Quitter la leçon">✕</a><div class="lp-bar" role="progressbar" aria-label="Avancement dans la leçon" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${LP.i}"><i style="width:${from}%"></i>${marks}</div><span class="lp-n">${LP.i+1}/${N}</span></div>
+   <div class="lp-top"><a class="lp-x" href="${sortieLecon()}" aria-label="Quitter la leçon">✕</a><div class="lp-bar" role="progressbar" aria-label="Avancement dans la leçon" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${LP.i}"><i style="width:${from}%"></i>${marks}</div><span class="lp-n">${LP.i+1}/${N}</span></div>
    ${resumed?`<div class="resume" role="status"><span>Tu reprends là où tu t'étais arrêté : écran ${LP.i+1} sur ${N}.</span><button class="btn" id="lp-restart">Recommencer du début</button></div>`:""}${pauseBar()}<div class="lp-kicker">${S.name} · ${esc(L.t)}<span class="lp-left">${PT.length>1?` · partie ${pk} sur ${PT.length}`:""} · encore ${left<60?`~${left} min`:"~"+hm(left)}</span></div>
    <div class="lp-body${back?" back":""}" id="lpb"></div>
    <div class="lp-foot"><button class="btn" id="lp-prev"${LP.i?"":" hidden"}>Retour</button><button class="btn pri big" id="lp-next">Continuer</button></div>
@@ -575,7 +577,7 @@ function home(){
   let go;
   const DGS=A.diagAFaire(),MD=A.miniDu(),EJ=window.ENT?ENT.jour():null,X1=seance1h(P),suite=X1||nextT,faitJ=doneTodayMin();
   if(suite&&A.REPOS[t0]&&faitJ<60)go={href:hrefTask(suite.sid,suite.t),c:"c-vert",tile:"✓",kick:"Aujourd'hui",name:"Jour de repos",sub:`Rien n'est prévu, et rien ne s'ajoute aux autres jours. Pour avancer quand même : ${esc(suite.t.t)} (${SUBJ[suite.sid].name}).`,done:true};
-  else if(suite&&faitJ>=60)go={href:hrefTask(suite.sid,suite.t),c:"c-vert",tile:"✓",kick:"Aujourd'hui",name:"C'est fini pour aujourd'hui",sub:`Repose-toi : ton heure est faite (${hm(faitJ)} de travail). Pour avancer quand même : ${esc(suite.t.t)} (${SUBJ[suite.sid].name}).`,done:true};
+  else if(suite&&(faitJ>=60||window.EXPRESS_OUTILS&&EXPRESS_OUTILS.seanceFinie()))go={href:hrefTask(suite.sid,suite.t),c:"c-vert",tile:"✓",kick:"Aujourd'hui",name:"C'est fini pour aujourd'hui",sub:`Repose-toi : ${faitJ>=60?"ton heure":"ta séance"} est faite (${hm(faitJ)} de travail). Pour avancer quand même : ${esc(suite.t.t)} (${SUBJ[suite.sid].name}).`,done:true};
   else if(X1){const S=SUBJ[X1.sid];go={href:X1.h||hrefTask(X1.sid,X1.t),c:"s-"+X1.sid,tile:"▶",kick:`Ta séance du jour · environ ${hm(X1.min)}`,name:esc(X1.t.t),sub:X1.l?`${exW(S)} ${W.de(S.name)} ${jx(S)}. ${X1.l.length>1?`${X1.l.length} blocs, une pause entre chaque`:"Un bloc"} : ${(N=>N.slice(0,2).join(" ; ")+(N.length>2?`, puis ${N.length-2} ${plural(N.length-2,"notion")} de plus`:""))(X1.l.join(" ; ").split(" ; "))}.`:`${exW(S)} ${W.de(S.name)} ${jx(S)} : ce qui rapporte le plus de points d'abord, puis un sujet noté sur 20.`};}
   else if(nextT&&nextT.resume){const L=BYL[nextT.sid][nextT.t.lesson],PT=parts(L,nextT.sid),pk=PT.filter(x=>x<=nextT.resume.i).length;
     go={href:hrefTask(nextT.sid,nextT.t),c:"s-"+nextT.sid,tile:"▶",kick:`Continuer · ${nS.name}`,name:esc(nextT.t.t),sub:`Tu reprends à l'écran ${nextT.resume.i+1} sur ${nextT.resume.n}${PT.length>1?`, partie ${pk} sur ${PT.length}`:""}.`};}
@@ -662,14 +664,17 @@ function subject(sid){
   $("#main").innerHTML=h+`</div>`;bindTicks($("#main"),()=>subject(sid));fixLinks($("#main"),sid);badges();}
 
 /* ================= S'entraîner : sur papier, comme au CC ================= */
+/* un pli par matière (UX1b), comme sur Apprendre : la prochaine épreuve ouverte, les autres derrière « Voir les … » ; une matière ouverte le reste jusqu'au rechargement */
+const DEPLIE=new Set();
 function entrainer(){
   let h=`<div class="page wide">${ttl("S'entraîner","Tes épreuves sont sur papier, en temps limité : entraîne-toi comme le jour J.")}${window.ENT?ENT.bloc():""}`;
   ordered().forEach((id,k)=>{const S=SUBJ[id],T=S.tasks.filter(t=>!t.lesson&&!t.train),c="s-"+id;
     const L=[[`#/${id}/annales`,"Annales et chrono",ico("i-doc")],[`#/${id}/td`,S.tdTitle||"Exercices de TD",ico("i-pen")]];
     if(S.quiz.length)L.push([`#/${id}/quiz`,"Quiz de cours","?"]);
     S.pages.filter(p=>/recettes|feuille|types|formulaire/.test(p.id)).forEach(p=>L.push([`#/${id}/p/${p.id}`,p.t,ico("i-star")]));
-    h+=`<section class="ecrin ${c}">${k===0?ruler:""}<div class="ecrin__velvet"><div class="group"><div class="group__head"><span class="group__tile" aria-hidden="true">${ico("i-star")}</span><h2 class="group__name">${S.name}</h2><span class="group__count">${exW(S)} ${shortDay(S)}${exam(S).report?"":" · "+jx(S)}</span></div><p class="muted" style="margin:-8px 0 14px">Documents autorisés : ${S.docs}.</p><ul class="minis">${L.map(l=>sw({href:l[0],c,size:"small",tile:l[2],name:esc(l[1]),ext:!!l[3]})).join("")}</ul></div><ol class="todo">${T.map(t=>taskHTML(id,t,false)).join("")}</ol></div></section>`;});
-  $("#main").innerHTML=h+`</div>`;bindTicks($("#main"),entrainer);fixLinks($("#main"),null);badges();}
+    h+=`<section class="ecrin ${c}">${k===0?ruler:""}<div class="ecrin__velvet"><div class="group"><div class="group__head"><span class="group__tile" aria-hidden="true">${ico("i-star")}</span><h2 class="group__name">${S.name}</h2><span class="group__count">${exW(S)} ${shortDay(S)}${exam(S).report?"":" · "+jx(S)}</span></div><p class="muted" style="margin:-8px 0 14px">Documents autorisés : ${S.docs}.</p><ul class="minis">${L.map(l=>sw({href:l[0],c,size:"small",tile:l[2],name:esc(l[1]),ext:!!l[3]})).join("")}</ul></div><ol class="todo"${k&&T.length>1&&!DEPLIE.has(id)?` style="display:none"`:""}>${T.map(t=>taskHTML(id,t,false)).join("")}</ol>${k&&T.length>1&&!DEPLIE.has(id)?`<button class="btn voir-tout" type="button" data-pli="${id}">Voir les ${T.length} étapes</button>`:""}</div></section>`;});
+  $("#main").innerHTML=h+`</div>`;bindTicks($("#main"),entrainer);
+  $("#main").querySelectorAll("[data-pli]").forEach(b=>b.addEventListener("click",()=>{DEPLIE.add(b.dataset.pli);b.previousElementSibling.style.display="";b.remove();}));fixLinks($("#main"),null);badges();}
 
 /* ================= Plus ================= */
 function plus(){
