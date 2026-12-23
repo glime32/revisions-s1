@@ -293,7 +293,7 @@ LES.aut=[
  K("Comment obtient-on l'automate de tous les quotients d'un langage ?","Un état par quotient différent ; départ : L ; la lettre a mène de Lᵤ à Lᵤₐ ; Lᵤ est acceptant s'il contient ε. On calcule les quotients par ε, a, b, aa, ab… jusqu'à ne plus en trouver de nouveau.")]},
 
 /* ------------------------------------------------------------------ */
-{id:"au-standard",t:"Produit et étoile : les automates standards",min:15,p:2,goal:"Rendre un automate standard, puis construire l'automate d'un produit et d'une étoile (cours 3, pages 17 à 23 ; feuille 3, ex. 7 et 8, faits au TD du 26 novembre ; juin 2023, question 2, 4 points).",steps:[
+{id:"au-standard",plus:true,t:"Produit et étoile : les automates standards",min:15,p:2,goal:"Rendre un automate standard, puis construire l'automate d'un produit et d'une étoile (cours 3, pages 17 à 23 ; feuille 3, ex. 7 et 8, faits au TD du 26 novembre ; juin 2023, question 2, 4 points).",steps:[
  Q("Un automate reconnaît L. On veut reconnaître L*, des mots de L mis bout à bout. Que doit-il pouvoir faire quand il finit de lire un mot de L ?",["S'arrêter là, ou commencer un nouveau mot de L comme au départ","S'arrêter là, car le mot de L est complet et accepté","Relire une deuxième fois le même mot de L","Revenir au départ, sans jamais pouvoir s'arrêter"],0,"L* contient les mots faits d'un seul bloc, donc il peut s'arrêter ; et ceux de plusieurs blocs, donc il peut repartir. Le bloc suivant n'est pas forcément le même."),
  L("Un automate standard",`<p>Un automate déterministe est <b>standard</b> quand <b>aucune flèche n'arrive sur l'état de départ</b>, boucles comprises.</p>
 <p>L'automate des mots qui finissent par a n'est pas standard : la boucle b et la flèche 1 → 0 arrivent en 0.</p>${A_FA}

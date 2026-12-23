@@ -113,7 +113,7 @@ echo $n`}
  {id:"droits",t:"Les droits : qui peut faire quoi, chmod et umask",pts:1.5,ou:"Meynard, estimé (TD ex. 16, 17 et 25)",lect:2,exo:{g:"US1",lv:3},
   ess:`<ul><li>Trois groupes de trois lettres : le propriétaire (u), le groupe (g), les autres (o). r = 4, w = 2, x = 1 : rwxr-x--- s'écrit 750.</li>
 <li>Sur un fichier : r pour le lire, w pour le modifier. Sur un répertoire : r pour lister, w pour y créer ou supprimer, x pour y entrer ou le traverser.</li>
-<li>Supprimer un fichier demande w sur le <b>répertoire</b>, pas sur le fichier.</li>
+<li>Supprimer un fichier demande w et x sur le <b>répertoire</b>, rien sur le fichier.</li>
 <li>chmod en chiffres (${K`chmod 750 projet`}) ou en lettres : ${K`chmod g-w tp`} retire w au groupe, ${K`chmod u+x s.sh`} ajoute x au propriétaire, ${K`chmod o=r f`} donne exactement r aux autres.</li>
 <li>Le umask retire des droits : un nouveau fichier part de 666, un nouveau répertoire de 777.</li></ul>`,
   piege:`Le umask enlève des bits, il ne se soustrait pas : 666 avec umask 033 donne 644, pas 633.`,

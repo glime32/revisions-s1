@@ -1739,7 +1739,7 @@ let est_triee = function
 
 /* exercices en plus, N1 à N46 : pour chaque leçon, ce qui manquait entre facile, comme en TD et comme à l'examen.
    Chaque corrigé est exécuté par tools/verif-exos-pf.js. */
-const plus=(id,niv,link,t,en,hint,sol,err)=>td.push(CT({id,s:niv,note:["facile","comme en TD","comme à l'examen"][niv-1],t,en,link,hint,paper:true,sol:sol+`<p><b>Erreur fréquente.</b> ${err}</p>`}));
+const plus=(id,niv,link,t,en,hint,sol,err)=>td.push(CT({id,plus:true,s:niv,note:["facile","comme en TD","comme à l'examen"][niv-1],t,en,link,hint,paper:true,sol:sol+`<p><b>Erreur fréquente.</b> ${err}</p>`}));
 const lignes=(...r)=>`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Expression</th><th>Type</th><th>Valeur</th></tr></thead><tbody>${r.map(l=>`<tr><td><code>${esc(l[0])}</code></td><td>${l[1]}</td><td>${l[2]}</td></tr>`).join("")}</tbody></table></div>`;
 
 plus("N1",1,"pf-types","Convertir avant ou après la division",`<p>Donne le type et la valeur de chaque expression, ou écris « erreur ».</p>${ML`10 / 4
@@ -2533,7 +2533,7 @@ SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:
  prog:"Sur papier. D'après le mail du prof (5/11) : tout ce qui a été vu jusqu'aux listes incluses, sans le filtrage (TD ex. 1 à 31). Types, fonctions et signatures, récursivité sur les entiers et les listes. Le mail ne parlait pas du polymorphisme ; le CC d'octobre 2025 avait des types 'a.",
  chapters:{1:"1. Expressions et types",2:"2. Fonctions et signatures",3:"3. Récursivité sur les entiers",4:"4. Listes (TD ex. 22 à 31)",5:"5. À relire avant le contrôle",6:"6. nbOcc et listes de listes",7:"7. Le filtrage",8:"8. Polymorphisme et types",9:"9. Exceptions",10:"10. Ordre supérieur et itérateurs",11:"11. Récursivité terminale et fonctions utiles"},
  concepts,quiz,td,ann,tdTitle:"Exercices de TD corrigés",tdPrefix:"Exercice",
- tdIntro:"Toute la feuille de TD, corrigée par moi et essayée dans OCaml (pas de corrigé officiel). Les exercices 1 à 31 sont écrits avec if, comme au CC ; à partir du 32, avec le filtrage, comme à l'examen. Les exercices N1 à N46 sont en plus, inventés par moi : pour chaque leçon, ce qui manquait entre facile (★), comme en TD (★★) et comme à l'examen (★★★). Écris ta réponse sur une feuille avant d'ouvrir le corrigé.",
+ tdIntro:"Toute la feuille de TD, corrigée par moi et essayée dans OCaml (pas de corrigé officiel). Les exercices 1 à 31 sont écrits avec if, comme au CC ; à partir du 32, avec le filtrage, comme à l'examen. Écris ta réponse sur une feuille avant d'ouvrir le corrigé. Le bouton « En plus, par leçon » montre des exercices facultatifs, qui ne comptent nulle part : N1 à N46, inventés par moi, ce qui manquait à chaque leçon entre facile (★), comme en TD (★★) et comme à l'examen (★★★).",
  annIntro:"Pour l'examen du 6 janvier : les trois derniers sujets (janvier 2024, janvier 2022, juin 2022), en 2 h avec ta feuille A4. Les énoncés sont recopiés ; chaque corrigé dit s'il est officiel ou de moi. Le partiel d'octobre 2021, le CC d'octobre 2025 et le sujet blanc n° 2 (inventé par moi) avaient le format du CC, en 1 h : ils servent à revoir les bases.",
  pages:[{id:"infosct",t:"L'examen de janvier en bref",html:infosCT},{id:"rappel-examen",t:"Rappel examen : la PF (40 min)",html:rappelEx},{id:"feuillect",t:"Ma feuille A4 pour l'examen",html:feuilleCT},{id:"infos",t:"Le contrôle en bref",html:infos},{id:"recettes",t:"Recettes pas à pas",html:recettes},{id:"types",t:"Entraînement types et valeurs",html:types,after:true},{id:"feuille",t:"Ma feuille à recopier",html:feuille},{id:"feuille2",t:"Ma feuille expliquée",html:feuille2}],
  /* thèmes du CC et leur poids dans le partiel d'octobre 2021 (sur 20) */
@@ -2570,7 +2570,6 @@ SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:
  {id:"ctblanc2",ex:"ct",t:"Annale de janvier 2022 en 2 h, puis correction",min:130,p:1,manual:true,links:[["annales","Annales et chrono"]]},
  {id:"ctblanc3",ex:"ct",t:"Annale de juin 2022 en 2 h",min:120,p:2,manual:true,links:[["annales","Annales et chrono"]]},
  {id:"ctfeuille",ex:"ct",t:"Recopier à la main ta feuille A4 pour l'examen (recto-verso)",min:30,p:1,manual:true,links:[["p/feuillect","Ma feuille A4 pour l'examen"]],why:"Celle du CC est pleine et s'arrête aux listes. Celle-ci garde l'essentiel des bases et ajoute types somme, exceptions et itérateurs."},
- {id:"ctplus1",ex:"ct",apres:"ctblanc1",t:"En plus, comme à l'examen : N9, N30, N33, N41 et N43, sur papier",min:60,p:2,td:["N9","N30","N33","N41","N43"],links:[["td","Exercices de TD"]],why:"Les trois exercices des anciens sujets, avec d'autres énoncés : arithmétique, type somme, « de trois façons »."},
  {id:"ctquiz",ex:"ct",t:"Quiz de cours, questions de janvier comprises : au moins 80 %",min:15,p:1,manual:true,last:true,links:[["quiz","Quiz de cours"]]},
  {id:"ctreview",ex:"ct",t:"Veille de l'examen : « Réviser » jusqu'à 0 carte, puis les fiches en rouge",min:25,p:1,manual:true,review:true,last:true,links:[["#/reviser","Réviser"]]}]};
 /* la page d'entraînement monte l'exercice interactif */

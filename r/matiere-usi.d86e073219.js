@@ -108,7 +108,7 @@ add(3,{id:"usi-redir",type:"meth",ref:"Cours Meynard « Utiliser les processus e
 
 add(3,{id:"usi-filtres",type:"def",ref:"Cours Meynard « Le mécanisme de tube et les filtres » ; TD § 3.6 et ex. 40",t:"Tubes et filtres : grep, wc, cut, sort, head, tail, sed",short:"Filtres",
  plain:`Un ${hl("filtre")} lit son entrée standard, la transforme et écrit sur sa sortie. Avec le tube ${k`|`}, on les branche les uns derrière les autres.`,
- formal:`${tb(["Filtre","Rôle"],[[k`cat f`,"affiche f (sans fichier : recopie l'entrée)"],[k`grep motif`,"garde les lignes qui contiennent le motif ; -v l'inverse, -c compte, -i ignore les majuscules, -E regex étendue"],[k`wc`,"compte lignes, mots, octets ; "+k`wc -l`+" les lignes"],[k`head -n 5`+", "+k`tail -n 5`,"les 5 premières, les 5 dernières lignes"],[k`sort`,"trie ; -r à l'envers, -n en nombres, -t: -k2 selon le 2e champ"],[k`cut -d, -f1,3`,"garde les champs 1 et 3 (séparateur ,)"],[k`sed "s/il/elle/"`,"remplace (ajoute g pour toutes les fois)"],[k`tr ':' ' '`,"remplace un caractère par un autre"],[k`tee f`,"recopie dans f et laisse passer"],[k`more`+", "+k`less`,"affiche page par page"],[k`pr -3`,"met en page, ici sur 3 colonnes"],[k`nl`,"numérote les lignes"],[k`file f`,"dit le type du contenu de f (ce n'est pas un filtre)"]])}<p>Un tube est un espace mémoire géré comme une file d'attente (FIFO) : un processus écrit des octets à la queue, l'autre les lit en tête, dans le même ordre.</p>${SH`# compter les fichiers .txt du dossier courant
+ formal:`${tb(["Filtre","Rôle"],[[k`cat f`,"affiche f (sans fichier : recopie l'entrée)"],[k`grep motif`,"garde les lignes qui contiennent le motif ; -v l'inverse, -c compte, -i ignore les majuscules, -E regex étendue"],[k`wc`,"compte lignes, mots, octets ; "+k`wc -l`+" les lignes"],[k`head -n 5`+", "+k`tail -n 5`,"les 5 premières, les 5 dernières lignes"],[k`sort`,"trie ; -r à l'envers, -n en nombres, -t: -k2 selon le 2e champ"],[k`uniq`,"enlève les lignes identiques qui se suivent ; -c les compte (on trie avant)"],[k`cut -d, -f1,3`,"garde les champs 1 et 3 (séparateur ,)"],[k`sed "s/il/elle/"`,"remplace (ajoute g pour toutes les fois)"],[k`tr ':' ' '`,"remplace un caractère par un autre"],[k`tee f`,"recopie dans f et laisse passer"],[k`more`+", "+k`less`,"affiche page par page"],[k`pr -3`,"met en page, ici sur 3 colonnes"],[k`nl`,"numérote les lignes"],[k`file f`,"dit le type du contenu de f (ce n'est pas un filtre)"]])}<p>Un tube est un espace mémoire géré comme une file d'attente (FIFO) : un processus écrit des octets à la queue, l'autre les lit en tête, dans le même ordre.</p>${SH`# compter les fichiers .txt du dossier courant
 ls | grep "\.txt$" | wc -l
 # les noms de comptes, triés
 cut -d: -f1 /etc/passwd | sort
@@ -185,7 +185,7 @@ done < fichier.txt
 concat() {
     echo "$1$2"
 }
-concat a b`}<p>Le cours écrit aussi ${k`function concat { … }`}, et ${k`test -f monfic`} ou ${k`[ -f monfic ]`} pour les tests ; il conseille le double crochet ${k`[[ -f monfic ]]`}.</p>${tb(["Test","Vrai si…"],[[k`-f f`+", "+k`-d d`+", "+k`-e x`,"fichier régulier, répertoire, existe"],[k`$a == $b`+", "+k`$a != $b`,"chaînes égales, différentes"],[k`$f == *.txt`,"f finit par .txt (motif)"],[k`$n -eq 3`+", "+k`-ne`+", "+k`-lt`+", "+k`-le`+", "+k`-gt`+", "+k`-ge`,"comparaisons de nombres (=, ≠, <, ≤, >, ≥)"],[k`-z $v`,"v est vide"]])}`,
+concat a b`}<p>Le cours écrit aussi ${k`function concat { … }`}, et ${k`test -f monfic`} ou ${k`[ -f monfic ]`} pour les tests ; il conseille le double crochet ${k`[[ -f monfic ]]`}. Pour des nombres, le poly écrit ${k`(( $n > 10 ))`}, avec les signes habituels. Il montre aussi les tableaux et ${k`case`}, jamais demandés aux examens : voir l'exercice N41.</p>${tb(["Test","Vrai si…"],[[k`-f f`+", "+k`-d d`+", "+k`-e x`,"fichier régulier, répertoire, existe"],[k`$a == $b`+", "+k`$a != $b`,"chaînes égales, différentes"],[k`$f == *.txt`,"f finit par .txt (motif)"],[k`$n -eq 3`+", "+k`-ne`+", "+k`-lt`+", "+k`-le`+", "+k`-gt`+", "+k`-ge`,"comparaisons de nombres (=, ≠, <, ≤, >, ≥)"],[k`-z $v`,"v est vide"]])}`,
  use:`<p>Pour parcourir les fichiers d'un dossier sans ${k`ls`} : ${k`for f in *`}, ou ${k`for f in $1/*`} pour le dossier passé en paramètre.</p>`,
  trap:`${k`[[-f $1]]`} sans espaces est une erreur de syntaxe : il faut ${k`[[ -f $1 ]]`}.`,
  q:"En Bash, quels mots ouvrent et ferment le bloc d'un if ? Et celui d'une boucle for ou while ?",a:"then … fi pour un if ; do … done pour for et while.",rel:["usi-bash-var","usi-bash-scripts"]});
@@ -241,6 +241,7 @@ liste[0], liste[-1]       # 3 et 1
 liste[1:3]                # [1, 4] : de l'indice 1 inclus à 3 exclu
 len(liste), 4 in liste    # 4 et True
 copie = liste[:]          # une vraie copie
+point = (3, 5)            # un tuple : une liste qu'on ne peut pas modifier
 
 mot = "radar"
 mot[::-1]                 # le mot à l'envers
@@ -506,7 +507,7 @@ cat autre/toto.txt`}<ul><li>Dans le même répertoire, non : chaque nom y est un
  {id:"36",s:3,note:M,t:"Enchaînements, enchaînements conditionnels",en:`<ol><li>Enchaînez, en une seule ligne de commande, le listage ( ls ) du répertoire courant puis l'affichage ( cat ) du fichier des mots de passe ( fichier /etc/passwd ) enfin l'affichage de l'heure ( date ).</li><li>Toute commande Unix renvoie un code de retour (status) qui vaut vrai ( 0 ) si la commande s'est déroulée sans échec et faux ( tout entier différent de 0 ) sinon. Enchaînez une commande cat toto, puis en utilisant le caractère spécial convenable ( ; || &amp;&amp; ), une seconde commande echo "échec !".</li><li>même question que la précédente mais avec affichage de "réussite !" si le fichier toto existe</li></ol>`,link:"usi-redir",sol:`${SH`ls ; cat /etc/passwd ; date
 cat toto || echo "échec !"
 cat toto && echo "réussite !"`}<p>${k`;`} enchaîne toujours. ${k`||`} lance la seconde commande seulement si la première a échoué (code différent de 0) ; ${k`&&`} seulement si elle a réussi (code 0).</p>`},
- {id:"37",s:2,note:M,t:"Processus concurrents : le caractère &",en:`<p>Exécutez la ligne suivante :</p>${SH`( sleep 5 ; echo "fin des 5 s" ; ps f ) &            (sleep 4 ; echo "fin des 4 s" ; ps f ) &`}<ol><li>Combien de nouveaux processus ont été créés ?</li><li>Que signifie les nombres 1 et 2 entre crochets ?</li><li>Peut-on prédire quel nouveau processus à démarré en premier et l'ordre des suivants ?</li><li>Quel parallélisme et entrelacement observez-vous ?</li></ol>`,link:"usi-fork",sol:`<ol><li>Chaque parenthèse est exécutée par un enfant de bash (un sous-shell) : 2 processus. Chacun lance ensuite ${k`sleep`} puis ${k`ps`}, deux commandes externes (${k`echo`} est interne) : 4 de plus. En tout ${hl("6")} nouveaux processus.</li><li>Ce sont les numéros de tâches (jobs) des deux groupes lancés en arrière-plan ; bash affiche à côté leur PID.</li><li>Non : c'est l'ordonnanceur qui élit les processus prêts.</li><li>Les deux groupes tournent en parallèle, et bash a déjà rendu la main. « fin des 4 s » s'affiche au bout de 4 secondes, avant « fin des 5 s » qui a pourtant été lancé en premier ; les affichages se mêlent à l'invite du terminal.</li></ol>`},
+ {id:"37",s:2,note:M,t:"Processus concurrents : le caractère &",en:`<p>Exécutez la ligne suivante :</p>${SH`( sleep 5 ; echo "fin des 5 s" ; ps f ) &            (sleep 4 ; echo "fin des 4 s" ; ps f ) &`}<ol><li>Combien de nouveaux processus ont été créés ?</li><li>Que signifie les nombres 1 et 2 entre crochets ?</li><li>Peut-on prédire quel nouveau processus à démarré en premier et l'ordre des suivants ?</li><li>Quel parallélisme et entrelacement observez-vous ?</li></ol>`,link:"usi-fork",sol:`<ol><li>Chaque parenthèse est exécutée par un enfant de bash (un sous-shell) : 2 processus. Chacun lance ensuite ${k`sleep`} puis ${k`ps`}, deux commandes externes (${k`echo`} est interne) : 4 de plus. En tout ${hl("6")} nouveaux processus, en suivant le cours (un fork par commande externe). Écris ce raisonnement sur ta copie. En vrai, bash 5.3 en crée 4 (mesuré) : la dernière commande d'une parenthèse, ici ${k`ps`}, prend la place de l'enfant de bash au lieu d'en créer un autre.</li><li>Ce sont les numéros de tâches (jobs) des deux groupes lancés en arrière-plan ; bash affiche à côté leur PID.</li><li>Non : c'est l'ordonnanceur qui élit les processus prêts.</li><li>Les deux groupes tournent en parallèle, et bash a déjà rendu la main. « fin des 4 s » s'affiche au bout de 4 secondes, avant « fin des 5 s » qui a pourtant été lancé en premier ; les affichages se mêlent à l'invite du terminal.</li></ol>`},
  {id:"38",s:2,note:M,t:"Interrompre ou tuer des processus",en:`<p>Exécutez la commande : find / -type d -print</p><p>Cette commande cherche à partir de la racine (/) tous les objets de type répertoire et affiche leur nom. Attention cette commande est récursivement appliquée à tous les répertoires fils de la racine. L'exécution complète est très longue. On est bloqué tant que le processus find n'est pas terminé. Plusieurs moyens permettent de débloquer la situation :</p><ol><li>interrompez le processus find en tapant le caractère Intr généralement Ctrl-C</li><li>On ne peut cependant interrompre que le processus s'exécutant en avant-plan. Exemple : find / -type d -print &amp;. Le processus est lancé en arrière-plan ou tâche de fond. De plus ses sorties polluent la sortie standard. Que faire ? Ramener le processus en question en avant-plan : %1 puis l'interrompre Ctrl-C ou bien l'interrompre directement : kill %1. On suppose que 1 est le numéro de job associé au processus lancé en arrière plan (commande jobs pour les connaître). Parfois, certains processus sont plus coriaces, et ne se laissent pas tuer aussi facilement. On emploie alors la manière forte : kill -9 PID ....</li><li>Lancer un processus vscodium en arrière-plan puis le tuer avec la commande kill.</li><li>Pouvez-vous tuer des processus qui ne vous appartiennent pas ? Essayez.</li><li>Exécutez la commande find / -type d -print. Ouvrez une deuxième fenêtre shell ou un autre onglet, et depuis cette autre fenêtre, observez la liste des processus actifs en utilisant la commande ps. Tuez alors le processus find en utilisant la commande kill -9 en lui passant le numéro de processus de find. Tuez de même le processus shell de l'autre fenêtre. Observez ce qui se passe.</li></ol>`,link:"usi-processus",sol:`<ol start="3"><li>${k`vscodium &`} affiche son numéro de tâche et son PID, par exemple ${k`[1] 12345`}. Puis ${k`kill 12345`} ou ${k`kill %1`}.</li><li>Non : « Opération non permise ». Seuls le propriétaire du processus et root peuvent le tuer.</li><li>Dans l'autre fenêtre, ${k`ps aux | grep find`} (ou ${k`ps faux`}) donne le PID de find ; ${k`kill -9 PID`} le tue immédiatement. Tuer de même le bash de la première fenêtre ferme cette fenêtre (ou cet onglet) : le terminal n'a plus d'interpréteur.</li></ol>`},
  {id:"39",s:3,note:M,t:"Redirection des entrées/sorties",en:`<p>De façon à permettre l'exécution de jobs sans présence d'êtres humains (sans interaction), il est souvent utile de "rediriger" les E/S dans des fichiers.</p><ol><li>Reprenez la commande de la section 3.3 et redirigez les sorties des différents processus concurrents dans un fichier</li><li>Que fait la commande suivante : <code>ls /bin /toto &gt; ~/commandes</code></li><li>Que fait la commande suivante : <code>cat &lt;tempo &gt;tempo2</code> ?</li></ol>`,link:"usi-redir",sol:`<p>1. Une redirection par groupe (avec ${k`>>`} sur un même fichier, les deux sorties s'ajouteraient l'une après l'autre) :</p>${SH`( sleep 5 ; echo "fin des 5 s" ; ps f ) > sortie5.txt &
 ( sleep 4 ; echo "fin des 4 s" ; ps f ) > sortie4.txt &`}<p>2. La liste de /bin est écrite dans le fichier ${k`~/commandes`} (créé, ou écrasé s'il existait). Le message d'erreur sur /toto, qui n'existe pas, s'affiche quand même à l'écran : il sort par la sortie d'erreur, que ${k`>`} ne redirige pas.</p><p>3. cat lit tempo à la place du clavier et écrit dans tempo2 à la place de l'écran : c'est une copie de tempo dans tempo2.</p>`},
@@ -515,6 +516,7 @@ file ~/* | grep text | cut -d: -f1
 file ~/* | grep directory | cut -d: -f1
 cut -d: -f1,5,6 /etc/passwd | sort -t: -k2`}<ol><li>${k`sort -r`} : ordre inverse ; ${k`pr -3 -w 60 -l 40 -h "…"`} : 3 colonnes, largeur 60, 40 lignes par page, titre.</li><li>${k`file`} affiche « nom: type » : on garde les lignes qui contiennent text, puis seulement le 1er champ, avant le deux-points.</li><li>Pareil avec le mot directory (essayé). Autre solution : ${k`ls -l ~ | grep "^d"`}, qui garde les lignes de ls -l commençant par d.</li><li>Dans /etc/passwd, les champs sont séparés par ${k`:`} ; le 1er est le nom de connexion, le 5e le nom complet, le 6e le répertoire d'accueil. Après le cut, le nom complet est le 2e champ : ${k`sort -t: -k2`}.</li></ol>`},
  /* 4. développement : bash */
+ {id:"41",plus:true,s:1,note:M,t:"Se connecter à distance avec ssh",en:`<p>La commande ssh permet d'ouvrir une session à distance. Pour cela, il faut qu'un serveur sshd tourne sur la machine cible.</p><ol><li>étudiez la commande ssh avec le man, notamment l'option Y</li><li>connectez-vous depuis un terminal local avec la commande suivante : ${k`ssh -A -Y compte@serveur`} ; lancez quelques commandes (emacs &amp;, ...) et vérifiez que les processus tournent bien sur la machine distante.</li></ol><p class="muted">J'ai mis « compte@serveur » à la place de l'adresse du TD.</p>`,link:"usi-processus",sol:`<ol><li>${k`ssh compte@serveur`} ouvre un bash sur l'autre machine : les commandes tapées s'exécutent <b>là-bas</b>, seul l'affichage revient ici. L'option ${k`-Y`} fait aussi revenir l'affichage des programmes à fenêtres (X11). ${k`-A`} transmet tes clés de connexion.</li><li>${k`hostname`} affiche le nom de la machine distante, et ${k`ps`} n'y montre que des processus distants : dans un autre terminal, resté sur ta machine, ${k`ps`} ne voit pas emacs, mais seulement ssh. ${k`exit`} ou Ctrl-D ferme la session.</li></ol><p>Je n'ai pas pu essayer sur le serveur de la fac.</p>`},
  {id:"42",s:3,note:M,t:"Questions sur les scripts bash",en:`<p>Quelques questions et réponses justifiées :</p><ul><li>un script bash est-il :<ul><li>un fichier régulier ?</li><li>un fichier binaire ?</li><li>un fichier ayant l'extension sh obligatoire ?</li><li>un fichier se trouvant obligatoirement dans un des répertoires du PATH ?</li></ul></li><li>le lancement d'un script affiche le message permission denied. Pourquoi ?</li><li>le lancement d'un script affiche le message file not found. Pourquoi ?</li><li>le lancement d'un script affiche le message syntax error. Pourquoi ?</li></ul>`,link:"usi-bash-var",sol:`<ul><li>Un fichier régulier : oui. Binaire : non, c'est un fichier texte. L'extension sh : pas obligatoire. Dans le PATH : non, on peut le lancer avec ${k`./script`} ou ${k`bash script`}.</li><li>permission denied : il n'a pas le droit d'exécution (par défaut les fichiers créés ne l'ont pas). Remède : ${k`chmod u+x script`}.</li><li>file not found : bash ne trouve pas le fichier. Soit on a tapé son nom sans ${k`./`} alors que le répertoire courant n'est pas dans le PATH, soit le chemin est faux, soit l'interpréteur de la première ligne ${k`#!`} n'existe pas.</li><li>syntax error : le script contient une faute de syntaxe bash (un ${k`then`}, ${k`fi`} ou ${k`done`} oublié, des espaces manquants dans ${k`[[ ]]`}). Attention : des espaces autour du ${k`=`} d'une affectation (${k`x = 5`}) donnent « x: command not found », pas « syntax error ».</li></ul>`},
  {id:"43",s:2,note:M,t:"lsparent.sh",en:`<p>créez un script bash lsparent.sh qui, <b>sans changer le répertoire de travail</b>, affiche le nom du répertoire parent du répertoire de travail puis qui liste le contenu complet (même les fichiers cachés) du répertoire parent de façon exhaustive (voir tous les champs). Veillez à ce que ce script soit exécutable par vous-même !</p>`,link:"usi-bash-var",paper:true,sol:`${SH`#!/bin/bash
 echo "Répertoire parent : $(dirname $(pwd))"
@@ -1216,6 +1218,503 @@ for dossier in nbFichiers:
     fd.write(dossier + " : " + str(nbFichiers[dossier]) + "\n")
 fd.close()`}<p>${k`str()`} est obligatoire : on ne colle pas une chaîne et un entier avec +.</p>`}];
 
+/* exercices en plus : pour chaque leçon, un facile, un comme en TD, un comme à l'examen ; tout est exécuté par tools/verif-exos-usi.js */
+const plus=(id,niv,link,t,en,hint,sol,err)=>td.push({id,plus:true,s:niv,note:["facile","comme en TD","comme à l'examen"][niv-1],t,en,link,hint,paper:true,sol:sol+`<p><b>Erreur fréquente.</b> ${err}</p>`});
+
+/* le système, les chemins */
+plus("N1",1,"usi-se","Qui fait quoi dans les couches d'Unix ?",`<p>Dire à quelle couche appartient chaque élément (matériel, noyau, bibliothèques, applications) :</p><p>bash &nbsp; printf &nbsp; fork &nbsp; le disque &nbsp; Firefox &nbsp; open</p><p>Quelle commande affiche le manuel de fork ? Et celui de la fonction printf du C ?</p>`,"Les appels du noyau sont dans la section 2 du manuel, les fonctions des bibliothèques dans la section 3.",
+`<ul><li><b>Matériel</b> : le disque.</li><li><b>Noyau</b> : fork et open, des appels noyau.</li><li><b>Bibliothèques</b> : printf, de la bibliothèque standard du C.</li><li><b>Applications</b> : bash et Firefox.</li></ul><p>${k`man 2 fork`} et ${k`man 3 printf`}. Sans le 3, ${k`man printf`} montre la commande printf.</p>`,
+"Ranger bash dans le noyau. bash est une application comme les autres : il demande des services au noyau.");
+
+plus("N2",3,"usi-se","Trois questions de cours sur le système",`<ol><li>Donner la définition d'un système d'exploitation et citer ses trois objectifs.</li><li>Unix est multi-tâches et multi-utilisateurs. Expliquer ces deux mots.</li><li>Un programme veut lire un fichier. Pourquoi passe-t-il par le noyau, et comment ?</li></ol>`,"Pour la question 3, pense aux deux modes d'exécution d'un processus.",
+`<ol><li>Une couche logicielle offrant une interface entre la machine matérielle et les utilisateurs. Objectifs : la convivialité de l'interface ; la clarté et la généricité des concepts (fichiers, répertoires, droits) ; l'efficacité de l'allocation des ressources, en temps et en espace.</li><li><b>Multi-tâches</b> : plusieurs processus avancent en même temps, le système partage le processeur entre eux. <b>Multi-utilisateurs</b> : plusieurs personnes utilisent la machine, chacune s'authentifie et a ses fichiers et ses droits.</li><li>En mode utilisateur, un processus ne peut pas toucher au matériel. Il fait un <b>appel système</b> (${k`open`}, puis ${k`read`}) : il passe en mode noyau, le noyau vérifie ses droits, lit le disque, puis lui rend la main en mode utilisateur. Cela protège le matériel et les autres processus.</li></ol>`,
+"Répondre « Linux » à la question 1. C'est un exemple, pas une définition.");
+
+plus("N3",1,"usi-chemins","Lire un petit arbre",`${TX`/home
+  lea
+    notes.txt
+    tp
+      exo.py
+      data
+        a.csv
+  tom`}<p>Le dossier d'accueil de Léa est /home/lea.</p><ol><li>Donner le chemin absolu de a.csv.</li><li>Léa est dans /home/lea/tp. Donner le chemin relatif de notes.txt, puis celui du dossier tom.</li><li>Elle est dans data. Qu'affiche ${k`cd ../.. ; pwd`} ?</li><li>Qu'affiche ${k`ls ~/tp`} ?</li></ol>`,"Chaque .. remonte d'un dossier. Compte les étages.",
+`<ol><li>${k`/home/lea/tp/data/a.csv`}</li><li>${k`../notes.txt`} : un cran vers le haut. ${k`../../tom`} : deux crans, puis tom.</li><li>${k`/home/lea`}</li><li>${k`data`} et ${k`exo.py`}. ls ne descend pas dans data.</li></ol>`,
+"Écrire /notes.txt pour le chemin relatif. Le / du début en fait un chemin absolu, qui part de la racine.");
+
+plus("N4",3,"usi-chemins","Que reste-t-il à la fin ?",`<p>On part d'un dossier vide. Quelle commande affiche un message d'erreur, et pourquoi ? Qu'affiche la dernière ligne ?</p>${SH`mkdir src doc
+echo a > src/x.txt
+cp src/x.txt doc
+mv src/x.txt src/y.txt
+cd doc
+cp x.txt ../src/z.txt
+cd ..
+rmdir src
+rm -r doc
+ls -R .`}`,"Redessine l'arbre après chaque ligne.",
+`<p>${k`rmdir src`} échoue : src n'est pas vide, il contient y.txt et z.txt. Les autres commandes réussissent.</p>${TX`.:
+src
+
+./src:
+y.txt
+z.txt`}<p>x.txt a été renommé en y.txt par mv. La copie faite depuis doc s'appelle z.txt. doc a disparu avec son contenu : ${k`rm -r`} accepte un dossier plein.</p>`,
+"Croire que mv laisse une copie de x.txt. mv déplace ou renomme, cp copie.");
+
+/* droits, umask */
+plus("N5",1,"usi-droits","De l'octal aux lettres",`<ol><li>Écrire en octal : rwxr-x--x, puis rw--w----.</li><li>Écrire en lettres : 640, puis 711.</li><li>Dans ${k`drwxr-xr-x`}, que dit le d ? Qui peut créer un fichier dans ce dossier ?</li></ol>`,"r = 4, w = 2, x = 1. Découpe en trois paquets de trois.",
+`<ol><li>rwx = 7, r-x = 5, --x = 1 : <b>751</b>. rw- = 6, -w- = 2, --- = 0 : <b>620</b>.</li><li>640 : <b>rw-r-----</b>. 711 : <b>rwx--x--x</b>.</li><li>C'est un répertoire. Seul le propriétaire a w (avec x) : lui seul peut y créer un fichier (et root).</li></ol>`,
+"Compter le d avec les droits. Il donne le type ; les neuf droits viennent après.");
+
+plus("N6",3,"usi-droits","Qui peut faire quoi ?",`<p>tom est dans le groupe etu, mais pas dans le groupe prof. zoe n'est ni dans etu, ni dans prof. Aucun des deux n'est lea.</p>${TX`drwxr-x--- 2 lea etu  4096 nov. 13 09:30 tp
+
+dans tp :
+-rw-r----- 1 lea etu   120 nov. 13 09:31 notes.txt
+-rwx--x--- 1 lea etu 16000 nov. 13 09:32 prog
+-rw-rw-rw- 1 lea prof   40 nov. 13 09:33 bar.txt`}<p>prog est un programme compilé. Répondre par oui ou non, avec la raison :</p><ol><li>tom peut-il lire notes.txt ? le modifier ?</li><li>tom peut-il lancer prog ?</li><li>tom peut-il modifier bar.txt ? le supprimer ?</li><li>zoe peut-elle lire bar.txt ?</li></ol>`,"Pour chaque question : quelle catégorie (u, g ou o) sur le dossier tp, puis sur le fichier ?",
+`<ol><li>Sur tp, tom est dans le groupe : r-x, il peut entrer. Sur notes.txt, le groupe a r-- : <b>lire oui, modifier non</b>.</li><li><b>Oui</b> : le groupe a x sur prog, et x sur tp.</li><li>bar.txt appartient au groupe prof : tom fait partie des autres, qui ont rw-. <b>Modifier oui.</b> Supprimer demande w sur tp, et le groupe ne l'a pas : <b>supprimer non</b>.</li><li><b>Non.</b> zoe fait partie des autres, qui n'ont rien sur tp : elle ne peut pas traverser le dossier, même si bar.txt est lisible par tous.</li></ol>`,
+"Regarder seulement les droits du fichier. Le x de chaque répertoire traversé compte, et le w du répertoire décide de la suppression.");
+
+plus("N7",2,"usi-droits","chmod en lettres, pas à pas",`<p>Le fichier f a les droits rw-r--r--. Donner ses droits, en lettres et en octal, après chaque ligne :</p>${SH`chmod u+x f
+chmod g+w,o-r f
+chmod a=r f
+chmod u+w f`}`,"+ ajoute, - enlève, = remplace. Le reste ne bouge pas.",
+`${tb(["Après","Lettres","Octal"],[["u+x","rwxr--r--","744"],["g+w,o-r","rwxrw----","760"],["a=r","r--r--r--","444"],["u+w","rw-r--r--","644"]])}<p>${k`a=r`} donne exactement r à tout le monde : le x du propriétaire et le w du groupe disparaissent.</p>`,
+"Lire a=r comme a+r. Le signe = efface les autres droits.");
+
+plus("N8",1,"usi-umask","Trois masques",`<p>Donner les droits d'un nouveau fichier et d'un nouveau répertoire, en octal et en lettres, avec umask 002, puis 037, puis 026.</p>`,"Fichier : pars de 666. Répertoire : pars de 777. Enlève les bits du masque.",
+`${tb(["umask","fichier","répertoire"],[["002","664 rw-rw-r--","775 rwxrwxr-x"],["037","640 rw-r-----","740 rwxr-----"],["026","640 rw-r-----","751 rwxr-x--x"]])}`,
+"Soustraire : 666 − 037 donnerait 627. On enlève des bits. Pour le 7 des autres, tout part ; pour le 3 du groupe, 110 sans 011 donne 100.");
+
+plus("N9",3,"usi-umask","Choisir son umask",`<p>On veut que les nouveaux fichiers naissent en rw-r----- et les nouveaux répertoires en rwxr-x---.</p><ol><li>Quel umask choisir ? Le vérifier par le calcul.</li><li>On crée ensuite un script avec ${k`echo "ls" > voir.sh`}. Peut-on le lancer par ${k`./voir.sh`} ? Que faire ?</li><li>Changer le umask change-t-il les droits des fichiers qui existent déjà ?</li></ol>`,"Le masque contient ce qu'on veut interdire : rien au propriétaire, w au groupe, tout aux autres.",
+`<ol><li><b>umask 027</b>. Masque : 000 010 111. Fichier : 110 110 110 devient 110 100 000 = 640, rw-r-----. Répertoire : 111 111 111 devient 111 101 000 = 750, rwxr-x---.</li><li><b>Non</b> : un fichier part de 666, il ne naît jamais avec x. bash répond « Permission non accordée ». Il faut ${k`chmod u+x voir.sh`}, ou ${k`bash voir.sh`}.</li><li><b>Non</b>. Le umask ne sert qu'à la création. Pour un fichier existant, c'est chmod.</li></ol>`,
+"Répondre 750 ou 640. Ce sont les droits obtenus ; le umask est ce qu'on enlève.");
+
+/* inodes, taille */
+plus("N10",1,"usi-liens","Compter les liens",`<p>On part d'un dossier vide :</p>${SH`echo a > f
+ln f g
+ln -s f h
+mkdir d
+ln f d/f2
+rm f`}<ol><li>Combien de liens a l'inode de f avant le rm ? Après ?</li><li>Qu'affichent ${k`cat g`} et ${k`cat h`} après le rm ?</li></ol>`,"Un lien dur ajoute 1 au compteur. Un lien symbolique, non.",
+`<ol><li>Avant : f, g et d/f2, donc <b>3</b>. h n'est pas compté : c'est un autre fichier, qui contient le chemin « f ». Après : <b>2</b>, g et d/f2.</li><li>${k`cat g`} affiche a : le contenu existe tant qu'il reste un nom. ${k`cat h`} donne une <b>erreur</b> : le chemin f ne mène plus à rien.</li></ol>`,
+"Compter h comme un quatrième lien.");
+
+plus("N11",3,"usi-inode","Les liens d'une petite arborescence",`<p>On part d'un dossier vide :</p>${SH`mkdir projet projet/src projet/doc
+echo 1 > projet/src/a.c
+ln projet/src/a.c projet/doc/a.c`}<ol><li>Combien de liens ont projet, src et l'inode de a.c ?</li><li>Les deux fichiers a.c peuvent-ils porter le même nom ? Pourquoi ?</li><li>Après ${k`rm -r projet/doc`}, combien de liens ont projet et a.c ? Le contenu de a.c est-il perdu ?</li><li>Où est écrit le nom a.c ? Où sont écrits ses droits ?</li></ol>`,"Un répertoire a 2 liens, plus 1 par sous-répertoire.",
+`<ol><li>projet : son nom, son « . », et le « .. » de src et de doc, donc <b>4</b>. src : son nom et son « . », donc <b>2</b>. a.c : deux noms, donc <b>2</b>.</li><li>Oui : un nom est unique dans un répertoire, et ce sont deux répertoires différents.</li><li>projet : <b>3</b>. a.c : <b>1</b>. Le contenu reste, il est toujours atteint par src/a.c.</li><li>Le nom est dans le <b>répertoire</b>, à côté du numéro d'inode. Les droits sont dans l'<b>inode</b>.</li></ol><p>Si tu essaies chez toi et que ${k`ls -l`} affiche 1 pour tous les répertoires, le disque est en btrfs : ce système de fichiers ne compte pas les sous-répertoires. À l'examen, réponds comme le cours : 2, plus 1 par sous-répertoire.</p>`,
+"Compter les fichiers dans les liens d'un répertoire. Seuls ses sous-répertoires comptent, à cause de leur « .. ».");
+
+plus("N12",1,"usi-taille","Taille maximale avec des blocs de 2 Kio",`<p>Un inode a 10 adresses directes, puis une simple, une double et une triple indirection. Les blocs font 2 Kio, les adresses 4 octets. Calculer la taille atteinte par chaque niveau, puis la taille maximale approchée d'un fichier.</p>`,"Commence par n, le nombre d'adresses dans un bloc. Travaille en puissances de 2.",
+`<p>n = 2 Kio / 4 = 2¹¹ / 2² = <b>2⁹ = 512</b> adresses par bloc.</p><ul><li>Directs : 10 × 2 Kio = 20 Kio.</li><li>Simple : 2⁹ × 2¹¹ = 2²⁰ octets = 1 Mio.</li><li>Double : 2¹⁸ × 2¹¹ = 2²⁹ octets = 512 Mio.</li><li>Triple : 2²⁷ × 2¹¹ = 2³⁸ octets = 256 Gio.</li></ul><p>Le triple domine : <b>environ 256 Gio</b>. C'est 16 fois moins qu'avec des blocs de 4 Kio (4 Tio), ce qui est logique.</p>`,
+"Prendre n = 2 Kio. n est un nombre d'adresses : il faut diviser par la taille d'une adresse.");
+
+plus("N13",3,"usi-taille","Les blocs d'un fichier de 5 Mio",`<p>Blocs de 4 Kio, adresses de 4 octets, 10 adresses directes, puis une simple, une double et une triple indirection. Un fichier fait exactement 5 Mio.</p><ol><li>Combien de blocs de données occupe-t-il ?</li><li>Quels niveaux d'indirection utilise-t-il, et pour combien de blocs de données chacun ?</li><li>Combien de blocs servent seulement à ranger des adresses ?</li></ol>`,"Remplis les niveaux dans l'ordre : d'abord les 10 directs, puis le simple, et ce qui reste va dans le double.",
+`<ol><li>5 Mio / 4 Kio = 5 × 2²⁰ / 2¹² = 5 × 2⁸ = <b>1280 blocs</b>.</li><li>Un bloc contient 4096 / 4 = 1024 adresses. Directs : 10 blocs. Simple indirect : 1024 blocs. Il reste 1280 − 10 − 1024 = <b>246 blocs</b>, atteints par le double indirect. Le triple n'est pas utilisé.</li><li>Simple : 1 bloc d'adresses. Double : 1 bloc de premier niveau, qui mène à 1 seul bloc de second niveau (246 adresses tiennent dans 1024). En tout <b>3 blocs</b>.</li></ol>`,
+"Compter un seul bloc pour le double indirect. Il y a un bloc d'adresses de blocs d'adresses, puis au moins un bloc d'adresses de données.");
+
+/* processus, redirections, filtres */
+plus("N14",1,"usi-processus","Actif, prêt ou bloqué ?",`<p>La machine a un seul processeur. Donner l'état du processus, ou son changement d'état :</p><ol><li>Un script Python attend la réponse de ${k`input()`}.</li><li>L'utilisateur vient de taper cette réponse.</li><li>Un calcul est interrompu pour laisser passer un autre processus.</li><li>${k`sleep 10`} vient d'être lancé.</li><li>L'ordonnanceur choisit un processus.</li></ol>`,"Demande-toi ce qui manque au processus : rien, le processeur, ou autre chose ?",
+`<ol><li><b>Bloqué</b> : il attend le clavier.</li><li><b>Bloqué → prêt</b>. Il devra encore être choisi.</li><li><b>Actif → prêt</b> : il ne lui manque que le processeur.</li><li><b>Actif → bloqué</b> : il attend que le temps passe.</li><li><b>Prêt → actif</b>.</li></ol>`,
+"Passer de bloqué à actif directement. On devient toujours actif depuis l'état prêt.");
+
+plus("N15",3,"usi-fork","Combien de processus, et comment ?",`<ol><li>Combien de nouveaux processus bash crée-t-il pour chaque ligne ?${SH`cd /tmp ; pwd ; echo ok
+ls | sort | head -n 3
+grep main prog.c && wc -l prog.c`}</li><li>Décrire ce que fait bash pour ${k`wc -l prog.c`}, avec fork, exec et wait.</li><li>Qu'est-ce qui change avec ${k`wc -l prog.c &`} ?</li></ol>`,"Compte les commandes externes réellement lancées.",
+`<ol><li>Première ligne : <b>0</b>, cd, pwd et echo sont internes. Deuxième : <b>3</b>, un par commande du tube. Troisième : <b>2</b> si prog.c contient main ; <b>1</b> sinon, car grep échoue et wc n'est pas lancé.</li><li><b>fork</b> : bash se clone. <b>exec</b> : l'enfant remplace son code par celui de wc, et garde le même terminal. <b>wait</b> : le parent attend la fin de l'enfant, range son code de retour dans ${k`$?`}, puis réaffiche l'invite.</li><li>bash n'attend pas : pas de wait tout de suite. Il réaffiche l'invite pendant que wc travaille.</li></ol>`,
+"Compter pwd ou echo comme des processus. bash les exécute lui-même.");
+
+plus("N16",1,"usi-redir","Où va la sortie ?",`<p>Dire en une phrase ce que fait chaque ligne :</p>${SH`ls > f 2> g
+date >> journal.txt
+sort < noms.txt > tri.txt
+cat f | wc -l
+mkdir d && cd d`}`,"> écrase, >> ajoute, < lit, 2> prend les erreurs, | passe à la commande suivante.",
+`<ol><li>Écrit la liste du dossier dans f, et les messages d'erreur dans g.</li><li>Ajoute la date à la fin de journal.txt.</li><li>Trie les lignes de noms.txt et range le résultat dans tri.txt. noms.txt n'est pas modifié.</li><li>Affiche le nombre de lignes de f.</li><li>Crée le dossier d, puis y entre seulement si la création a réussi.</li></ol>`,
+"Oublier que > vide le fichier avant d'écrire, même si la commande échoue ensuite.");
+
+plus("N17",2,"usi-filtres","Des filtres sur un fichier de notes",`<p>Le fichier promo.txt contient, sur chaque ligne, un prénom, un groupe et une note :</p>${TX`lea:A:14
+tom:B:9
+zoe:A:17
+max:B:12
+ana:A:8`}<p>Donner une commande qui affiche :</p><ol><li>les prénoms, par ordre alphabétique ;</li><li>le nombre d'étudiants du groupe A ;</li><li>la meilleure note ;</li><li>la ligne de l'étudiant qui a la meilleure note ;</li><li>le fichier avec des espaces à la place des deux-points, en gardant une copie du résultat dans copie.txt.</li></ol>`,"cut -d: -f… pour une colonne, sort -n pour des nombres, sort -t: -k3 pour trier selon la 3ᵉ colonne, tr pour remplacer un caractère, tee pour garder une copie.",
+`${SH`cut -d: -f1 promo.txt | sort
+grep ":A:" promo.txt | wc -l
+cut -d: -f3 promo.txt | sort -n | tail -n 1
+sort -t: -k3 -n promo.txt | tail -n 1
+tr ':' ' ' < promo.txt | tee copie.txt`}<p>Résultats : ana, lea, max, tom, zoe ; 3 ; 17 ; ${k`zoe:A:17`} ; puis les cinq lignes avec des espaces.</p><p>tr lit seulement son entrée : on lui donne le fichier avec ${k`<`}.</p>`,
+"Oublier -n : sort range alors 12, 14, 17, 8, 9, comme des mots, et tail donne 9.");
+
+plus("N18",3,"usi-redir","Qu'affichent ces lignes ?",`<p>a.txt contient trois lignes : b, a, c. Le fichier absent.txt n'existe pas. Qu'affiche chaque ligne à l'écran ?</p>${SH`cat a.txt absent.txt > tout 2> err
+echo $?
+wc -l < tout
+wc -l < err
+cat absent.txt 2> err || echo "échec"
+sort -r a.txt | head -n 1 >> tout
+wc -l < tout`}`,"cat traite les deux fichiers : il affiche le premier et se plaint du second. Son code de retour dit qu'il y a eu une erreur.",
+`<ol><li>Rien : la sortie va dans tout, l'erreur dans err.</li><li><b>1</b> : cat n'a pas tout réussi, son code n'est pas 0.</li><li><b>3</b> : les trois lignes de a.txt.</li><li><b>1</b> : le message sur absent.txt.</li><li><b>échec</b> : cat échoue, donc || lance echo. Le message d'erreur va dans err.</li><li>Rien : la plus grande ligne, c, est ajoutée à la fin de tout.</li><li><b>4</b>.</li></ol>`,
+"Croire que cat s'arrête sans rien écrire à cause du fichier absent. Il écrit ce qu'il a pu lire.");
+
+/* find, expressions régulières */
+plus("N19",1,"usi-find","Lire quatre commandes find",`<p>Dire en français ce que cherche chaque commande, et à partir d'où :</p>${SH`find . -type d
+find ~ -name "*.c"
+find .. -name "tp?"
+find / -type f -name passwd`}`,"* : n'importe quelle suite de caractères. ? : exactement un caractère.",
+`<ol><li>Tous les répertoires, à partir du dossier courant (lui compris).</li><li>Tout ce dont le nom finit par .c, à partir du dossier d'accueil.</li><li>Tout ce dont le nom est tp suivi d'un seul caractère (tp1, tpA), à partir du dossier parent.</li><li>Les fichiers réguliers qui s'appellent exactement passwd, dans tout l'arbre.</li></ol>`,
+"Lire ? comme dans une expression régulière. Dans -name, tp? veut dire tp et un caractère : tp tout seul ne convient pas.");
+
+plus("N20",3,"usi-find","find : trois questions d'examen",`<p>Donner la commande qui :</p><ol><li>cherche, à partir du dossier parent, les répertoires dont le nom contient 2026 ;</li><li>copie dans le dossier ~/sauvegarde tous les fichiers réguliers dont le nom finit par .py, à partir du dossier courant ;</li><li>affiche le nombre de fichiers dont le nom finit par .txt, à partir du dossier d'accueil.</li></ol>`,"D'où part-on ? Quel type ? Quel nom ? Quelle action ? Pour compter, branche find sur un filtre.",
+`${SH`find .. -type d -name "*2026*"
+find . -type f -name "*.py" -exec cp {} ~/sauvegarde \;
+find ~ -name "*.txt" | wc -l`}<p>${k`{}`} est remplacé par chaque fichier trouvé, et ${k`\;`} termine la commande de -exec. find affiche un nom par ligne : ${k`wc -l`} les compte.</p>`,
+"Oublier les guillemets autour du motif. bash remplacerait *.py par les fichiers du dossier courant avant de lancer find.");
+
+plus("N21",1,"usi-regex","Quelles chaînes passent ?",`<p>Pour chaque expression, dire quelles chaînes de la liste elle accepte :</p><ol type="A"><li>${k`^a.*b$`}</li><li>${k`^[0-9]{3}$`}</li><li>${k`^colou?r`}</li><li>${k`\.(c|h)$`}</li></ol><p>ab &nbsp; acb &nbsp; abc &nbsp; 123 &nbsp; 1234 &nbsp; color &nbsp; colouur &nbsp; coloured &nbsp; main.c &nbsp; main.cpp &nbsp; liste.h</p>`,"Regarde d'abord les ancres : toute la chaîne, seulement le début, ou seulement la fin ?",
+`<ul><li>A : <b>ab, acb</b>. ${k`.*`} peut être vide. abc finit par c.</li><li>B : <b>123</b>. 1234 a un chiffre de trop, à cause de $.</li><li>C : <b>color, coloured</b>. Le u est facultatif, et rien n'oblige la chaîne à s'arrêter. colouur a deux u.</li><li>D : <b>main.c, liste.h</b>. main.cpp ne finit pas par .c.</li></ul>`,
+"Refuser coloured pour C. Sans $, la suite du mot est libre.");
+
+plus("N22",2,"usi-regex","Écrire quatre expressions",`<p>Donner l'expression régulière qui vérifie qu'une chaîne est :</p><ol><li>une heure de 00:00 à 23:59 ;</li><li>une plaque comme AB-123-CD ;</li><li>un entier, avec un signe − facultatif devant ;</li><li>une ligne vide.</li></ol>`,"Pour l'heure, il y a deux cas : elle commence par 0 ou 1, ou bien par 2.",
+`${TX`^([01][0-9]|2[0-3]):[0-5][0-9]$
+^[A-Z]{2}-[0-9]{3}-[A-Z]{2}$
+^-?[0-9]+$
+^$`}<p>Dans la première, les parenthèses limitent le « ou » à l'heure. Avec grep, il faut l'option -E.</p>`,
+"Écrire [0-23] pour les heures. Entre crochets, on choisit un seul caractère : [0-23] veut dire 0, 1, 2 ou 3.");
+
+plus("N23",3,"usi-regex","Un seul @, puis une commande",`<ol><li>Donner l'expression régulière qui vérifie qu'une chaîne contient une fois, et une seule, le caractère @, avec au moins un caractère avant et un après.</li><li>Donner une commande qui, en utilisant une expression régulière, affiche les noms du dossier courant qui commencent par une majuscule et finissent par .c ou .h.</li></ol>`,"Même idée que « exactement deux points » en janvier 2024 : interdis le caractère partout ailleurs.",
+`${TX`^[^@]+@[^@]+$`}${SH`ls | grep -E "^[A-Z].*\.(c|h)$"`}<p>1. ${k`[^@]+`} : au moins un caractère, jamais un @. 2. ${k`\.`} est un vrai point, et -E est nécessaire pour les parenthèses et |.</p>`,
+"Écrire ^.+@.+$ : le point accepte aussi un @, donc a@b@c passerait.");
+
+/* bash */
+plus("N24",1,"usi-bash-var","Texte ou calcul ?",`<p>Qu'affiche ce script ?</p>${SH`a=3
+b=$a+1
+c=$((a+1))
+echo "$b et $c"
+echo '$a'
+d=$(echo bonjour)
+echo "$d $d"`}`,"Une variable bash contient du texte. Seul $(( )) calcule.",
+`${TX`3+1 et 4
+$a
+bonjour bonjour`}<p>${k`b=$a+1`} colle « 3 » et « +1 ». Entre apostrophes, rien n'est remplacé. ${k`$(echo bonjour)`} donne ce que la commande affiche.</p>`,
+"Répondre 4 pour b.");
+
+plus("N25",3,"usi-bash-var","Un script qui se présente",`<p>Ecrire un script Bash infos.sh qui affiche son nom, le nombre de ses paramètres, puis le nombre d'éléments du dossier courant et son chemin, comme dans l'exemple. Sans paramètre, il affiche un message et se termine avec le code 1.</p>${TX`$ ./infos.sh a b
+./infos.sh : 2 paramètres
+5 éléments dans /home/lea/tp`}`,"$0, $#, puis $( ) pour récupérer ce qu'affiche une commande.",
+`${SH`#!/bin/bash
+if [[ $# -eq 0 ]]
+then
+    echo "Donne au moins un paramètre"
+    exit 1
+fi
+echo "$0 : $# paramètres"
+nb=$(ls | wc -l)
+echo "$nb éléments dans $(pwd)"`}<p>Avant de le lancer : ${k`chmod u+x infos.sh`}. Après un appel sans paramètre, ${k`echo $?`} affiche 1.</p>`,
+"Écrire nb = $(…) avec des espaces : bash cherche une commande nommée nb.");
+
+plus("N26",1,"usi-bash-ctrl","Fichier ou dossier ?",`<p>Ecrire un script Bash qui affiche, pour chaque élément du dossier courant, son nom suivi de « : fichier » ou de « : dossier ».</p>`,"Une boucle for sur *, et un test -d ou -f.",
+`${SH`for f in *
+do
+    if [[ -d "$f" ]]
+    then
+        echo "$f : dossier"
+    else
+        echo "$f : fichier"
+    fi
+done`}`,
+"Écrire for f in ls : la boucle fait un seul tour, avec f égal au mot « ls ».");
+
+plus("N27",2,"usi-bash-ctrl","Le plus grand paramètre",`<p>Ecrire un script Bash max.sh qui affiche le plus grand des nombres entiers donnés en paramètres :</p>${TX`$ ./max.sh 4 9 2
+9`}`,"Une variable max, qui part du premier paramètre, et une boucle sur $@.",
+`${SH`#!/bin/bash
+max=$1
+for n in "$@"
+do
+    if [[ $n -gt $max ]]
+    then
+        max=$n
+    fi
+done
+echo $max`}<p>-gt compare des nombres (greater than).</p>`,
+"Comparer avec > dans [[ ]] : c'est l'ordre des mots, où 9 est plus grand que 10.");
+
+plus("N28",3,"usi-bash-scripts","Ranger les images d'un dossier",`<p>(2,5 points) Ecrire un script Bash qui déplace tous les fichiers d'extension .png ou .jpg du dossier passé en paramètre dans son sous-dossier nommé images. Le script crée ce sous-dossier s'il n'existe pas.</p>`,"Un test -d avec ! pour « n'existe pas », puis une boucle sur deux motifs.",
+`${SH`#!/bin/bash
+if [[ ! -d "$1/images" ]]
+then
+    mkdir "$1/images"
+fi
+for f in "$1"/*.png "$1"/*.jpg
+do
+    if [[ -f "$f" ]]
+    then
+        mv "$f" "$1/images"
+    fi
+done`}<p>Le test -f évite une erreur quand aucun fichier ne correspond : bash laisse alors le motif tel quel. Le * reste en dehors des guillemets, sinon bash ne le remplace pas.</p>`,
+"Écrire mv $f images : images serait cherché dans le dossier courant, pas dans le dossier passé en paramètre.");
+
+plus("N29",3,"usi-bash-scripts","Lire un CSV ligne par ligne",`<p>(2,5 points) Le fichier stock.csv contient un produit et une quantité par ligne :</p>${TX`stylo,40
+cahier,5
+regle,12`}<p>Ecrire un script Bash qui reçoit en paramètres le nom du fichier et un seuil. Il affiche les produits dont la quantité dépasse le seuil, puis leur nombre.</p>${TX`$ ./stock.sh stock.csv 10
+stylo
+regle
+2 produits`}`,"while read ligne … done < fichier, et cut pour chaque champ.",
+`${SH`#!/bin/bash
+n=0
+while read ligne
+do
+    produit=$(echo "$ligne" | cut -d, -f1)
+    quantite=$(echo "$ligne" | cut -d, -f2)
+    if [[ $quantite -gt $2 ]]
+    then
+        echo "$produit"
+        n=$((n+1))
+    fi
+done < "$1"
+echo "$n produits"`}`,
+"Écrire cat $1 | while read ligne : la boucle tourne alors dans un processus enfant, et n vaut encore 0 après done.");
+
+plus("N41",2,"usi-bash-ctrl","Tableaux, case et (( ))",`<p>Ces trois écritures sont dans le poly de Pompidor. Elles ne sont jamais tombées : fais cet exercice après les autres.</p><ul><li>${k`t=(a b c)`} crée un tableau. ${k`${"$"}{t[0]}`} est son premier élément, ${k`${"$"}{t[@]}`} tous ses éléments.</li><li>${k`(( … ))`} compare des nombres avec les signes habituels.</li><li>${k`case mot in`} choisit un bloc selon la forme du mot. Chaque bloc finit par ${k`;;`}, et le tout par ${k`esac`}.</li></ul><p>Qu'affiche ce script ?</p>${SH`fichiers=(photo.png notes.txt cours.pdf plan.txt)
+n=0
+for f in ${"$"}{fichiers[@]}
+do
+    case $f in
+        *.txt ) n=$((n+1)) ;;
+        *.png ) echo "image : $f" ;;
+        * ) echo "autre : $f" ;;
+    esac
+done
+if (( $n > 1 ))
+then
+    echo "$n textes, dont ${"$"}{fichiers[1]}"
+fi`}`,"Prends les éléments un par un, dans l'ordre. Les indices partent de 0.",
+`${TX`image : photo.png
+autre : cours.pdf
+2 textes, dont notes.txt`}<p>notes.txt et plan.txt passent dans le premier cas : n vaut 2. ${k`*`} attrape tout le reste, donc on le met en dernier. L'indice 1 est le deuxième élément.</p>`,
+"Écrire $fichiers pour tout le tableau : bash ne donne alors que le premier élément.");
+
+/* python */
+plus("N30",1,"usi-py-bases","Qu'affiche ce programme ?",`${PY`liste = [5, 2, 9]
+liste.append(2)
+print(liste[-1], len(liste))
+print(liste[1:3])
+mot = "bonsoir"
+print(mot[0], mot[-1], mot[:3])
+print("a-b-c".split("-"))
+for i in range(2, 5):
+    print(i)`}`,"liste[1:3] s'arrête avant l'indice 3, et range(2, 5) avant 5.",
+`${TX`2 4
+[2, 9]
+b r bon
+['a', 'b', 'c']
+2
+3
+4`}`,
+"Écrire [2, 9, 2] pour liste[1:3] : la borne de droite est exclue.");
+
+plus("N31",3,"usi-py-classiques","Deux petites fonctions",`<ol><li>(1,5 point) Donner le code d'une fonction compte(chaine, lettre) qui renvoie le nombre de fois où la lettre est dans la chaîne, sans utiliser la méthode count().</li><li>(2,5 points) Donner le code d'une fonction difference(liste1, liste2) qui renvoie une liste contenant une seule fois les éléments de liste1 qui ne sont pas dans liste2.</li></ol>`,"La seconde ressemble à intersection() de janvier 2023 : change le test.",
+`${PY`def compte(chaine, lettre):
+    n = 0
+    for c in chaine:
+        if c == lettre:
+            n += 1
+    return n
+
+def difference(liste1, liste2):
+    resultat = []
+    for v in liste1:
+        if v not in liste2 and v not in resultat:
+            resultat.append(v)
+    return resultat`}<p>compte("ananas", "a") vaut 3. difference([4, 1, 4, 7, 2], [2, 7]) vaut [4, 1].</p>`,
+"Mettre le return dans la boucle : la fonction s'arrête au premier tour.");
+
+plus("N32",2,"usi-py-fichiers","La moyenne d'un fichier CSV",`<p>Le fichier notes.csv contient un prénom et une note par ligne :</p>${TX`Léa,14
+Tom,9
+Zoé,16`}<p>Ecrire un script Python qui lit le fichier donné en paramètre, puis affiche la moyenne et le prénom de la meilleure note.</p>`,"Tout ce qu'on lit est du texte : int(). Garde la meilleure note vue et le prénom qui va avec.",
+`${PY`import sys
+
+somme = 0
+n = 0
+meilleure = -1
+with open(sys.argv[1]) as fd:
+    for ligne in fd:
+        champs = ligne.strip().split(",")
+        note = int(champs[1])
+        somme += note
+        n += 1
+        if note > meilleure:
+            meilleure = note
+            prenom = champs[0]
+print("Moyenne :", somme / n)
+print("Meilleure note :", prenom)`}${TX`Moyenne : 13.0
+Meilleure note : Zoé`}`,
+"Oublier int() : \"14\" + 0 provoque une erreur, et \"9\" > \"16\" est vrai pour des chaînes.");
+
+plus("N33",3,"usi-py-dico","Le total des ventes par produit",`<p>(4 points) Le fichier ventes.csv contient une vente par ligne, avec le produit, la quantité et le prix d'un article :</p>${TX`stylo,10,2
+cahier,3,4
+stylo,5,2
+regle,1,3`}<p>Ecrire un script Python qui crée un dictionnaire nommé totaux, dont chaque clef est un produit et la valeur la somme encaissée pour ce produit, puis qui écrit ce dictionnaire dans un fichier bilan.csv, une ligne par produit.</p>`,"Pour chaque ligne : quantité × prix. Puis le test if … in … else.",
+`${PY`totaux = {}
+with open("ventes.csv") as fd:
+    for ligne in fd:
+        champs = ligne.strip().split(",")
+        produit = champs[0]
+        montant = int(champs[1]) * int(champs[2])
+        if produit in totaux:
+            totaux[produit] += montant
+        else:
+            totaux[produit] = montant
+
+fd = open("bilan.csv", "w")
+for produit in totaux:
+    fd.write(produit + "," + str(totaux[produit]) + "\n")
+fd.close()`}<p>bilan.csv contient :</p>${TX`stylo,30
+cahier,12
+regle,3`}`,
+"Oublier str() ou le retour à la ligne dans fd.write().");
+
+plus("N34",2,"usi-py-parcours","Afficher tous les sous-dossiers",`<p>Ecrire un script Python qui affiche le chemin de tous les sous-dossiers, à toutes les profondeurs, du dossier donné en paramètre. Ne pas utiliser os.walk().</p>`,"Le squelette du parcours, avec l'affichage dans la branche « c'est un dossier ».",
+`${PY`import os, sys
+
+def parcours(dossier):
+    for nom in os.listdir(dossier):
+        chemin = dossier + os.sep + nom
+        if os.path.isdir(chemin):
+            print(chemin)
+            parcours(chemin)
+
+parcours(sys.argv[1])`}<p>Pas de else : on ne fait rien des fichiers.</p>`,
+"Appeler parcours(nom) : au deuxième étage, ce dossier n'existe pas depuis l'endroit où tourne le script.");
+
+plus("N35",3,"usi-py-parcours","Les actions des utilisateurs dans des journaux",`<p>(6 points) Des fichiers d'extension .log contiennent, sur chaque ligne, une date, un utilisateur et une action, séparés par des points-virgules. Par exemple :</p>${TX`2026-01-12;lea;connexion
+2026-01-12;tom;connexion
+2026-01-13;lea;impression
+2026-01-13;lea;connexion`}<p>Ecrire un script Python qui recherche avec une fonction récursive tous les fichiers .log du dossier donné en paramètre et de ses sous-dossiers, et qui crée un dictionnaire nommé actions : chaque clef est un utilisateur, et la valeur la liste de ses différentes actions, sans répétition. Pour cet exemple : ${k`{'lea': ['connexion', 'impression'], 'tom': ['connexion']}`}.</p><p>(Les fonctions popen() et walk() du module os ne peuvent pas être utilisées.)</p>`,"La forme de janvier 2025. Écris d'abord le squelette du parcours, puis la lecture d'un fichier, puis le dictionnaire.",
+`${PY`import os, sys
+
+actions = {}
+
+def parcours(dossier):
+    for nom in os.listdir(dossier):
+        chemin = dossier + os.sep + nom
+        if os.path.isdir(chemin):
+            parcours(chemin)
+        elif nom.split(".")[-1] == "log":
+            fd = open(chemin)
+            for ligne in fd:
+                data = ligne.strip().split(";")
+                utilisateur = data[1]
+                action = data[2]
+                if utilisateur not in actions:
+                    actions[utilisateur] = [action]
+                elif action not in actions[utilisateur]:
+                    actions[utilisateur].append(action)
+            fd.close()
+
+parcours(sys.argv[1])
+print(actions)`}<p>Un barème possible, sur le modèle de 2025 : dictionnaire 0,5 ; fonction récursive et son appel 1,5 ; listdir 0,5 ; test .log 0,5 ; open et boucle 1 ; split et champs 1 ; ajout sans répétition 1.</p>`,
+"Ajouter l'action sans tester si elle est déjà dans la liste : connexion serait deux fois chez lea.");
+
+/* C */
+plus("N36",1,"usi-c-compil","argc et argv",`<p>Le programme mots est compilé depuis :</p>${CC`#include <stdio.h>
+#include <stdlib.h>
+int main(int argc, char *argv[]) {
+    printf("%d\n", argc);
+    if (argc < 3) {
+        return 2;
+    }
+    printf("%s %d\n", argv[2], atoi(argv[1]) + 1);
+    return 0;
+}`}<p>Qu'affichent ${k`./mots 7 rue ; echo $?`} puis ${k`./mots 7 ; echo $?`} ?</p>`,"argc compte aussi le nom du programme. atoi transforme \"7\" en 7.",
+`${TX`3
+rue 8
+0
+2
+2`}<p>Premier appel : trois mots, argv[1] est "7" et argv[2] est "rue". Second appel : deux mots, donc argc vaut 2, et le programme s'arrête avec le code 2.</p>`,
+"Répondre 2 pour le premier appel, en oubliant ./mots.");
+
+plus("N37",2,"usi-c-memoire","Échanger deux variables",`<p>Qu'affiche ce programme ? Expliquer la différence entre les deux fonctions.</p>${CC`#include <stdio.h>
+void echange1(int x, int y) {
+    int t = x;
+    x = y;
+    y = t;
+}
+void echange2(int *x, int *y) {
+    int t = *x;
+    *x = *y;
+    *y = t;
+}
+int main(void) {
+    int a = 1, b = 2;
+    echange1(a, b);
+    printf("%d %d\n", a, b);
+    echange2(&a, &b);
+    printf("%d %d\n", a, b);
+    return 0;
+}`}`,"En C, une fonction reçoit toujours des copies. Copies de quoi, dans chaque cas ?",
+`${TX`1 2
+2 1`}<p>echange1 reçoit une copie de a et de b : elle échange les copies, qui disparaissent à la fin de l'appel. echange2 reçoit une copie de leurs <b>adresses</b> : ${k`*x`} et ${k`*y`} sont les vraies cases a et b.</p>`,
+"Appeler echange2(a, b) sans les & : la fonction attend des adresses.");
+
+plus("N38",3,"usi-c-compil","Compiler un programme en deux fichiers",`<p>main.c appelle la fonction carre(), définie dans outils.c et déclarée dans outils.h. On tape :</p>${SH`gcc -c main.c
+gcc -c outils.c
+gcc -o prog main.o outils.o`}<ol><li>Quel fichier produit chaque commande, et quelles étapes fait-elle ?</li><li>On modifie seulement outils.c. Quelles commandes faut-il relancer ?</li><li>On tape ${k`gcc -o prog main.o`}. Quelle étape échoue, et pourquoi ?</li><li>Pourquoi main.c contient-il ${k`#include "outils.h"`}, et pas ${k`#include <outils.h>`} ?</li></ol>`,"-c s'arrête avant l'édition des liens.",
+`<ol><li>Les deux premières font le prétraitement, la compilation et l'assemblage : <b>main.o</b>, puis <b>outils.o</b>. La troisième fait l'édition des liens : l'exécutable <b>prog</b>.</li><li>${k`gcc -c outils.c`}, puis l'édition des liens. main.o est encore bon : c'est l'intérêt de la compilation séparée.</li><li>L'<b>édition des liens</b> : le code de carre() est dans outils.o, qui manque. Le message est « undefined reference to carre » (référence indéfinie).</li><li>Les guillemets cherchent d'abord dans le dossier du fichier source ; les chevrons, dans les dossiers du système. outils.h est un fichier à nous.</li></ol>`,
+"Croire que outils.h contient le code de carre(). Il n'en contient que la déclaration.");
+
+plus("N39",2,"usi-c-memoire","La liste chaînée du cours",`<p>Le type liste du cours de Meynard : une cellule contient un entier et l'adresse de la cellule suivante.</p>${CC`#include <stdio.h>
+#include <stdlib.h>
+typedef struct cell {
+    int val;
+    struct cell *suiv;
+} cell;
+typedef cell *liste;
+
+liste ajDeb(int i, liste l) {
+    liste nouv = malloc(sizeof(cell));
+    nouv->val = i;
+    nouv->suiv = l;
+    return nouv;
+}
+int dansListe(int i, liste l) {
+    return l != NULL && (i == l->val || dansListe(i, l->suiv));
+}
+int main(void) {
+    liste l = ajDeb(2, ajDeb(3, ajDeb(5, NULL)));
+    printf("%d %d\n", l->val, l->suiv->val);
+    printf("%d %d\n", dansListe(5, l), dansListe(4, l));
+    return 0;
+}`}<ol><li>Dessiner la liste l en mémoire. Dans quelle zone sont les cellules ? et la variable l ?</li><li>Qu'affiche le programme ?</li><li>Écrire une fonction ${k`int longueur(liste l)`}.</li></ol>`,"ajDeb ajoute au début : le dernier appel fait est celui de 2. NULL marque la fin.",
+`<ol><li>l → [2 | •] → [3 | •] → [5 | NULL]. Les cellules sont dans le <b>tas</b> (malloc), jusqu'au free. La variable l est dans la <b>pile</b>, le temps de main.</li><li>${TX`2 3
+1 0`}En C, « vrai » vaut 1 et « faux » vaut 0.</li><li>${CC`int longueur(liste l) {
+    int n = 0;
+    while (l != NULL) {
+        n = n + 1;
+        l = l->suiv;
+    }
+    return n;
+}`}l est une copie de l'adresse : la faire avancer ne change pas la liste de l'appelant.</li></ol>`,
+"Écrire l.val. l est un pointeur : on écrit l->val, qui veut dire (*l).val.");
+
+plus("N40",3,"usi-c-compil","Les paramètres à l'envers",`<p>On veut un programme envers qui affiche ses paramètres du dernier au premier, un par ligne. Sans paramètre, il affiche un message sur la sortie d'erreur et renvoie 1.</p>${TX`$ ./envers un deux trois
+trois
+deux
+un`}<ol><li>Ecrire l'algorithme de ce programme.</li><li>Ecrire le programme C correspondant.</li></ol>`,"La boucle part de argc - 1 et descend jusqu'à 1.",
+`<p>1.</p>${TX`si argc = 1 alors
+    afficher un message d'erreur
+    retourner 1
+pour i de argc - 1 à 1, en descendant
+    afficher argv[i]
+retourner 0`}<p>2.</p>${CC`#include <stdio.h>
+int main(int argc, char *argv[]) {
+    if (argc == 1) {
+        fprintf(stderr, "Usage : %s mot...\n", argv[0]);
+        return 1;
+    }
+    for (int i = argc - 1; i >= 1; i--) {
+        printf("%s\n", argv[i]);
+    }
+    return 0;
+}`}`,
+"Descendre jusqu'à 0 : argv[0] est le nom du programme, pas un paramètre.");
+
 /* ---------- annales : la partie de Pierre Pompidor (10 points), corrigés officiels réécrits ---------- */
 const MOI="Corrigé écrit par moi (pas de corrigé officiel pour cette session)";
 const OFF="Corrigé officiel de Pierre Pompidor";
@@ -1350,7 +1849,7 @@ Lenovo M900=15,HP Pavillon=12,Lenono M900=13
             else:
                 dico[ordi] = nombre`}<p>Essai avec les trois lignes de l'exemple : ${k`{'DELL Precision': 45, 'Lenovo M900': 50, 'HP Pavillon': 12, 'Lenono M900': 13}`} (« Lenono » est une faute de frappe du sujet : c'est donc une clé à part).</p><p>7. Affichage du contenu d'un dossier :</p>${PY`print(os.listdir(répertoire))`}<p>Avec ${k`import os`} en haut du script.</p>`},
  {src:"Janvier 2023 · questions 1 à 4 (1 + 1 + 0,5 + 1 point)",t:"find, expression régulière, mots d'un bloc, variable",en:`<ol><li>Donnez la commande qui recherche à partir du dossier d'accueil tous les fichiers dont les noms finissent par ".py".</li><li>Donnez l'expression régulière qui vérifie qu'une chaîne de caractères commence et se termine par un chiffre.</li><li>En bash, quels sont les deux mots de début et de fin d'un bloc d'instructions d'une structure conditionnelle (un if) ?</li><li>Ecrire les deux instructions Bash qui créent une variable nommée i initialisée avec 1, puis affiche le valeur de cette variable.</li></ol>`,go:"usi-find",who:OFF+", avec une différence signalée",sol:`<p>1. (1 point)</p>${SH`find ~ -name "*.py"`}<p>« D'autres solutions plus compliquées avec un ls récursif et un grep sont possibles. »</p><p>2. (1 point)</p>${TX`^[0-9].*[0-9]$    ou   ^[0-9].+[0-9]$
-^\d.*\d$          ou   ^\d.+\d$`}<p>3. (0,5 point) Pour un if : ${k`then`} et ${k`fi`}. Attention : le corrigé officiel répond ${k`do`} et ${k`done`}, parce qu'il recopie la question avec « structure itérative » (une boucle) à la place de « structure conditionnelle ». Sache les deux : ${k`then`} … ${k`fi`} pour un if, ${k`do`} … ${k`done`} pour for et while.</p><p>4. (1 point)</p>${SH`i=1
+^\d.*\d$          ou   ^\d.+\d$`}<p>Remarque de ma part : ces quatre expressions demandent au moins deux caractères. La chaîne « 7 » commence et finit pourtant par un chiffre. ${k`^[0-9](.*[0-9])?$`} l'accepte aussi.</p><p>3. (0,5 point) Pour un if : ${k`then`} et ${k`fi`}. Attention : le corrigé officiel répond ${k`do`} et ${k`done`}, parce qu'il recopie la question avec « structure itérative » (une boucle) à la place de « structure conditionnelle ». Sache les deux : ${k`then`} … ${k`fi`} pour un if, ${k`do`} … ${k`done`} pour for et while.</p><p>4. (1 point)</p>${SH`i=1
 echo $i`}`},
  {src:"Janvier 2023 · question 5 (2 points)",t:"Fichiers qui commencent par le 1er paramètre et finissent par le 2e",en:`<p>Ecrire le script Bash qui <b>sans utiliser la commande ls</b> affiche tous les fichiers (répertoires ou fichiers réguliers) du répertoire courant dont les noms commencent par le premier paramètre donné au script et se termine par son second paramètre.</p>`,go:"usi-bash-scripts",who:OFF,sol:`${SH`for fichier in $1*$2
 do
@@ -1409,7 +1908,7 @@ ln -s a c`}<ol><li>(0,5 point) Combien d'inodes ces trois noms utilisent-ils ? Q
   en:`<p>Un système de fichiers a des blocs de 1 Kio et des adresses de blocs codées sur 4 octets. Un inode contient 10 pointeurs directs, un pointeur de simple indirection, un de double et un de triple.</p><ol><li>(0,5 point) Combien d'adresses tiennent dans un bloc ?</li><li>(0,5 point) Quelle est la taille maximale d'un fichier ? Donner la formule, puis l'ordre de grandeur.</li><li>(0,5 point) Un fichier fait 300 Kio. Combien de blocs d'adresses faut-il, en plus des 300 blocs de données ?</li></ol>`,
   sol:`<p><b>1.</b> 1024 / 4 = <b>256</b> adresses.</p><p><b>2.</b> (10 + 256 + 256² + 256³) blocs de 1 Kio, soit 16 843 018 Kio, <b>environ 16 Gio</b> : le terme 256³ compte presque pour tout.</p><p><b>3.</b> 10 blocs par les pointeurs directs, 256 par la simple indirection : 266. Il en reste 300 − 266 = 34, atteints par la double indirection. Blocs d'adresses : 1 pour la simple, puis 1 + 1 pour la double. Total : <b>3</b>.</p><p><b>Barème</b> : au 2, 0,25 pour la formule et 0,25 pour la valeur.</p>`},
  {src:"Sujet blanc Meynard · Ex. 4 · Processus, redirections, tubes · 1,5 point",t:"Enchaînements, arrière-plan, et une suite de filtres",go:"usi-redir",who:BLM,
-  en:`<ol><li>(0,5 point) Le répertoire /nexistepas n'existe pas. Qu'affiche la ligne suivante, en dehors du message d'erreur ?${SH`ls /nexistepas && echo A || echo B ; echo C`}</li><li>(0,5 point) Dans quel ordre les nombres s'affichent-ils ?${SH`(sleep 2 ; echo 1) & echo 2 ; wait ; echo 3`}</li><li>(0,5 point) Que fait cette commande ? (Le 7<sup>e</sup> champ de /etc/passwd est le shell de l'utilisateur.)${SH`cut -d: -f7 /etc/passwd | sort | uniq -c | sort -n`}</li></ol>`,
+  en:`<ol><li>(0,5 point) Le répertoire /nexistepas n'existe pas. Qu'affiche la ligne suivante, en dehors du message d'erreur ?${SH`ls /nexistepas && echo A || echo B ; echo C`}</li><li>(0,5 point) Dans quel ordre les nombres s'affichent-ils ?${SH`(sleep 2 ; echo 1) & echo 2 ; wait ; echo 3`}</li><li>(0,5 point) Que fait cette commande ? (Le 7<sup>e</sup> champ de /etc/passwd est le shell de l'utilisateur. ${k`uniq -c`} réunit les lignes identiques qui se suivent et écrit leur nombre devant.)${SH`cut -d: -f7 /etc/passwd | sort | uniq -c | sort -n`}</li></ol>`,
   sol:`<p><b>1.</b> <b>B puis C.</b> ls échoue (code de retour non nul) : ce qui suit && est sauté, ce qui suit || est exécuté. Le ; enchaîne dans tous les cas.</p><p><b>2.</b> <b>2, 1, 3.</b> La parenthèse part en arrière-plan et attend 2 secondes ; 2 s'affiche tout de suite ; wait attend la fin de l'arrière-plan, donc 1 passe avant 3.</p><p><b>3.</b> Elle affiche <b>chaque shell avec son nombre d'utilisateurs, du moins utilisé au plus utilisé</b>. Le premier sort est nécessaire : uniq ne regroupe que les lignes égales qui se suivent.</p>`},
  {src:"Sujet blanc Meynard · Ex. 5 · Script bash · 1,5 point",t:"compte.sh : les fichiers et les répertoires d'un répertoire",go:"usi-bash-scripts",who:BLM,
   en:`<p>Écrire un script bash compte.sh qui reçoit un répertoire en paramètre et affiche le nombre de fichiers réguliers et le nombre de répertoires qu'il contient, sans descendre dans les sous-répertoires. S'il n'y a pas exactement un paramètre, ou si ce n'est pas un répertoire, le script affiche un message d'usage sur la sortie d'erreur et se termine avec le code 1.</p>`,
@@ -1534,7 +2033,7 @@ done
 echo "$n fichiers dans $1"`}<p><b>Piège</b> : <code>n = 0</code> avec des espaces ne marche pas (bash cherche une commande n) ; <code>ls &#36;1</code> donne des noms seuls, le chemin est <code>&#36;1/&#36;f</code>.</p>${repU("Que vaut <code>&#36;?</code> juste après le script lancé sans paramètre ?","1 : il est sorti par <code>exit 1</code>. (0 veut dire réussite.)")}`)}
 ${sec(4,"Expressions régulières (grep -E) et find",`<p><code>^</code> colle au début, <code>&#36;</code> à la fin ; <code>.</code> est n'importe quel caractère, <code>\\.</code> un vrai point ; <code>[a-z]</code> une minuscule, <code>[^/]</code> tout sauf / ; <code>+</code> une fois ou plus, <code>*</code> zéro fois ou plus, <code>?</code> facultatif, <code>{2}</code> exactement 2 fois ; <code>(jpg|jpeg)</code> l'un ou l'autre.</p>${SH`grep -E '^[a-z]+\.(jpg|jpeg)$' liste.txt
 find . -name "*.txt" -type f`}<p>Sur photo.jpg, photo.jpg.bak, IMG.jpeg, chat.jpeg, x.png, grep garde photo.jpg et chat.jpeg seulement.</p><p><b>Piège</b> : sans <code>^</code> ni <code>&#36;</code>, l'expression trouve un morceau n'importe où ; et le motif de find se met entre guillemets.</p>${repU("Pourquoi IMG.jpeg n'est-il pas gardé ?","<code>[a-z]+</code> n'accepte que des minuscules, et IMG est en majuscules.")}`)}
-${sec(5,"Les droits, chmod et umask",`<p>Propriétaire (u), groupe (g), autres (o) ; r = 4, w = 2, x = 1 : rwxr-x--- s'écrit 750. Sur un répertoire : r pour lister, w pour y créer ou supprimer, x pour y entrer. Supprimer un fichier demande w sur le <b>répertoire</b>. <code>chmod g-w tp</code>, <code>chmod u+x s.sh</code>, <code>chmod o=r f</code>. Un nouveau fichier part de 666, un répertoire de 777, et le umask retire des bits.</p><p>Exemple : avec <code>umask 033</code>, un nouveau fichier a les droits 644 et un nouveau répertoire 744.</p><p><b>Piège</b> : le umask enlève des bits, il ne se soustrait pas : 666 avec umask 033 donne 644, pas 633.</p>${repU("Que donne <code>chmod 640 f</code> en lettres ?","rw-r----- : lecture et écriture pour le propriétaire, lecture pour le groupe, rien pour les autres.")}`)}
+${sec(5,"Les droits, chmod et umask",`<p>Propriétaire (u), groupe (g), autres (o) ; r = 4, w = 2, x = 1 : rwxr-x--- s'écrit 750. Sur un répertoire : r pour lister, w pour y créer ou supprimer, x pour y entrer. Supprimer un fichier demande w et x sur le <b>répertoire</b>, rien sur le fichier. <code>chmod g-w tp</code>, <code>chmod u+x s.sh</code>, <code>chmod o=r f</code>. Un nouveau fichier part de 666, un répertoire de 777, et le umask retire des bits.</p><p>Exemple : avec <code>umask 033</code>, un nouveau fichier a les droits 644 et un nouveau répertoire 744.</p><p><b>Piège</b> : le umask enlève des bits, il ne se soustrait pas : 666 avec umask 033 donne 644, pas 633.</p>${repU("Que donne <code>chmod 640 f</code> en lettres ?","rw-r----- : lecture et écriture pour le propriétaire, lecture pour le groupe, rien pour les autres.")}`)}
 ${sec(6,"Processus, enchaînements, tubes",`<p>Pour une commande externe, bash se clone (fork), le clone devient la commande (exec), bash attend (wait) ; cd, echo, export, exit sont internes. <code>a ; b</code> : les deux ; <code>a &amp;&amp; b</code> : b si a réussit ; <code>a || b</code> : b si a échoue. <code>a | b</code> : la sortie de a devient l'entrée de b. Filtres : sort (-n en nombres, -r à l'envers), head -n 3, tail -n 2, cut -d: -f1, grep, wc -l. <code>&gt;</code> écrase, <code>&gt;&gt;</code> ajoute.</p>${SH`cut -d: -f1 /etc/passwd | sort | head -n 2`}<p>Les deux premiers noms d'utilisateur, par ordre alphabétique.</p><p><b>Piège</b> : sans -n, sort range 9, 10, 2 en 10, 2, 9 (comme des mots).</p>${repU("Que fait <code>mkdir d &amp;&amp; cd d</code> si d existe déjà ?","mkdir échoue, donc cd n'est pas lancé : on reste où on est.")}`)}
 ${sec(7,"Inodes, liens, taille maximale",`<p>Un inode est la fiche d'un fichier (type, droits, taille, nombre de liens, adresses des blocs) ; le nom est dans le répertoire. <code>ln a b</code> : un deuxième nom pour le même inode (2 liens). <code>ln -s a c</code> : un petit fichier qui contient le chemin a. rm enlève un nom ; les données partent quand le compteur arrive à 0.</p><p>Exemple : après <code>rm a</code>, <code>cat b</code> affiche toujours le contenu, mais <code>cat c</code> échoue : le lien symbolique est cassé.</p><p><b>Taille maximale</b> : 10 adresses directes, puis une simple, une double et une triple indirection. Avec n = taille d'un bloc ÷ taille d'une adresse : (10 + n + n² + n³) × taille d'un bloc. Blocs de 1 Kio et adresses de 4 octets : n = 256, soit (10 + 256 + 256² + 256³) Kio = 16 843 018 Kio, environ 16 Gio.</p>${repU("Avec des blocs deux fois plus grands, par combien est multiplié le terme n³ × bloc ?","Par 16 : n double, donc n³ est multiplié par 8, et le bloc par 2.")}`)}
 ${sec(8,"Le C : passage par valeur, static, gcc",`<p>Une fonction reçoit une <b>copie</b> de ses paramètres ; pour changer une variable, on passe son adresse. Une variable locale <code>static</code> est créée une seule fois et garde sa valeur d'un appel à l'autre.</p>${CC`void plus1(int x) { x = x + 1; }
@@ -1611,7 +2110,7 @@ SUBJ.usi={name:"USI",code:"HAI103I",color:"#5BF29A",coef:4,share:1,key:"rev-usi-
  prog:"Tout le cours. Partie Meynard : système d'exploitation, chemins, utilisateurs, droits et umask, inodes et liens, taille des fichiers, processus, redirections et tubes, compilation C. Partie Pompidor : find, grep et regex, scripts Bash, Python (listes, dictionnaires, fichiers, parcours récursif).",
  chapters:{1:"1. Système, fichiers, chemins, droits",2:"2. Inodes et liens",3:"3. Processus, redirections, tubes",4:"4. find et expressions régulières",5:"5. Scripts Bash",6:"6. Python",7:"7. Le C sous Unix"},
  concepts,quiz,td,ann,tdTitle:"Exercices corrigés",tdPrefix:"Ex.",
- tdIntro:"Toute la feuille de TD/TP de Meynard (sauf les exercices 6, 15 et 41, qui ne se font que sur les machines de la fac), les exercices et exemples de son cours, les TP et le poly Python de Pompidor, puis des entraînements au format de l'examen. Les énoncés sont recopiés des feuilles. Les corrigés sont écrits par moi, sauf ceux qui portent une étiquette : les réponses de Meynard au TD 4 (exercices 45, 46, 53, 54) et celles de son cours. Tous les codes ont été essayés. Les ★★★ ressemblent le plus à l'examen.",
+ tdIntro:"Toute la feuille de TD/TP de Meynard (sauf les exercices 6 et 15, une visite du bureau et du portail de la fac), les exercices et exemples de son cours, les TP et le poly Python de Pompidor, puis des entraînements au format de l'examen (X1 à X7). Les énoncés sont recopiés des feuilles. Les corrigés sont écrits par moi, sauf ceux qui portent une étiquette : les réponses de Meynard au TD 4 (exercices 45, 46, 53, 54) et celles de son cours. Tous les codes ont été essayés. Les ★★★ ressemblent le plus à l'examen. Le bouton « En plus, par leçon » montre des exercices facultatifs, qui ne comptent nulle part : l'exercice 41 du TD (ssh) et N1 à N41, écrits par moi.",
  annIntro:"Ce sont les sujets de Pompidor, sa moitié de l'examen (10 points), recopiés mot pour mot avec ses corrigés officiels : fais chaque session en 1 h. Quand le corrigé officiel a une erreur ou une coquille, c'est écrit dessous. Pour la moitié de Meynard, aucun ancien sujet : le « Sujet blanc Meynard » est écrit par moi d'après son cours et ses TD, et chaque réponse a été exécutée. Pour un examen complet en 2 h, fais-le juste après une session de Pompidor.",
  pages:[{id:"infos",t:"L'examen en bref",html:infos},{id:"rappel-examen",t:"Rappel examen : l'USI (40 min)",html:rappelEx},{id:"memo",t:"Aide-mémoire",html:memo}],
  /* thèmes de l'examen. Moitié Pompidor : barèmes de 2023 à 2026. Moitié Meynard : aucun ancien sujet,
