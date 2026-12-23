@@ -155,14 +155,19 @@ function pourWidget(){const P=A.plan(),t0=A.today(),fin=A.addDays(t0,2),SU=A.SUB
   /* rev : minutes de révision mesurées aujourd'hui et l'heure visée (9/12), pour « séance du jour faite » dans Rempart */
   const J=journee(t0,P);return JSON.stringify({jour:t0,seances,cc:cc.slice(0,3),sport:J.sport!=null&&!J.sportFait?J.sport:null,rev:{fait:A.doneTodayMin(),but:60}});}
 
-async function envoieAgenda(){if(!R.agenda)return;let SY=null,M={};
+/* vite : la page passe en arrière-plan, ou il travaille depuis 10 min. Rempart ouvre YouTube d'après rev.fait : sans ça, une heure de
+   leçon puis le site fermé laissait l'ancien chiffre. L'envoi finit même si la page se ferme (keepalive, 64 Ko au plus) */
+async function envoieAgenda(vite,encore){if(!R.agenda)return;let SY=null,M={};
   try{SY=JSON.parse(localStorage.getItem("rev-s1-synchro")||"null");M=JSON.parse(localStorage.getItem(AKEY)||"{}")||{};}catch(e){return;}
   if(!SY||!SY.token||!SY.gist||!navigator.onLine)return;
   const txt=agenda(14),wj=pourWidget(),tout=txt.replace(/DTSTAMP:[^\r]*/g,"")+wj,sig=tout.length+":"+[...tout].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0);
-  if(M.sig===sig||Date.now()-(M.t||0)<600e3)return;
-  try{const r=await fetch("https://api.github.com/gists/"+SY.gist,{method:"PATCH",headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+SY.token,"Content-Type":"application/json"},
-      body:JSON.stringify({files:{[ICS]:{content:txt},"widget.json":{content:wj}}})});try{if(r.body)r.body.cancel();}catch(e){}
-    if(r.ok)localStorage.setItem(AKEY,JSON.stringify({sig,t:Date.now()}));}catch(e){}}
+  if(M.sig===sig||Date.now()-(M.t||0)<(vite?60e3:600e3))return;
+  const corps=JSON.stringify({files:{[ICS]:{content:txt},"widget.json":{content:wj}}});let ok=false;
+  try{const r=await fetch("https://api.github.com/gists/"+SY.gist,{method:"PATCH",keepalive:!!vite&&new Blob([corps]).size<60e3,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+SY.token,"Content-Type":"application/json"},body:corps});
+    try{if(r.body)r.body.cancel();}catch(e){}
+    ok=r.ok;if(ok)localStorage.setItem(AKEY,JSON.stringify({sig,t:Date.now()}));}catch(e){}
+  /* la synchronisation écrit au même moment dans la même sauvegarde : un seul autre essai */
+  if(!ok&&vite&&!encore)setTimeout(()=>envoieAgenda(vite,true),4000);}
 
 let S=null,verrou=null;
 async function eveille(on){try{if(on&&!verrou&&navigator.wakeLock)verrou=await navigator.wakeLock.request("screen");else if(!on&&verrou){await verrou.release();verrou=null;}}catch(e){verrou=null;}}
@@ -174,8 +179,9 @@ function pageSport(){if(!S||S.fini)S={se:A.device()+"-"+Date.now().toString(36),
   eveille(true);dessine(A.$("#main"));}
 
 function dessine(main){if(!S||!main)return;const tot=S.L.length,min=Math.floor((Date.now()-S.debut)/60000);
-  const haut=`<div class="jr-haut"><span class="muted">Sport · ${min} min</span><button class="btn" id="jr-stop">Arrêter</button></div>`;
-  if(S.fini){main.innerHTML=`<div class="page"><div class="jr-ex"><span class="jr-k">Fini</span><h2>${S.r.filter(r=>r!=null).length} séries en ${min} min</h2>
+  /* le titre de l'onglet : Rempart ne compte pas « Sport » comme de la révision (110 min en trop le 8/12) */
+  const titre=`<h1 class="sr-only">Sport</h1>`,haut=`${titre}<div class="jr-haut"><span class="muted">Sport · ${min} min</span><button class="btn" id="jr-stop">Arrêter</button></div>`;
+  if(S.fini){main.innerHTML=`<div class="page">${titre}<div class="jr-ex"><span class="jr-k">Fini</span><h2>${S.r.filter(r=>r!=null).length} séries en ${min} min</h2>
     <p class="muted">${S.L.map((x,i)=>S.r[i]!=null?`${x.t.split(",")[0]} : ${S.r[i]}`:"").filter(Boolean).join(" · ")}</p>${S.monte.length?`<p>La prochaine fois, plus dur : ${S.monte.join(", ")}.</p>`:""}<a class="btn big pri" href="#/">Retour à aujourd'hui</a></div></div>`;return;}
   const x=S.L[S.i],X=EXOS[x.id];
   if(S.repos>Date.now()){const s=Math.ceil((S.repos-Date.now())/1000),p=Math.max(0,Math.min(100,100-s*1000/(S.dureeRepos||R.repos*1000)*100));
@@ -275,6 +281,8 @@ EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;
     ext.journee={journee,joursSport,seance,niveaux,siesteDu,sportDu,leverDu,R,EXOS};
     window.addEventListener("hashchange",()=>{if(location.hash!=="#/sport")eveille(false);if(/^#?\/?$/.test(location.hash))setTimeout(envoieAgenda,3000);});
     setTimeout(envoieAgenda,8000);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)envoieAgenda(true);});
+    setInterval(()=>{if(!document.hidden&&ACTIF.depuis(Date.now()-600e3)>0)envoieAgenda(true);},600e3);
     setTimeout(()=>{try{const m=A.$("#main");new MutationObserver(()=>{carte();grille();}).observe(m,{childList:true});carte();grille();}catch(e){console.error(e);}},0);
   }catch(e){console.error(e);}
   return ext;};

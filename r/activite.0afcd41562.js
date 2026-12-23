@@ -31,7 +31,15 @@ function chronos(T,jour){
     }
     else if(e.k==="cch"){if(e.ms)parcours().notions.push(trait(e,e.ms));}
     else if(e.k==="tr"&&e.m==="xb")return;/* un exercice d'examen blanc est dans la durée de l'examen */
-    else if(e.k==="les")pose(e,(e.dur||0)*MIN);
+    else if(e.k==="pos"||e.k==="les"){
+      /* le chrono d'une leçon est cumulé d'un écran à l'autre (pos) ; la fin (les) le redonne, à la minute près. Une leçon pas finie
+         compte donc aussi, le jour où elle est lue ; la même, finie sur un autre appareil, ne recompte pas */
+      const k="L|"+e.s+"/"+e.l,fini=e.k==="les",ms=fini?(e.dur||0)*MIN:e.dur||0;let av=lu[k];if(av&&av.fini&&av.j!==j)av=null;
+      const d=!av?ms:ms>=av.ms?ms-av.ms:fini?0:ms;
+      if(av&&!fini&&ms===av.ms)return;/* la même position envoyée deux fois : le temps court depuis la première */
+      lu[k]={t:e.t,j,ms:fini&&av?Math.max(ms,av.ms):ms,fini};
+      if(!jour||j===jour)pose(e,av&&av.j===j?Math.min(d,e.t-av.t):d);
+    }
     else if(e.k==="mix")pose(e,10*MIN);
     else if(ACTIFS.has(e.k))pose(e,e.ms||0);
   });
@@ -53,7 +61,7 @@ function sansChrono(T){
 /* {jour : {min, mat : {matière : min}, series, cochees}}. o.jour : ce jour seulement. o.prevu(e) : minutes prévues d'une étape cochée ou
    d'une leçon sans chrono (seul le site les connaît) ; sans lui, elles sont comptées dans cochees, pas dans min */
 function jours(E,o={}){
-  const garde=!o.jour?e=>e.t:e=>{if(!e.t)return false;const j=jourDe(e.t);return j===o.jour||j<o.jour&&(e.k==="xp"||e.k==="cchb");};
+  const garde=!o.jour?e=>e.t:e=>{if(!e.t)return false;const j=jourDe(e.t);return j===o.jour||j<o.jour&&(e.k==="xp"||e.k==="cchb"||e.k==="pos"||e.k==="les");};
   const T=E.filter(garde).sort((x,y)=>x.t-y.t),R={},P={};
   const du=j=>R[j]||(R[j]={min:0,mat:{},series:0,cochees:0}),ajoute=(j,s,n)=>{const r=du(j);r.min+=n;r.mat[s]=(r.mat[s]||0)+n;};
   T.forEach(e=>{if(e.k==="spt")du(jourDe(e.t)).series++;});

@@ -730,10 +730,18 @@ const lundiDe=x=>{const[y,m,d]=x.split("-").map(Number);return A.addDays(x,-((ne
 const nb=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 function duLe(d,g,x){if(!g.val||!g.du)return null;const ex=A.exam(SUBJ[d.sid]);let du=g.du;
   if(ex.day>x&&du>=ex.day){const v=A.addDays(ex.day,-1);if(v>(g.passe||g.val))du=v;}return du;}
+/* minutes d'un jour avec le calcul commun (activite.js) : les parcours et les leçons pas finies comptent (le 10/12 : 140 min, et rang D).
+   Les jours passés ne sont refaits que si la synchronisation leur ajoute quelque chose */
+let TPS={k:"",R:{}};
+const dureePrevue=e=>{const S=SUBJ[e.s],T=S&&S.TB[e.k==="les"?"L-"+e.l:e.x];if(!T)return e.k==="les"&&S?15:0;
+  return T.review&&A.journal().some(x=>x.k==="card"&&x.ms&&x.s===e.s&&ACTIVITE.jourDe(x.t)===ACTIVITE.jourDe(e.t))?0:T.min||0;};
+function temps(J,t0){const [y,m,d]=t0.split("-"),minuit=+new Date(y,m-1,d),L=J.filter(e=>e.t<minuit),k=t0+"|"+L.length;
+  if(TPS.k!==k)TPS={k,R:ACTIVITE.jours(L,{prevu:dureePrevue})};
+  return x=>x===t0?A.doneTodayMin():Math.round((TPS.R[x]||{min:0}).min);}
 let EL={n:-1,der:"",R:null};
 function elan(){const J=A.journal(),der=J.length?J[J.length-1].i:"";if(EL.n===J.length&&EL.der===der)return EL.R;
   const E={},dern={},lesOk={},D={},t0=A.today();let cur=null,debut=null;
-  const jr=x=>D[x]||(D[x]={x,pts:0,gains:[],prog:[],e:0,rep:0,ms:0,min:0,prevu:null,dus:0,act:false});
+  const jr=x=>D[x]||(D[x]={x,pts:0,gains:[],prog:[],e:0,rep:0,prevu:null,dus:0,act:false});
   const dus=x=>{let n=0;for(const id in E){const du=duLe(GEN.par[id],E[id],x);if(du&&du<=x)n++;}return n;};
   const ferme=fin=>{for(let x=cur;x<fin;x=A.addDays(x,1))jr(x).dus=dus(x);};
   const gagne=(j,k,det,n,t,pq)=>{n=n==null?BAREME[k][1]:n;j.pts+=n;j.gains.push({k,det,n,t,pq});if(PROGRES[k])j.prog.push({k,det});};
@@ -741,7 +749,6 @@ function elan(){const J=A.journal(),der=J.length?J[J.length-1].i:"";if(EL.n===J.
     const j=jr(x);
     if(e.k==="tr"){const d=GEN.par[e.g];if(!d)return;
       const g0=Object.assign({},E[e.g]||neuf());pas(E,e);const g1=E[e.g]||g0;j.act=true;if(!debut)debut=x;
-      if(e.m!=="xb")j.ms+=e.ms||0;
       if(e.m!=="xb"&&e.m!=="x"&&e.r!==2){
         if(e.m==="p"&&e.r===1)gagne(j,"pal",`${d.id} · palier ${(e.lv||0)+1}`,null,e.t);
         if(e.m==="pl"&&e.r===1)gagne(j,"pl",d.id,null,e.t);
@@ -750,20 +757,18 @@ function elan(){const J=A.journal(),der=J.length?J[J.length-1].i:"";if(EL.n===J.
         if(g1.val&&!g0.val)gagne(j,"val",d.id,null,e.t);
         const av=dern[e.g];if(e.r===1&&av&&av.r===0){j.rep++;gagne(j,"rep",d.id,null,e.t,av.x===x?"raté tout à l'heure, réussi":av.x===A.addDays(x,-1)?"raté hier, réussi aujourd'hui":`raté ${A.dayName(av.x,false,true)}, réussi aujourd'hui`);}}
       if(e.r!==2)dern[e.g]={r:e.r,x};}
-    else if(e.k==="xb"){j.act=true;if(!debut)debut=x;j.ms+=e.ms||0;j.xb=(j.xb||[]).concat(e.sids||[]);gagne(j,"xb",`${String(Math.round((e.n||0)*10)/10).replace(".",",")} sur 20`,Math.round(5*(e.n||0)+(e.d&&e.ms>=0.8*e.d?30:0)),e.t);}
-    else if(e.k==="les"){j.act=true;if(!debut)debut=x;j.min+=e.dur||0;const k=e.s+"/"+e.l;
+    else if(e.k==="xb"){j.act=true;if(!debut)debut=x;gagne(j,"xb",`${String(Math.round((e.n||0)*10)/10).replace(".",",")} sur 20`,Math.round(5*(e.n||0)+(e.d&&e.ms>=0.8*e.d?30:0)),e.t);}
+    else if(e.k==="les"){j.act=true;if(!debut)debut=x;const k=e.s+"/"+e.l;
       if((e.sc||0)>=0.5&&!lesOk[k]){lesOk[k]=1;const L=((A.LES||{})[e.s]||[]).find(l=>l.id===e.l);gagne(j,"les",L?L.t:e.l,null,e.t);}}
     else if(e.k==="quiz"&&e.goal&&SUBJ[e.s]){j.act=true;if(!debut)debut=x;gagne(j,"quiz",SUBJ[e.s].name,null,e.t);}
-    else if(e.k==="cch"&&SUBJ[e.s]){j.act=true;if(!debut)debut=x;j.ms+=e.ms||0;const k="cch|"+e.s+"|"+e.ep+"|"+e.n;if(e.ok&&!lesOk[k]){lesOk[k]=1;gagne(j,"cch",e.nt||e.n,null,e.t);}}
-    else if(e.k==="cchb"&&SUBJ[e.s]){j.act=true;if(!debut)debut=x;j.ms+=e.ms||0;gagne(j,"cchb",`${virg(e.note||0)} sur 20`,Math.round(5*(e.note||0)),e.t);}
-    else if(e.k==="mix"){j.act=true;if(!debut)debut=x;j.min+=10;if(e.n)gagne(j,"mix",`${e.n} sur ${e.sur||12}`,2*e.n,e.t);}
-    /* l'examen blanc passé ici compte déjà son vrai temps : pas en plus la durée prévue de sa case, cochée toute seule */
-    else if(e.k==="task"&&e.v&&SUBJ[e.s]&&!/^en-/.test(e.x)&&!(/^xbm?-/.test(e.x)&&(j.xb||[]).includes(e.s))){const T=SUBJ[e.s].TB[e.x];if(T)j.min+=T.min||0;}
+    else if(e.k==="cch"&&SUBJ[e.s]){j.act=true;if(!debut)debut=x;const k="cch|"+e.s+"|"+e.ep+"|"+e.n;if(e.ok&&!lesOk[k]){lesOk[k]=1;gagne(j,"cch",e.nt||e.n,null,e.t);}}
+    else if(e.k==="cchb"&&SUBJ[e.s]){j.act=true;if(!debut)debut=x;gagne(j,"cchb",`${virg(e.note||0)} sur 20`,Math.round(5*(e.note||0)),e.t);}
+    else if(e.k==="mix"){j.act=true;if(!debut)debut=x;if(e.n)gagne(j,"mix",`${e.n} sur ${e.sur||12}`,2*e.n,e.t);}
     else if(e.k==="pj"&&e.d===x)j.prevu=Math.max(j.prevu||0,e.min||0);});
   if(cur!=null&&cur<=t0)ferme(A.addDays(t0,1));
-  const jours=[];
+  const jours=[],minutes=temps(J,t0);
   if(debut)for(let x=debut;x<=t0;x=A.addDays(x,1)){const j=jr(x);
-    j.travail=Math.round(j.min+j.ms/60000);j.cc=A.epreuvesDu(x).length>0;j.ent=j.dus===0||j.e>=3;
+    j.travail=minutes(x);j.act=j.act||j.travail>0;j.cc=A.epreuvesDu(x).length>0;j.ent=j.dus===0||j.e>=3;
     j.obj=j.prevu==null?false:j.prevu<=0?j.act:j.travail>=Math.round(j.prevu*2/3);
     j.utile=j.cc||(j.ent&&j.prog.length>0);
     j.rang=!j.act?0:j.ent&&j.obj&&j.rep?4:j.ent&&j.obj?3:j.ent||j.obj?2:1;jours.push(j);}
