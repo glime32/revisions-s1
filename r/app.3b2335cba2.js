@@ -1265,7 +1265,7 @@ function methode(){
 const strip=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/<[^>]+>/g,"");
 const IDX=[];SIDS.forEach(id=>{const S=SUBJ[id];S.ORDER.forEach(c=>IDX.push({h:`#/${id}/c/${c.id}`,t:c.t,sub:`${S.name}, ${c.ref}`,k:strip(S.name+" "+c.t+" "+c.ref+" "+c.plain)}));S.pages.forEach(p=>IDX.push({h:`#/${id}/p/${p.id}`,t:p.t,sub:S.name,k:strip(S.name+" "+p.t)}));[["cartes","Cartes"],["quiz","Quiz"],["td",S.tdTitle||"TD"],["annales","Annales"]].forEach(([r,t])=>IDX.push({h:`#/${id}/${r}`,t:`${t} ${W.de(S.name)}`,sub:S.name,k:strip(S.name+" "+t)}));});
 SIDS.forEach(id=>(LES[id]||[]).forEach(L=>IDX.push({h:`#/lecon/${id}/${L.id}`,t:"Leçon : "+L.t,sub:SUBJ[id].name,k:strip(SUBJ[id].name+" lecon "+L.t+" "+(L.goal||""))})));
-IDX.push({h:"#/edt",t:"Emploi du temps",sub:"page",k:"emploi du temps semaine edt"},{h:"#/examens",t:"Examens et coefficients",sub:"page",k:"examens coefficients coef dates"},{h:"#/annee",t:"Mon année",sub:"page",k:"notes moyenne annee semestre valider calculateur"});
+IDX.push({h:"#/edt",t:"Emploi du temps",sub:"page",k:"emploi du temps semaine edt"},{h:"#/examens",t:"Examens et coefficients",sub:"page",k:"examens coefficients coef dates"},{h:"#/annee",t:"Mon année",sub:"page",k:"notes moyenne annee semestre valider calculateur"},{h:"#/mois",t:"Mon mois",sub:"page",k:"temps revision heures calendrier sport activite"});
 const si=$("#q"),res=$("#res");let ri=0,rl=[];
 function search(){const q=strip(si.value.trim());if(!q){res.hidden=true;return;}const words=q.split(/\s+/);rl=IDX.map(x=>({x,s:(strip(x.t).includes(q)?3:0)+words.filter(w=>x.k.includes(w)).length})).filter(o=>o.s>=words.length).sort((a,b)=>b.s-a.s).slice(0,12).map(o=>o.x);ri=0;res.innerHTML=rl.length?rl.map((x,i)=>`<a href="${x.h}" class="${i===0?"on":""}">${x.t}<small>${x.sub}</small></a>`).join(""):`<p class="muted" style="padding:6px 10px;margin:0">Rien trouvé.</p>`;res.hidden=false;}
 si.addEventListener("input",search);
@@ -1356,12 +1356,12 @@ addEventListener("pagehide",garde);document.addEventListener("visibilitychange",
 /* des réponses (L) arrivent d'un autre appareil : seules les pages qui les montrent se redessinent, au même endroit. Une page de cours,
    un exercice, une boîte ouverte ou une saisie en cours restent tels quels : la suite se dessinera avec les nouvelles données. */
 function recues(L){const p=CUR.page,sid=CUR.sid,a=document.activeElement,m=$("#main");topInfo();
-  if(sid?!(/^(home|td|annales|c\/)/.test(p)&&L.some(e=>e.s===sid||typeof e.key==="string"&&e.key.includes(":"+sid+"."))):!(["today","edt","examens","annee","apprendre","plus","progres","parcours"].includes(p)||/^#\/(express|entrainer)$/.test(location.hash)))return;
+  if(sid?!(/^(home|td|annales|c\/)/.test(p)&&L.some(e=>e.s===sid||typeof e.key==="string"&&e.key.includes(":"+sid+"."))):!(["today","edt","examens","annee","mois","apprendre","plus","progres","parcours"].includes(p)||/^#\/(express|entrainer)$/.test(location.hash)))return;
   if(ouverte()||m.querySelector("dialog")||a&&m.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   const la=place();render((location.hash||"#/").slice(2).split("/").filter(Boolean));remets(la);}
 /* version en ligne : les générateurs d'une matière et le niveau Débutant n'arrivent que pour une page qui s'en sert
    (window.PARESSEUX, posé par construire-version-telephone.py ; absent de la page des sources, qui charge tout) */
-const SANS_GEN=["edt","examens","synchro","plus","methode","annee","mini"];
+const SANS_GEN=["edt","examens","synchro","plus","methode","annee","mois","mini"];
 function aCharger(parts){const P=window.PARESSEUX;if(!P)return [];const f=parts[0]||"";if(!f||SANS_GEN.includes(f))return [];
   const s=SIDS.includes(f)?f:SIDS.includes(parts[1])?parts[1]:null,L=(s?[s]:SIDS).map(x=>"gen-"+x+".js");
   if(f==="lecon")L.push("lecons-debutant.js");return L.filter(n=>!P.ok(n));}
