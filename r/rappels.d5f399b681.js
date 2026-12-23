@@ -410,7 +410,7 @@ P("","Le test final","",
 
 /* les autres leçons : la feuille d'épreuve qui les résume déjà */
 RAPPELS.vers={
- ana:{rappel2:["a2-point","a2-derivees","a2-taux","a2-raccord"],"rappel-examen":["a-quantif","a-bornes","a-limite","a-calcul","a-monotone","a-adjacentes","a2-continuite","a2-tvi","a2-bijection"]},
+ ana:{rappel2:["a2-point","a2-derivees","a2-taux","a2-raccord"],"rappel-examen":["a-quantif","a-bornes","a-limite","a-calcul","a-monotone","a-adjacentes","a2-continuite","a2-tvi","a2-bijection","a2-etude"]},
  aut:{rappel:["au-mots","au-lire","au-construire","au-det","au-quotients"]},
  algo:{rappel2:["a2-invariant","a2-recursif","a2-compter","a2-notations","a2-boucles","a-amphi-preuve","a-amphi-complexite"],rappel3:["a3-dicho","a3-valeurs","a3-fusion","a3-tris"]},
  geo:{rappel2:["g2-transfo","g2-pythagore","g2-trigo","g2-aire-alkashi","g2-rotation-scalaire","g2-cercle","g2-angle-centre","g2-cx-zero","g2-complexes","g2-cx-demos"],"rappel-ch3":["g2-demos-34"],"rappel-ch12":["g-rediger","g2-bases"]},
