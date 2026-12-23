@@ -750,14 +750,15 @@ function elan(){const J=A.journal(),der=J.length?J[J.length-1].i:"";if(EL.n===J.
         if(g1.val&&!g0.val)gagne(j,"val",d.id,null,e.t);
         const av=dern[e.g];if(e.r===1&&av&&av.r===0){j.rep++;gagne(j,"rep",d.id,null,e.t,av.x===x?"raté tout à l'heure, réussi":av.x===A.addDays(x,-1)?"raté hier, réussi aujourd'hui":`raté ${A.dayName(av.x,false,true)}, réussi aujourd'hui`);}}
       if(e.r!==2)dern[e.g]={r:e.r,x};}
-    else if(e.k==="xb"){j.act=true;if(!debut)debut=x;j.ms+=e.ms||0;gagne(j,"xb",`${String(Math.round((e.n||0)*10)/10).replace(".",",")} sur 20`,Math.round(5*(e.n||0)+(e.d&&e.ms>=0.8*e.d?30:0)),e.t);}
+    else if(e.k==="xb"){j.act=true;if(!debut)debut=x;j.ms+=e.ms||0;j.xb=(j.xb||[]).concat(e.sids||[]);gagne(j,"xb",`${String(Math.round((e.n||0)*10)/10).replace(".",",")} sur 20`,Math.round(5*(e.n||0)+(e.d&&e.ms>=0.8*e.d?30:0)),e.t);}
     else if(e.k==="les"){j.act=true;if(!debut)debut=x;j.min+=e.dur||0;const k=e.s+"/"+e.l;
       if((e.sc||0)>=0.5&&!lesOk[k]){lesOk[k]=1;const L=((A.LES||{})[e.s]||[]).find(l=>l.id===e.l);gagne(j,"les",L?L.t:e.l,null,e.t);}}
     else if(e.k==="quiz"&&e.goal&&SUBJ[e.s]){j.act=true;if(!debut)debut=x;gagne(j,"quiz",SUBJ[e.s].name,null,e.t);}
     else if(e.k==="cch"&&SUBJ[e.s]){j.act=true;if(!debut)debut=x;j.ms+=e.ms||0;const k="cch|"+e.s+"|"+e.ep+"|"+e.n;if(e.ok&&!lesOk[k]){lesOk[k]=1;gagne(j,"cch",e.nt||e.n,null,e.t);}}
     else if(e.k==="cchb"&&SUBJ[e.s]){j.act=true;if(!debut)debut=x;j.ms+=e.ms||0;gagne(j,"cchb",`${virg(e.note||0)} sur 20`,Math.round(5*(e.note||0)),e.t);}
     else if(e.k==="mix"){j.act=true;if(!debut)debut=x;j.min+=10;if(e.n)gagne(j,"mix",`${e.n} sur ${e.sur||12}`,2*e.n,e.t);}
-    else if(e.k==="task"&&e.v&&SUBJ[e.s]&&!/^en-/.test(e.x)){const T=SUBJ[e.s].TB[e.x];if(T)j.min+=T.min||0;}
+    /* l'examen blanc passé ici compte déjà son vrai temps : pas en plus la durée prévue de sa case, cochée toute seule */
+    else if(e.k==="task"&&e.v&&SUBJ[e.s]&&!/^en-/.test(e.x)&&!(/^xbm?-/.test(e.x)&&(j.xb||[]).includes(e.s))){const T=SUBJ[e.s].TB[e.x];if(T)j.min+=T.min||0;}
     else if(e.k==="pj"&&e.d===x)j.prevu=Math.max(j.prevu||0,e.min||0);});
   if(cur!=null&&cur<=t0)ferme(A.addDays(t0,1));
   const jours=[];

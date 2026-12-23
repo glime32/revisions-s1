@@ -413,18 +413,11 @@ function busyOf(day){
 const SEANCE=110,GAP=20,PAUSE=15;
 const work=len=>len>60?len-PAUSE:len;
 const lenFor=u=>u>45?u+PAUSE:u;
-/* le travail mesuré compte aussi (parcours, sujets blancs, exercices, cartes) : sinon l'heure du jour revenait en entier après un parcours.
-   Parcours : le chrono s'arrête page cachée ; pendant un exercice (st 2), fait sur papier, le temps entre deux pas compte jusqu'à 20 min (15/12 : 38 min vues pour plus d'1 h) */
-function doneTodayMin(){const t0=today(),X={};let s=0;J.forEach(e=>{const auj=ymd(new Date(e.t))===t0;
-  if(e.k==="xp"&&e.p){const c=X[e.s+"/"+e.ep]=X[e.s+"/"+e.ep]||{av:null,auj:[],deja:0};if(auj)c.auj.push(e);else if(!c.av||e.t>=c.av.t)c.av=e;return;}
-  if(!auj)return;
-  if((e.k==="cch"||e.k==="cchb")&&e.ms){const c=X[e.s+"/"+e.ep]=X[e.s+"/"+e.ep]||{av:null,auj:[],deja:0};c.deja+=e.ms;}
-  if(e.k!=="les"&&ACTIFS.has(e.k)){s+=e.ms?e.ms/60000:e.k==="mix"?10:0;return;}
-  const S=SUBJ[e.s];if(!S)return;
-  if(e.k==="les"){const T=S.TB["L-"+e.l];s+=e.dur||(T?T.min:15);}else if(e.k==="task"&&e.v&&!/^en-/.test(e.x)){const T=S.TB[e.x];if(T)s+=T.min;}});
-  Object.values(X).forEach(c=>{if(!c.auj.length)return;c.auj.sort((a,b)=>a.t-b.t);let m=0,av=c.av;
-    c.auj.forEach(e=>{const d=Math.max(0,(e.p.ms||0)-(av?av.p.ms||0:0));m+=av&&av.t>=c.auj[0].t&&av.p.st>=2?Math.max(d,Math.min(e.t-av.t,20*60e3)):d;av=e;});
-    s+=Math.max(0,m-c.deja)/60000;});return Math.round(s);}
+/* minutes révisées aujourd'hui, chacune comptée une seule fois : le calcul commun d'activite.js, avec les durées prévues du site
+   (le 15/12 affichait 275 min pour 127 de travail) */
+function doneTodayMin(){const t0=today();return ACTIVITE.minutes(J,t0,e=>{const S=SUBJ[e.s],T=S&&S.TB[e.k==="les"?"L-"+e.l:e.x];if(!T)return e.k==="les"&&S?15:0;
+  /* « Réviser » coché après de vraies cartes : leur temps est connu */
+  return T.review&&J.some(x=>x.k==="card"&&x.ms&&x.s===e.s&&ymd(new Date(x.t))===t0)?0:T.min||0;});}
 function dayCap(day){if(SANS_REVISION[day]||REPOS[day])return 0;const n=addDays(day,1);return capBase(day)+(SANS_REVISION[n]?capBase(n):0);}
 /* temps d'une carte : 1 min au départ, puis le temps mesuré (retours des ratées compris) prend le dessus : moitié après 20 cartes, presque tout après 60 */
 function tempsCarte(){const L=CARTES.L.slice(-300);let ms=0,n=0;L.forEach(([m,p])=>{ms+=m;n+=p;});
@@ -691,7 +684,7 @@ function hubHome(){
 
 /* ---------- emploi du temps ---------- */
 const ETROIT=matchMedia("(max-width:700px)");
-ETROIT.addEventListener("change",()=>{if(/^#\/edt/.test(location.hash))edt();});/* fenêtre tirée par le bord : un jour ou la semaine */
+ETROIT.addEventListener("change",()=>{if(/^#\/edt/.test(location.hash))edt();else if(location.hash==="#/annee")route();});/* fenêtre tirée par le bord : un jour ou la semaine, et la page « Mon année » du téléphone */
 let EDTW=0,EDTJ=0;/* semaine affichée : 0 = cette semaine, -1 la précédente, 1 la suivante ; sur téléphone, un seul jour : EDTJ jours après aujourd'hui */
 function edt(sens){
   const P=plan(),t0=today(),n0=NOW(),tel=ETROIT.matches,[ty,tm,td]=t0.split("-").map(Number),lundi=addDays(t0,-((new Date(ty,tm-1,td).getDay()+6)%7)+7*EDTW);
@@ -1342,7 +1335,7 @@ function render(parts){
     if(X[first])X[first](parts.slice(1));else if(first==="edt")edt();else if(first==="examens")examens();else if(first==="mix")mix();else if(first==="methode")methode();else if(APP.ext.home)APP.ext.home();else hubHome();
   }
   }catch(err){panne(err,parts);}
-  document.body.classList.toggle("in-lesson",first==="lecon"&&!$("#panne"));
+  document.body.classList.toggle("in-lesson",(first==="lecon"||first==="mini")&&!$("#panne"));
   const tab=tabOf(parts);
   document.querySelectorAll("#tabbar a,#topnav a").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   renderSide();topInfo();const la=RETOUR&&RETOUR.h===(location.hash||"#/")?RETOUR:null;RETOUR=null;if(la)remets(la);else window.scrollTo(0,0);
@@ -1363,11 +1356,11 @@ addEventListener("pagehide",garde);document.addEventListener("visibilitychange",
    un exercice, une boîte ouverte ou une saisie en cours restent tels quels : la suite se dessinera avec les nouvelles données. */
 function recues(L){const p=CUR.page,sid=CUR.sid,a=document.activeElement,m=$("#main");topInfo();
   if(sid?!(/^(home|td|annales|c\/)/.test(p)&&L.some(e=>e.s===sid||typeof e.key==="string"&&e.key.includes(":"+sid+"."))):!(["today","edt","examens","annee","apprendre","plus","progres","parcours"].includes(p)||/^#\/(express|entrainer)$/.test(location.hash)))return;
-  if(ouverte()||a&&m.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+  if(ouverte()||m.querySelector("dialog")||a&&m.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   const la=place();render((location.hash||"#/").slice(2).split("/").filter(Boolean));remets(la);}
 /* version en ligne : les générateurs d'une matière et le niveau Débutant n'arrivent que pour une page qui s'en sert
    (window.PARESSEUX, posé par construire-version-telephone.py ; absent de la page des sources, qui charge tout) */
-const SANS_GEN=["edt","examens","synchro","plus","methode","annee"];
+const SANS_GEN=["edt","examens","synchro","plus","methode","annee","mini"];
 function aCharger(parts){const P=window.PARESSEUX;if(!P)return [];const f=parts[0]||"";if(!f||SANS_GEN.includes(f))return [];
   const s=SIDS.includes(f)?f:SIDS.includes(parts[1])?parts[1]:null,L=(s?[s]:SIDS).map(x=>"gen-"+x+".js");
   if(f==="lecon")L.push("lecons-debutant.js");return L.filter(n=>!P.ok(n));}
