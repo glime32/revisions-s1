@@ -1,6 +1,6 @@
 /* Minutes travaillées, jour par jour, lues dans le journal du site. Une minute ne compte qu'une fois : chaque chrono est placé sur
-   l'horloge, de son début à sa fin, et ce qui se recouvre n'est ajouté qu'une fois. Sert à Aujourd'hui, à « Mon mois » et, par
-   ~/claude/tools/activite/minutes.js, à Rempart. Cas écrits à la main : ~/claude/tools/activite/essai-calcul.js. */
+   l'horloge, de son début à sa fin, et ce qui se recouvre n'est ajouté qu'une fois. Sert à Aujourd'hui, au rang du jour, à
+   « Mon mois » et à Rempart, dont ~/rempart/tools/minutes-revision.js lit ce fichier en direct. Cas d'essai : tools/verif/minutes.js. */
 globalThis.ACTIVITE=(()=>{
 "use strict";
 const MIN=60e3,ACTIFS=new Set(["les","tr","card","cch","cchb","qm","mix","miss","pq","xb","bil","quiz","fr"]);
