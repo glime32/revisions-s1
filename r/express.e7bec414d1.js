@@ -23,6 +23,8 @@ const exoMin=x=>x.exo?(GEN.par[x.exo.g].paliers[x.exo.lv].cc||4):x.rappel?x.rapp
 const minNotion=n=>n.lect+exoMin(n),minBlanc=C=>C.blanc.reduce((s,q)=>s+exoMin({exo:q}),0);
 const prevu=C=>C.notions.reduce((s,n)=>s+minNotion(n),0)+minBlanc(C);
 const surBlanc=C=>C.blanc.reduce((s,q)=>s+q.pts,0);
+/* « une heure et c'est tout » (sa demande du 23/12) : dans un parcours plus long, les premières notions qui tiennent en 60 min */
+const heure=C=>{let k=0,min=0,pts=0;for(const n of C.notions){if(min+minNotion(n)>60)break;min+=minNotion(n);pts+=n.pts;k++;}return maxMin(C)>60&&k?{k,min:Math.round(min),pts}:null;};
 
 function bilan(sid,ep){const C=X(sid,ep),ok={},essais={},blancs=[];
   A.journal().forEach(e=>{if(e.s!==sid||e.ep!==ep)return;if(e.k==="cch"){essais[e.n]=(essais[e.n]||0)+1;if(e.ok)ok[e.n]=1;}else if(e.k==="cchb")blancs.push(e);});
@@ -53,7 +55,7 @@ function jauge(C,pts,cls,court){const P=prochainPalier(C,pts),R=palier(C,pts),re
   return `<div class="lp-bar${cls?" "+cls:""}${rep?" xp-reperes":""}" role="progressbar" aria-label="Points ${C.du} assurés" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${pts}"><i style="width:${Math.min(100,pts/20*100)}%"></i>${rep?C.paliers.map(p=>`<span class="xp-trait" style="left:${p[0]*5}%"></span><span class="xp-num" style="left:${p[0]*5}%">${p[0]}</span>`).join(""):""}</div>
    <p class="el-pt">${court?"":C.paliers.map(p=>`<b>${p[0]}</b> : ${p[1].charAt(0).toLowerCase()+p[1].slice(1)}`).join(" · ")+" · "}${P?`encore ${virg(P[0]-pts)} point${P[0]-pts>1?"s":""} pour ${P===C.paliers[0]?"la moyenne":P[1].charAt(0).toLowerCase()+P[1].slice(1)}`:R?`${R[1]} !`:""}</p>`;}
 
-function accueil(sid,ep){arrete();const C=X(sid,ep),S=SUBJ[sid],B=bilan(sid,ep),p=posDe(sid,ep),N=C.notions.length,min=prevu(C),passe=Math.round(p.ms/60e3);
+function accueil(sid,ep){arrete();const C=X(sid,ep),S=SUBJ[sid],B=bilan(sid,ep),p=posDe(sid,ep),N=C.notions.length,min=prevu(C),H=heure(C),passe=Math.round(p.ms/60e3);
   const ou=p.i<N?`Reprendre : ${C.notions[p.i].t}`:"Reprendre : le sujet express";
   const neuf=!p.ms&&!Object.keys(B.essais).length&&!B.blancs.length;
   const R=A.exam(S).id===ep?aRevoir(sid):{};
@@ -61,7 +63,7 @@ function accueil(sid,ep){arrete();const C=X(sid,ep),S=SUBJ[sid],B=bilan(sid,ep),
     `<a href="${base(sid,ep)}/sujet"${B.blancs.length?"":` class="zero"`}><span>${N+1}. Le sujet express, noté sur 20<small>${C.blanc.length} questions comme ${C.au} · ${minBlanc(C)} min</small></span><b>${B.meilleur!=null?virg(B.meilleur)+" / 20":"—"}</b></a>`;
   $("#main").className="s-"+sid;
   $("#main").innerHTML=`<div class="page s-${sid}"><a class="back" href="#/${sid}">‹ ${S.name}</a><h1 class="stitle">${C.t}</h1>
-   <p class="hlead">${C.lead} Temps prévu : ${virg(min)} min.</p>
+   <p class="hlead">${C.lead} Temps prévu : ${virg(min)} min.</p>${H?`<p><b>Une heure et c'est tout ?</b> Fais ${H.k<N?`les notions 1 à ${H.k}`:`les ${N} notions`} : environ ${H.min} min, ${virg(H.pts)} points sur 20. Puis arrête-toi, c'est fini. Le sujet express (${minBlanc(C)} min) est pour un autre jour.</p>`:""}
    <section class="el-recap"><p class="el-gros"><span class="el-n">${virg(B.pts)}</span> points ${C.du} sur 20 que tu sais aller chercher</p>${jauge(C,B.pts)}${B.dernier?`<p class="el-pt">Dernier sujet express : ${virg(B.dernier.note)} sur 20${B.meilleur>B.dernier.note?` (meilleur : ${virg(B.meilleur)})`:""}.</p>`:""}</section>
    <div class="acts"><a class="btn pri big" href="${base(sid,ep)}/go">${neuf?`Commencer · ${dureeTxt(C)} chrono`:ou}</a>${neuf?"":`<button class="btn" id="xp-zero">Tout recommencer</button>`}${p.i<N?`<a class="btn" href="${base(sid,ep)}/sujet">Aller au sujet express</a>`:""}</div>
    ${neuf?"":`<p class="muted">Chrono : ${passe} min sur ${maxMin(C)}.</p>`}
@@ -105,7 +107,7 @@ function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(
   if(p.st===1){b.innerHTML=tx(`<p class="prekick">La méthode ${C.du}</p><h2>${n.t}</h2>${n.meth}${n.piege?`<div class="piege"><b>Le piège.</b>${/^\s*<(p|ul|ol)[ >]/.test(n.piege)?n.piege:`<p>${n.piege}</p>`}</div>`:""}`);/* le piège après la méthode : il cite souvent son exemple */
     pied(`<button class="btn" id="xp-av">Revoir l'essentiel</button><button class="btn pri big" id="xp-go">À toi : l'exercice</button>`);
     $("#xp-av").addEventListener("click",()=>va(0));$("#xp-go").addEventListener("click",()=>va(2));return;}
-  const fini=r=>{const nouveau=r.ok&&!B.ok[n.id];
+  const fini=r=>{const nouveau=r.ok&&!B.ok[n.id],H=heure(C);
     const ev={k:"cch",s:sid,ep,n:n.id,nt:n.t,ok:r.ok?1:0,part:Math.round(r.part*100)/100,ms:r.ms};A.emit(ev);
     if(window.ENT){try{ENT.shot(ev);ENT.pastille();}catch(x){}}
     tic();const q=posDe(sid,ep);q.k=(q.k||0)+1;if(r.ok){q.i=p.i+1;q.st=0;}else q.st=2;garde(sid,ep,q);
@@ -115,7 +117,7 @@ function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(
     const se=enSeance(sid,ep,n.id),dansSe=!!se,nx=dansSe?se.ids[se.ids.indexOf(n.id)+1]:null,kx=nx?C.notions.findIndex(m=>m.id===nx):-1;
     const suite=dansSe?(kx>=0?`Suite de ta séance : ${C.notions[kx].t}`:se.rouges?"Fin de la séance : tes cartes en rouge":"Fin de la séance"):p.i+1<N?`Notion suivante : ${C.notions[p.i+1].t}`:"Le sujet express";
     if(dansSe&&kx<0)envoie();/* le temps du bloc compte tout de suite : ce message et l'accueil disent la même chose */
-    const msg=(r.ok?(nouveau?`<p class="muted">${virg(B.pts+n.pts)} points ${C.du} sur 20 assurés.</p>`:""):`<p class="muted">Refais-en un tout de suite, avec d'autres nombres : c'est là que ça rentre. ${lienLecon(sid,n)}</p>`)+(dansSe?tx(motPause(se,r.ok&&kx<0,q.ms)):"");
+    const msg=(r.ok?(nouveau?`<p class="muted">${virg(B.pts+n.pts)} points ${C.du} sur 20 assurés.</p>`:""):`<p class="muted">Refais-en un tout de suite, avec d'autres nombres : c'est là que ça rentre. ${lienLecon(sid,n)}</p>`)+(dansSe?tx(motPause(se,r.ok&&kx<0,q.ms)):H&&p.i+1===H.k?`<p id="xp-fin1h"><b>Ton heure est finie.</b> Tu as vu ce qui rapporte le plus : ${virg(H.pts)} points sur 20. Tu peux t'arrêter ici, ta place est gardée. <a href="#/">Retour à l'accueil</a></p>`:"");
     $("#xp-fb").insertAdjacentHTML("beforeend",msg);const pause=!!$("#xp-pause");
     pied(r.ok?pause&&kx>=0?`<a class="btn" href="#/">Faire une pause</a><button class="btn pri big" id="xp-go">Continuer</button>`:`<button class="btn" id="xp-re">Encore un, pour être sûr</button><button class="btn pri big" id="xp-go">${suite}</button>`
       :`<button class="btn" id="xp-go">Passer à la suite</button><button class="btn pri big" id="xp-re">Refais-en un</button>`);

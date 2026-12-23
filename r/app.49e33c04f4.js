@@ -18,13 +18,15 @@ const measured=sid=>(hub.vitesse&&hub.vitesse!=="auto")?"manuel":((SPEED.by[sid]
 /* leçons : × vitesse ; annales et séries d'exercices : la moitié du surplus ; tâches courtes (quiz, veille, feuille A4) : telles quelles */
 function estMin(sid,t){const F=factor(sid);return Math.min(105,Math.round(t.base*(t.lesson?F:t.base>=40?1+(F-1)/2:1)));}
 SIDS.forEach(id=>{const S=SUBJ[id];
-  const les=(LES[id]||[]).map(L=>Object.assign({id:"L-"+L.id,lesson:L.id,t:L.t,base:L.min,p:L.p||1,why:L.goal,late:!!L.late},L.ex?{ex:L.ex}:{}));
+  const les=(LES[id]||[]).map(L=>Object.assign({id:"L-"+L.id,lesson:L.id,t:L.t,base:L.min,p:L.p||1,why:L.goal,late:!!L.late,plus:!!L.plus},L.ex?{ex:L.ex}:{}));
   const prac=(S.tasks||[]).filter(t=>!t.items).map(t=>Object.assign(t,{base:t.base||t.min}));
-  S.tasks=prac.filter(t=>t.first).concat(les.filter(t=>!t.late),prac.filter(t=>!t.last&&!t.first),les.filter(t=>t.late),prac.filter(t=>t.last));
-  S.tasks.forEach(t=>{delete t.min;Object.defineProperty(t,"min",{get(){return estMin(id,t);},enumerable:true,configurable:true});});});
+  /* une leçon « plus » (23/12) s'ouvre par un lien ou la recherche : ni au planning, ni dans les compteurs */
+  S.PLUS=les.filter(t=>t.plus);
+  S.tasks=prac.filter(t=>t.first).concat(les.filter(t=>!t.late&&!t.plus),prac.filter(t=>!t.last&&!t.first),les.filter(t=>t.late&&!t.plus),prac.filter(t=>t.last));
+  S.tasks.concat(S.PLUS).forEach(t=>{delete t.min;Object.defineProperty(t,"min",{get(){return estMin(id,t);},enumerable:true,configurable:true});});});
 /* matières à plusieurs épreuves : une fiche ou un exercice prévu pour une autre épreuve est « hors programme » pour l'épreuve courante */
 SIDS.forEach(id=>{const S=SUBJ[id];if(!S.exams)return;const dyn=x=>{if(x._dyn)return;Object.defineProperty(x,"_dyn",{value:1});const st=x.out;Object.defineProperty(x,"out",{get(){if(inScope(S,x))return false;const e=examsOf(S).find(e=>e.id===exId(S,x));const lab=e&&e.label;return st||((lab?"Pour "+(/^CC/.test(lab)?"le "+lab:"l'"+lab.toLowerCase()):"Pour le prochain contrôle")+", pas pour l'épreuve qui vient.");},configurable:true,enumerable:true});};(S.concepts||[]).forEach(dyn);(S.td||[]).forEach(dyn);});
-SIDS.forEach(id=>{const S=SUBJ[id];S.id=id;S.BY={};S.concepts.forEach(c=>S.BY[c.id]=c);S.ORDER=S.concepts.slice().sort((a,b)=>a.ch-b.ch);S.TB={};S.tasks.forEach((t,i)=>{t.p=t.p||2;t.i=i;S.TB[t.id]=t;});S.quiz=S.quiz||[];S.td=S.td||[];S.ann=S.ann||[];S.pages=S.pages||[];});
+SIDS.forEach(id=>{const S=SUBJ[id];S.id=id;S.BY={};S.concepts.forEach(c=>S.BY[c.id]=c);S.ORDER=S.concepts.slice().sort((a,b)=>a.ch-b.ch);S.TB={};S.tasks.concat(S.PLUS).forEach((t,i)=>{t.p=t.p||2;t.i=i;S.TB[t.id]=t;});S.quiz=S.quiz||[];S.td=S.td||[];S.ann=S.ann||[];S.pages=S.pages||[];});
 /* Thèmes d'une épreuve (S.themes) : chacun a son poids moyen en points dans les anciens sujets, ses leçons et ses exercices.
    La page « Où j'en suis » enregistre ce que l'étudiant pense maîtriser et un mini-contrôle. Une étape d'un thème maîtrisé,
    ou qui rapporte moins d'un demi-point, passe en « si tu as le temps » ; une étape d'un thème à travailler passe en priorité. */
@@ -197,7 +199,7 @@ function exam(S){const t=nowT(),c=EXM.get(S);
 const exW=S=>{const l=(exam(S)||{}).label||"CC";return /^CC/.test(l)?"CC":l;};
 const exId=(S,x)=>x.ex||examsOf(S)[0].id;
 const inScope=(S,x)=>{const e=exam(S);return (e.covers||[e.id]).includes(exId(S,x));};
-const lesOf=id=>(LES[id]||[]).filter(L=>inScope(SUBJ[id],L));
+const lesOf=id=>(LES[id]||[]).filter(L=>!L.plus&&inScope(SUBJ[id],L));
 const annOf=S=>S.ann.filter(x=>!x.ex||inScope(S,x));
 /* thèmes de l'épreuve courante ; maîtrise entre 0 et 1 (null : on ne sait pas) ; points encore à gagner */
 const SELF=[0.15,0.5,0.85];
@@ -1008,10 +1010,10 @@ function drawQ(sid){
 /* ---------- TD ---------- */
 let tdf="all";
 function td(sid){
-  const S=SUBJ[sid];
+  const S=SUBJ[sid],P=S.td.some(x=>x.plus);if(tdf==="plus"&&!P)tdf="all";/* plus : les exercices en plus, rangés par leçon, à part et hors des compteurs */
   $("#main").innerHTML=`<div class="page"><div class="title-row"><h1>${S.tdTitle||"Exercices de TD"}</h1></div>${enBref(S.tdIntro||"Cherche sur papier avant d'ouvrir l'indice, puis le corrigé.")}
-   ${S.tdBox||""}<div class="filters" id="tdf">${[["all","Tous"],["3","★★★ seulement"],["todo","Pas encore sus"]].map(x=>`<button class="btn" data-f="${x[0]}" aria-pressed="${x[0]===tdf}">${x[1]}</button>`).join("")}</div><div id="tdl" style="display:grid;gap:10px"></div></div>`;
-  const draw=()=>{const st=ST[sid];const L=S.td.filter(x=>tdf==="all"||(tdf==="3"?x.s===3&&!x.out:!st.td[x.id]&&!x.out));
+   ${S.tdBox||""}<div class="filters" id="tdf">${[["all","Tous"],["3","★★★ seulement"],["todo","Pas encore sus"]].concat(P?[["plus","En plus, par leçon"]]:[]).map(x=>`<button class="btn" data-f="${x[0]}" aria-pressed="${x[0]===tdf}">${x[1]}</button>`).join("")}</div><div id="tdl" style="display:grid;gap:10px"></div></div>`;
+  const draw=()=>{const st=ST[sid];const L=S.td.filter(x=>tdf==="plus"?x.plus:!x.plus&&(tdf==="all"||(tdf==="3"?x.s===3&&!x.out:!st.td[x.id]&&!x.out)));
     $("#tdl").innerHTML=L.length?L.map(x=>{const k=!!st.td[x.id],n=S.td.indexOf(x);return `<details class="ex"><summary><span><span class="sub">${S.tdPrefix||"TD"} ${x.id}, ${"★".repeat(x.s)}${x.note?", "+x.note:""}${x.out?`, <span class="r">${x.out===true?"pas au CC1":x.out}</span>`:""}${x.paper?", sur papier":""}<span class="tdst">${k?", su":""}</span></span><br><span class="h">${x.t}</span></span></summary>
      <div class="body"><div class="enon">${x.en}</div>${x.idea?`<p class="idea" style="font-size:1rem"><b>L'idée :</b> ${x.idea}</p>`:""}${x.link?`<p><a class="btn" href="#/${sid}/c/${x.link}">Voir la fiche</a></p>`:""}
      ${x.hint?`<div><button class="btn" data-rv="th${n}" data-l="Voir l'indice">Voir l'indice</button><div class="sol" id="th${n}" hidden style="margin-top:8px">${x.hint}</div></div>`:""}
@@ -1409,13 +1411,21 @@ window.addEventListener("hashchange",route);
 /* formules en écriture mathématique dans les matières de maths (?maths=0 pour s'en passer).
    Seuls les morceaux de page qui viennent de changer sont repassés ; un corrigé replié l'est à son ouverture. */
 {const MATHS=["calc","ana","lin","geo","rai"],main=$("#main");
- /* une formule ne se coupe plus en fin de ligne (choix du 18/11), sauf si elle est plus large que sa ligne : elle se coupe alors comme avant */
+ /* une formule ne se coupe plus en fin de ligne (choix du 18/11), sauf si elle est plus large que sa ligne (23/12) : elle se coupe alors
+    devant un signe (=, +, −, ⇔…), d'abord hors des parenthèses, puis dedans ; si un morceau reste trop large, cette formule seule défile */
+ const signes=m=>{if(m.dataset.cp)return;m.dataset.cp="1";let p=0;
+   [...m.childNodes].forEach(n=>{const t=n.textContent;if(n.nodeType!==3){if(n.className==="pg")p+=t==="("?1:-1;return;}
+     const P=[];for(let i=0;i<t.length;i++){if(t[i]==="(")p++;else if(t[i]===")")p--;else if(i&&/[=≈≤≥<>⇔⟺⇒→+−]/.test(t[i])&&/\s/.test(t[i-1])&&/\s/.test(t[i+1]||""))P.push([i,p]);}
+     P.reverse().forEach(([i,d])=>{const w=document.createElement("wbr");if(d>0)w.className="par";n.splitText(i).before(w);});});};
  const coupe=()=>{main.querySelectorAll(".mxd").forEach(d=>{d.classList.remove("etroit");if(d.scrollWidth>d.clientWidth+1)d.classList.add("etroit");});
-   const L=[...main.querySelectorAll(".mi,.mx")].filter(m=>!m.parentElement.closest(".mi,.mx,.mxd"));L.forEach(m=>m.classList.remove("coupe"));
-   L.filter(m=>{const b=m.parentElement.closest("p,li,td,th,dd,dt,div,h1,h2,h3,summary,button,label");if(!b)return false;const r=m.getBoundingClientRect();return r.width>0&&r.right>b.getBoundingClientRect().right+1;}).forEach(m=>m.classList.add("coupe"));};
+   const L=[...main.querySelectorAll(".mi,.mx")].filter(m=>!m.parentElement.closest(".mi,.mx,.mxd"));L.forEach(m=>m.classList.remove("coupe","coupe2","defile"));
+   const bord=main.getBoundingClientRect().right,large=m=>{const b=m.parentElement.closest("p,li,td,th,dd,dt,div,h1,h2,h3,summary,button,label");if(!b)return false;
+     const r=m.getBoundingClientRect(),d=b.getBoundingClientRect().right;return r.width>0&&r.right>(b.matches("td,th")?d:Math.min(d,bord))+1;};
+   ["coupe","coupe2","defile"].reduce((R,c)=>{R=R.filter(large);R.forEach(m=>{signes(m);m.classList.add(c);});return R;},L);
+   obsC.takeRecords();};
  APP.coupe=coupe;
  let rafC=0,lg=innerWidth;const planCoupe=()=>{cancelAnimationFrame(rafC);rafC=requestAnimationFrame(coupe);};
- new MutationObserver(planCoupe).observe(main,{childList:true,subtree:true});
+ const obsC=new MutationObserver(planCoupe);obsC.observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
  main.addEventListener("toggle",planCoupe,true);
  addEventListener("resize",()=>{if(innerWidth!==lg){lg=innerWidth;planCoupe();}});
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(planCoupe);

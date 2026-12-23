@@ -1374,7 +1374,7 @@ G.add("ana",[
    {t:"une inégalité des accroissements finis, sur papier",cc:6,min:15,gen:iaf}]},
  {id:"AN15",t:"Bijection et réciproque",tache:"bijection et réciproque",th:"continuite",ex:"cc2",pts:2,lecons:["a2-bijection"],
   paliers:[{t:"la bijection, puis g(y₀) et g′(y₀)",cc:4,gen:reciproque}]},
- {id:"AN16",t:"Étude de fonction",tache:"étude de fonction (limites, asymptotes, variations, bijection)",th:"etude",ex:"ct",pts:7,lecons:["a2-etude","a2-derivees"],
+ {id:"AN16",t:"Étude de fonction",tache:"étude de fonction (limites, asymptotes, variations, bijection)",th:"etude",ex:"ct",pts:7,lecons:["a2-derivees"],
   paliers:[
    {t:"les limites et les asymptotes",cc:4,min:140,gen:limAsym},
    {t:"la dérivée, les variations, l'extremum",cc:5,min:80,gen:variations},

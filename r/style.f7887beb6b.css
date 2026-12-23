@@ -680,7 +680,9 @@ pre.console{margin:0;background:#020403;color:#B9F7CF;border:2px solid #10301F;b
 .mth{font-family:var(--f-math);font-size:1.08em}
 .mi{font-family:"KaTeX_Main",var(--f-math);font-size:1.17em;font-weight:inherit;line-height:1;text-transform:none;letter-spacing:normal;white-space:nowrap}
 .mx{white-space:nowrap}
-.mi.coupe,.mx.coupe{white-space:normal;overflow-wrap:anywhere}
+/* formule trop large : elle ne se coupe que devant un signe, sinon elle défile seule (app.js, coupe) */
+.coupe>wbr:not(.par),.coupe2>wbr{white-space:normal}
+.defile{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:bottom;padding-block:.15em}
 .mi .mi{font-size:1em}
 .mi i{font-family:"KaTeX_Math","KaTeX_Main",var(--f-math);font-style:italic}
 .formula .mi,.redac .mi,.mth .mi,.mathq .mi,.mat .mi,.sys .mi{font-size:1.1em}
@@ -819,6 +821,7 @@ select.blank.bad{border-color:var(--rouge);background:var(--rouge-voile);animati
 .par-line.bad{border-color:var(--rouge);background:var(--rouge-voile);animation:shake .42s}
 .par-sol{margin:0;padding-left:1.3em;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .wex{margin:0;padding-left:1.3em;display:grid;gap:12px}
+.wex>li,.mq{min-width:0}
 .wex li{line-height:1.58;animation:rise .3s var(--snap)}
 .wex li::marker{color:var(--sc);font-weight:850}
 .wex .why{font-size:.92rem;color:var(--graphite);margin-top:2px}

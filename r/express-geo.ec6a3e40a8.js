@@ -103,7 +103,7 @@
 const C2=window.EXPRESS.geo.cc2.notions,prend=(id,o)=>Object.assign({},C2.find(n=>n.id===id),o);
 window.EXPRESS.geo.ccf={
  t:"Le CC final de Géométrie en 2 h",du:"du CC final",au:"au CC final",duree:120,
- lead:"Le CC final porte sur tout le cours. Moodle l'annonce ainsi : toutes les feuilles de TD, des questions de cours pour 5 à 7 points, des exercices pour 13 à 15 points ; le lundi 11 janvier 2027, de 9 h à 11 h (calendrier officiel). Le site suit le CC3 du 6 janvier 2026 (2 h) et les examens de janvier 2024 et 2025 : des questions de cours, un exercice de figure, la trigonométrie et un gros exercice en nombres complexes. Les notions viennent dans l'ordre de ce qui a rapporté le plus à ces trois sujets. Les points sont estimés : seul le CC3 donnait un barème. Pour chaque notion : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Pas dans les 2 h, faute de temps : les équations de cercles (§6.2) et les symétries axiales en complexes (§7.4).",
+ lead:"Le CC final porte sur tout le cours. Moodle l'annonce ainsi : toutes les feuilles de TD, des questions de cours pour 5 à 7 points, des exercices pour 13 à 15 points ; le lundi 11 janvier 2027, de 9 h à 11 h (calendrier officiel). Le site suit le CC3 du 6 janvier 2026 (2 h) et les examens de janvier 2024 et 2025 : des questions de cours, un exercice de figure, la trigonométrie et un gros exercice en nombres complexes. Les notions viennent dans l'ordre de ce qui a rapporté le plus à ces trois sujets. Les points sont estimés : seul le CC3 donnait un barème. Pour chaque notion : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Pas dans ce parcours : les équations de cercles (§6.2) et les symétries axiales en complexes (§7.4).",
  carte:"tout le cours en 2 h, les nombres complexes d'abord, puis un sujet express noté sur 20.",
  blancLead:"Six questions dans l'ordre du CC3 de l'an dernier : les définitions du cours, l'angle inscrit, une rotation, les triangles isométriques, Al-Kashi, puis une distance en nombres complexes. Fais-les sans revenir aux notions : la note qui sort est une estimation de la tienne.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
@@ -172,7 +172,7 @@ window.EXPRESS.geo.ccf={
   piege:`Dans ABKC, les sommets se suivent dans l'ordre des lettres : K est opposé à A, pas à B. On retranche l'affixe du sommet opposé.`},
  {id:"nature",t:"Reconnaître z ↦ az + b : translation, homothétie, rotation",pts:2,ou:"CC3 2026, question de cours (6) (1,5 point) ; seconde session 2024, ex. 4",lect:1.5,exo:{g:"GE9",lv:4},
   ess:`<ul><li>a = 1 : translation de vecteur d'affixe b (7.1.1).</li>
-<li>a réel, a ≠ 1 : homothétie de rapport a (7.2.1). a = e<sup>iα</sup> de module 1, a ≠ 1 : rotation d'angle α (7.3.1).</li>
+<li>a réel, a ≠ 0 et a ≠ 1 : homothétie de rapport a (7.2.1). a = e<sup>iα</sup> de module 1, a ≠ 1 : rotation d'angle α (7.3.1).</li>
 <li>Le centre est le point fixe : $az + b = z$ donne $z = b/(1 − a)$.</li></ul>`,
   meth:`<p>CC3 2026, question de cours (6).</p>
 <ol><li>$f(z) = z + 1 − 2i$ : le coefficient de z vaut 1, f est la translation de vecteur d'affixe 1 − 2i.</li>

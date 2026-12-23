@@ -208,7 +208,7 @@ $$ {{ x + 3y − 3z = 0 ;; y − 2z − t = 0 }}$$</li>
 },
 ct:{
  t:"L'examen d'Algèbre en 2 h",du:"de l'examen",au:"à l'examen",duree:120,
- lead:"Tout le cours, d'après les examens de janvier 2024 et janvier 2026, dans l'ordre de ce qui y a rapporté le plus (points estimés par moi : aucun barème n'est connu). Le chapitre 7 du poly (orthogonalité et distances) est nouveau cette année. Les polynômes, deux exercices sur sept en janvier 2026, ne sont ni dans le poly de cette année (7 chapitres, version du 10/12) ni dans les feuilles de TD 1 à 5 : ils ne tomberont sans doute pas (pas confirmé par le prof), et ils ne sont plus dans ce parcours. Leurs deux leçons restent dans « Apprendre », en dernier, car la fiche de l'UE les cite encore. Les nombres complexes de janvier 2024 ne sont pas dans le programme de la fiche de l'UE. Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
+ lead:"Tout le cours, d'après les examens de janvier 2024 et janvier 2026, ce qui est tombé aux deux et ce qui rapporte le plus d'abord (points estimés par moi : aucun barème n'est connu). Le chapitre 7 du poly (orthogonalité et distances) est nouveau cette année. Les polynômes, deux exercices sur sept en janvier 2026, ne sont ni dans le poly de cette année (7 chapitres, version du 10/12) ni dans les feuilles de TD 1 à 5 : ils ne tomberont sans doute pas (pas confirmé par le prof), et ils ne sont plus dans ce parcours. Leurs deux leçons restent dans « Apprendre », en dernier, car la fiche de l'UE les cite encore. Les nombres complexes de janvier 2024 ne sont pas dans le programme de la fiche de l'UE. Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
  carte:"l'examen en 2 h, applications linéaires et distances comprises, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
  blancLead:"Huit questions de calcul, comme aux examens de janvier 2024 et 2026, plus une distance à un plan (chapitre 7) : une relation, une famille liée, le noyau et l'image, un sous-espace, une projection, une distance, puis une inverse. Fais-les sans revenir aux notions. Les démonstrations de cours ne sont pas dans ce sujet : refais-les sur papier avec leurs notions. La note qui sort est une estimation (barème estimé par moi).",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
@@ -225,13 +225,27 @@ ct:{
 <li>L₃ ← 2L₃ − L₂ : (0 0 0 | a − b + 2c).</li>
 <li>Noyau (a = b = c = 0) : 4y − 4z = 0, donc y = z, puis −x + 3y − 3z = 0 donne x = 0. ker f = Vect((0, 1, 1)) : f n'est pas injective.</li>
 <li>Image : (a, b, c) ∈ im f ⇔ a − b + 2c = 0. (1, 0, 0) n'y est pas, car 1 ≠ 0 : f n'est pas surjective.</li></ol>`},
+ {id:"abab",t:"AB = A + B : deux matrices inverses l'une de l'autre",pts:2,ou:"janvier 2024, ex. 5 et janvier 2026, ex. 4",lect:1,
+  rappel:{min:4,q:`Janvier 2024, ex. 5 : A et B sont deux matrices carrées n × n telles que AB = A + B. (1) Montre que (A − Iₙ)(B − Iₙ) = Iₙ. (2) Qu'en déduis-tu sur A − Iₙ et B − Iₙ ? (3) Montre que A et B commutent.`,
+   r:`<ol><li>(A − Iₙ)(B − Iₙ) = AB − A − B + Iₙ = (A + B) − A − B + Iₙ = Iₙ.</li>
+<li>A − Iₙ et B − Iₙ sont inversibles, et inverses l'une de l'autre.</li>
+<li>Donc (B − Iₙ)(A − Iₙ) = Iₙ aussi, c'est-à-dire BA − B − A + Iₙ = Iₙ : BA = A + B = AB.</li></ol>`},
+  ess:`<ul><li>On développe en gardant l'ordre des facteurs : (A − I)(B − I) = AB − A − B + I, car AI = A et IB = B.</li>
+<li>On remplace AB par A + B : il reste I.</li>
+<li>Pour deux matrices carrées, MN = I suffit : M et N sont inversibles, inverses l'une de l'autre, et alors NM = I aussi.</li>
+<li>On développe NM = I, et on y lit BA = A + B = AB.</li></ul>`,
+  piege:`En développant, on n'échange jamais A et B : (I − A)(I − B) contient AB, pas BA. C'est en développant le produit dans l'autre sens qu'on obtient BA.`,
+  meth:`<p>Janvier 2026, ex. 4 : A et B sont carrées, avec AB = A + B.</p>
+<ol><li>(I − A)(I − B) = I − B − A + AB = I − B − A + (A + B) = I.</li>
+<li>I − A et I − B sont donc inverses l'une de l'autre : (I − A)⁻¹ = I − B.</li>
+<li>Alors (I − B)(I − A) = I aussi, soit I − A − B + BA = I : BA = A + B.</li>
+<li>Comme AB = A + B, on a AB = BA.</li></ol>`},
  {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"janvier 2026, ex. 1",lect:2,base:"logique",
-  rappel:{min:6,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que ker f est un sous-espace vectoriel de ℝⁿ ; (4) montre que si ker f = {${Z}}, alors f est injective ; (5) avec A = Mat(f) et B = Mat(g), montre que la matrice de g ∘ f est BA.`,
+  rappel:{min:6,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que ker f est un sous-espace vectoriel de ℝⁿ ; (4) montre que si ker f = {${Z}}, alors f est injective.`,
    r:`<ol><li>f est linéaire si, pour tous x, x′ ∈ ℝⁿ et tout λ ∈ ℝ : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x).</li>
 <li>g ∘ f(x + x′) = g(f(x) + f(x′)) (f linéaire) = g(f(x)) + g(f(x′)) (g linéaire) = g ∘ f(x) + g ∘ f(x′). De même, g ∘ f(λx) = g(λf(x)) = λg(f(x)) = λ g ∘ f(x).</li>
 <li>${Z} ∈ ker f, car f(${Z}) = 0. Si x, x′ ∈ ker f : f(x + x′) = f(x) + f(x′) = 0 + 0 = 0. Si x ∈ ker f et λ ∈ ℝ : f(λx) = λf(x) = λ × 0 = 0.</li>
-<li>Si f(x) = f(x′), alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f = {${Z}}, et x = x′.</li>
-<li>Pour tout X : (g ∘ f)(X) = g(f(X)) = B(AX) = (BA)X, car le produit matriciel est associatif. Donc Mat(g ∘ f) = BA.</li></ol>`},
+<li>Si f(x) = f(x′), alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f = {${Z}}, et x = x′.</li></ol>`},
   ess:`<ul><li>f est linéaire : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x), pour tous x, x′ et tout λ.</li>
 <li>Une application linéaire envoie 0 sur 0 : f(${Z}) = f(0 · ${Z}) = 0 · f(${Z}) = 0<sub>ℝᵖ</sub>.</li>
 <li>Chaque égalité d'une démonstration a sa raison : « f linéaire », « g linéaire », « définition de g ∘ f ».</li>
@@ -255,21 +269,6 @@ ct:{
 <li>H = M − λn = (3 − λ, λ, −λ). H ∈ P : 3 − λ − λ − λ = 0, donc λ = 1 et H = (2, 1, −1).</li>
 <li>d(M, P) = |λ| ‖n‖ = √3.</li></ol>
 <p>Une droite (poly, 7.3.2) : M = (1, 3, 1), D = Vect((1, 2, −1)). H = (t, 2t, −t), HM · u = 6 − 6t = 0, donc t = 1, H = (1, 2, −1), HM = (0, 1, 2) et d(M, D) = √5.</p>`},
- {id:"abab",t:"AB = A + B : deux matrices inverses l'une de l'autre",pts:2,ou:"janvier 2024, ex. 5 et janvier 2026, ex. 4",lect:1,
-  rappel:{min:4,q:`Janvier 2024, ex. 5 : A et B sont deux matrices carrées n × n telles que AB = A + B. (1) Montre que (A − Iₙ)(B − Iₙ) = Iₙ. (2) Qu'en déduis-tu sur A − Iₙ et B − Iₙ ? (3) Montre que A et B commutent.`,
-   r:`<ol><li>(A − Iₙ)(B − Iₙ) = AB − A − B + Iₙ = (A + B) − A − B + Iₙ = Iₙ.</li>
-<li>A − Iₙ et B − Iₙ sont inversibles, et inverses l'une de l'autre.</li>
-<li>Donc (B − Iₙ)(A − Iₙ) = Iₙ aussi, c'est-à-dire BA − B − A + Iₙ = Iₙ : BA = A + B = AB.</li></ol>`},
-  ess:`<ul><li>On développe en gardant l'ordre des facteurs : (A − I)(B − I) = AB − A − B + I, car AI = A et IB = B.</li>
-<li>On remplace AB par A + B : il reste I.</li>
-<li>Pour deux matrices carrées, MN = I suffit : M et N sont inversibles, inverses l'une de l'autre, et alors NM = I aussi.</li>
-<li>On développe NM = I, et on y lit BA = A + B = AB.</li></ul>`,
-  piege:`En développant, on n'échange jamais A et B : (I − A)(I − B) contient AB, pas BA. C'est en développant le produit dans l'autre sens qu'on obtient BA.`,
-  meth:`<p>Janvier 2026, ex. 4 : A et B sont carrées, avec AB = A + B.</p>
-<ol><li>(I − A)(I − B) = I − B − A + AB = I − B − A + (A + B) = I.</li>
-<li>I − A et I − B sont donc inverses l'une de l'autre : (I − A)⁻¹ = I − B.</li>
-<li>Alors (I − B)(I − A) = I aussi, soit I − A − B + BA = I : BA = A + B.</li>
-<li>Comme AB = A + B, on a AB = BA.</li></ol>`},
  {id:"proj",t:"Projection et symétrie par rapport à un plan",pts:2.5,ou:"janvier 2026, ex. 7 ; CC2 2024-2025, ex. 4",lect:2.5,base:"fractions",exo:{g:"AL15",lv:2},
   ess:`<ul><li>P a pour équation ax + by + cz = 0, et D = Vect(u) n'est pas dans P. Tout v s'écrit <b>v = w + λu</b>, avec w ∈ P.</li>
 <li>On trouve λ en écrivant que w = v − λu vérifie l'équation de P : λ = (ax + by + cz)/(au₁ + bu₂ + cu₃).</li>
