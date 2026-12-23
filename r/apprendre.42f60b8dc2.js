@@ -473,7 +473,7 @@ function nextTask(P){
 /* #/continuer (le « Mode révision » du nouvel onglet) : va là où mène le gros bouton de l'accueil, dans le même ordre que home() */
 function suite(){
   const P=plan(),X1=seance1h(P),nextT=X1||nextTask(P);
-  return nextT?hrefTask(nextT.sid,nextT.t):"#/apprendre";
+  return X1&&X1.h?X1.h:nextT?hrefTask(nextT.sid,nextT.t):"#/apprendre";
 }
 
 /* l'emploi du temps sur « Aujourd'hui » : la journée seule sur téléphone ; hier, aujourd'hui et demain sur ordinateur.
@@ -556,7 +556,7 @@ function ceSoir(t0,n){const vus=A.coursJour(t0).filter(c=>!c.skip&&SUBJ[c.sid]);
   return tiroir(`Ce soir · ${dayName(t0).split(" ").slice(0,2).join(" ")}`,`<ol class="todo">${L.map(o=>`<li class="task${fait(o.x)?" done":""}"><button class="tick" data-soir="${o.x}" aria-pressed="${fait(o.x)}" aria-label="${fait(o.x)?"Décocher":"Cocher"}">${fait(o.x)?"✓":""}</button><div><div class="tt">${o.t}</div><div class="meta">${o.m}</div></div></li>`).join("")}</ol>`,"soir");}
 /* la séance d'1 h du jour : les blocs de parcours que le planning pose aujourd'hui (l = leurs notions), sinon le parcours de l'épreuve
    la plus proche qui en a encore un à finir, à 14 jours au plus */
-function seance1h(P){const n=NOW(),t0=today(),J=A.blocsDuJour(P);if(J)return {sid:J.sid,t:J.t,l:J.L,min:J.min};for(const id of upcoming()){const S=SUBJ[id],e=exam(S);if(e.report||t0<(e.from||S.from||""))continue;if(examStart(S)-n>14*864e5)break;
+function seance1h(P){const n=NOW(),t0=today(),J=A.blocsDuJour(P);if(J)return {sid:J.sid,t:J.t,l:J.L,min:J.min,h:A.REPOS[t0]?"":`#/express/${J.sid}/${J.ep}/seance`};/* h : le bloc du jour, qui a une fin, pas le parcours entier */for(const id of upcoming()){const S=SUBJ[id],e=exam(S);if(e.report||t0<(e.from||S.from||""))continue;if(examStart(S)-n>14*864e5)break;
   const t=A.pendingTasks(id).find(t=>t.first);if(t)return {sid:id,t,min:Math.min(60,t.min)};}return null;}
 function home(){
   const t0=today(),n=NOW(),P=plan(),up=upcoming(),due=dueCards();
@@ -576,13 +576,13 @@ function home(){
   const DGS=A.diagAFaire(),MD=A.miniDu(),EJ=window.ENT?ENT.jour():null,X1=seance1h(P),suite=X1||nextT,faitJ=doneTodayMin();
   if(suite&&A.REPOS[t0]&&faitJ<60)go={href:hrefTask(suite.sid,suite.t),c:"c-vert",tile:"✓",kick:"Aujourd'hui",name:"Jour de repos",sub:`Rien n'est prévu, et rien ne s'ajoute aux autres jours. Pour avancer quand même : ${esc(suite.t.t)} (${SUBJ[suite.sid].name}).`,done:true};
   else if(suite&&faitJ>=60)go={href:hrefTask(suite.sid,suite.t),c:"c-vert",tile:"✓",kick:"Aujourd'hui",name:"C'est fini pour aujourd'hui",sub:`Repose-toi : ton heure est faite (${hm(faitJ)} de travail). Pour avancer quand même : ${esc(suite.t.t)} (${SUBJ[suite.sid].name}).`,done:true};
-  else if(X1){const S=SUBJ[X1.sid];go={href:hrefTask(X1.sid,X1.t),c:"s-"+X1.sid,tile:"▶",kick:`Ta séance du jour · environ ${hm(X1.min)}`,name:esc(X1.t.t),sub:X1.l?`${exW(S)} ${W.de(S.name)} ${jx(S)}. ${X1.l.length>1?`${X1.l.length} blocs, une pause entre chaque`:"Un bloc"} : ${(N=>N.slice(0,2).join(" ; ")+(N.length>2?`, puis ${N.length-2} ${plural(N.length-2,"notion")} de plus`:""))(X1.l.join(" ; ").split(" ; "))}.`:`${exW(S)} ${W.de(S.name)} ${jx(S)} : ce qui rapporte le plus de points d'abord, puis un sujet noté sur 20.`};}
+  else if(X1){const S=SUBJ[X1.sid];go={href:X1.h||hrefTask(X1.sid,X1.t),c:"s-"+X1.sid,tile:"▶",kick:`Ta séance du jour · environ ${hm(X1.min)}`,name:esc(X1.t.t),sub:X1.l?`${exW(S)} ${W.de(S.name)} ${jx(S)}. ${X1.l.length>1?`${X1.l.length} blocs, une pause entre chaque`:"Un bloc"} : ${(N=>N.slice(0,2).join(" ; ")+(N.length>2?`, puis ${N.length-2} ${plural(N.length-2,"notion")} de plus`:""))(X1.l.join(" ; ").split(" ; "))}.`:`${exW(S)} ${W.de(S.name)} ${jx(S)} : ce qui rapporte le plus de points d'abord, puis un sujet noté sur 20.`};}
   else if(nextT&&nextT.resume){const L=BYL[nextT.sid][nextT.t.lesson],PT=parts(L,nextT.sid),pk=PT.filter(x=>x<=nextT.resume.i).length;
     go={href:hrefTask(nextT.sid,nextT.t),c:"s-"+nextT.sid,tile:"▶",kick:`Continuer · ${nS.name}`,name:esc(nextT.t.t),sub:`Tu reprends à l'écran ${nextT.resume.i+1} sur ${nextT.resume.n}${PT.length>1?`, partie ${pk} sur ${PT.length}`:""}.`};}
   else if(nextT)go={href:hrefTask(nextT.sid,nextT.t),c:"s-"+nextT.sid,tile:nL?String(nL.i+1):ico("i-pen"),kick:`Ta séance du jour · ${nS.name}`,name:esc(nextT.t.t),sub:lessonInfo(nextT.t)+"."};
   else go={href:"#/apprendre",c:"c-vert",tile:"✓",kick:"Aujourd'hui",name:"C'est fini pour aujourd'hui",sub:"Tout ce qui était prévu est fait.",done:true};
   h+=`<a class="gobig ${go.c}${go.done?" is-done":""}" href="${go.href}"><span class="gobig__tile" aria-hidden="true">${go.tile}</span><span class="gobig__bar"><span class="gobig__kick">${go.kick}</span><span class="gobig__name">${go.name}</span><span class="gobig__sub">${go.sub}</span></span>${ico("i-arrow","ico gobig__arrow")}</a>`;
-  h+=`<p class="gomore">${nextT&&nextT.resume&&go.href!==hrefTask(nextT.sid,nextT.t)?`<a href="${hrefTask(nextT.sid,nextT.t)}">Reprendre « ${esc(nextT.t.t)} »</a>`:""}${EJ&&go.href!=="#/entrainer/jour"?`<a href="#/entrainer/jour">Entretien du jour (${EJ.n} ${plural(EJ.n,"exercice")}, environ ${EJ.min} min)</a>`:""}${due.length&&go.href!=="#/reviser"?`<a href="#/reviser">Réviser ${due.length} ${plural(due.length,"carte")}</a>`:""}${DGS.filter(x=>!(go.href===`#/${x.sid}/niveau`)).slice(0,2).map(x=>`<a href="#/${x.sid}/niveau">Où j'en suis en ${SUBJ[x.sid].name} (${x.why})</a>`).join("")}${go.href==="#/mix"||!(MD.du||mixed)?"":`<a href="#/mix">${mixed?`Mini-contrôle : fait aujourd'hui (${A.hub.mixScore} sur ${A.hub.mixSur})`:A.miniNom(MD)+" (conseillé aujourd'hui)"}</a>`}<button type="button" class="linkbtn" id="toprog">Voir tout le programme du jour</button></p>`;
+  h+=`<p class="gomore">${nextT&&nextT.resume&&go.href!==hrefTask(nextT.sid,nextT.t)?`<a href="${hrefTask(nextT.sid,nextT.t)}">Reprendre « ${esc(nextT.t.t)} »</a>`:""}${EJ&&go.href!=="#/entrainer/jour"?`<a href="#/entrainer/jour">Entretien du jour (${EJ.n} ${plural(EJ.n,"exercice")}, environ ${EJ.min} min)</a>`:""}${due.length&&go.href!=="#/reviser"?`<a href="#/reviser">Réviser ${Math.min(due.length,30)} ${plural(due.length,"carte")}${due.length>30?` (${due.length} en attente)`:""}</a>`:""}${DGS.filter(x=>!(go.href===`#/${x.sid}/niveau`)).slice(0,2).map(x=>`<a href="#/${x.sid}/niveau">Où j'en suis en ${SUBJ[x.sid].name} (${x.why})</a>`).join("")}${go.href==="#/mix"||!(MD.du||mixed)?"":`<a href="#/mix">${mixed?`Mini-contrôle : fait aujourd'hui (${A.hub.mixScore} sur ${A.hub.mixSur})`:A.miniNom(MD)+" (conseillé aujourd'hui)"}</a>`}<button type="button" class="linkbtn" id="toprog">Voir tout le programme du jour</button></p>`;
   if(window.ENT&&ENT.recap)h+=ENT.recap();
   h+=ceSoir(t0,n);
   h+=journees(P);

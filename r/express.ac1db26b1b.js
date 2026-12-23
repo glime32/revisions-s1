@@ -81,14 +81,26 @@ function cadre(sid,ep,kicker,pts){const C=X(sid,ep);
 const pied=h=>{$("#xp-pied").innerHTML=h;};
 const presse=(sid,ep)=>ecoule(sid,ep)>presseMin(X(sid,ep))*60e3?`<a class="btn" href="${base(sid,ep)}/sujet">Passer au sujet express</a>`:"";
 
-/* une base qui manque (fractions, puissances…) : la feuille de 5 min de rappels.js, dans la matière si elle y est ; la place dans le parcours est gardée */
+/* trop flou : la leçon liée à l'exercice de la notion ; une base qui manque (fractions, puissances…) : la feuille de 5 min de rappels.js,
+   dans la matière si elle y est. La place dans le parcours est gardée */
+const lienLecon=(sid,n)=>{const g=n.exo&&GEN.par[n.exo.g],l=(g&&g.lecons||[]).map(id=>((A.LES||{})[sid]||[]).find(x=>x.id===id)).find(Boolean);
+  return l?`Trop flou ? <a href="#/lecon/${sid}/${l.id}">La leçon pas à pas</a>, ${l.min} min.`:"";};
 const lienBase=(sid,k)=>{const f=(window.BASES||{})[k];if(!f)return "";const s=(SUBJ[sid].pages||[]).some(p=>p.id==="rappel-"+k)?sid:f[0];
-  return `<p class="muted">Une base te manque ? <a href="#/${s}/p/rappel-${k}">${f[1]}, en ${f[2]} min</a>.</p>`;};
+  return `Une base te manque ? <a href="#/${s}/p/rappel-${k}">${f[1]}, en ${f[2]} min</a>.`;};
+const aideNotion=(sid,n)=>{const L=[lienLecon(sid,n),n.base?lienBase(sid,n.base):""].filter(Boolean);return L.length?`<p class="muted">${L.join(" ")} Ta place ici est gardée.</p>`:"";};
+/* la séance du jour en cours, si cette notion en fait partie */
+const enSeance=(sid,ep,id)=>{const o=seLit();return o&&!o.fin&&o.sid===sid&&o.ep===ep&&o.ids.includes(id)?o:null;};
+/* quand s'arrêter : à la fin du bloc, le bloc suivant du jour ou « c'est fini » ; au milieu, une pause toutes les 25 min de travail (chrono du parcours) */
+function motPause(se,finBloc,ms){
+  if(finBloc){let J=null;try{J=A.blocsDuJour();}catch(x){}
+    return J?`<p id="xp-pause"><b>Bloc fini.</b> Fais 5 min de pause, loin de l'écran. Il reste un bloc aujourd'hui : ${J.N[0].ids.length?`${J.N[0].ids.length} notion${J.N[0].ids.length>1?"s":""}`:"le sujet express"}, ${J.N[0].min} min.</p>`:`<p id="xp-pause"><b>C'est fini pour aujourd'hui.</b> Repose-toi : la suite est déjà placée sur tes prochains jours.</p>`;}
+  if(ms-(se.ms0||0)<SEANCE*60e3)return "";se.ms0=ms;seEcrit(se);
+  return `<p id="xp-pause"><b>${SEANCE} minutes de travail.</b> Si tu fatigues, fais 5 min de pause : ta place est gardée.</p>`;}
 function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(p.i>=N)return sujet(sid,ep);
-  const n=C.notions[p.i],B=bilan(sid,ep),S=SUBJ[sid];
-  cadre(sid,ep,p.st>=2?`${p.i+1}/${N} · ${virg(n.pts)} pt${n.pts>1?"s":""} · ${exoMin(n)} min`:`Notion ${p.i+1} sur ${N} · ${virg(n.pts)} point${n.pts>1?"s":""} ${C.du} · ${n.ou}`,B.pts);const b=$("#lpb");
+  const n=C.notions[p.i],B=bilan(sid,ep),S=SUBJ[sid],s0=enSeance(sid,ep,n.id),rang=s0?s0.ids.indexOf(n.id)+1:p.i+1,sur=s0?s0.ids.length:N;/* dans la séance, on compte les notions du bloc, pas les dix du parcours */
+  cadre(sid,ep,p.st>=2?`${rang}/${sur} · ${virg(n.pts)} pt${n.pts>1?"s":""} · ${exoMin(n)} min`:`Notion ${rang} sur ${sur}${s0?" de ta séance":""} · ${virg(n.pts)} point${n.pts>1?"s":""} ${C.du} · ${n.ou}`,B.pts);const b=$("#lpb");
   const va=st=>{tic();const q=posDe(sid,ep);q.st=st;garde(sid,ep,q);notion(sid,ep);};
-  if(p.st===0){b.innerHTML=tx(`<p class="prekick">L'essentiel · ${virg(Math.max(1,n.lect))} min</p><h2>${n.t}</h2>${n.ess}${n.base?lienBase(sid,n.base):""}`);
+  if(p.st===0){b.innerHTML=tx(`<p class="prekick">L'essentiel · ${virg(Math.max(1,n.lect))} min</p><h2>${n.t}</h2>${n.ess}${aideNotion(sid,n)}`);
     pied(`${presse(sid,ep)}<button class="btn pri big" id="xp-go">La méthode ${C.du}</button>`);$("#xp-go").addEventListener("click",()=>va(1));return;}
   if(p.st===1){b.innerHTML=tx(`<p class="prekick">La méthode ${C.du}</p><h2>${n.t}</h2>${n.meth}${n.piege?`<div class="piege"><b>Le piège.</b>${/^\s*<(p|ul|ol)[ >]/.test(n.piege)?n.piege:`<p>${n.piege}</p>`}</div>`:""}`);/* le piège après la méthode : il cite souvent son exemple */
     pied(`<button class="btn" id="xp-av">Revoir l'essentiel</button><button class="btn pri big" id="xp-go">À toi : l'exercice</button>`);
@@ -100,15 +112,15 @@ function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(
     if(nouveau){const av=palier(C,B.pts),ap=palier(C,B.pts+n.pts);if(n.pts>0)setTimeout(()=>etiquette(`+${virg(n.pts)} pt${n.pts>1?"s":""} ${C.du}`),300);
       if(ap&&ap!==av)setTimeout(()=>etiquette(ap[1]+" !",true),1300);
       const bar=$(".xp-j i");if(bar)setTimeout(()=>{bar.style.width=Math.min(100,(B.pts+n.pts)/20*100)+"%";},200);}
-    const se=seLit(),dansSe=se&&!se.fin&&se.sid===sid&&se.ep===ep&&se.ids.includes(n.id),nx=dansSe?se.ids[se.ids.indexOf(n.id)+1]:null,kx=nx?C.notions.findIndex(m=>m.id===nx):-1;
+    const se=enSeance(sid,ep,n.id),dansSe=!!se,nx=dansSe?se.ids[se.ids.indexOf(n.id)+1]:null,kx=nx?C.notions.findIndex(m=>m.id===nx):-1;
     const suite=dansSe?(kx>=0?`Suite de ta séance : ${C.notions[kx].t}`:se.rouges?"Fin de la séance : tes cartes en rouge":"Fin de la séance"):p.i+1<N?`Notion suivante : ${C.notions[p.i+1].t}`:"Le sujet express";
-    const msg=r.ok?(nouveau?`<p class="muted">${virg(B.pts+n.pts)} points ${C.du} sur 20 assurés.</p>`:""):`<p class="muted">Refais-en un tout de suite, avec d'autres nombres : c'est là que ça rentre.</p>`;
-    $("#xp-fb").insertAdjacentHTML("beforeend",msg);
-    pied(r.ok?`<button class="btn" id="xp-re">Encore un, pour être sûr</button><button class="btn pri big" id="xp-go">${suite}</button>`
+    const msg=(r.ok?(nouveau?`<p class="muted">${virg(B.pts+n.pts)} points ${C.du} sur 20 assurés.</p>`:""):`<p class="muted">Refais-en un tout de suite, avec d'autres nombres : c'est là que ça rentre. ${lienLecon(sid,n)}</p>`)+(dansSe?tx(motPause(se,r.ok&&kx<0,q.ms)):"");
+    $("#xp-fb").insertAdjacentHTML("beforeend",msg);const pause=!!$("#xp-pause");
+    pied(r.ok?pause&&kx>=0?`<a class="btn" href="#/">Faire une pause</a><button class="btn pri big" id="xp-go">Continuer</button>`:`<button class="btn" id="xp-re">Encore un, pour être sûr</button><button class="btn pri big" id="xp-go">${suite}</button>`
       :`<button class="btn" id="xp-go">Passer à la suite</button><button class="btn pri big" id="xp-re">Refais-en un</button>`);
     $("#xp-go").addEventListener("click",()=>{if(dansSe){if(kx>=0){const q=posDe(sid,ep);q.i=kx;q.st=0;garde(sid,ep,q);notion(sid,ep);}else{se.fin=1;seEcrit(se);location.hash=se.rouges?"#/"+sid+"/cartes/rouge":"#/";}return;}
       const q=posDe(sid,ep);q.i=p.i+1;q.st=0;garde(sid,ep,q);notion(sid,ep);});
-    $("#xp-re").addEventListener("click",()=>{const q=posDe(sid,ep);q.i=p.i;q.st=2;garde(sid,ep,q);notion(sid,ep);});};
+    const re=$("#xp-re");if(re)re.addEventListener("click",()=>{const q=posDe(sid,ep);q.i=p.i;q.st=2;garde(sid,ep,q);notion(sid,ep);});};
   b.innerHTML=`<div id="xp-ex"></div><div id="xp-fb"></div>`;
   pied(presse(sid,ep));
   if(n.rappel)rappel($("#xp-ex"),n.rappel,r=>{$("#xp-fb").innerHTML=`<div class="verdict ${r.ok?"ok":"no"}">${r.ok?"Bien : tu l'as.":"Pas encore : relis-la, puis réécris-la de mémoire."}</div>`;fini(r);},C.t);
@@ -157,8 +169,9 @@ function route(sid,ep,parts){const C=X(sid,ep);if(!C||!SUBJ[sid]){location.repla
   if(a==="n"){const k=+parts[1],p=posDe(sid,ep);if(k>=0&&k<C.notions.length&&p.i!==k){p.i=k;p.st=0;garde(sid,ep,p);}return notion(sid,ep);}
   if(a==="sujet"){const p=posDe(sid,ep);if(p.i<C.notions.length||p.st===0||p.bq>=C.blanc.length){p.i=C.notions.length;p.st=0;p.bq=0;p.bres=[];garde(sid,ep,p);}return sujet(sid,ep);}
   if(a==="notion"&&parts[1]){const k=C.notions.findIndex(n=>n.id===parts[1]);if(k>=0){const p=posDe(sid,ep);p.i=k;p.st=parts[2]==="exo"&&C.notions[k].exo?2:0;garde(sid,ep,p);}return notion(sid,ep);}
-  if(a==="seance"){const S0=seance();if(!S0||S0.sid!==sid||S0.ep!==ep||!S0.ids.length){location.replace("#/");return;}
-    const se=seLit(),reprise=se&&se.sid===sid&&se.ep===ep&&!se.fin&&se.ids.some(id=>!S0.B.ok[id]);const o=reprise?se:{jour:A.today(),sid,ep,ids:S0.ids,rouges:S0.rouges};seEcrit(o);
+  if(a==="seance"){const S0=seance();if(S0&&S0.sid===sid&&S0.ep===ep&&S0.sujet){location.replace(base(sid,ep)+"/sujet");return;}
+    if(!S0||S0.sid!==sid||S0.ep!==ep||!S0.ids.length){location.replace("#/");return;}
+    const se=seLit(),reprise=se&&se.sid===sid&&se.ep===ep&&!se.fin&&se.ids.some(id=>!S0.B.ok[id]);const o=reprise?se:{jour:A.today(),sid,ep,ids:S0.ids,rouges:S0.rouges};o.ms0=posDe(sid,ep).ms;seEcrit(o);
     const id=o.ids.find(x=>!bilan(sid,ep).ok[x])||o.ids[0],k=C.notions.findIndex(n=>n.id===id),p=posDe(sid,ep);if(p.i!==k){p.i=k;p.st=0;garde(sid,ep,p);}return notion(sid,ep);}
   accueil(sid,ep);}
 
@@ -196,7 +209,9 @@ function accueilJour(pg){const L=proche(),S0=seance(),G=gagne(),BL=aBilanner(),/
   t0=A.today(),pris=A.REPOS[t0]||A.epreuvesDu(t0).length||A.epreuvesDu(A.addDays(t0,1)).length,XB=window.ENT&&ENT.blancs&&!pris?ENT.blancs().filter(x=>x.j===2):[],SO=A.soirPropose?A.soirPropose():null;
   const edt=[...pg.querySelectorAll(".tiroir")].find(t=>/^Emploi du temps/.test((t.querySelector(".tiroir__title")||{}).textContent||"")),pr=pg.querySelector(".tiroir.prog");
   const ici=edt||pr;if(ici)lignePhotos(ici);if(!ici||!L.length&&!S0&&!BL.length&&!XB.length&&!SO)return;
-  ici.insertAdjacentHTML("afterend",(BL.length?carteBilan(BL[0]):"")+XB.map(carteBlanc).join("")+(SO?carteSoir(SO):"")+(S0?carteSeance(S0):"")+(L.length?`<p class="gomore xp-vers"><a href="#/express">Tes parcours : ${L.map(x=>nomCourt(x.sid)+" "+quandEp(x)).join(" · ")}</a></p>`:""));
+  /* une seule « séance du jour » : la petite carte se tait quand le gros bouton du haut mène déjà à ce parcours */
+  const gb=pg.querySelector(".gobig"),double=S0&&gb&&(gb.getAttribute("href")||"").startsWith(base(S0.sid,S0.ep)+"/");
+  ici.insertAdjacentHTML("afterend",(BL.length?carteBilan(BL[0]):"")+XB.map(carteBlanc).join("")+(SO?carteSoir(SO):"")+(S0&&!double?carteSeance(S0):"")+(L.length?`<p class="gomore xp-vers"><a href="#/express">Tes parcours : ${L.map(x=>nomCourt(x.sid)+" "+quandEp(x)).join(" · ")}</a></p>`:""));
   if(G){const nt=pg.querySelector(".xp-notes")||pr;if(nt)nt.insertAdjacentHTML("afterend",`<p class="el-pt xp-gagne"><b>Temps gagné cette semaine : ${hm(G.g)}.</b> Le planning prévoyait ${hm(G.prevu)} de leçons pour ce que tu as réussi en ${hm(G.p)} dans les parcours.</p>`);}}
 /* la page « Tes parcours » (#/express) : un parcours par épreuve à venir, de la plus proche à la plus lointaine */
 function pageParcours(){const L=A.SIDS.flatMap(sid=>aVenir(sid)).sort((a,b)=>a.j-b.j);
@@ -210,7 +225,11 @@ const SEKEY="rev-s1-seance",SEANCE=25;
 const seLit=()=>{try{const o=JSON.parse(localStorage.getItem(SEKEY)||"null");return o&&o.jour===A.today()?o:null;}catch(x){return null;}};
 const seEcrit=o=>{try{localStorage.setItem(SEKEY,JSON.stringify(o));}catch(x){}};
 const rouges=sid=>{const S=SUBJ[sid],st=A.ST&&A.ST[sid];return S&&st&&st.review&&S.ORDER?S.ORDER.filter(c=>st.review[c.id]).length:0;};
-function seance(){if(A.REPOS[A.today()])return null;const J=A.blocsDuJour(),x=J&&proche().find(y=>y.sid===J.sid)||proche()[0];if(!x)return null;const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),r=Math.min(rouges(x.sid),10),ids=[],R=aRevoir(x.sid);let t=r*0.5;
+/* quand le planning pose des blocs du parcours aujourd'hui, la séance est le premier bloc, avec les notions qu'annonce le gros bouton ; les cartes en rouge viennent après le dernier */
+function seance(){if(A.REPOS[A.today()])return null;const J=A.blocsDuJour();
+  if(J&&X(J.sid,J.ep)){const E=A.exam(SUBJ[J.sid]),x={sid:J.sid,ep:J.ep,E,j:Math.round((new Date(E.day+"T12:00")-new Date(A.today()+"T12:00"))/864e5)},b=J.N[0],r=J.N.length>1?0:Math.min(rouges(J.sid),10);
+    return {sid:J.sid,ep:J.ep,x,C:X(J.sid,J.ep),B:bilan(J.sid,J.ep),ids:b.ids.slice(),rouges:r,sujet:!b.ids.length,min:Math.max(5,Math.round(b.min+r*0.5))};}
+  const x=proche()[0];if(!x)return null;const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),r=Math.min(rouges(x.sid),10),ids=[],R=aRevoir(x.sid);let t=r*0.5;
   for(const n of C.notions.slice().sort((a,b)=>!!R[b.id]-!!R[a.id])){if(B.ok[n.id])continue;const m=minNotion(n);if(ids.length&&t+m>SEANCE)break;ids.push(n.id);t+=m;}
   if(!ids.length&&!r)return null;return {sid:x.sid,ep:x.ep,x,C,B,ids,rouges:r,min:Math.max(5,Math.round(t))};}
 function carteSeance(S0){const {x,C,B,ids,rouges:r}=S0,quand=x.j===0?"aujourd'hui":x.j===1?"demain":A.dayName(x.E.day,false,true),fait=(seLit()||{}).fin;

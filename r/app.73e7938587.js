@@ -496,9 +496,9 @@ function couvertes(sid){const O=window.EXPRESS_OUTILS,S=SUBJ[sid],E=exam(S),C=E&
 /* un parcours de 1 h ou 2 h ne tient pas dans l'heure du jour : le planning le pose par blocs d'environ 25 min, une ou plusieurs notions
    pas encore réussies par bloc, puis le sujet noté. Refait à chaque fois d'après ce qui reste, donc un jour raté ne crée pas de retard à part. */
 function tranches(sid,T){const X=couvertes(sid),O=window.EXPRESS_OUTILS;if(!X)return [T];const G=[];let c=null;
-  X.C.notions.forEach(n=>{if(X.B.ok[n.id])return;const m=O.minNotion(n);if(!c||c.m+m>30){c={m:0,L:[]};G.push(c);}c.m+=m;c.L.push(n.t);});
-  if(!X.B.blancs.length)G.push({m:O.minBlanc(X.C),L:["le sujet express, noté sur 20"]});
-  const S=SUBJ[sid];return G.map((g,k)=>{const id=T.id+"-"+(k+1);return S.TB[id]=Object.assign(S.TB[id]||{},T,{id,t:`${X.C.t} : ${g.L.join(" ; ")}`,min:Math.round(g.m),base:Math.round(g.m),i:-1+k/100});});}
+  X.C.notions.forEach(n=>{if(X.B.ok[n.id])return;const m=O.minNotion(n);if(!c||c.m+m>30){c={m:0,L:[],N:[]};G.push(c);}c.m+=m;c.L.push(n.t);c.N.push(n.id);});
+  if(!X.B.blancs.length)G.push({m:O.minBlanc(X.C),L:["le sujet express, noté sur 20"],N:[]});
+  const S=SUBJ[sid];return G.map((g,k)=>{const id=T.id+"-"+(k+1);return S.TB[id]=Object.assign(S.TB[id]||{},T,{id,t:`${X.C.t} : ${g.L.join(" ; ")}`,notions:g.N,min:Math.round(g.m),base:Math.round(g.m),i:-1+k/100});});}
 /* le temps prévu d'ici l'épreuve, sans le parcours et avec (77a) */
 function tempsPrevu(sid){const m=L=>L.reduce((s,t)=>s+(t.min||0),0);return {avant:m(pendingTasks(sid,true)),apres:m(pendingTasks(sid))};}
 /* SE2 (30/11), « il ne tient pas compte de ce que je réussis déjà » : une étape d'un thème maîtrisé (75 % ou plus) n'est plus placée,
@@ -1064,7 +1064,7 @@ let DG=null;
 const NIV=["Pas compris","Moyen","Maîtrisé"];
 const demi=x=>String(Math.round(x*2)/2).replace(".",",");
 const nbQ=T=>T.pts>=4?3:T.pts>=2?2:T.pts>=1?1:0;/* rien sur un thème qui ne tombe presque jamais */
-function diagPool(sid,T){const S=SUBJ[sid],out=[];S.quiz.forEach(q=>{if(q.link&&q.diag!==false&&(T.fiches||[]).includes(q.link))out.push(q);});
+function diagPool(sid,T){const S=SUBJ[sid],out=[];S.quiz.forEach(q=>{if(q.diag!==false&&(q.th===T.id||q.link&&(T.fiches||[]).includes(q.link)))out.push(q);});/* th : une matière sans fiches (Automates) */
   (T.les||[]).forEach(l=>{const L=(LES[sid]||[]).find(x=>x.id===l);if(L)L.steps.forEach(s=>{if(s.k==="qcm"&&s.diag!==false&&!/ci-dessus|précédent|Dans la preuve|Avec l'invariant|l'exemple|^Et /i.test(s.q)&&(s.code||!/écran|Dans cet|Avec ces|Avec cette|Avec ce /i.test(s.q)))out.push(s);});});
   /* une question de leçon qui s'appuie sur l'écran d'avant (une fonction du TD, « Et pour n = 3 ? ») porte diag:false et ctx:true : hors de sa leçon, on ne peut pas y répondre (ni mini-contrôle, ni carte). diag:false seul : doublon d'une question du quiz, écarté du mini-contrôle seulement */
   /* pas deux questions presque identiques (le quiz et une leçon posent parfois la même) : même code, et textes qui se recouvrent */
@@ -1392,7 +1392,7 @@ function soirPropose(){const n=NOW(),day=today(),now=n.getHours()*60+n.getMinute
   return {day,a,b,proches,prends:()=>{emit({k:"set",key:"cren:"+nouvRun(),v:{d:day,a:hhmm(a),b:hhmm(b)}});route();}};}
 /* les blocs de parcours posés aujourd'hui, pour le gros bouton et la petite carte « Ta séance du jour » : la même matière partout */
 function blocsDuJour(P){const t0=today(),B=(P||plan()).blocks.find(b=>b.day===t0&&b.tasks.some(x=>/^xp-/.test(x)));if(!B)return null;
-  const S=SUBJ[B.sid],e=exam(S),t=S.TB["xp-"+e.id],T=B.tasks.filter(x=>/^xp-/.test(x)).map(x=>S.TB[x]);return t?{sid:B.sid,t,min:T.reduce((s,x)=>s+x.min,0),L:T.map(x=>x.t.slice(t.t.length+3))}:null;}
+  const S=SUBJ[B.sid],e=exam(S),t=S.TB["xp-"+e.id],T=B.tasks.filter(x=>/^xp-/.test(x)).map(x=>S.TB[x]);return t?{sid:B.sid,ep:e.id,t,min:T.reduce((s,x)=>s+x.min,0),L:T.map(x=>x.t.slice(t.t.length+3)),N:T.map(x=>({ids:x.notions||[],min:x.min}))}:null;}/* N : les notions de chaque bloc ; aucune, c'est le sujet express */
 Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose,miniNom,AIDE,REPOS,blocsDuJour,glisse,recues});
 if(window.EXT)try{APP.ext=window.EXT.init(APP)||{};}catch(err){console.error(err);APP.ext={};noteErr(err,"démarrage");}
 (window.PANNES||[]).forEach(m=>noteErr(m,"chargement"));
