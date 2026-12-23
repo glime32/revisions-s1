@@ -760,7 +760,7 @@ DÉBUT
         Renvoyer i
     fin si;
 FIN`)}<p>Complexité : pire des cas pour e ∉ T en notant n = taille(T) : n itérations à coût constant + opérations à coût constant = θ(n).</p><p><b>Recherche dichotomique</b> (diapos 91 et 92). Pour chercher un élément e dans un tableau T trié, on compare e à la valeur au milieu du tableau puis on continue à le chercher dans la bonne moitié du tableau.</p>${C(RECHDIC)}<p><b>Preuve d'arrêt</b> (diapo 95) : fin-deb+1 est un entier naturel ; il décroît strictement à chaque itération ; le tant que s'arrête lorsqu'il vaut 0 ou moins. Il y a donc un nombre fini d'itérations. Chaque itération se termine. Donc l'algorithme se termine.</p><p><b>Complexité</b> (diapo 97). Pire cas : tout le tableau est &lt; e. Simplification pour le calcul : n = 2<sup>k</sup>. Nombre d'itérations = nombre de divisions de n par 2 jusqu'à tomber sur 0, donc k + 1. Chaque itération est en θ(1). T<sub>n</sub> = θ(1) + (k + 1).θ(1) = θ(k) donc T<sub>n</sub> = θ(log(n)). L'algorithme est logarithmique.</p>`,
- use:`<p>CC1 2024 : 128 chevaux rangés par taille, combien de mesures ? « A chaque mesure, le nombre de chevaux parmi lesquels chercher est divisé par deux […] le nombre de fois qu'il faut diviser 128 par 2 pour trouver 1, c'est à dire 7 fois. » Autre sujet : 12000 légos demandent 14 essais au maximum ; 24000 en demandent 15, car après le premier essai il en reste 12000.</p>`,
+ use:`<p>CC1 2024 : 128 chevaux rangés par taille, combien de mesures ? « A chaque mesure, le nombre de chevaux parmi lesquels chercher est divisé par deux […] le nombre de fois qu'il faut diviser 128 par 2 pour trouver 1, c'est à dire 7 fois. » Autre sujet : 12000 légos demandent 14 essais au maximum ; 24000 en demandent 15, car après le premier essai il en reste 12000.</p><p><b>Pourquoi 7 et pas 8 ?</b> Avec n = 128 = 2⁷, RechDic peut faire 7 + 1 = 8 tours : elle continue jusqu'à 0 case, au cas où e n'y serait pas. Sarah, elle, sait que Neptune est là : quand il ne reste qu'un cheval, c'est lui, sans le mesurer. À écrire sur ta copie : dis si l'élément est présent à coup sûr.</p>`,
  trap:`RechDic ne s'arrête pas quand elle tombe sur e : elle continue jusqu'à deb > fin, ce qui lui fait renvoyer le <b>plus petit</b> indice. Et la dichotomie exige un tableau trié.`,
  q:"Les 12000 légos de Mr Bricks sont rangés par taille. Il doit faire 14 essais au maximum pour en trouver un. Combien lui en faudrait-il avec 24000 légos ? (CC1 2024)",a:"15 : après son premier essai, le nombre de légos où chercher est divisé par 2, c'est-à-dire égal à 12000, donc il lui reste 14 essais au maximum.",rel:["a-complexite","a-tri-fusion"]});
 
@@ -1159,8 +1159,8 @@ DÉBUT
     R[1] ← prod ^ (1 / nb)
     Renvoyer R
 FIN`)+`<p>« som, prod, nb ← 0, 1, 0 » range 0 dans som, 1 dans prod et 0 dans nb. Le signe ^ est la puissance. L'énoncé demande deux résultats : ici la fonction les renvoie dans un tableau R de 2 cases. On suppose les valeurs strictement positives.</p><p>On peut aussi écrire deux fonctions séparées. Exemple : [[1, 2], [4, 8]] donne 15/4 = 3,75 et 64^(1/4) = 2√2 ≈ 2,83.</p>`},
- {id:"16",s:2,note:"pas fini en TD : la question 1",t:"Plus fort dénivelé entre deux voisins (TD 4)",en:"On mémorise les altitudes d'un terrain dans un tableau à deux dimensions. Ainsi T[3][10] = 25 signifie qu'au point de coordonnées (3, 10), l'altitude est de 25 m. Question 1 : écrire une fonction qui, étant donné un tableau d'altitudes, calcule le plus fort dénivelé entre deux points voisins, horizontalement ou verticalement. (Cet exercice vient après l'exercice 15 : il est en dehors du programme annoncé pour le CC1. La question 2, marquée ***, n'est pas corrigée ici.)",link:"a-tableaux-2d",idea:"Pour chaque case, compare-la à sa voisine de droite et à celle du dessous, si elles existent.",
-  sol:C(`FONCTION : denivMax (E T : tableau 2D de nombres) : nombre
+ {id:"16",s:2,note:"pas fini en TD",t:"Dénivelé et base de loisirs (TD 4)",en:"<p>On mémorise les altitudes d'un terrain dans un tableau à deux dimensions. Ainsi T[3][10] = 25 signifie qu'au point de coordonnées (3, 10), l'altitude est de 25 m.</p><p><b>1.</b> Écrire une fonction qui, étant donné un tableau d'altitudes, calcule le plus fort dénivelé entre deux points voisins, horizontalement ou verticalement.</p><p><b>2.</b> (***, la plus difficile de la feuille) On souhaite construire une base de loisirs sur une aire rectangulaire à moins de 100 m d'altitude. Écrire une fonction qui donne les coordonnées du plus grand rectangle possible situé à moins de 100 m d'altitude. Indication : écrire une fonction intermédiaire qui, étant donnés le tableau et les coordonnées d'un rectangle, renvoie sa surface s'il convient et -1 sinon.</p>",link:"a-tableaux-2d",idea:"1 : pour chaque case, compare-la à sa voisine de droite et à celle du dessous, si elles existent. 2 : essaie tous les rectangles, donnés par leur coin en haut à gauche et leur coin en bas à droite, et garde le meilleur.",
+  sol:"<p><b>1.</b></p>"+C(`FONCTION : denivMax (E T : tableau 2D de nombres) : nombre
 SPÉCIFICATIONS : renvoie le plus grand écart d'altitude entre deux points voisins.
 Variable : d : nombre
 DÉBUT
@@ -1176,7 +1176,42 @@ DÉBUT
         fin pour;
     fin pour;
     Renvoyer d
-FIN`)+`<p>Les tests j &lt; taille(T[i]) − 1 et i &lt; taille(T) − 1 évitent de sortir du tableau. abs(x) est la valeur absolue de x (l'écart, sans signe) et max(a, b) le plus grand de a et b : s'ils ne sont pas autorisés, écris-les avec des si.</p>`},
+FIN`)+`<p>Les tests j &lt; taille(T[i]) − 1 et i &lt; taille(T) − 1 évitent de sortir du tableau. abs(x) est la valeur absolue de x (l'écart, sans signe) et max(a, b) le plus grand de a et b : s'ils ne sont pas autorisés, écris-les avec des si.</p><p><b>2.</b> Un rectangle est donné par son coin en haut à gauche (i1, j1) et son coin en bas à droite (i2, j2). Sa surface est son nombre de points.</p>`+C(`FONCTION : surface (E T : tableau 2D de nombres, E i1, j1, i2, j2 : entier) : entier
+SPÉCIFICATIONS : i1 ≤ i2 et j1 ≤ j2. Renvoie le nombre de points du rectangle
+                 s'ils sont tous à moins de 100 m, et -1 sinon.
+DÉBUT
+    pour i de i1 à i2 faire
+        pour j de j1 à j2 faire
+            si T[i][j] ≥ 100 alors
+                Renvoyer -1
+            fin si;
+        fin pour;
+    fin pour;
+    Renvoyer (i2-i1+1) * (j2-j1+1)
+FIN
+
+FONCTION : baseLoisirs (E T : tableau 2D de nombres) : tableau de 4 entiers
+SPÉCIFICATIONS : renvoie [i1, j1, i2, j2], les coins du plus grand rectangle à moins
+                 de 100 m, ou [-1, -1, -1, -1] s'il n'y en a aucun.
+Variable : R : tableau de 4 entiers ; best, s : entier
+DÉBUT
+    R ← [-1, -1, -1, -1]
+    best ← 0
+    pour i1 de 0 à taille(T)-1 faire
+        pour j1 de 0 à taille(T[0])-1 faire
+            pour i2 de i1 à taille(T)-1 faire
+                pour j2 de j1 à taille(T[0])-1 faire
+                    s ← surface(T, i1, j1, i2, j2)
+                    si s > best alors
+                        best ← s
+                        R ← [i1, j1, i2, j2]
+                    fin si;
+                fin pour;
+            fin pour;
+        fin pour;
+    fin pour;
+    Renvoyer R
+FIN`)+`<p>C'est le schéma du maximum : best garde la plus grande surface vue jusqu'ici, R ses coordonnées. Un rectangle qui ne convient pas donne -1, qui ne dépasse jamais best. Pour un terrain de n × n points, il y a de l'ordre de n⁴ rectangles, et surface en parcourt au plus n² points : O(n⁶). C'est lent, mais l'énoncé ne demande pas mieux.</p>`},
  {id:"TP1",s:3,t:"TP : le jeu de la vie",en:"Grille G de 0 (morte) et de 1 (vivante). 1. nbVoisins(G, i, j) : nombre de voisines vivantes de la case (i, j). 2. suivante(G) : la grille de la génération suivante (une vivante survit avec 2 ou 3 voisines ; une morte naît avec exactement 3).",link:"a-tableaux-2d",hint:"Deux boucles pour a de i − 1 à i + 1 et b de j − 1 à j + 1, en ignorant la case elle-même et les cases hors du tableau.",
   sol:`<p>Le corrigé complet est dans la fiche « Tableaux 2D, jeu de la vie », avec une grille pour tester. Les deux points à ne pas rater : tester les bords avant de lire G[a][b], et remplir un nouveau tableau H au lieu de modifier G.</p>`},
  {id:"TP2",s:2,t:"TP : le pendu, avec des tableaux",en:"Le mot à deviner est une chaîne mot ; vues est un tableau de booléens de même taille (true si la lettre a été trouvée). 1. afficheMot(mot, vues) : affiche les lettres trouvées et un _ pour les autres. 2. propose(c, mot, vues) : marque toutes les cases où mot contient c, et renvoie true si c est dans le mot. 3. gagne(vues).",link:"a-tableaux",
@@ -1628,7 +1663,7 @@ Renvoyer R`},
  {q:"On empile 1, 2, 3, puis on dépile une fois. Que renvoie depiler ?",o:["1","2","3","[1, 2]"],a:2,e:"Une pile, c'est « dernier arrivé, premier sorti » : on ne peut retirer que l'élément du dessus. Le dernier empilé est 3, donc depiler renvoie 3, et il reste 1 et 2 dans la pile.",link:"a-piles-files"},
  {q:"P est une pile. Que vaut « empiler(P[1], P) » ?",o:["le 2e élément est empilé une deuxième fois","erreur : pas d'indice sur une pile","le sommet est dupliqué, car P[1] est le sommet","rien ne change : P[1] est déjà dans la pile"],a:1,e:"Une pile n'a pas d'indices : on ne peut lire que son sommet. Écrire P[1] est une erreur.",link:"a-piles-files"},
  {q:"On veut que la pile P se retrouve dans l'ordre inverse, en s'aidant de deux piles vides Q et R. Un transvasement vide entièrement une pile dans une autre. Combien de transvasements faut-il ?",o:["1","2","3","4"],a:2,e:"Chaque transvasement inverse l'ordre. P vers Q : inversé, mais dans Q. Q vers R : remis à l'endroit. R vers P : inversé, et de retour dans P. Il en faut donc 3.",link:"a-piles-files"},
- {diag:false,q:"128 chevaux sont rangés par ordre de taille. On cherche celui qui a une taille donnée, en mesurant un cheval à la fois. Avec la meilleure méthode, combien de mesures faut-il au maximum ?",o:["128","64","7","1"],a:2,e:"Recherche dichotomique : chaque mesure divise par deux le nombre de chevaux possibles, et 128 = 2⁷.",link:"a-recherche"},
+ {diag:false,q:"128 chevaux sont rangés par ordre de taille. L'un d'eux a une taille donnée, et on le cherche en mesurant un cheval à la fois. Avec la meilleure méthode, combien de mesures faut-il au maximum ?",o:["128","64","7","1"],a:2,e:"Recherche dichotomique : chaque mesure divise par deux le nombre de chevaux possibles, et 128 = 2⁷. Après 7 mesures il ne reste qu'un cheval : c'est forcément lui. (Si on n'était pas sûr qu'il soit là, il faudrait une 8e mesure : c'est pour ça que l'algorithme RechDic du cours fait jusqu'à k + 1 tours pour 2ᵏ cases.)",link:"a-recherche"},
  {q:"Un algorithme en Θ(n³) peut-il être un million de fois plus lent qu'un autre en Θ(n³) ?",o:["Non : avec la même complexité, ils font le même nombre d'opérations","Oui : Θ ne tient pas compte de la constante placée devant n³","Seulement pour les petites valeurs de n, pas quand n est grand","Seulement si l'un des deux est récursif et l'autre itératif"],a:1,e:"Oui, si par exemple le premier fait 1000000n³ opérations et le deuxième n³ opérations : c'est la réponse du corrigé officiel du CC1 de novembre 2024. Le quotient des deux vaut 1000000, un nombre strictement positif, donc les deux sont en Θ(n³). L'écart d'un million vaut pour tous les n, pas seulement les petits, et il n'a rien à voir avec le fait d'être récursif.",link:"a-complexite"},
  {diag:false,q:"Luc veut ranger ses vaisseaux par ordre de taille, et il ne peut que permuter deux vaisseaux voisins. Quel tri du cours convient ?",o:["Tri par sélection","Tri à bulles","Tri par valeurs","Dichotomie"],a:1,e:"Le tri à bulles n'échange que des voisins.",link:"a-tri-bulles"}];
 
@@ -1684,9 +1719,58 @@ ${sec(7,"Le tri par valeurs",`<p>Quand les valeurs sont des entiers de 0 à p �
 ${sec(8,"La question de cours : quel tri ?",`<ul><li><b>Complexités</b> : par valeurs θ(n + p) ; à bulles, par sélection, par insertion θ(n²) ; fusion θ(n log n).</li><li><b>Bornes</b> : tout tri est en Ω(n), il faut lire chaque case, donc θ(1) est impossible. Un tri par comparaison est en Ω(n log n).</li><li><b>Lequel choisir</b> : peu de valeurs différentes, par valeurs ; seulement deux voisins à la fois, à bulles ; deux éléments quelconques, à bulles ou par sélection ; valeurs toutes différentes et de la place, le tri fusion.</li></ul>${repC2("Un tri en θ(1) existe-t-il ?","Non : un tri doit au moins lire chaque case, donc il est en Ω(n).")}`)}
 ${sec(9,"Le test final",`${repC2("1. RechDic cherche 11 dans [1, 3, 5, 7, 9, 11, 13]. Les (deb, fin, mil), et le résultat ?","(0, 6, 3), (4, 6, 5), (4, 4, 4), puis deb = 5 et T[5] = 11 : elle renvoie 5, en 3 tours.")}${repC2("2. Combien de tours pour 64 cases, quand e est plus grand que tout ?","64 = 2<sup>6</sup>, donc 6 + 1 = 7 tours.")}${repC2("3. Le tri par insertion sur [3, 1, 2] : le tableau après chaque tour ?","[1, 3, 2], puis [1, 2, 3].")}${repC2("4. Le tri par valeurs sur [2, 0, 2, 1] avec p = 3 : Cpt, puis le résultat ?","Cpt = [1, 1, 2], puis [0, 1, 2, 2].")}${repC2("5. Un million de notes entières de 0 à 20 : quel tri, et quelle complexité ?","Par valeurs, avec p = 21 : θ(n + 21) = θ(n).")}<p>Tout juste ? Fais le sujet blanc du CC3 (onglet Annales). Une erreur ? Rouvre la leçon : <a href="#/lecon/algo/a3-dicho">recherches</a>, <a href="#/lecon/algo/a3-tris">sélection et insertion</a>, <a href="#/lecon/algo/a3-fusion">bulles et fusion</a>, <a href="#/lecon/algo/a3-valeurs">par valeurs</a>.</p>`)}`;
 const feuille=({sec})=>`<div class="title-row"><h1>Ma feuille à recopier</h1></div>
-<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Pas d'imprimante : cette feuille est faite pour être recopiée à la main, en écrivant gros. Chaque ligne du modèle est une ligne de ta feuille (32 caractères au plus). Pour le CC2 du jeudi 3 décembre : les preuves au recto, la complexité au verso.</p></details>
-${sec(1,"Quel format",`<p>C'est confirmé par le mail du responsable de l'UE (24/9) : pour chaque CC, une feuille <b>A5 recto-verso</b>, <b>écrite à la main</b> (pas de photocopie). Une A5, c'est une feuille A4 pliée en deux, tenue en hauteur.</p><p>Tu refais une feuille pour chaque CC. Celle du CC2 est ci-dessous ; celle du CC1 est gardée en bas de la page.</p>`)}
-${sec(2,"CC2, recto : prouver (24 lignes)",C(`BOUCLE, 4 étapes
+<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Pas d'imprimante : cette feuille est faite pour être recopiée à la main, en écrivant gros. Chaque ligne du modèle est une ligne de ta feuille (32 caractères au plus). Pour le CC3 du mercredi 6 janvier : chercher et insérer au recto, les autres tris au verso.</p></details>
+${sec(1,"Quel format",`<p>C'est confirmé par le mail du responsable de l'UE (24/9) : pour chaque CC, une feuille <b>A5 recto-verso</b>, <b>écrite à la main</b> (pas de photocopie). Une A5, c'est une feuille A4 pliée en deux, tenue en hauteur.</p><p>Tu refais une feuille pour chaque CC. Celle du CC3 est ci-dessous ; celles du CC2 et du CC1 sont gardées en bas de la page.</p>`)}
+${sec(2,"CC3, recto : chercher, insérer (24 lignes)",C(`RECHLIN : non trié, case par
+ case, θ(n)
+RECHDIC : T TRIÉ, θ(log n)
+ deb, fin ← 0, taille(T)-1
+ tant que deb≤fin faire
+  mil ← (deb+fin) div 2
+  si T[mil]<e alors deb ← mil+1
+  sinon fin ← mil-1 fin si;
+ fin tq;
+ Renvoyer cond(deb<taille(T) et
+  T[deb]=e, deb, -1): 1er indice
+ Dernier indice : T[mil]≤e, fin
+ARRÊT : fin-deb+1 décroît
+TOURS : 2x + de cases: 1 de plus
+ n=2^k, e absent : k+1 tours
+INSERTION
+ pour k de 1 à n-1 faire
+  a ← tab[k] ; j ← k-1
+  tant que j≥0 et tab[j]>a faire
+   tab[j+1] ← tab[j] ; j ← j-1
+  fin tq;
+  tab[j+1] ← a
+ fin pour;
+ pire θ(n²), déjà trié θ(n)`,"txt"))}
+${sec(3,"CC3, verso : les autres tris (24 lignes)",C(`SÉLECTION : θ(n²) toujours
+ pour i de 0 à n-2 faire
+  m ← i ; pour j de i+1 à n-1 :
+   si tab[j]<tab[m] alors m ← j
+  échanger tab[i] et tab[m]
+ n(n-1)/2 comparaisons
+BULLES : θ(n²), en place, stable
+ pour i de 0 à n-2 faire
+  pour j de n-1 à i+1 (pas -1)
+   si T[j]<T[j-1] : échanger
+ le plus petit remonte en case i
+FUSION : θ(n log n), stable, pas
+ en place. Trie [deb..mil], puis
+ [mil+1..fin], puis fusionne
+ T(n)=2T(n/2)+O(n) : a=b=2, d=1
+PAR VALEURS : entiers de 0 à p-1
+ Cpt[v] : nombre de v ; réécrire
+ θ(n+p), donc θ(n) si p petit
+BORNES : tout tri est Ω(n), par
+ comparaison Ω(n log n)
+CHOIX : peu de valeurs → valeurs
+ voisins → bulles ; sinon fusion
+k RECHERCHES : trier d'abord si
+ k grandit plus vite que log n`,"txt"))}
+${sec(4,"Comment lire la feuille du CC3",`<ul><li><b>Dernier indice</b> : pour renvoyer le plus grand indice de e, le test devient T[mil] ≤ e, et on renvoie cond(fin ≥ 0 et T[fin] = e, fin, -1).</li><li><b>TOURS</b> : avec deux fois plus de cases, RechDic fait un seul tour de plus. Pour n = 2<sup>k</sup> cases et un e absent, plus grand que tout, elle fait k + 1 tours.</li><li><b>SÉLECTION, BULLES</b> : les « fin si; » et « fin pour; » ont été enlevés pour gagner de la place. Remets-les sur ta copie.</li><li><b>« Trie [deb..mil], puis [mil+1..fin], puis fusionne »</b> : c'est l'ordre des appels de triFusionAux. La moitié gauche est entièrement triée avant de toucher à la droite.</li><li><b>CHOIX</b> : « voisins », quand l'énoncé ne permet que d'échanger deux voisins.</li></ul><p>Le CC3 peut aussi demander une preuve ou un calcul de complexité, comme au CC2. S'il te reste de la place, reprends en petit les blocs « ARRÊT » et « MASTER » de la feuille du CC2, plus bas.</p><p>Chaque bloc est expliqué dans une leçon : <a href="#/lecon/algo/a3-dicho">les deux recherches</a>, <a href="#/lecon/algo/a3-tris">sélection et insertion</a>, <a href="#/lecon/algo/a3-fusion">bulles et fusion</a>, <a href="#/lecon/algo/a3-valeurs">tri par valeurs</a>.</p>`)}
+${sec(5,"CC2, recto : prouver (24 lignes)",C(`BOUCLE, 4 étapes
 1 Éq. d'itération (vérité) :
   x0 = ..  et  xi = ..x(i-1)..
 2 Invariant (hypothèse) :
@@ -1710,7 +1794,7 @@ RÉCURSIF. Base : F(0) renvoie ..
  des op. élém. + appels F(n-1) :
  se termine et renvoie .. : bon.
  Concl : vrai pour tout n.`,"txt"))}
-${sec(3,"CC2, verso : compter et complexité (24 lignes)",C(`COMPTER : 1 pour ←, calcul,
+${sec(6,"CC2, verso : compter et complexité (24 lignes)",C(`COMPTER : 1 pour ←, calcul,
  comparaison, appel, case T[i]
  ligne dans un pour de 1 à n: ×n
  tant que : test fait tours + 1
@@ -1734,8 +1818,8 @@ MASTER : T(n) ≤ aT(n/b) + O(n^d)
  b^d > a : O(n^d)
  b^d = a : O(n^d log n)
  b^d < a : O(n^(log a / log b))`,"txt"))}
-${sec(4,"Comment lire la feuille du CC2",`<ul><li><b>« .. »</b> remplace ce que tu écris toi-même le jour du CC : une valeur, une formule, le nom d'une variable.</li><li><b>x0, xi, x(i-1)</b> : x<sub>0</sub> est la valeur de la variable x avant la boucle, x<sub>i</sub> sa valeur à la fin de l'itération numéro i, x<sub>i−1</sub> sa valeur à la fin de l'itération d'avant. Mets le nom de ta variable à la place de x (res, k, Z…).</li><li><b>Inv_i</b> : l'invariant au rang i, c'est-à-dire la phrase « x<sub>i</sub> = … ». « Init », « Réc » et « Concl » sont les trois temps de la preuve par récurrence : initialisation, récurrence, conclusion.</li><li><b>Le bloc ARRÊT</b> est la phrase du corrigé officiel de janvier 2023, avec des trous. « L'entier .. » : la quantité qui diminue. C'est souvent une variable du test, parfois une somme (a + b), ou un écart comme n − i quand la variable i monte vers n.</li><li><b>Le bloc RÉCURSIF</b> est le plan du corrigé officiel de janvier 2023. « op. élém. » : opérations élémentaires. Si le cas de base de l'énoncé est n = 1, écris F(1) à la place de F(0).</li><li><b>COMPTER</b> : la convention du cours (diapos 69 à 72). « ×n » : une ligne placée dans un pour de 1 à n est comptée n fois. « tours + 1 » : le test d'un tant que est fait une fois de plus que le nombre de tours, car la dernière fois il est faux. On ne compte ni la gestion du pour, ni la ligne Renvoyer.</li><li><b>T0, Tn, T(n-1)</b> : T<sub>0</sub>, T<sub>n</sub> et T<sub>n−1</sub>, les nombres d'opérations. « Tn = c+T(n-1) » : chaque appel fait c opérations, puis un appel au rang n − 1 ; on ajoute c à chaque rang (suite arithmétique). « Tn = 2T(n-1)+c » : deux appels au rang n − 1 ; la suite U<sub>n</sub> = T<sub>n</sub> + c est multipliée par 2 à chaque rang (suite géométrique), donc T<sub>n</sub> = U<sub>0</sub> × 2<sup>n</sup> − c.</li><li><b>2^n, n^d, b^d</b> : 2<sup>n</sup>, n<sup>d</sup>, b<sup>d</sup>. Le signe « ^ » veut dire « puissance », comme dans le pseudo-code du cours. « log2(n) » : le nombre de fois qu'on peut diviser n par 2 avant d'arriver à 1.</li><li><b>ORDRE</b> : on divise T<sub>n</sub> par la suite de référence R<sub>n</sub> et on regarde ce que devient le quotient quand n devient très grand.</li><li><b>MASTER</b> : « ÷b » : la taille de l'entrée est divisée par b à chaque appel. « n^d à côté » : O(n<sup>d</sup>) opérations en plus des appels récursifs (d = 0 s'il n'y a pas de boucle, d = 1 pour une boucle de n tours, d = 2 pour deux boucles imbriquées de n tours).</li></ul><p>Chaque bloc est expliqué dans une leçon : <a href="#/lecon/algo/a2-invariant">prouver une boucle</a>, <a href="#/lecon/algo/a2-recursif">prouver un algorithme récursif</a>, <a href="#/lecon/algo/a2-compter">compter les opérations</a>, <a href="#/lecon/algo/a2-notations">l'ordre de complexité</a>, <a href="#/lecon/algo/a2-boucles">le master theorem</a>. Les réponses officielles aux questions de cours déjà posées sont sur la page <a href="#/algo/p/aucasou">Questions de cours déjà tombées</a>.</p><p>Une fois la feuille recopiée, fais un exercice de l'onglet « S'entraîner » avec elle sous les yeux : tu verras tout de suite s'il te manque une ligne.</p>`)}
-${sec(5,"La feuille du CC1, pour mémoire",`<p>Le CC2 peut reprendre ce qui précède. S'il te reste de la place, reprends ici les lignes dont tu n'es pas sûr. « .. » remplace ce que tu écris toi-même. « f(L)=cond(…) » est le modèle d'une fonction récursive sur une liste : la valeur du cas de base, puis un calcul avec le premier élément et l'appel sur le reste. « affiche » : pour trouver ce qu'affiche une procédure récursive G, calcule d'abord G(1), G(2), G(3) dans l'ordre des instructions.</p>${C(`FONCTION: f(E x: entier): entier
+${sec(7,"Comment lire la feuille du CC2",`<ul><li><b>« .. »</b> remplace ce que tu écris toi-même le jour du CC : une valeur, une formule, le nom d'une variable.</li><li><b>x0, xi, x(i-1)</b> : x<sub>0</sub> est la valeur de la variable x avant la boucle, x<sub>i</sub> sa valeur à la fin de l'itération numéro i, x<sub>i−1</sub> sa valeur à la fin de l'itération d'avant. Mets le nom de ta variable à la place de x (res, k, Z…).</li><li><b>Inv_i</b> : l'invariant au rang i, c'est-à-dire la phrase « x<sub>i</sub> = … ». « Init », « Réc » et « Concl » sont les trois temps de la preuve par récurrence : initialisation, récurrence, conclusion.</li><li><b>Le bloc ARRÊT</b> est la phrase du corrigé officiel de janvier 2023, avec des trous. « L'entier .. » : la quantité qui diminue. C'est souvent une variable du test, parfois une somme (a + b), ou un écart comme n − i quand la variable i monte vers n.</li><li><b>Le bloc RÉCURSIF</b> est le plan du corrigé officiel de janvier 2023. « op. élém. » : opérations élémentaires. Si le cas de base de l'énoncé est n = 1, écris F(1) à la place de F(0).</li><li><b>COMPTER</b> : la convention du cours (diapos 69 à 72). « ×n » : une ligne placée dans un pour de 1 à n est comptée n fois. « tours + 1 » : le test d'un tant que est fait une fois de plus que le nombre de tours, car la dernière fois il est faux. On ne compte ni la gestion du pour, ni la ligne Renvoyer.</li><li><b>T0, Tn, T(n-1)</b> : T<sub>0</sub>, T<sub>n</sub> et T<sub>n−1</sub>, les nombres d'opérations. « Tn = c+T(n-1) » : chaque appel fait c opérations, puis un appel au rang n − 1 ; on ajoute c à chaque rang (suite arithmétique). « Tn = 2T(n-1)+c » : deux appels au rang n − 1 ; la suite U<sub>n</sub> = T<sub>n</sub> + c est multipliée par 2 à chaque rang (suite géométrique), donc T<sub>n</sub> = U<sub>0</sub> × 2<sup>n</sup> − c.</li><li><b>2^n, n^d, b^d</b> : 2<sup>n</sup>, n<sup>d</sup>, b<sup>d</sup>. Le signe « ^ » veut dire « puissance », comme dans le pseudo-code du cours. « log2(n) » : le nombre de fois qu'on peut diviser n par 2 avant d'arriver à 1.</li><li><b>ORDRE</b> : on divise T<sub>n</sub> par la suite de référence R<sub>n</sub> et on regarde ce que devient le quotient quand n devient très grand.</li><li><b>MASTER</b> : « ÷b » : la taille de l'entrée est divisée par b à chaque appel. « n^d à côté » : O(n<sup>d</sup>) opérations en plus des appels récursifs (d = 0 s'il n'y a pas de boucle, d = 1 pour une boucle de n tours, d = 2 pour deux boucles imbriquées de n tours).</li></ul><p>Chaque bloc est expliqué dans une leçon : <a href="#/lecon/algo/a2-invariant">prouver une boucle</a>, <a href="#/lecon/algo/a2-recursif">prouver un algorithme récursif</a>, <a href="#/lecon/algo/a2-compter">compter les opérations</a>, <a href="#/lecon/algo/a2-notations">l'ordre de complexité</a>, <a href="#/lecon/algo/a2-boucles">le master theorem</a>. Les réponses officielles aux questions de cours déjà posées sont sur la page <a href="#/algo/p/aucasou">Questions de cours déjà tombées</a>.</p><p>Une fois la feuille recopiée, fais un exercice de l'onglet « S'entraîner » avec elle sous les yeux : tu verras tout de suite s'il te manque une ligne.</p>`)}
+${sec(8,"La feuille du CC1, pour mémoire",`<p>Un CC peut reprendre ce qui précède. S'il te reste de la place, reprends ici les lignes dont tu n'es pas sûr. « .. » remplace ce que tu écris toi-même. « f(L)=cond(…) » est le modèle d'une fonction récursive sur une liste : la valeur du cas de base, puis un calcul avec le premier élément et l'appel sur le reste. « affiche » : pour trouver ce qu'affiche une procédure récursive G, calcule d'abord G(1), G(2), G(3) dans l'ordre des instructions.</p>${C(`FONCTION: f(E x: entier): entier
 SPÉCIFICATIONS: ce que f renvoie
 Variable: s: entier
  (ni paramètres, ni i du pour)
@@ -2027,7 +2111,7 @@ DÉBUT
         fin si;
     fin pour;
     Renvoyer best
-FIN`)}<p>Une seule boucle de n − 1 tours, un nombre constant d'opérations par tour : <b>θ(n)</b>.</p><p>(Corrigé écrit par moi. Les quatre algorithmes, traduits en Python, donnent le même résultat sur 3000 tableaux tirés au hasard. « max » et « par pas de -1 » ne sont pas dans le cours : écris deux « si » et une boucle tant que si tu préfères.)</p>`}),
+FIN`)}<p>Une seule boucle de n − 1 tours, un nombre constant d'opérations par tour : <b>θ(n)</b>.</p><p>(Corrigé écrit par moi. Les quatre algorithmes, traduits en Python, donnent le même résultat sur 3000 tableaux tirés au hasard. « max(a, b) », le plus grand de deux nombres, vient du TD 1 ; si l'énoncé ne le donne pas, écris un « si ».)</p>`}),
  P3({id:"37",s:3,note:"TD 9, recherche",t:"Dérouler la recherche dichotomique",link:"a-recherche",
   en:`<p>Recherche dichotomique :</p><p><b>1.</b> On rappelle l'algorithme de recherche dichotomique du cours (ici traduit en Python) :</p>${P(`def RechDic (e, T) :
    deb = 0
@@ -2155,6 +2239,502 @@ DÉBUT
         tab[j+1] ← a
     fin pour;
 FIN`)}<p>a garde la valeur à insérer. Tant que la case de gauche contient une valeur plus grande, on la décale d'une case vers la droite. On pose a dans la case libre. Le test « j ≥ 0 » est écrit en premier : quand j = −1, la suite du « et » n'est pas évaluée et on ne lit pas tab[-1]. (C'est l'algorithme « triJohn » de l'examen de mai 2023.)</p><p><b>2.</b> Pire cas, le tableau est rangé à l'envers : à l'itération k, le tant que fait k tours. En tout 1 + 2 + … + (n − 1) = n(n − 1)/2 décalages : <b>θ(n²)</b> (cours, diapo 114). Si le tableau est déjà trié, le tant que ne fait aucun tour : n − 1 itérations à coût constant, θ(n). C'est pour ça que le cours le dit « adapté lorsque les données sont presque triées ».</p><p><b>3.</b> On regarde le tableau à la fin de chaque itération k de la boucle pour.</p><ul><li><b>Invariant</b> : Inv<sub>k</sub> : « tab[0..k] contient les k + 1 premières valeurs du tableau de départ, par ordre croissant ».</li><li><b>Initialisation</b> : avant la boucle (k = 0), tab[0..0] ne contient qu'une valeur : il est trié. Inv<sub>0</sub> est vrai.</li><li><b>Récurrence</b> : on suppose Inv<sub>k−1</sub> vrai : tab[0..k-1] est croissant. Le tant que décale d'une case vers la droite toutes les valeurs strictement plus grandes que a, et s'arrête quand j = −1 ou tab[j] ≤ a. On pose a en tab[j+1] : à sa gauche, des valeurs inférieures ou égales à a ; à sa droite, des valeurs plus grandes. tab[0..k] est croissant et contient les anciennes valeurs de tab[0..k-1] plus a. Inv<sub>k</sub> est vrai.</li><li><b>Conclusion</b> : l'invariant est vrai pour toutes les itérations.</li></ul><p>À la fin (k = n-1), tab[0..n-1] contient toutes les valeurs de départ par ordre croissant : l'algorithme est valide. Le tant que s'arrête : j est un entier qui décroît strictement à chaque itération, et la boucle s'arrête au plus tard quand j vaut −1.</p><p>(Corrigé écrit par moi, vérifié par programme.)</p>`}));
+
+/* exercices en plus, N1 à N35 : pour chaque leçon, ce qui manquait entre facile, comme en TD et comme au CC.
+   Le pseudo-code de chaque corrigé est exécuté par tools/verif-exos-algo.js. */
+const plus=(ex,id,niv,link,t,en,hint,sol,err)=>td.push(Object.assign({id,s:niv,note:["facile","comme en TD","comme au CC"][niv-1],t,en,link,hint,paper:true,sol:sol+`<p><b>Erreur fréquente.</b> ${err}</p>`},ex?{ex}:{}));
+const tr=(tetes,...r)=>`<div style="overflow-x:auto"><table class="tbl tr"><thead><tr>${tetes.map(x=>`<th class="var">${x}</th>`).join("")}</tr></thead><tbody>${r.map(l=>`<tr>${l.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+/* recherche et tris */
+plus("cc3","N1",1,"a-recherche","Dichotomie ou pas ?",`<p>Dans chaque cas, peut-on utiliser la recherche dichotomique ? Justifier, et donner l'ordre de complexité de la meilleure méthode.</p><ol><li>Un annuaire est un tableau trié par nom. On cherche le numéro d'une personne dont on a le nom.</li><li>Même annuaire. On a un numéro, on cherche à qui il est.</li><li>Un tableau de nombres est trié par ordre <b>décroissant</b>. On cherche une valeur.</li><li>Une <b>liste</b> (tête, queue) de nombres est triée. On cherche une valeur.</li></ol>`,"Il faut deux choses : des valeurs triées selon ce qu'on cherche, et un accès direct à la case du milieu.",
+`<ol><li><b>Oui</b>, θ(log n) : les noms sont triés, et on compare des noms.</li><li><b>Non</b>. Les numéros ne sont pas dans l'ordre : on ne sait pas de quel côté continuer. Recherche linéaire, θ(n).</li><li><b>Oui</b>, θ(log n), en inversant le test : si T[mil] > e, on continue à droite.</li><li><b>Non</b>. Pour lire l'élément du milieu d'une liste, il faut faire n div 2 fois queue : on perd tout l'intérêt. Recherche linéaire, θ(n).</li></ol>`,
+`Répondre « oui » dès que quelque chose est trié. L'annuaire est trié par nom, pas par numéro.`);
+
+plus("cc3","N2",2,"a-recherche","Compter les e dans un tableau trié, en θ(log n)",`<p>On dispose de deux fonctions sur un tableau trié T : RechDic(e, T), qui renvoie le <b>plus petit</b> indice i tel que T[i] = e, ou -1, et RechDicDer(e, T), qui renvoie le <b>plus grand</b> (cours, diapo 98).</p><ol><li>Écrire une fonction nbOccTrie(e, T) qui renvoie le nombre de cases de T égales à e, en se servant de ces deux fonctions. nbOccTrie(3, [1, 2, 3, 3, 3, 4]) renvoie 3.</li><li>Quel est son ordre de complexité ? Comparer avec une boucle qui compte les cases égales à e.</li></ol>`,"Dans un tableau trié, toutes les cases égales à e se suivent, du premier indice au dernier.",
+`${C(`FONCTION : nbOccTrie (E e : nombre, E T : tableau de nombres) : entier
+SPÉCIFICATIONS : T trié. Renvoie le nombre de cases de T égales à e.
+Variable : p : entier
+DÉBUT
+    p ← RechDic(e, T)
+    si p = -1 alors
+        Renvoyer 0
+    sinon
+        Renvoyer RechDicDer(e, T) - p + 1
+    fin si;
+FIN`)}<p>Pour [1, 2, 3, 3, 3, 4] et e = 3 : le premier est à l'indice 2, le dernier à l'indice 4, donc 4 − 2 + 1 = 3.</p><p>Deux recherches dichotomiques et un nombre constant d'opérations : <b>θ(log n)</b>. La boucle qui compte regarde toutes les cases : θ(n).</p>`,
+`Oublier le « + 1 » : de l'indice 2 à l'indice 4, il y a trois cases, pas deux. Et sans le cas -1, un e absent donnerait -1 − (-1) + 1 = 1.`);
+
+plus("cc3","N3",3,"a-recherche","La racine carrée entière, par dichotomie",`<p>On considère l'algorithme suivant :</p>${C(`FONCTION : racine (E n : entier) : entier
+SPÉCIFICATIONS : n ∈ ℕ. Renvoie le plus grand entier r tel que r*r ≤ n.
+Variable : deb, mil, fin : entier
+DÉBUT
+    deb, fin ← 0, n
+    tant que deb ≤ fin faire
+        mil ← (deb+fin) div 2
+        si mil*mil ≤ n alors
+            deb ← mil+1
+        sinon
+            fin ← mil-1
+        fin si;
+    fin tq;
+    Renvoyer fin
+FIN`)}<ol><li>Faire la trace de racine(20) : deb, mil et fin à la fin de chaque itération. Que renvoie l'appel ?</li><li>Démontrer que l'algorithme se termine.</li><li>On admet l'invariant : « à la fin de chaque itération, tout entier plus petit que deb a un carré ≤ n, et tout entier plus grand que fin a un carré > n ». Pourquoi l'algorithme renvoie-t-il le bon résultat ?</li><li>Quel est son ordre de complexité ? Comparer avec une boucle qui essaie r = 0, 1, 2… tant que r × r ≤ n.</li></ol>`,"C'est RechDic, avec les entiers de 0 à n à la place des cases. L'arrêt se prouve avec la même quantité que dans le cours (diapo 95).",
+`<p><b>1.</b></p>${tr(["itération","deb","mil","fin","pourquoi"],["0","0","","20","au départ"],["1","0","10","9","100 > 20"],["2","5","4","9","16 ≤ 20"],["3","5","7","6","49 > 20"],["4","5","5","4","25 > 20"])}<p>deb = 5 > fin = 4 : la boucle s'arrête, l'appel renvoie <b>4</b> (16 ≤ 20 &lt; 25).</p><p><b>2.</b> fin − deb + 1 est un entier, qui vaut n + 1 au début. Il décroît strictement à chaque itération, car deb passe à mil + 1 > deb, ou fin passe à mil − 1 &lt; fin. Le tant que s'arrête quand il vaut 0 ou moins. Il y a donc un nombre fini d'itérations : l'algorithme se termine.</p><p><b>3.</b> En sortant de la boucle, deb = fin + 1. fin est plus petit que deb, donc son carré est ≤ n ; fin + 1 est plus grand que fin, donc son carré est > n. fin est bien le plus grand entier dont le carré est ≤ n.</p><p><b>4.</b> À chaque itération, le nombre d'entiers où chercher est divisé par 2 : <b>θ(log n)</b>. La boucle simple s'arrête quand r dépasse √n : θ(√n), qui domine strictement log n.</p>`,
+`Écrire que la boucle s'arrête « parce que mil trouve la racine ». La boucle ne teste jamais l'égalité : elle va jusqu'à deb > fin, comme RechDic.`);
+
+plus("cc3","N4",1,"a-tri-valeurs","Tri par valeurs : possible ou pas ?",`<p>Dans chaque cas, peut-on utiliser le tri par valeurs ? Si oui, donner p, la taille du tableau Cpt.</p><ol><li>10 000 notes entières de 0 à 20.</li><li>500 âges, en années, de 0 à 120.</li><li>300 tailles en mètres, comme 1,63.</li><li>50 codes postaux, entiers de 0 à 99 999.</li></ol>`,"Les valeurs doivent être des entiers de 0 à p − 1 (ce sont les indices de Cpt), et p ne doit pas être beaucoup plus grand que n.",
+`<ol><li><b>Oui</b>, p = 21 : de 0 à 20, il y a 21 valeurs. θ(n + 21) = θ(n).</li><li><b>Oui</b>, p = 121.</li><li><b>Pas directement</b> : 1,63 n'est pas un indice. En centimètres, 163 est un entier : oui, avec p = 300 par exemple.</li><li>Possible, mais <b>pas intéressant</b> : p = 100 000 pour n = 50. L'algorithme parcourt 100 000 compteurs pour 50 valeurs. Un tri par comparaison fait beaucoup moins d'opérations.</li></ol>`,
+`Prendre p = 20 pour des notes de 0 à 20. La plus grande valeur est p − 1, donc p = 21.`);
+
+plus("cc3","N5",2,"a-tri-valeurs","Trier des températures, même négatives",`<p>Un tableau T contient n températures entières comprises entre -20 et 50. Écrire une procédure TriTemp qui trie T par ordre croissant <b>en θ(n)</b>, en adaptant le tri par valeurs du cours.</p>`,"Un indice de tableau ne peut pas être négatif : range la température v dans la case v + 20. Combien de cases faut-il ?",
+`${C(`PROCÉDURE : TriTemp (ES T : tableau d'entiers de taille n)
+SPÉCIFICATIONS : les valeurs de T sont entre -20 et 50. Trie T.
+Variable : Cpt : tableau de 71 entiers
+           j, k : entier
+DÉBUT
+    pour i de 0 à 70 faire
+        Cpt[i] ← 0
+    fin pour;
+    pour i de 0 à taille(T)-1 faire
+        Cpt[T[i]+20] ← Cpt[T[i]+20] + 1
+    fin pour;
+    j, k ← 0, 0
+    tant que j < taille(T) faire
+        si Cpt[k] = 0 alors
+            k ← k+1
+        sinon
+            T[j] ← k-20
+            j ← j+1
+            Cpt[k] ← Cpt[k]-1
+        fin si;
+    fin tq;
+FIN`)}<p>De -20 à 50, il y a 50 + 20 + 1 = 71 valeurs. La case k de Cpt compte les températures égales à k − 20 : on ajoute 20 en rangeant, on enlève 20 en réécrivant. Complexité : θ(n + 71) = θ(n).</p>`,
+`Oublier d'enlever 20 en réécrivant : le tableau est dans l'ordre, mais toutes les températures ont augmenté de 20.`);
+
+plus("cc3","N6",3,"a-tri-valeurs","Le chiffre le plus fréquent",`<p>Un nombre est représenté par un tableau de chiffres, comme à l'examen de janvier 2023. On cherche le chiffre qui apparaît le plus souvent (le plus petit en cas d'égalité). plusFrequent([2, 0, 2, 2]) renvoie 2.</p><ol><li>Écrire la fonction plusFrequent, <b>en comptant tous les chiffres en un seul parcours</b> de T.</li><li>Donner son ordre de complexité, avec n = taille(T).</li><li>Anakin propose d'appeler, pour chaque case T[i], la fonction nbOccurrences(T[i], T), en θ(n). Quel est l'ordre de complexité de sa solution ?</li><li>Le tableau contient maintenant des entiers quelconques. Proposer une méthode en θ(n log n), en une ou deux phrases.</li></ol>`,"1 : c'est la première moitié du tri par valeurs, puis la recherche du maximum dans Cpt.",
+`<p><b>1.</b></p>${C(`FONCTION : plusFrequent (E T : tableau d'entiers) : entier
+SPÉCIFICATIONS : T contient des chiffres. Renvoie celui qui apparaît le plus souvent.
+Variable : Cpt : tableau de 10 entiers ; m : entier
+DÉBUT
+    pour c de 0 à 9 faire
+        Cpt[c] ← 0
+    fin pour;
+    pour i de 0 à taille(T)-1 faire
+        Cpt[T[i]] ← Cpt[T[i]] + 1
+    fin pour;
+    m ← 0
+    pour c de 1 à 9 faire
+        si Cpt[c] > Cpt[m] alors
+            m ← c
+        fin si;
+    fin pour;
+    Renvoyer m
+FIN`)}<p><b>2.</b> Une boucle de n tours et deux boucles d'au plus 10 tours : <b>θ(n)</b>.</p><p><b>3.</b> n appels en θ(n) chacun : <b>θ(n²)</b>. (Il suffirait d'appeler nbOccurrences pour les 10 chiffres : 10 × θ(n) = θ(n).)</p><p><b>4.</b> On trie le tableau avec le tri fusion, θ(n log n) : les valeurs égales se suivent. Un seul parcours, θ(n), compte alors la longueur de chaque groupe et garde le plus long. En tout θ(n log n).</p>`,
+`Renvoyer Cpt[m] au lieu de m : on donne alors le nombre d'apparitions, pas le chiffre.`);
+
+plus("cc3","N7",1,"a-tri-fusion","Stable ou pas stable ?",`<p>Un tri est <b>stable</b> s'il garde l'ordre de départ des éléments égaux. On trie par note croissante le tableau de fiches [(12, Ana), (12, Bob), (8, Cléo)].</p><ol><li>Quel est le résultat avec un tri stable ?</li><li>Dérouler le tri par sélection sur ce tableau (échange du plus petit avec la première case non triée). Est-il stable ?</li><li>Parmi le tri à bulles et le tri fusion du cours, lesquels sont stables ? Est-ce lié au fait d'être « en place » ?</li></ol>`,"Ana et Bob ont la même note : seul leur ordre compte pour répondre.",
+`<ol><li>[(8, Cléo), (12, Ana), (12, Bob)] : Ana reste avant Bob, comme au départ.</li><li>i = 0 : le plus petit est (8, Cléo), en case 2 ; on l'échange avec (12, Ana) : [(8, Cléo), (12, Bob), (12, Ana)]. i = 1 : (12, Ana) n'est pas strictement plus petit que (12, Bob), rien ne change. Bob est passé devant Ana : le tri par sélection <b>n'est pas stable</b>.</li><li>Les deux sont stables (diapos 105 et 112). Ce n'est pas lié : le tri à bulles est en place, le tri fusion ne l'est pas, et les deux sont stables.</li></ol>`,
+`Confondre « stable » (l'ordre des égaux est gardé) et « en place » (pas de tableau en plus).`);
+
+plus("cc3","N8",2,"a-tri-bulles","Un tri à bulles qui sait s'arrêter",`<p>Dans le tri à bulles du cours, si un passage de la boucle sur j ne fait <b>aucun échange</b>, le tableau est déjà trié : les passages suivants ne servent à rien.</p><ol><li>Écrire une procédure TriBullesStop qui s'arrête dès qu'un passage n'a fait aucun échange.</li><li>Combien de comparaisons fait-elle sur un tableau déjà trié de n cases ? Et le tri à bulles du cours ?</li><li>Son ordre de complexité (dans le pire cas) change-t-il ?</li></ol>`,"Une variable booléenne echange, remise à false avant chaque passage. Le nombre de passages n'est plus connu à l'avance : la boucle extérieure devient un tant que.",
+`<p><b>1.</b></p>${C(`PROCÉDURE : TriBullesStop (ES T : tableau de nombres de taille n)
+SPÉCIFICATIONS : Trie le tableau T par ordre croissant.
+Variable : i : entier ; echange : booléen
+DÉBUT
+    i, echange ← 0, true
+    tant que echange et i ≤ taille(T)-2 faire
+        echange ← false
+        pour j de taille(T)-1 à i+1 par pas de -1 faire
+            si T[j] < T[j-1] alors
+                échanger T[j] et T[j-1]
+                echange ← true
+            fin si;
+        fin pour;
+        i ← i+1
+    fin tq;
+FIN`)}<p><b>2.</b> Un seul passage, sans échange : n − 1 comparaisons, θ(n). Celui du cours en fait toujours n(n − 1)/2.</p><p><b>3.</b> <b>Non.</b> Pour un tableau rangé à l'envers, chaque passage fait des échanges : n(n − 1)/2 comparaisons, θ(n²). La complexité, c'est celle du pire cas.</p>`,
+`Mettre echange ← false une seule fois, avant le tant que : après le premier échange, echange reste true et la procédure ne s'arrête jamais plus tôt.`);
+
+plus("cc3","N9",3,"a-tri-fusion","Fusionner deux listes triées",`<ol><li>Écrire une fonction <b>récursive</b> fusionL qui, étant données deux listes d'entiers L1 et L2 triées par ordre croissant, renvoie la liste triée de tous leurs éléments. Seules les fonctions du cours sont permises : tête, queue, cons, estVide. fusionL([1, 4, 7], [2, 3, 9]) renvoie [1, 2, 3, 4, 7, 9].</li><li>Démontrer qu'elle se termine.</li><li>Combien d'appels récursifs fait-elle au plus, si L1 a p éléments et L2 en a q ? Quel est son ordre de complexité, avec n = p + q ?</li></ol>`,"Trois cas : L1 vide, L2 vide, ou les deux non vides. Dans le dernier, la plus petite des deux têtes passe devant.",
+`<p><b>1.</b></p>${C(`FONCTION : fusionL (E L1 : liste d'entiers, E L2 : liste d'entiers) : liste d'entiers
+SPÉCIFICATIONS : L1 et L2 triées par ordre croissant. Renvoie la liste triée de
+                 tous les éléments de L1 et de L2.
+DÉBUT
+    si estVide(L1) alors
+        Renvoyer L2
+    sinon si estVide(L2) alors
+        Renvoyer L1
+    sinon si tête(L1) ≤ tête(L2) alors
+        Renvoyer cons(tête(L1), fusionL(queue(L1), L2))
+    sinon
+        Renvoyer cons(tête(L2), fusionL(L1, queue(L2)))
+    fin si;
+FIN`)}<p><b>2.</b> Par récurrence sur n, le nombre total d'éléments des deux listes. <b>Base</b> : si n = 0, L1 est vide, la fonction renvoie L2 sans appel : elle se termine. <b>Hérédité</b> : pour n > 0, supposons qu'elle se termine pour n − 1 éléments. Soit une liste est vide et il n'y a pas d'appel ; soit il y a un seul appel, avec un élément de moins, qui se termine par hypothèse. Donc l'appel se termine. <b>Conclusion</b> : elle se termine pour toutes les listes.</p><p><b>3.</b> Chaque appel récursif enlève un élément, et on s'arrête dès qu'une liste est vide : au plus p + q − 1 appels récursifs (il reste au moins un élément). Chaque appel fait un nombre constant d'opérations : <b>θ(n)</b> dans le pire cas, comme la fusion du cours.</p>`,
+`Enlever les deux têtes d'un coup, fusionL(queue(L1), queue(L2)) : la plus grande des deux têtes est perdue.`);
+
+plus("cc3","N10",1,"a-tri-selection","Compter les comparaisons de deux tris",`<p>On trie des tableaux de n = 100 cases toutes différentes. On compte les comparaisons entre deux éléments du tableau : « tab[j] &lt; tab[m] » pour le tri par sélection, « tab[j] > a » pour le tri par insertion.</p><ol><li>Combien pour le tri par sélection, sur un tableau déjà trié ? Et sur un tableau rangé à l'envers ?</li><li>Combien pour le tri par insertion, sur un tableau déjà trié ? Et sur un tableau rangé à l'envers ?</li><li>Lequel choisir quand le tableau est presque trié ?</li></ol>`,"Sélection : 99 + 98 + … + 1. Insertion : combien de tours fait le tant que pour chaque k ?",
+`<ol><li><b>4950 dans les deux cas</b> : 99 + 98 + … + 1 = 100 × 99 / 2. Le tri par sélection parcourt toujours tout ce qui reste.</li><li>Déjà trié : une comparaison par valeur de k, fausse tout de suite, donc <b>99</b>. À l'envers : pour chaque k, la nouvelle valeur est comparée aux k valeurs de gauche, donc 1 + 2 + … + 99 = <b>4950</b>.</li><li>Le tri par insertion : il fait peu de comparaisons quand il y a peu de décalages.</li></ol>`,
+`Dire que le tri par insertion est « en θ(n) ». Sa complexité est celle du pire cas, θ(n²) ; θ(n) ne vaut que pour un tableau déjà trié.`);
+
+plus("cc3","N11",2,"a-tri-selection","Le tri par sélection, par la fin",`<p>On trie un tableau tab de n nombres en cherchant à chaque fois le plus <b>grand</b> élément restant, pour l'échanger avec la dernière case pas encore triée.</p><ol><li>Écrire la procédure TriSelMax.</li><li>Dérouler sur [4, 7, 1, 5] : le tableau à la fin de chaque itération de la boucle extérieure.</li><li>Proposer un invariant pour la boucle extérieure.</li></ol>`,"La boucle extérieure descend : i va de n − 1 à 1. Le plus grand se cherche parmi tab[0] à tab[i].",
+`<p><b>1.</b></p>${C(`PROCÉDURE : TriSelMax (ES tab : tableau de nombres de taille n)
+SPÉCIFICATIONS : Trie le tableau tab par ordre croissant.
+Variable : m : entier
+DÉBUT
+    pour i de taille(tab)-1 à 1 par pas de -1 faire
+        m ← 0
+        pour j de 1 à i faire
+            si tab[j] > tab[m] alors
+                m ← j
+            fin si;
+        fin pour;
+        échanger tab[i] et tab[m]
+    fin pour;
+FIN`)}<p><b>2.</b> i = 3 : le plus grand est 7, en case 1, échangé avec 5 : [4, 5, 1, 7]. i = 2 : 5, en case 1, échangé avec 1 : [4, 1, 5, 7]. i = 1 : 4, en case 0, échangé avec 1 : [1, 4, 5, 7].</p><p><b>3.</b> Inv<sub>i</sub> : « à la fin de l'itération i, les cases i à n − 1 contiennent les plus grandes valeurs du tableau, par ordre croissant ».</p>`,
+`Chercher le plus grand dans tout le tableau, j de 1 à n − 1 : on retrouve toujours le maximum déjà rangé à la fin.`);
+
+plus("cc3","N12",3,"a-tri-selection","Les k plus petites valeurs",`<p>On dispose d'un tableau T de n nombres et d'un entier k, avec 1 ≤ k ≤ n. On veut que les k premières cases contiennent les k plus petites valeurs, par ordre croissant. Le reste du tableau peut rester en désordre.</p><ol><li>Écrire une procédure kPremiers, en adaptant le tri par sélection.</li><li>Donner son ordre de complexité en fonction de n et k.</li><li>Une autre méthode : trier tout le tableau avec le tri fusion. Pour n = 1 000 000 (log<sub>2</sub>(n) ≈ 20), quelle méthode choisir si k = 5 ? Et si k = 1000 ?</li><li>Pourquoi les k premières cases ne bougent-elles plus une fois remplies ?</li></ol>`,"La boucle extérieure du tri par sélection place une valeur définitive à chaque tour : k tours suffisent.",
+`<p><b>1.</b></p>${C(`PROCÉDURE : kPremiers (ES T : tableau de nombres, E k : entier)
+SPÉCIFICATIONS : 1 ≤ k ≤ taille(T). Place les k plus petites valeurs de T, par ordre
+                 croissant, dans les cases 0 à k-1.
+Variable : m : entier
+DÉBUT
+    pour i de 0 à k-1 faire
+        m ← i
+        pour j de i+1 à taille(T)-1 faire
+            si T[j] < T[m] alors
+                m ← j
+            fin si;
+        fin pour;
+        échanger T[i] et T[m]
+    fin pour;
+FIN`)}<p><b>2.</b> k tours de la boucle extérieure, au plus n tours de la boucle intérieure : <b>O(k × n)</b>. Pour k petit devant n, chaque tour fait bien de l'ordre de n opérations.</p><p><b>3.</b> kPremiers fait de l'ordre de k × n opérations, le tri fusion de l'ordre de n log<sub>2</sub>(n) ≈ 20 n. Pour k = 5 : 5 n &lt; 20 n, on choisit <b>kPremiers</b>. Pour k = 1000 : 1000 n > 20 n, on choisit le <b>tri fusion</b>.</p><p><b>4.</b> À la fin de l'itération i, la case i contient la plus petite valeur de T[i..n-1]. Les itérations suivantes ne touchent que des cases d'indice plus grand que i : c'est l'invariant du tri par sélection.</p>`,
+`Répondre θ(n²) sans regarder k. La boucle extérieure s'arrête à k − 1 : pour k = 5, l'algorithme est linéaire.`);
+
+/* preuves et complexité */
+plus("cc2","N13",1,"a-preuve","Un premier invariant",`<p>On considère l'algorithme suivant :</p>${C(`FONCTION : A (E n : entier) : entier
+SPÉCIFICATIONS : n ∈ ℕ.
+Variable : r : entier
+DÉBUT
+    r ← 5
+    pour i de 1 à n faire
+        r ← r + 3
+    fin pour;
+    Renvoyer r
+FIN`)}<ol><li>Faire la trace pour n = 4.</li><li>Écrire l'équation d'itération, puis proposer un invariant qui donne r<sub>i</sub> en fonction de i.</li><li>Le prouver par récurrence. Que renvoie A(n) ?</li></ol>`,"r augmente de 3 à chaque tour. Après i tours, combien de fois 3 a-t-on ajouté à 5 ?",
+`<p><b>1.</b> r vaut 5 au départ, puis 8, 11, 14, 17. A(4) renvoie 17.</p><p><b>2.</b> Équation d'itération : r<sub>0</sub> = 5 et, pour i ≥ 1, r<sub>i</sub> = r<sub>i−1</sub> + 3. Invariant : Inv<sub>i</sub> « r<sub>i</sub> = 3i + 5 ».</p><p><b>3.</b></p><ul><li><b>Initialisation</b> : r<sub>0</sub> = 5 = 3 × 0 + 5. Inv<sub>0</sub> est vrai.</li><li><b>Récurrence</b> : si r<sub>i−1</sub> = 3(i − 1) + 5, alors r<sub>i</sub> = 3(i − 1) + 5 + 3 = 3i + 5. Inv<sub>i</sub> est vrai.</li><li><b>Conclusion</b> : l'invariant est vrai pour toutes les itérations. À la fin, i = n : A(n) renvoie <b>3n + 5</b>.</li></ul>`,
+`Prouver « r = 3n + 5 » sans indice i. L'invariant doit être vrai à chaque tour, pas seulement à la fin.`);
+
+plus("cc2","N14",3,"a-preuve","La division par soustractions",`<p>On considère l'algorithme suivant :</p>${C(`FONCTION : quotient (E a : entier, E b : entier) : entier
+SPÉCIFICATIONS : a ∈ ℕ, b ∈ ℕ, b > 0. Renvoie a div b.
+Variable : q, r : entier
+DÉBUT
+    q, r ← 0, a
+    tant que r ≥ b faire
+        r ← r - b
+        q ← q + 1
+    fin tq;
+    Renvoyer q
+FIN`)}<ol><li>(1 point) Faire la trace de quotient(17, 5).</li><li>(1,5 point) Démontrer que l'algorithme se termine. Où sert l'hypothèse b > 0 ?</li><li>(2,5 points) On note q<sub>i</sub> et r<sub>i</sub> les valeurs de q et r à la fin de l'itération i. Prouver l'invariant « a = b × q<sub>i</sub> + r<sub>i</sub> et r<sub>i</sub> ≥ 0 ».</li><li>(1 point) En déduire que l'algorithme renvoie le bon résultat.</li></ol>`,"Arrêt : r diminue de b. Invariant : à chaque tour, r perd b et q gagne 1, donc b × q + r ne change pas.",
+`<p><b>1.</b></p>${tr(["i","q","r"],["0","0","17"],["1","1","12"],["2","2","7"],["3","3","2"])}<p>2 &lt; 5 : on sort. L'appel renvoie 3.</p><p><b>2.</b> L'entier r vaut a au début et perd b à chaque itération. Comme b > 0, il décroît strictement. Le tant que s'arrête dès que r &lt; b. Il y a donc un nombre fini d'itérations : l'algorithme se termine. Si b valait 0, r ne changerait jamais et la boucle tournerait sans fin.</p><p><b>3.</b> Équations d'itération : q<sub>0</sub> = 0, r<sub>0</sub> = a, puis r<sub>i</sub> = r<sub>i−1</sub> − b et q<sub>i</sub> = q<sub>i−1</sub> + 1.</p><ul><li><b>Initialisation</b> : b × 0 + a = a, et a ≥ 0. Inv<sub>0</sub> est vrai.</li><li><b>Récurrence</b> : si a = b q<sub>i−1</sub> + r<sub>i−1</sub>, alors b q<sub>i</sub> + r<sub>i</sub> = b(q<sub>i−1</sub> + 1) + r<sub>i−1</sub> − b = b q<sub>i−1</sub> + r<sub>i−1</sub> = a. De plus, l'itération i n'a lieu que si r<sub>i−1</sub> ≥ b, donc r<sub>i</sub> = r<sub>i−1</sub> − b ≥ 0. Inv<sub>i</sub> est vrai.</li><li><b>Conclusion</b> : l'invariant est vrai pour toutes les itérations.</li></ul><p><b>4.</b> À la fin, a = b q + r avec 0 ≤ r (invariant) et r &lt; b (le test du tant que est faux). C'est la définition de la division entière : q est le quotient de a par b et r le reste. L'algorithme est valide.</p>`,
+`Oublier r ≥ 0 dans l'invariant : à la fin, on ne pourrait pas dire que r est le reste.`);
+
+plus("cc2","N15",1,"a-preuve","Prouver un petit récursif",`<p>On considère l'algorithme suivant :</p>${C(`FONCTION : P (E n : entier) : entier
+SPÉCIFICATIONS : n ∈ ℕ. Renvoie 2^n.
+DÉBUT
+    Renvoyer cond(n=0, 1, 2*P(n-1))
+FIN`)}<p>Prouver par récurrence que P se termine et renvoie le bon résultat. (2^n est 2 à la puissance n.)</p>`,"Trois parties : base, hérédité, conclusion. Dans les deux premières, parle de l'arrêt et du résultat.",
+`<ul><li><b>Base</b> : pour n = 0, P renvoie 1 sans appel récursif, donc se termine. Et 2<sup>0</sup> = 1 : c'est le bon résultat.</li><li><b>Hérédité</b> : pour n > 0, supposons que P(n − 1) se termine et renvoie 2<sup>n−1</sup>. L'appel P(n) est constitué d'opérations élémentaires et d'un appel à P(n − 1), donc se termine. Il renvoie 2 × 2<sup>n−1</sup> = 2<sup>n</sup> : c'est le bon résultat.</li><li><b>Conclusion</b> : pour tout n ∈ ℕ, P(n) se termine et renvoie 2<sup>n</sup>.</li></ul>`,
+`Prouver seulement le résultat. La question dit « se termine et renvoie le bon résultat » : une phrase sur l'arrêt dans la base, une autre dans l'hérédité.`);
+
+plus("cc2","N16",3,"a-preuve","Un récursif à deux appels",`<p>On considère l'algorithme suivant :</p>${C(`FONCTION : F (E n : entier) : entier
+SPÉCIFICATIONS : n ∈ ℕ. Renvoie 2^n + 1.
+DÉBUT
+    Renvoyer cond(n=0, 2, cond(n=1, 3, 3*F(n-1) - 2*F(n-2)))
+FIN`)}<ol><li>(1 point) Calculer F(2), F(3) et F(4).</li><li>(3 points) Prouver par récurrence que F se termine et renvoie le bon résultat.</li><li>(1,5 point) On note A<sub>n</sub> le nombre total d'appels à F faits par l'appel F(n), le premier compris. Donner A<sub>0</sub>, A<sub>1</sub>, puis A<sub>n</sub> en fonction de A<sub>n−1</sub> et A<sub>n−2</sub>. Que vaut A<sub>5</sub> ?</li><li>(0,5 point) Proposer un algorithme bien plus efficace qui n'utilise que des additions et des multiplications.</li></ol>`,"F(n) appelle F(n − 1) et F(n − 2) : il faut une récurrence à deux pas, avec deux cas de base, comme au CC1 2024.",
+`<p><b>1.</b> F(2) = 3 × 3 − 2 × 2 = 5. F(3) = 3 × 5 − 2 × 3 = 9. F(4) = 3 × 9 − 2 × 5 = 17.</p><p><b>2.</b> P<sub>n</sub> : « F(n) se termine et renvoie 2<sup>n</sup> + 1 ».</p><ul><li><b>Base</b> : F(0) renvoie 2 = 2<sup>0</sup> + 1 et F(1) renvoie 3 = 2<sup>1</sup> + 1, sans appel récursif. P<sub>0</sub> et P<sub>1</sub> sont vraies.</li><li><b>Hérédité</b> : pour n ≥ 2, supposons P<sub>n−1</sub> et P<sub>n−2</sub> vraies. F(n) est constitué d'opérations élémentaires et d'appels à F(n − 1) et F(n − 2), qui se terminent : F(n) se termine. Il renvoie 3(2<sup>n−1</sup> + 1) − 2(2<sup>n−2</sup> + 1) = 3 × 2<sup>n−1</sup> + 3 − 2<sup>n−1</sup> − 2 = 2 × 2<sup>n−1</sup> + 1 = 2<sup>n</sup> + 1. P<sub>n</sub> est vraie.</li><li><b>Conclusion</b> : pour tout n ∈ ℕ, F(n) se termine et renvoie 2<sup>n</sup> + 1.</li></ul><p><b>3.</b> A<sub>0</sub> = A<sub>1</sub> = 1 et A<sub>n</sub> = 1 + A<sub>n−1</sub> + A<sub>n−2</sub>. Donc A<sub>2</sub> = 3, A<sub>3</sub> = 5, A<sub>4</sub> = 9 et A<sub>5</sub> = <b>15</b>.</p><p><b>4.</b> Une boucle : r ← 1, puis n fois r ← 2 * r, puis Renvoyer r + 1. n tours : θ(n).</p>`,
+`Écrire un seul cas de base. Avec P<sub>0</sub> seulement, l'hérédité pour n = 1 parlerait de F(−1), qui n'existe pas.`);
+
+plus("cc2","N17",1,"a-calcul-complexite","Compter les opérations d'une boucle",`<p>On compte comme dans le cours : 1 pour chaque affectation, chaque calcul, chaque accès à une case T[i], et rien pour la gestion du « pour » ni pour « Renvoyer ».</p>${C(`s ← 0
+pour i de 0 à n-1 faire
+    s ← s + T[i]*T[i]
+fin pour;
+Renvoyer s`)}<ol><li>Donner T<sub>n</sub>, le nombre d'opérations, puis V<sub>n</sub>, le nombre de variables.</li><li>Quel est l'ordre de complexité ?</li><li>On ajoute, dans la boucle, un « si T[i] > 0 alors … fin si; » autour de la ligne. Combien d'opérations dans le pire cas ? Quel est ce pire cas ?</li></ol>`,"Une ligne dans la boucle : deux accès, une multiplication, une addition, une affectation.",
+`<ol><li>« s ← 0 » : 1. La ligne de la boucle : 2 accès + 1 multiplication + 1 addition + 1 affectation = 5, faite n fois. <b>T<sub>n</sub> = 5n + 1</b>. Une variable, s : V<sub>n</sub> = 1.</li><li>(5n + 1)/n tend vers 5 > 0 : <b>θ(n)</b>.</li><li>Le test ajoute un accès et une comparaison à chaque tour : 2 opérations. Pire cas : toutes les cases sont strictement positives, la ligne est faite n fois. T<sub>n</sub> = 7n + 1.</li></ol>`,
+`Compter 3 opérations pour la ligne de la boucle, en oubliant les deux accès à T[i]. Regarde toujours la convention donnée par l'énoncé.`);
+
+plus("cc2","N18",3,"a-calcul-complexite","Un tri par sélection récursif",`<p>On trie les n premières cases d'un tableau T avec la procédure suivante, où indiceMax(T, n) renvoie l'indice de la plus grande des cases T[0] à T[n-1], en faisant n − 1 comparaisons :</p>${C(`PROCÉDURE : TriRec (ES T : tableau de nombres, E n : entier)
+SPÉCIFICATIONS : 1 ≤ n ≤ taille(T). Trie les cases T[0] à T[n-1].
+Variable : m : entier
+DÉBUT
+    si n > 1 alors
+        m ← indiceMax(T, n)
+        échanger T[m] et T[n-1]
+        TriRec(T, n-1)
+    fin si;
+FIN`)}<ol><li>Dérouler TriRec([3, 9, 4, 1], 4) : le tableau avant chaque appel récursif.</li><li>On note C<sub>n</sub> le nombre de comparaisons entre éléments. Donner C<sub>1</sub> et l'équation de récurrence.</li><li>Résoudre, puis donner l'ordre de complexité. Le master theorem s'applique-t-il ?</li><li>Prouver que la procédure se termine.</li></ol>`,"C<sub>n</sub> : les comparaisons de indiceMax, plus celles de l'appel sur n − 1 cases.",
+`<p><b>1.</b> n = 4 : le plus grand est 9, échangé avec la case 3 : [3, 1, 4, 9]. n = 3 : 4 est déjà en case 2 : [3, 1, 4, 9]. n = 2 : 3 est échangé avec 1 : [1, 3, 4, 9]. n = 1 : rien.</p><p><b>2.</b> C<sub>1</sub> = 0 et, pour n > 1, <b>C<sub>n</sub> = (n − 1) + C<sub>n−1</sub></b>.</p><p><b>3.</b> C<sub>n</sub> = (n − 1) + (n − 2) + … + 1 + 0 = <b>n(n − 1)/2</b>, donc θ(n²), comme le tri par sélection du TD 10. Pour n = 4 : 3 + 2 + 1 = 6. Le master theorem ne s'applique pas : la taille diminue de 1, elle n'est pas divisée.</p><p><b>4.</b> Récurrence sur n. <b>Base</b> : pour n = 1, aucun appel, la procédure se termine. <b>Hérédité</b> : si l'appel sur n − 1 cases se termine, l'appel sur n cases est fait d'opérations élémentaires, d'un appel à indiceMax et de cet appel : il se termine. <b>Conclusion</b> : elle se termine pour tout n ≥ 1.</p>`,
+`Écrire C<sub>n</sub> = (n − 1) × C<sub>n−1</sub>. Les comparaisons de l'appel s'ajoutent, elles ne se multiplient pas.`);
+
+plus("cc2","N19",1,"a-complexite","Vrai ou faux sur O, Ω et θ",`<p>Vrai ou faux ? Justifier par la limite d'un quotient.</p><ol><li>n = O(n²)</li><li>n² = O(n)</li><li>5n + 100 = θ(n)</li><li>n log(n) = Ω(n)</li><li>2<sup>n+1</sup> = θ(2<sup>n</sup>)</li><li>log(n²) = θ(log n)</li></ol>`,"Divise la suite de gauche par celle de droite. Vers 0 : o, donc O. Vers a > 0 : θ, donc O et Ω. Vers +∞ : ω, donc Ω.",
+`<ol><li><b>Vrai</b> : n/n² = 1/n tend vers 0, donc o, donc O.</li><li><b>Faux</b> : n²/n = n tend vers +∞.</li><li><b>Vrai</b> : (5n + 100)/n = 5 + 100/n tend vers 5.</li><li><b>Vrai</b> : le quotient vaut log(n), qui tend vers +∞, donc ω, donc Ω.</li><li><b>Vrai</b> : le quotient vaut toujours 2.</li><li><b>Vrai</b> : log(n²) = 2 log(n), le quotient vaut 2.</li></ol>`,
+`Lire O comme « égal à ». n = O(n²) dit seulement que n ne grandit pas plus vite que n².`);
+
+plus("cc2","N20",3,"a-complexite","À partir de quelle taille ?",`<p>L'algorithme A fait exactement n² opérations, l'algorithme B exactement 100 n log<sub>2</sub>(n) opérations.</p><ol><li>Lequel a le plus petit ordre de complexité ?</li><li>Combien d'opérations font A et B pour n = 512 = 2<sup>9</sup> ? Pour n = 1024 = 2<sup>10</sup> ? Lequel choisir dans chaque cas ?</li><li>L'ordinateur fait un milliard (10<sup>9</sup>) d'opérations par seconde. Combien de temps faut-il à A et à B pour n = 2<sup>20</sup> (environ 1 million, avec n² ≈ 1,1 × 10<sup>12</sup>) ?</li><li>« B est en θ(n log n) et A en θ(n²), donc B est toujours plus rapide. » Que répondre ?</li></ol>`,"log<sub>2</sub>(2<sup>k</sup>) = k. Pour la question 3 : temps = nombre d'opérations / 10<sup>9</sup>.",
+`<ol><li>B : n log<sub>2</sub>(n)/n² = log<sub>2</sub>(n)/n tend vers 0.</li><li>n = 512 : A fait 262 144 opérations, B fait 100 × 512 × 9 = 460 800. On choisit <b>A</b>. n = 1024 : A fait 1 048 576 opérations, B fait 100 × 1024 × 10 = 1 024 000. On choisit <b>B</b>, de peu.</li><li>A : 1,1 × 10<sup>12</sup> / 10<sup>9</sup> ≈ 1100 s, soit environ 18 minutes. B : 100 × 1 048 576 × 20 ≈ 2,1 × 10<sup>9</sup> opérations, soit environ 2 s.</li><li><b>Faux.</b> L'ordre de complexité dit ce qui se passe quand n est grand, pas pour tous les n : pour n = 512, A est plus rapide. Le facteur 100 retarde le moment où B gagne, il ne l'empêche pas.</li></ol>`,
+`Prendre log<sub>2</sub>(1024) = 512 : on divise par 2 une seule fois. Il faut diviser jusqu'à 1 : 10 fois.`);
+
+plus("cc2","N21",1,"a-calcul-complexite","Des boucles qui ne font pas n tours",`<p>Donner l'ordre de complexité de chaque fragment en fonction de n, en nombre d'opérations « op élém ».</p>${C(`1)  pour i de 1 à n faire
+        pour j de 1 à 10 faire
+            op élém
+        fin pour;
+    fin pour;
+
+2)  i ← 1
+    tant que i < n faire
+        op élém
+        i ← 2*i
+    fin tq;
+
+3)  pour i de 1 à 1000 faire
+        op élém
+    fin pour;`)}`,"Compte les tours de chaque boucle. Dans le 2, écris les valeurs de i : 1, 2, 4, 8…",
+`<ol><li>n × 10 opérations : <b>θ(n)</b>. La boucle intérieure fait toujours 10 tours, un nombre qui ne dépend pas de n.</li><li>Après k tours, i = 2<sup>k</sup>. On s'arrête quand 2<sup>k</sup> ≥ n, donc après environ log<sub>2</sub>(n) tours : <b>θ(log n)</b>. Pour n = 1000 : i = 1, 2, 4, …, 512 donnent 10 tours.</li><li>1000 opérations, quel que soit n : <b>θ(1)</b>.</li></ol>`,
+`Répondre θ(n²) au 1 parce qu'il y a deux boucles. Ce sont les bornes qui comptent, pas le nombre de « pour ».`);
+
+plus("cc2","N22",3,"a-calcul-complexite","Trois ordres de complexité",`<p>Déterminer l'ordre de complexité des morceaux de code suivants en fonction de n. Justifier brièvement. On compte seulement les opérations élémentaires « op élém ».</p>${C(`1)  pour i de 1 à n faire
+        pour j de i à 2*i faire
+            op élém
+        fin pour;
+    fin pour;
+
+2)  j ← n
+    tant que j ≥ 1 faire
+        pour i de 1 à n faire
+            op élém
+        fin pour;
+        j ← j div 2
+    fin tq;
+
+3)  PROCÉDURE : H (E n : entier)
+    DÉBUT
+        si n > 0 alors
+            pour i de 1 à n faire
+                op élém
+            fin pour;
+            H(n div 3)
+            H(n div 3)
+            H(n div 3)
+        fin si;
+    FIN`)}`,"1 : combien de valeurs de i à 2i ? 2 : combien de fois peut-on diviser n par 2 avant d'arriver à 0 ? 3 : master theorem.",
+`<ol><li>Pour une valeur de i, j va de i à 2i : i + 1 valeurs. En tout (1 + 1) + (2 + 1) + … + (n + 1) = n(n + 1)/2 + n = n(n + 3)/2. <b>θ(n²)</b>.</li><li>j vaut n, puis n div 2, n div 4… jusqu'à 1 : environ log<sub>2</sub>(n) + 1 tours. Chaque tour fait n opérations. <b>θ(n log n)</b>. Pour n = 8 : j = 8, 4, 2, 1, soit 4 tours et 32 opérations.</li><li>T(n) = 3T(n div 3) + n. a = 3 appels, b = 3 car la taille est divisée par 3, d = 1 pour la boucle de n tours. b<sup>d</sup> = 3 = a : <b>O(n log n)</b>.</li></ol>`,
+`Prendre a = 1 dans le 3 parce que les trois appels sont identiques. Ils sont faits tous les trois : a = 3.`);
+
+/* révision des chapitres du CC1 */
+plus("","N23",1,"a-pseudo","Seulement la signature",`<p>Écrire la signature de chaque algorithme (FONCTION ou PROCÉDURE, nom, paramètres avec E, S ou ES et leur type, type du résultat).</p><ol><li>premierIndice : donne le premier indice d'une valeur e dans un tableau d'entiers T, ou -1.</li><li>mettreAZero : remplace toutes les valeurs d'un tableau de nombres T par 0.</li><li>afficheTable : affiche la table de multiplication d'un entier n.</li><li>estPrefixe : teste si une liste d'entiers L1 est le début d'une liste L2.</li></ol>`,"« Donne », « teste », « calcule » : une fonction. « Affiche », « remplace », « trie » : une procédure.",
+`${C(`FONCTION : premierIndice (E e : entier, E T : tableau d'entiers) : entier
+PROCÉDURE : mettreAZero (ES T : tableau de nombres)
+PROCÉDURE : afficheTable (E n : entier)
+FONCTION : estPrefixe (E L1 : liste d'entiers, E L2 : liste d'entiers) : booléen`)}<p>mettreAZero modifie T : le paramètre est en ES. « Teste si » veut dire que le résultat est un booléen.</p>`,
+`Donner un type de résultat à une procédure, ou écrire E devant un tableau que l'algorithme modifie.`);
+
+plus("","N24",3,"a-expressions","Année bissextile et autres expressions",`<p>Écrire une expression (sans si, sans boucle) qui vaut true exactement dans les cas suivants :</p><ol><li>L'entier n est divisible par 3 mais pas par 9.</li><li>Les trois nombres a, b et c sont tous différents.</li><li>L'année a est bissextile : elle est divisible par 4 et pas par 100, ou bien elle est divisible par 400.</li></ol><p>Vérifier la dernière sur 2024, 1900 et 2000.</p>`,"« Divisible par d » s'écrit n mod d = 0. Mets des parenthèses quand « et » et « ou » se mélangent.",
+`<ol><li><code>n mod 3 = 0 et n mod 9 ≠ 0</code></li><li><code>a ≠ b et a ≠ c et b ≠ c</code></li><li><code>(a mod 4 = 0 et a mod 100 ≠ 0) ou a mod 400 = 0</code></li></ol><p>2024 : divisible par 4 et pas par 100, true. 1900 : divisible par 100 mais pas par 400, false. 2000 : divisible par 400, true.</p>`,
+`Écrire « a ≠ b ≠ c » : a ≠ b est un booléen, on ne peut pas le comparer à un nombre. Et a ≠ b et b ≠ c n'empêche pas a = c.`);
+
+plus("","N25",3,"a-boucles","Le nombre d'étapes de Syracuse",`<p>On part d'un entier n ≥ 1. S'il est pair, on le remplace par n div 2 ; s'il est impair, par 3n + 1. On recommence jusqu'à arriver à 1.</p><ol><li>Faire la trace en partant de n = 6.</li><li>Écrire une fonction <b>itérative</b> etapes qui renvoie le nombre d'étapes pour arriver à 1. etapes(6) renvoie 8 et etapes(1) renvoie 0.</li><li>Pourquoi faut-il une boucle tant que, et pas une boucle pour ?</li></ol>`,"Une variable m qui change, un compteur c. Le paramètre n est en entrée : recopie-le dans m avant de le modifier.",
+`<p><b>1.</b> 6, 3, 10, 5, 16, 8, 4, 2, 1 : 8 étapes.</p><p><b>2.</b></p>${C(`FONCTION : etapes (E n : entier) : entier
+SPÉCIFICATIONS : n ≥ 1. Renvoie le nombre d'étapes pour arriver à 1.
+Variable : m, c : entier
+DÉBUT
+    m, c ← n, 0
+    tant que m ≠ 1 faire
+        si m mod 2 = 0 alors
+            m ← m div 2
+        sinon
+            m ← 3*m + 1
+        fin si;
+        c ← c + 1
+    fin tq;
+    Renvoyer c
+FIN`)}<p><b>3.</b> On ne connaît pas le nombre de tours à l'avance : c'est justement ce qu'on cherche. (Personne n'a su prouver que cette boucle s'arrête pour tous les entiers.)</p>`,
+`Écrire deux si l'un après l'autre au lieu de si … sinon : après m ← m div 2, m peut être impair, et le second si le modifie dans le même tour.`);
+
+plus("","N26",3,"a-motifs","Un carré vide",`<p>On dispose des procédures affEtoile(), affEspace() et affRL(). Écrire une procédure <b>non récursive</b> cadre qui, étant donné un entier n ≥ 2, affiche un carré vide de côté n. cadre(5) :</p>${C(`*****
+*   *
+*   *
+*   *
+*****`,"txt")}`,"Une étoile se trouve sur la première ligne, la dernière ligne, la première colonne ou la dernière colonne. Partout ailleurs : un espace.",
+`${C(`PROCÉDURE : cadre (E n : entier)
+SPÉCIFICATIONS : n ≥ 2. Affiche le contour d'un carré de côté n.
+DÉBUT
+    pour i de 1 à n faire
+        pour j de 1 à n faire
+            si i = 1 ou i = n ou j = 1 ou j = n alors
+                affEtoile()
+            sinon
+                affEspace()
+            fin si;
+        fin pour;
+        affRL()
+    fin pour;
+FIN`)}<p>i est le numéro de la ligne, j celui de la colonne. Ligne 2 : une étoile, n − 2 espaces, une étoile.</p>`,
+`Mettre affRL() dans la boucle sur j : chaque étoile se retrouve sur sa propre ligne.`);
+
+plus("","N27",3,"a-recursif","Le pgcd, et son arrêt",`<p>Le plus grand diviseur commun (pgcd) de deux entiers naturels vérifie : pgcd(a, 0) = a, et pour b > 0, pgcd(a, b) = pgcd(b, a mod b).</p><ol><li>Écrire l'algorithme <b>récursif</b> pgcd.</li><li>Écrire la suite des appels pour pgcd(30, 12).</li><li>Démontrer que l'algorithme s'arrête.</li></ol>`,"a mod b est un reste : il est toujours plus petit que b.",
+`<p><b>1.</b></p>${C(`FONCTION : pgcd (E a : entier, E b : entier) : entier
+SPÉCIFICATIONS : a, b ∈ ℕ. Renvoie le plus grand diviseur commun de a et b.
+DÉBUT
+    Renvoyer cond(b = 0, a, pgcd(b, a mod b))
+FIN`)}<p><b>2.</b> pgcd(30, 12), puis pgcd(12, 6), puis pgcd(6, 0), qui renvoie <b>6</b>.</p><p><b>3.</b> D'un appel au suivant, le second paramètre passe de b à a mod b. C'est un reste de division par b, donc un entier naturel strictement plus petit que b. Une suite d'entiers naturels strictement décroissante finit par atteindre 0 : on arrive au cas de base, l'algorithme s'arrête.</p>`,
+`Écrire pgcd(a mod b, b) : le second paramètre ne change jamais, et le cas de base b = 0 n'est jamais atteint.`);
+
+plus("","N28",3,"a-arbre-appels","Une procédure qui s'appelle deux fois",`<p>On considère la procédure suivante, où affiche(n) écrit n à l'écran :</p>${C(`PROCÉDURE : H (E n : entier)
+SPÉCIFICATIONS : n ∈ ℕ.
+DÉBUT
+    si n > 0 alors
+        H(n-1)
+        affiche(n)
+        H(n-1)
+    fin si;
+FIN`)}<ol><li>Qu'affichent H(1), H(2) et H(3) ?</li><li>On note N<sub>n</sub> le nombre de nombres affichés par H(n). Donner N<sub>0</sub> et une relation entre N<sub>n</sub> et N<sub>n−1</sub>.</li><li>Calculer N<sub>4</sub>, puis proposer une formule pour N<sub>n</sub>.</li></ol>`,"H(2) : ce qu'affiche H(1), puis 2, puis encore ce qu'affiche H(1).",
+`<ol><li>H(1) : 1. H(2) : 1 2 1. H(3) : 1 2 1 3 1 2 1.</li><li>N<sub>0</sub> = 0 et N<sub>n</sub> = 2N<sub>n−1</sub> + 1 : deux appels, et un affichage.</li><li>N<sub>1</sub> = 1, N<sub>2</sub> = 3, N<sub>3</sub> = 7, N<sub>4</sub> = 15. Formule : <b>N<sub>n</sub> = 2<sup>n</sup> − 1</b>. Elle vérifie bien la relation : 2(2<sup>n−1</sup> − 1) + 1 = 2<sup>n</sup> − 1.</li></ol>`,
+`N'écrire qu'une fois ce qu'affiche H(n − 1). Il y a un appel avant l'affichage et un autre après.`);
+
+plus("","N29",1,"a-tableaux","L'indice du plus petit élément",`<p>Écrire une fonction indiceMin qui, étant donné un tableau T de nombres non vide, renvoie <b>l'indice</b> de son plus petit élément (le premier, s'il y en a plusieurs). indiceMin([5, 2, 8, 2]) renvoie 1.</p>`,"Garde l'indice m du plus petit vu jusqu'ici, et compare T[i] à T[m].",
+`${C(`FONCTION : indiceMin (E T : tableau de nombres) : entier
+SPÉCIFICATIONS : T non vide. Renvoie le premier indice du plus petit élément de T.
+Variable : m : entier
+DÉBUT
+    m ← 0
+    pour i de 1 à taille(T)-1 faire
+        si T[i] < T[m] alors
+            m ← i
+        fin si;
+    fin pour;
+    Renvoyer m
+FIN`)}<p>C'est la boucle intérieure du tri par sélection. Avec &lt; et pas ≤, on garde le premier en cas d'égalité.</p>`,
+`Écrire si T[i] &lt; m : on compare une valeur à un indice. Il faut comparer deux valeurs, T[i] et T[m].`);
+
+plus("","N30",3,"a-tableaux","Le plus long plateau",`<p>Un plateau est une suite de cases voisines de même valeur. Écrire une fonction plateau qui, étant donné un tableau T d'entiers non vide, renvoie la longueur de son plus long plateau, <b>en un seul parcours</b>. plateau([1, 1, 4, 4, 4, 2]) renvoie 3 ; plateau([5, 6, 7]) renvoie 1. Donner son ordre de complexité.</p>`,"Deux compteurs : la longueur du plateau en cours, et la meilleure vue jusqu'ici. Compare chaque case à la précédente.",
+`${C(`FONCTION : plateau (E T : tableau d'entiers) : entier
+SPÉCIFICATIONS : T non vide. Renvoie la longueur du plus long plateau de T.
+Variable : c, best : entier
+DÉBUT
+    c, best ← 1, 1
+    pour i de 1 à taille(T)-1 faire
+        si T[i] = T[i-1] alors
+            c ← c + 1
+        sinon
+            c ← 1
+        fin si;
+        si c > best alors
+            best ← c
+        fin si;
+    fin pour;
+    Renvoyer best
+FIN`)}<p>Trace sur [1, 1, 4, 4, 4, 2] : c vaut 1, puis 2, 1, 2, 3, 1 ; best vaut 1, puis 2, 2, 2, 3, 3. Un seul parcours : θ(n).</p>`,
+`Mettre à jour best seulement dans le sinon : un plateau qui va jusqu'à la dernière case n'est alors jamais compté.`);
+
+plus("","N31",3,"a-tableaux-2d","Un carré magique",`<p>Un tableau 2D carré est magique si la somme de chaque ligne, de chaque colonne et des deux diagonales est la même. Écrire une fonction estMagique qui teste si un tableau 2D d'entiers T, de n lignes et n colonnes, est magique. Par exemple [[2, 7, 6], [9, 5, 1], [4, 3, 8]] est magique, de somme 15.</p>`,"Calcule d'abord la somme s des deux diagonales. Puis une seule double boucle : pour chaque i, la somme de la ligne i et celle de la colonne i.",
+`${C(`FONCTION : estMagique (E T : tableau 2D d'entiers) : booléen
+SPÉCIFICATIONS : T a autant de lignes que de colonnes. Teste si T est magique.
+Variable : n, s, s2, l, c : entier
+DÉBUT
+    n ← taille(T)
+    s, s2 ← 0, 0
+    pour i de 0 à n-1 faire
+        s ← s + T[i][i]
+        s2 ← s2 + T[i][n-1-i]
+    fin pour;
+    si s ≠ s2 alors
+        Renvoyer false
+    fin si;
+    pour i de 0 à n-1 faire
+        l, c ← 0, 0
+        pour j de 0 à n-1 faire
+            l ← l + T[i][j]
+            c ← c + T[j][i]
+        fin pour;
+        si l ≠ s ou c ≠ s alors
+            Renvoyer false
+        fin si;
+    fin pour;
+    Renvoyer true
+FIN`)}<p>T[i][i] parcourt la première diagonale, T[i][n-1-i] l'autre. T[j][i] parcourt la colonne i : la ligne varie, la colonne est fixe. C'est le schéma « tous vérifient » : false dès qu'une somme est différente.</p>`,
+`Initialiser l et c avant les deux boucles : les sommes s'accumulent d'une ligne à l'autre. Il faut les remettre à 0 pour chaque i.`);
+
+plus("","N32",2,"a-dicos","Le prix d'un panier",`<p>Deux dictionnaires ont pour clés des noms d'articles. panier donne la quantité achetée, prix donne le prix à l'unité. Écrire une fonction total qui renvoie le prix du panier. Si un article du panier n'a pas de prix, il est ignoré.</p><p>Avec panier = {'pomme': 3, 'pain': 1} et prix = {'pomme': 2, 'pain': 1, 'sel': 4}, total(panier, prix) renvoie 7.</p>`,"« pour k dans panier » donne chaque article. Teste « k dans prix » avant de lire prix[k].",
+`${C(`FONCTION : total (E panier : dictionnaire, E prix : dictionnaire) : nombre
+SPÉCIFICATIONS : panier donne les quantités, prix les prix à l'unité. Renvoie le prix total.
+Variable : s : nombre
+DÉBUT
+    s ← 0
+    pour k dans panier faire
+        si k dans prix alors
+            s ← s + panier[k] * prix[k]
+        fin si;
+    fin pour;
+    Renvoyer s
+FIN`)}<p>3 × 2 + 1 × 1 = 7. 'sel' n'est pas dans le panier : on parcourt les clés du panier, pas celles de prix.</p>`,
+`Écrire panier[0] ou panier[i] : un dictionnaire n'a pas de position, seulement des clés.`);
+
+plus("","N33",3,"a-listes-rec","Trier une liste par insertion",`<ol><li>Écrire une fonction <b>récursive</b> insere qui, étant donnés un entier x et une liste d'entiers L <b>triée par ordre croissant</b>, renvoie la liste triée avec x en plus. insere(5, [2, 4, 7]) renvoie [2, 4, 5, 7].</li><li>En déduire une fonction récursive triListe qui trie une liste d'entiers.</li><li>Quel tri du cours reconnais-tu ? Quel est son ordre de complexité dans le pire cas ?</li></ol><p>Seules les fonctions du cours sont permises : tête, queue, cons, estVide.</p>`,"insere : si x est plus petit que la tête, il passe devant ; sinon on garde la tête et on insère dans la queue. triListe : on trie la queue, puis on y insère la tête.",
+`<p><b>1 et 2.</b></p>${C(`FONCTION : insere (E x : entier, E L : liste d'entiers) : liste d'entiers
+SPÉCIFICATIONS : L triée. Renvoie la liste triée des éléments de L et de x.
+DÉBUT
+    si estVide(L) alors
+        Renvoyer cons(x, L)
+    sinon si x ≤ tête(L) alors
+        Renvoyer cons(x, L)
+    sinon
+        Renvoyer cons(tête(L), insere(x, queue(L)))
+    fin si;
+FIN
+
+FONCTION : triListe (E L : liste d'entiers) : liste d'entiers
+SPÉCIFICATIONS : renvoie la liste des éléments de L par ordre croissant.
+DÉBUT
+    Renvoyer cond(estVide(L), L, insere(tête(L), triListe(queue(L))))
+FIN`)}<p><b>3.</b> C'est le <b>tri par insertion</b>. Pire cas : chaque insertion traverse toute la liste déjà triée, soit 0, 1, 2, …, n − 1 appels récursifs de insere, donc n(n − 1)/2 en tout : <b>θ(n²)</b>.</p>`,
+`Regrouper « estVide(L) ou x ≤ tête(L) » dans l'autre sens, « x ≤ tête(L) ou estVide(L) » : tête(L) est alors calculée sur la liste vide, ce qui est une erreur.`);
+
+plus("","N34",3,"a-piles-files","Des parenthèses bien fermées",`<p>Un tableau T contient des caractères "(" , ")" , "[" et "]". Il est bien formé si chaque ouverture est fermée par le bon signe, dans le bon ordre : ( [ ] ) est bien formé, ( [ ) ] ne l'est pas.</p><p>Écrire une fonction bienForme qui teste si T est bien formé, <b>avec une pile</b> : on empile chaque ouverture ; à chaque fermeture, on dépile et on vérifie que les deux signes vont ensemble.</p>`,"Deux pièges : une fermeture alors que la pile est vide, et des ouvertures qui restent à la fin.",
+`${C(`FONCTION : bienForme (E T : tableau de caractères) : booléen
+SPÉCIFICATIONS : T contient seulement "(", ")", "[" et "]". Teste si T est bien formé.
+Variable : P : pile de caractères ; o : caractère
+DÉBUT
+    P ← [ ]
+    pour i de 0 à taille(T)-1 faire
+        si T[i] = "(" ou T[i] = "[" alors
+            empiler(T[i], P)
+        sinon
+            si estVide(P) alors
+                Renvoyer false
+            fin si;
+            o ← depiler(P)
+            si (o = "(" et T[i] ≠ ")") ou (o = "[" et T[i] ≠ "]") alors
+                Renvoyer false
+            fin si;
+        fin si;
+    fin pour;
+    Renvoyer estVide(P)
+FIN`)}<p>Sur ( [ ) ] : on empile (, puis [ ; la fermeture ) dépile [, qui ne va pas avec elle : false. La pile rend toujours la <b>dernière</b> ouverture, celle qui doit être fermée la première.</p>`,
+`Renvoyer true à la fin sans tester la pile : « ( ( ) » serait accepté, alors qu'une parenthèse reste ouverte.`);
+
+plus("","N35",1,"a-listes-rec","La somme et le nombre d'éléments",`<p>Écrire deux fonctions <b>récursives</b> sur une liste de nombres L : somme, qui renvoie la somme des éléments (0 pour la liste vide), et contient, qui teste si un nombre x est dans L.</p>`,"Le même schéma : liste vide, sinon la tête et l'appel sur la queue. Que vaut chaque fonction pour la liste vide ?",
+`${C(`FONCTION : somme (E L : liste de nombres) : nombre
+SPÉCIFICATIONS : renvoie la somme des éléments de L, 0 si L est vide.
+DÉBUT
+    Renvoyer cond(estVide(L), 0, tête(L) + somme(queue(L)))
+FIN
+
+FONCTION : contient (E x : nombre, E L : liste de nombres) : booléen
+SPÉCIFICATIONS : renvoie true si x est un élément de L, false sinon.
+DÉBUT
+    Renvoyer cond(estVide(L), false, tête(L) = x ou contient(x, queue(L)))
+FIN`)}<p>somme([2, 3]) = 2 + somme([3]) = 2 + 3 + somme([ ]) = 5. « Il existe » part de false, comme avec un tableau.</p>`,
+`Mettre true pour la liste vide dans contient : la fonction répondrait toujours true, car on finit toujours par arriver à la liste vide.`);
 
 /* ---------- annales des CC2 et CC3 : énoncés recopiés des sujets, corrigés officiels quand ils existent ---------- */
 const OFF="Corrigé officiel",MOI="Corrigé écrit par moi (pas de corrigé officiel sur Moodle), vérifié par programme";
@@ -2556,7 +3136,7 @@ fin pour;`},
  {q:"Le tri par sélection est en…",o:["θ(n²) dans tous les cas","θ(n) si le tableau est trié","θ(n log n)"],a:0,e:"Il cherche toujours le minimum de tout ce qui reste : n(n − 1)/2 comparaisons.",link:"a-tri-selection"});
 
 const infos23=({sec})=>`<div class="title-row"><h1>Les CC2 et CC3 en bref</h1></div>
- ${sec(1,"Quand",`<p>Le <b>CC2</b> a lieu le <b>jeudi 3 décembre à 16h45</b>, en salle TD36.310 (bâtiment 36), d'après Moodle (salle : Prose) : preuves de validité et complexité. Le <b>CC3</b> a lieu le <b>mercredi 6 janvier 2027 de 13h à 14h</b>, d'après le calendrier officiel des examens (publié le 15/12) : amphi 5.01, TD36.402 ou TD36.409. L'examen de Prog. fonctionnelle suit le même jour à 16h.</p><p>Modalités 2026-2027 : 3 CC d'1 h, qui comptent chacun pour un tiers de la note environ (32 %, 34 % et 34 %), pas d'examen en janvier. Pour chaque CC : une feuille A5 recto-verso écrite à la main. Celle du CC2 est prête à recopier sur la page <a href="#/algo/p/feuille">Ma feuille à recopier</a>.</p>`)}
+ ${sec(1,"Quand",`<p>Le <b>CC2</b> a lieu le <b>jeudi 3 décembre à 16h45</b>, en salle TD36.310 (bâtiment 36), d'après Moodle (salle : Prose) : preuves de validité et complexité. Le <b>CC3</b> a lieu le <b>mercredi 6 janvier 2027 de 13h à 14h</b>, d'après le calendrier officiel des examens (publié le 15/12) : amphi 5.01, TD36.402 ou TD36.409. L'examen de Prog. fonctionnelle suit le même jour à 16h.</p><p>Modalités 2026-2027 : 3 CC d'1 h, qui comptent chacun pour un tiers de la note environ (32 %, 34 % et 34 %), pas d'examen en janvier. Pour chaque CC : une feuille A5 recto-verso écrite à la main. Celle du CC3 est prête à recopier sur la page <a href="#/algo/p/feuille">Ma feuille à recopier</a>.</p>`)}
  ${sec(2,"Le programme supposé",`<p>CC2 : validité (prouver une boucle ou un algorithme récursif, arrêt d'un tant que) et complexité (compter les opérations, ordre de complexité θ, O, Ω, boucles, équation de complexité, master theorem) : diapos 52 à 86 du cours, TD 6 à 8. CC3 : recherche (linéaire, dichotomique) et tris (par valeurs, à bulles, fusion dans le cours ; sélection et insertion en TD) : diapos 87 à 114, TD 9 et 10. Chaque CC peut aussi reprendre ce qui précède.</p>`)}
  ${sec(3,"Ce qui tombe aux annales",`<ul><li>Des questions de cours : « Θ(n³) peut-il être un million de fois plus lent ? », « à quoi servent les équations de récurrence ? », « à quoi sert le master theorem ? », un QCM sur o, O, Ω, θ. Leurs réponses officielles sont sur la page <a href="#/algo/p/aucasou">Questions de cours déjà tombées</a>.</li><li>Une preuve de boucle : trace, invariant à trouver ou à choisir, récurrence, conclusion (5 points en 2022 et en mai 2023), et l'arrêt d'une boucle tant que (2 points en janvier 2023, demandé aussi au CC de 2022 et en mai 2023).</li><li>Un algorithme récursif : prouver par récurrence qu'il se termine et renvoie le bon résultat, écrire son équation de récurrence, la résoudre avec une suite géométrique, donner l'ordre de complexité, appliquer le master theorem (8,5 points en janvier 2023).</li><li>Un temps d'exécution sur un ordinateur plus rapide (3 points).</li><li>Pour le CC3 : un tri à choisir ou à compléter, sa complexité, une recherche dichotomique.</li></ul>`)}
  ${sec(4,"Les documents",`<p style="display:flex;gap:8px;flex-wrap:wrap">${[["algo/cours_annote_validite_complexite.pdf","Cours annoté : validité, complexité"],["algo/cours_trous.pdf","Cours à trous (recherche, tris)"],["algo/td.pdf","Feuilles de TD"],["algo/exam_jan2023_corr.pdf","Corrigé janvier 2023"],["algo/exam_mai2023.pdf","Sujet PEIP mai 2023"],["algo/cc1_2022_corr.pdf","Corrigé CC 2022"],["algo/cc1_2024_corr.pdf","Corrigé CC1 2024"]].map(f=>`<a class="btn" href="../Moodle-S1/${f[0]}" target="_blank" rel="noopener">${f[1]}</a>`).join("")}</p>`)}`;
@@ -2581,7 +3161,7 @@ SUBJ.algo={name:"Algorithmique 1",code:"HAI101I",color:"#3BE8F0",coef:5,share:0.
  get annIntro(){const e=window.APP&&window.APP.exam?window.APP.exam(this).id:"cc2";
   return e==="cc2"?"Pour le CC2, commence par le sujet blanc du CC2 : il est écrit pour le site et corrigé pas à pas avec un barème sur 20. Viennent ensuite l'examen de janvier 2023 (corrigé officiel) et l'examen PEIP de mai 2023 (corrigé écrit par moi), qui ont le programme du CC2 : preuves et complexité. Les CC de 2022 et de 2024 n'ont que quelques questions de ce programme. Les sujets du CC1 (CC PEIP 2023) sont en bas, car le CC2 peut reprendre ce qui précède."
    :e==="cc3"?"Pour le CC3, commence par le sujet blanc du CC3 : il est écrit pour le site, d'après le programme supposé (recherche et tris, TD 9 et 10), et corrigé pas à pas avec un barème sur 20. Viennent ensuite les questions 2 et 3 du CC1 de 2024, l'exercice 4 de janvier 2023 et le tri de John de mai 2023. Le reste de la liste reprend les CC1 et CC2, que le CC3 peut aussi reprendre.":this.annIntroCC1;},tdPrefix:"TD, ex.",
- tdIntro:"Les exercices des TD 1 à 5 et des TP, corrigés par moi en pseudo-code, dans la forme du cours (pas de corrigé officiel sur Moodle). Les ★★★ ressemblent le plus aux CC. Écris ta réponse sur une feuille avant d'ouvrir le corrigé, puis compare la forme ligne par ligne. Pour le CC2 : les TD 6 à 8 en entier (exercices 24 à 36), corrigés avec la méthode de preuve et le comptage du cours. Pour le CC3 : les TD 9 et 10 en entier (exercices 37 à 43).",
+ tdIntro:"Toutes les feuilles de TD et les TP, corrigés par moi en pseudo-code, dans la forme du cours (pas de corrigé officiel sur Moodle). Pour le CC3 : les TD 9 et 10 en entier (exercices 37 à 43), et N1 à N12. Les exercices N1 à N35 sont en plus, inventés par moi : pour chaque leçon, ce qui manquait entre facile (★), comme en TD (★★) et comme au CC (★★★). N13 à N22 reprennent les preuves et la complexité, N23 à N35 le programme du CC1. Écris ta réponse sur une feuille avant d'ouvrir le corrigé, puis compare la forme ligne par ligne.",
  annIntroCC1:"Le CC PEIP 2023 a exactement le programme de cette année : ses quatre sujets sont là (corrigés par moi). Le sujet 1 sert d'examen blanc ; prends dans les trois autres les exercices du type que tu rates. Pour le CC1 2024 et le CC 2022, j'ai gardé les exercices de ton programme (corrigés officiels, réécrits). En bas de la liste, pour les CC2 et CC3 : le CC de 2022 et l'examen de janvier 2023 (corrigés officiels), l'examen PEIP de mai 2023 (corrigés écrits par moi).",quizIntro:"Des questions de cours des CC 2022, 2023 et 2024, et des questions sur la forme du pseudo-code.",
  pages:[{id:"infos23",t:"Les CC2 et CC3 en bref",html:infos23},{id:"rappel2",t:"Rappel CC2 : prouver et compter (20 min)",html:rappel2},{id:"rappel3",t:"Rappel CC3 : chercher et trier (20 min)",html:rappel3},{id:"feuille",t:"Ma feuille à recopier",html:feuille},{id:"aucasou",t:"Questions de cours déjà tombées",html:aucasou},{id:"recettes",t:"Recettes pas à pas",html:recettes},{id:"infos",t:"Le CC1 en bref (passé le 12/11)",html:infos}],
  /* thèmes du CC1 et leur poids moyen dans les sujets de 2022, PEIP 2023 et 2024 (sur 20).
@@ -2626,8 +3206,10 @@ SUBJ.algo={name:"Algorithmique 1",code:"HAI101I",color:"#3BE8F0",coef:5,share:0.
  {id:"tdsup",ex:"cc2",t:"TD 6 à 8 : les exercices supplémentaires (28, 33, 36)",min:45,p:2,td:["28","33","36"],links:[["td","Exercices de TD"]]},
  {id:"quiz2",ex:"cc2",t:"Quiz de cours, questions des CC2 et CC3 comprises : au moins 80 %",min:15,p:1,manual:true,last:true,links:[["quiz","Quiz de cours"]]},
  {id:"review2",ex:"cc2",quand:avantCC3,t:"Veille du CC2 : « Réviser » jusqu'à 0 carte, puis les fiches en rouge",min:25,p:1,manual:true,review:true,last:true,links:[["#/reviser","Réviser"]]},
+ {id:"feuille3",ex:"cc3",t:"Recopier ta feuille du CC3 à la main (A5) : recherches et insertion au recto, les autres tris au verso",min:30,p:1,manual:true,links:[["p/feuille","Ma feuille à recopier"]],why:"Une feuille A5 recto-verso écrite à la main est autorisée à chaque CC (mail du 24/9). La page donne les 24 lignes de chaque face."},
  {id:"td910",ex:"cc3",t:"TD 9 et 10 : dichotomie, tri par sélection, tri par insertion, sur papier",min:60,p:1,td:["37","42","43"],links:[["td","Exercices de TD"]]},
  {id:"td910b",ex:"cc3",t:"TD 9 et 10 : médiane, k recherches, tri d'une liste, recherche aléatoire",min:45,p:2,td:["39","40","41","38"],links:[["td","Exercices de TD"]]},
+ {id:"plus3",ex:"cc3",t:"En plus, comme au CC : N3, N6, N9, N12 (recherche et tris) et N14 (preuve), sur papier",min:60,p:2,td:["N3","N6","N9","N12","N14"],links:[["td","Exercices de TD"]],why:"Des énoncés neufs dans la forme des sujets : une trace, un arrêt à prouver, une complexité à comparer."},
  {id:"ann3",ex:"cc3",t:"Annales : questions 2 et 3 du CC1 2024, tri de chiffres (janvier 2023), tri de John (mai 2023)",min:25,p:1,manual:true,links:[["annales","Annales et chrono"]]},
  {id:"blanc3",ex:"cc3",suj:"Sujet blanc du CC3",t:"Sujet blanc du CC3 en 1 h, sur papier et chronométré, puis correction et note sur 20",min:75,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"Un sujet neuf, écrit pour le site : les questions de cours, les deux recherches, chercher une fois ou k fois, trois tris sur le même tableau, le tri fusion et le tri par valeurs. De préférence après les annales du CC3, pour voir ce que tu sais vraiment."},
  {id:"review3",ex:"cc3",t:"Veille du CC3 : « Réviser » jusqu'à 0 carte, puis les fiches en rouge",min:25,p:1,manual:true,review:true,last:true,links:[["#/reviser","Réviser"]]}]};
