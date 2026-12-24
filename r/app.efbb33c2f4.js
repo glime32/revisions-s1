@@ -96,7 +96,7 @@ const repondu=(st,cid,e,day)=>{const v=st.vues[cid]||(st.vues[cid]={n:0});v.lt=e
 const sue=(sid,cid)=>{if(ST[sid]&&ST[sid].cards[cid])emit({k:"su",s:sid,c:cid});};
 function applyEv(e){
   const day=ymd(new Date(e.t));
-  if(e.k==="set"){if(e.key==="rythme")hub.rythme=e.v;else if(e.key==="vitesse")hub.vitesse=e.v;else if(typeof e.key==="string"&&e.key.indexOf("skip:")===0){const k=e.key.slice(5);if(e.v)hub.skip[k]=e.v;else delete hub.skip[k];}else if(typeof e.key==="string"&&e.key.indexOf("fin:")===0){const k=e.key.slice(4);if(!e.v)delete hub.fin[k];else/* sans c : la notification du téléphone, qui n'efface pas un chapitre déjà donné ici */hub.fin[k]="c" in e.v?e.v:Object.assign({},e.v.ou?{}:hub.fin[k],e.v);}else if(typeof e.key==="string"&&e.key.indexOf("carnet:")===0){CARTES.carnet[e.key.slice(7)]=e.v;}else if(typeof e.key==="string"&&e.key.indexOf("cren:")===0){const k=e.key.slice(5);if(e.v&&e.v.d)hub.cren[k]=e.v;else delete hub.cren[k];}else if(typeof e.key==="string"&&e.key.indexOf("smat:")===0){const k=e.key.slice(5);if(e.v&&e.v.m)hub.smat[k]=e.v;else delete hub.smat[k];}else if(typeof e.key==="string"&&e.key.indexOf("sans:")===0){const k=e.key.slice(5);if(e.v)hub.sans[k]=+e.v;else delete hub.sans[k];}else if(typeof e.key==="string"&&e.key.indexOf("note:")===0){const k=e.key.slice(5);if(typeof e.v==="number"&&e.v>=0&&e.v<=20)hub.notes[k]=e.v;else delete hub.notes[k];}else if(typeof e.key==="string"&&e.key.indexOf("exam:")===0){const p=e.key.split(":");hub.exams[p[1]]=Object.assign({},hub.exams[p[1]],{[p[2]]:e.v});}return;}
+  if(e.k==="set"){if(e.key==="rythme")hub.rythme=e.v;else if(e.key==="chapitres")hub.chapitres=!!e.v;else if(e.key==="vitesse")hub.vitesse=e.v;else if(typeof e.key==="string"&&e.key.indexOf("skip:")===0){const k=e.key.slice(5);if(e.v)hub.skip[k]=e.v;else delete hub.skip[k];}else if(typeof e.key==="string"&&e.key.indexOf("fin:")===0){const k=e.key.slice(4);if(!e.v)delete hub.fin[k];else/* sans c : la notification du téléphone, qui n'efface pas un chapitre déjà donné ici */hub.fin[k]="c" in e.v?e.v:Object.assign({},e.v.ou?{}:hub.fin[k],e.v);}else if(typeof e.key==="string"&&e.key.indexOf("carnet:")===0){CARTES.carnet[e.key.slice(7)]=e.v;}else if(typeof e.key==="string"&&e.key.indexOf("cren:")===0){const k=e.key.slice(5);if(e.v&&e.v.d)hub.cren[k]=e.v;else delete hub.cren[k];}else if(typeof e.key==="string"&&e.key.indexOf("smat:")===0){const k=e.key.slice(5);if(e.v&&e.v.m)hub.smat[k]=e.v;else delete hub.smat[k];}else if(typeof e.key==="string"&&e.key.indexOf("sans:")===0){const k=e.key.slice(5);if(e.v)hub.sans[k]=+e.v;else delete hub.sans[k];}else if(typeof e.key==="string"&&e.key.indexOf("note:")===0){const k=e.key.slice(5);if(typeof e.v==="number"&&e.v>=0&&e.v<=20)hub.notes[k]=e.v;else delete hub.notes[k];}else if(typeof e.key==="string"&&e.key.indexOf("exam:")===0){const p=e.key.split(":");hub.exams[p[1]]=Object.assign({},hub.exams[p[1]],{[p[2]]:e.v});}return;}
   if(e.k==="soir"){hub.soir[e.d+"|"+e.x]=!!e.v;return;}
   if(e.k==="mix"){hub.mixOn=day;hub.mixScore=e.n;hub.mixSur=e.sur||10;return;}
   /* séance en cours (mini-contrôle, quiz, cartes) : début, une réponse, fin */
@@ -132,7 +132,7 @@ function applyEv(e){
   else if(e.k==="card"){mesureCarte(e,day);repondu(st,e.c,e,day);const c=st.cards[e.c]||{box:0,n:0};c.n++;st.cards[e.c]=noteCarte(c,e.r,day);
     if(!e.re){const th=themeDe(SUBJ[e.s],e.c.replace(/^m:/,"").split("#")[0]);if(th)preuve(st,th,e.r/2,1,day);}}
 }
-function rebuild(){SIDS.forEach(id=>{ST[id]=blank(id);});hub.exams={};hub.notes={};hub.skip={};hub.fin={};hub.cren={};hub.sans={};hub.rythme="normal";hub.vitesse="auto";SPEED.by={};SPEED.all=[];CARTES.L=[];CARTES.neuves={};CARTES.carnet={};hub.mixOn=null;hub.mixScore=0;hub.mixSur=10;hub.se={};hub.soir={};J.sort((a,b)=>(a.t-b.t)||(a.i<b.i?-1:a.i>b.i?1:0));J.forEach(e=>{try{applyEv(e);}catch(x){}});}
+function rebuild(){SIDS.forEach(id=>{ST[id]=blank(id);});hub.exams={};hub.notes={};hub.skip={};hub.fin={};hub.cren={};hub.sans={};hub.chapitres=false;hub.rythme="normal";hub.vitesse="auto";SPEED.by={};SPEED.all=[];CARTES.L=[];CARTES.neuves={};CARTES.carnet={};hub.mixOn=null;hub.mixScore=0;hub.mixSur=10;hub.se={};hub.soir={};J.sort((a,b)=>(a.t-b.t)||(a.i<b.i?-1:a.i>b.i?1:0));J.forEach(e=>{try{applyEv(e);}catch(x){}});}
 /* reprise de l'ancienne sauvegarde (une clé par matière) la première fois */
 (function migrate(){if(J.length)return;let n=0;
   const T=d=>{if(typeof d!=="string"||!/^\d{4}-\d\d-\d\d$/.test(d))d=ymd(new Date());const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd,0,0,1).getTime()+n;};
@@ -638,7 +638,7 @@ function plan(){return buildPlan();}
 /* ---------- liens internes des contenus de chaque matière ---------- */
 const LOCAL=location.protocol==="file:"||/^(localhost|127\.)/.test(location.hostname);
 function fixLinks(root,sid){if(!LOCAL)root.querySelectorAll('a[href^="../"]').forEach(a=>{const sp=document.createElement("span");sp.className="muted";sp.textContent=a.textContent+" (PDF sur ton ordinateur)";a.replaceWith(sp);});
-  root.querySelectorAll('a[href^="#/"]').forEach(a=>{const h=a.getAttribute("href"),seg=h.slice(2).split("/")[0];if(h==="#/"||SIDS.includes(seg)||["edt","examens","mix","methode","lecon","apprendre","reviser","entrainer","express","plus","synchro"].includes(seg))return;
+  root.querySelectorAll('a[href^="#/"]').forEach(a=>{const h=a.getAttribute("href"),seg=h.slice(2).split("/")[0];if(h==="#/"||SIDS.includes(seg)||["edt","examens","mix","methode","lecon","apprendre","reviser","entrainer","express","plus","synchro","chapitres"].includes(seg))return;
   if(seg==="mix"||seg==="methode")return;const map={redaction:"p/redaction",notations:"p/notations",infos:"p/infos"};a.setAttribute("href",`#/${sid}/`+(map[seg]&&h.slice(2)===seg?map[seg]:h.slice(2)));});}
 
 /* ---------- plus de barre latérale : tout passe par les pages ---------- */
@@ -1376,7 +1376,7 @@ function recues(L){const p=CUR.page,sid=CUR.sid,a=document.activeElement,m=$("#m
   const la=place();render((location.hash||"#/").slice(2).split("/").filter(Boolean));remets(la);}
 /* version en ligne : les générateurs d'une matière et le niveau Débutant n'arrivent que pour une page qui s'en sert
    (window.PARESSEUX, posé par construire-version-telephone.py ; absent de la page des sources, qui charge tout) */
-const SANS_GEN=["edt","examens","synchro","plus","methode","annee","mois","mini"];
+const SANS_GEN=["edt","examens","synchro","plus","methode","annee","mois","mini","chapitres"];
 function aCharger(parts){const P=window.PARESSEUX;if(!P)return [];const f=parts[0]||"";if(!f||SANS_GEN.includes(f))return [];
   const s=SIDS.includes(f)?f:SIDS.includes(parts[1])?parts[1]:null,L=(s?[s]:SIDS).map(x=>"gen-"+x+".js");
   if(f==="lecon")L.push("lecons-debutant.js");return L.filter(n=>!P.ok(n));}
