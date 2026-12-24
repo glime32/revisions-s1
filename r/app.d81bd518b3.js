@@ -390,7 +390,7 @@ const CLASSES={
  "2026-12-16":[["15:00","16:30","Analyse","CC2, amphi 5.02","ana"]],
  "2026-12-17":[["08:00","09:30","Géométrie","TD 5.211","geo"],["11:30","13:00","Algèbre","CC2, amphi 5.03","lin"]],
  "2026-12-18":[],
- /* S2 : Prose exporté le 15/12/2026, posé par tools/edt-prose.js. Garder cette ligne : claude-tel arrête sa lecture ici, sinon le téléphone poserait plus de 500 alarmes (la limite d'Android). */
+ /* S2 : Prose exporté le 15/12/2026, posé par tools/edt-prose.js. Garder cette ligne : edt-prose.js écrit juste après elle. */
  "2027-01-18":[["08:00","09:30","Algorithmique 2","CM, amphi 5.02","algo2"],["09:45","11:15","Analyse 2","CM, amphi 5.03","ana2"],["13:15","14:45","Algorithmique 2","CM, amphi 5.02","algo2"],["15:00","16:30","Algorithmique 2","CM, amphi 5.02","algo2"],["16:45","18:15","Programmation C","CM, amphi 5.02","progc"]],
  "2027-01-19":[["09:45","11:15","Anglais","cours, salle pas publiée","ang"],["11:30","13:00","Arithmétique","CM, amphi 5.03","ari"]],
  "2027-01-20":[["08:00","09:30","Prog. web","CM, amphi 5.03","web"],["09:45","11:15","Prog. web","TD info 5.127","web"],["11:30","13:00","Prog. web","TD info 5.127","web"],["15:00","16:30","Arithmétique","CM, amphi 5.03","ari"]],
