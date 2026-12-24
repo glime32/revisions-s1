@@ -593,7 +593,7 @@ const RECITS=[
    ["On en déduit que x + y = (λ₁v₁ + … + λₖvₖ) + (μ₁v₁ + … + μₖvₖ) = (λ₁ + μ₁)v₁ + … + (λₖ + μₖ)vₖ","On regroupe les termes en v₁, puis en v₂, et ainsi de suite.",1],
    ["et donc que x + y ∈ Vect(v₁, …, vₖ).","C'est une combinaison linéaire de v₁, …, vₖ. La conclusion doit être écrite.",0.5],
    ["3. Soient x ∈ Vect(v₁, …, vₖ) et α ∈ ℝ. Il existe des scalaires λ₁, …, λₖ tels que x = λ₁v₁ + … + λₖvₖ.","Troisième condition : même début, avec un seul vecteur et un nombre α.",0.5],
-   ["On en déduit que αx = α(λ₁v₁ + … + λₖvₖ) = (αλ₁)v₁ + … + (αλₖ)vₖ","On distribue α. Le poly écrit « λx » à cet endroit : c'est une coquille, le scalaire s'appelle α.",1],
+   ["On en déduit que αx = α(λ₁v₁ + … + λₖvₖ) = (αλ₁)v₁ + … + (αλₖ)vₖ","On distribue α. Avant sa version du 10/12, le poly écrivait « λx » à cet endroit : c'était une coquille, le scalaire s'appelle α.",1],
    ["et donc que αx ∈ Vect(v₁, …, vₖ).","Encore une combinaison linéaire de v₁, …, vₖ : les trois conditions sont démontrées.",0.5]]},
  {id:"AC3",t:"TD 1, exercice 7 : démontrer que λx = 0 si et seulement si x = 0 ou λ = 0",th:"rn",cc:6,
   q:`Exercice de la liste du prof (TD 1, exercice 7). Soient x ∈ ℝⁿ et λ ∈ ℝ. Montre que λx = ${ZN} si et seulement si x = ${ZN} ou λ = 0.`,corps:`<p>Rappel : ${ZN} est le vecteur nul de ℝⁿ, celui dont toutes les composantes valent 0, et x = (x₁, …, xₙ).</p>`,
