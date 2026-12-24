@@ -348,14 +348,15 @@ function formules(root,tout){
   const ferme=e=>{const d=e.parentElement&&e.parentElement.closest("details");return d&&!d.open&&e.tagName!=="SUMMARY"&&!e.closest("summary");};
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT,{acceptNode:e=>e.matches(HORS)||ferme(e)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   const L=[];let e=root;do{if(e.nodeType===1&&!e.matches(HORS))L.push(e);}while((e=tw.nextNode()));
-  L.forEach(P=>{
-    if(P.closest(".mi"))return;
-    let ok=false;for(const c of P.childNodes)if(c.nodeType===3&&/\S/.test(c.nodeValue)){ok=true;break;}
-    if(!ok)return;
-    const cs=getComputedStyle(P);
-    if(/flex|grid/.test(cs.display)||(!tout&&!cs.fontFamily.includes("Gloock")))return;
+  /* tous les styles se lisent avant la première modification : lus un par un entre deux modifications, ils font recalculer la page à chaque fois */
+  L.filter(P=>{
+    if(P.closest(".mi"))return false;
     const txt=[...P.childNodes].filter(c=>c.nodeType===3).map(c=>c.nodeValue).join(" ");
-    if(!FORT.test(txt)&&!P.querySelector(":scope>sup,:scope>sub,:scope>.vec")&&!/(^|[\s(])[A-Za-z]($|[\s.,;:)])/.test(txt))return;
+    if(!/\S/.test(txt)||!FORT.test(txt)&&!P.querySelector(":scope>sup,:scope>sub,:scope>.vec")&&!/(^|[\s(])[A-Za-z]($|[\s.,;:)])/.test(txt))return false;
+    const cs=getComputedStyle(P);
+    return !/flex|grid/.test(cs.display)&&(tout||cs.fontFamily.includes("Gloock"));
+  }).forEach(P=>{
+    if(P.closest(".mi"))return;
     /* un nœud par mot et par espace */
     [...P.childNodes].forEach(c=>{if(c.nodeType!==3)return;const m=c.nodeValue.split(/(\s+)/).filter(x=>x!=="");if(m.length<2)return;
       const f=document.createDocumentFragment();m.forEach(x=>f.appendChild(document.createTextNode(x)));P.replaceChild(f,c);});
