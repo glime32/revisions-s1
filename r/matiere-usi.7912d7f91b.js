@@ -1893,7 +1893,7 @@ for n in liste:
     if n != nliste[-1]:
         nliste.append(n)`}`},
  /* la moitié de Meynard n'a pas d'ancien sujet : celui-ci est écrit d'après son cours et ses TD, chaque réponse exécutée (22/12) */
- {src:"Sujet blanc Meynard (écrit par moi, 1 h, sur 10) · Ex. 1 · Droits et umask · 2 points",t:"Droits d'un fichier et d'un répertoire après umask 037",go:"usi-umask",who:BLM,
+ {src:"Sujet blanc Meynard (entraînement écrit par Claude, pas un vrai sujet, 1 h, sur 10) · Ex. 1 · Droits et umask · 2 points",t:"Droits d'un fichier et d'un répertoire après umask 037",go:"usi-umask",who:BLM,
   en:`<p>Dans un répertoire vide, dupont, du groupe etu, tape :</p>${SH`umask 037
 touch f
 mkdir d

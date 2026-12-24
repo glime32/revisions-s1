@@ -2258,6 +2258,7 @@ let valeur l = List.fold_left (fun a b -> 2 * a + b) 0 l`}<p>binaire 6 : aux 6 [
 td.forEach(x=>{if(["32","35","36"].includes(x.id)){x.ex="ct";delete x.out;}});
 
 /* ---------- annales de l'examen de janvier ---------- */
+const BLEX="Sujet et corrigé écrits par Claude (entraînement, pas un vrai sujet) ; toutes les fonctions ont été exécutées par OCaml";
 const MOI_PF="Corrigé écrit par moi (pas de corrigé officiel), dans le style du corrigé de 2024";
 ann.push(
  {src:"Examen janvier 2024 · Ex. 1, question 2",t:"trouve_pytha et l'exception Not_found",en:"<p>Un triplet (x, y, z) d'entiers naturels non nuls est pythagoricien quand x² + y² = z² ; la fonction est_pytha x y z de la question 1 le vérifie.</p><p>Écrire la fonction trouve_pytha qui, étant donnés 2 entiers x et z, rend l'entier y tel que le triplet (x, y, z) est pythagoricien. Si un tel entier n'existe pas, cette fonction <b>lèvera l'exception Not_found</b>. Par exemple, pour les entiers 3 et 5, la fonction rendra 4, alors que pour les entiers 2 et 8, la fonction lèvera l'exception Not_found.</p>",hint:"Une fonction auxiliaire essaie y = 1, 2, 3… Elle s'arrête quand y² ≥ z² : y est devenu trop grand.",go:"pf-exc",who:"Corrigé officiel, adapté : le corrigé rend le triplet (x, y, z), l'énoncé demande y",sol:`${ML`let rec trouve_aux x y z =
@@ -2379,7 +2380,97 @@ let rec longChaine ch = match ch with
 
 let rec iemeCar ch i = match ch with
   | Vide -> invalid_arg "iemeCar"
-  | Cons (c, r) -> if i = 0 then c else iemeCar r (i - 1)`}<p>invalid_arg "iemeCar" lève Invalid_argument "iemeCar" : on y arrive quand la chaîne est finie avant l'indice i. Les exemples du sujet donnent bien Vide, Cons ('L', Cons ('1', Vide)), "", "L1", 0, 2, '1' et une exception pour iemeCar … 4. C'est l'exercice 2 de janvier 2022 avec d'autres noms.</p>`});
+  | Cons (c, r) -> if i = 0 then c else iemeCar r (i - 1)`}<p>invalid_arg "iemeCar" lève Invalid_argument "iemeCar" : on y arrive quand la chaîne est finie avant l'indice i. Les exemples du sujet donnent bien Vide, Cons ('L', Cons ('1', Vide)), "", "L1", 0, 2, '1' et une exception pour iemeCar … 4. C'est l'exercice 2 de janvier 2022 avec d'autres noms.</p>`},
+ {src:"Sujet blanc de l'examen (entraînement écrit par Claude, pas un vrai sujet, 2 h, sur 20) · Ex. 1 · 7 pts",t:"La suite de Syracuse",en:`<p class="muted">Sujet d'entraînement fait par Claude sur le modèle de l'examen de janvier 2024 : trois exercices, 7, 7 et 6 points. Ce n'est pas un vrai sujet, et le détail des points est inventé. Une feuille A4 recto-verso autorisée, 2 h.</p><p>Dès qu'une fonction prendra plusieurs arguments (au moins deux), vous écrirez la fonction <b>sous sa forme curryfiée</b>. Vous avez le droit d'utiliser les fonctions des questions précédentes même si vous n'êtes pas parvenu à les écrire. Il est inutile de donner la signature d'une fonction, sauf si c'est demandé.</p><p>À partir d'un entier n strictement positif, on répète l'opération suivante : si n est pair, on le remplace par n / 2 ; sinon, on le remplace par 3n + 1. On s'arrête quand on arrive à 1. À partir de 6, on obtient 6, 3, 10, 5, 16, 8, 4, 2, 1. On admet que l'on finit toujours par arriver à 1, et on suppose que les entiers donnés sont strictement positifs.</p><ol><li>Écrire la fonction suivant qui, étant donné un entier n, rend l'entier qui le remplace. Par exemple, (suivant 6) vaut 3 et (suivant 3) vaut 10. (1 pt)</li><li>Écrire la fonction trajectoire qui, étant donné un entier n, rend la liste de tous les entiers obtenus, de n jusqu'à 1. Par exemple, (trajectoire 6) vaut [6; 3; 10; 5; 16; 8; 4; 2; 1] et (trajectoire 1) vaut [1]. (2 pts)</li><li>Écrire la fonction duree qui, étant donné un entier n, rend le nombre d'opérations nécessaires pour arriver à 1, <b>sans construire de liste</b>. Par exemple, (duree 6) vaut 8 et (duree 1) vaut 0. (1,5 pt)</li><li>Écrire la fonction premier_long qui, étant donnés deux entiers d et m, rend le plus petit entier n compris entre 1 et m dont la durée est supérieure ou égale à d. Si un tel entier n'existe pas, cette fonction <b>lèvera l'exception Not_found</b>. Par exemple, (premier_long 8 10) vaut 6, alors que (premier_long 20 10) lève l'exception Not_found. (2,5 pts)</li></ol>`,hint:"2 et 3 : le cas d'arrêt est n = 1, et l'appel récursif se fait sur (suivant n). 4 : une fonction auxiliaire essaie n = 1, 2, 3… et s'arrête quand n > m, comme trouve_pytha en janvier 2024.",go:"pf-exc",who:BLEX,sol:`${ML`let suivant n =
+  if n mod 2 = 0 then n / 2
+  else 3 * n + 1
+
+let rec trajectoire n =
+  if n = 1 then [1]
+  else n :: trajectoire (suivant n)
+
+let rec duree n =
+  if n = 1 then 0
+  else 1 + duree (suivant n)
+
+let rec premier_long_aux d m n =
+  if n > m then raise Not_found
+  else if duree n >= d then n
+  else premier_long_aux d m (n + 1)
+
+let premier_long d m =
+  premier_long_aux d m 1`}<p>Pour contrôler la question 4 à la main, les durées de 1 à 10 sont 0, 1, 7, 2, 5, 8, 16, 3, 19, 6 : la première qui atteint 8 est celle de 6, et aucune n'atteint 20.</p><p><i>Piège : dans premier_long, le test n &gt; m vient en premier. Sinon on peut rendre un entier plus grand que m.</i></p>`},
+ {src:"Sujet blanc de l'examen · Ex. 2 · 7 pts",t:"Le type duree : des minutes, ou des heures et des minutes",en:`<p>On considère le type somme duree, qui représente une durée soit en minutes, soit en heures et minutes :</p>${ML`type duree =
+  | Min of int
+  | HMin of (int * int);;`}<p>Par exemple, Min 135 et HMin (2, 15) représentent la même durée.</p><ol><li>Écrire la fonction en_minutes qui, étant donnée une durée, rend le nombre total de minutes (un entier). Par exemple, (en_minutes (HMin (2, 15))) vaut 135. (1 pt)</li><li>Écrire la fonction ajoute qui, étant données deux durées, rend leur somme sous la forme HMin (h, m) avec m compris entre 0 et 59. Par exemple, (ajoute (HMin (1, 45)) (Min 30)) vaut HMin (2, 15). (1,5 pt)</li><li>On définit l'exception suivante : ${kc`exception Duree_negative of duree;;`} Écrire la fonction total qui, étant donnée une liste de durées, rend leur somme sous la même forme qu'à la question 2. Si une durée de la liste contient un nombre strictement négatif, la fonction lèvera l'exception Duree_negative avec cette durée (la première rencontrée). La somme d'une liste vide est HMin (0, 0). Par exemple, pour la liste [Min 50; HMin (1, 20); Min 5], la fonction rendra HMin (2, 15), et pour la liste [Min 50; Min (-5)], elle lèvera Duree_negative (Min (-5)). (2,5 pts)</li><li>Écrire la fonction simplifie qui, étant donnée une liste de durées, rend la liste simplifiée : on supprime les durées nulles, et on transforme les HMin (0, m) en Min m. Vous écrirez cette fonction <b>en utilisant uniquement l'itérateur List.fold_right</b>, dont on rappelle la sémantique : List.fold_right f [a1; …; an] init est égal à f a1 (f a2 (… (f an init) …)). Par exemple, pour la liste [HMin (0, 40); Min 0; HMin (1, 0); HMin (0, 0)], la fonction rendra [Min 40; HMin (1, 0)]. (2 pts)</li></ol>`,hint:"2 : passe par en_minutes, puis / 60 et mod 60. 3 : teste la durée de tête avant l'appel récursif. 4 : l'accumulateur est la liste déjà simplifiée ; l'ordre des cas du filtrage compte.",go:"pf-somme",who:BLEX,sol:`${ML`let en_minutes = function
+  | Min m -> m
+  | HMin (h, m) -> 60 * h + m
+
+let ajoute d1 d2 =
+  let t = en_minutes d1
+          + en_minutes d2 in
+  HMin (t / 60, t mod 60)
+
+exception Duree_negative of duree
+
+let negative = function
+  | Min m -> m < 0
+  | HMin (h, m) -> h < 0 || m < 0
+
+let rec total = function
+  | [] -> HMin (0, 0)
+  | d :: tl ->
+    if negative d
+    then raise (Duree_negative d)
+    else ajoute d (total tl)
+
+let simplifie l =
+  List.fold_right (fun d a ->
+    match d with
+    | Min 0 | HMin (0, 0) -> a
+    | HMin (0, m) -> Min m :: a
+    | _ -> d :: a) l []`}<p><i>Piège de la question 4 : le cas HMin (0, 0) doit venir avant HMin (0, m). Sinon HMin (0, 0) devient Min 0 et reste dans la liste.</i></p>`},
+ {src:"Sujet blanc de l'examen · Ex. 3 · 6 pts",t:"Arbres binaires : mem_tree, nb_feuilles, map_tree, max_tree",en:`<p>On considère le type somme tree des arbres binaires, vu en cours et défini de la façon suivante :</p>${ML`type 'a tree =
+  | Empty
+  | Node of 'a * 'a tree
+               * 'a tree;;
+
+let t =
+  Node (1,
+    Node (2, Empty, Empty),
+    Node (3,
+      Node (4, Empty, Empty),
+      Empty));;`}<ol><li>Écrire la fonction mem_tree qui, étant donnés un élément x et un arbre, rend true si x est dans l'arbre et false sinon. Quel est le type de la fonction mem_tree ? (1,5 pt)</li><li>Une feuille est un nœud dont les deux fils sont vides. Écrire la fonction nb_feuilles qui, étant donné un arbre, rend son nombre de feuilles. Par exemple, (nb_feuilles t) vaut 2. (1,5 pt)</li><li>Écrire la fonction map_tree qui, étant donnés une fonction f et un arbre, rend l'arbre de même forme où chaque élément x est remplacé par (f x). Quel est le type de la fonction map_tree ? (1,5 pt)</li><li>Écrire la fonction max_tree qui, étant donné un arbre d'entiers, rend son plus grand élément. Si l'arbre est vide, vous devrez <b>lever l'exception Invalid_argument</b> avec le message de votre choix. Vous pouvez utiliser la fonction prédéfinie max, qui rend le plus grand de ses deux arguments. Par exemple, (max_tree t) vaut 4. (1,5 pt)</li></ol>`,hint:"Deux appels récursifs par nœud, un par fils. 2 : trois cas, dans l'ordre Empty, la feuille, les autres nœuds. 4 : on n'a pas le droit d'appeler max_tree sur un fils vide.",go:"pf-rectype",who:BLEX,sol:`${ML`let rec mem_tree x = function
+  | Empty -> false
+  | Node (e, g, d) ->
+    x = e || mem_tree x g
+    || mem_tree x d
+(* 'a -> 'a tree -> bool *)
+
+let rec nb_feuilles = function
+  | Empty -> 0
+  | Node (_, Empty, Empty) -> 1
+  | Node (_, g, d) ->
+    nb_feuilles g + nb_feuilles d
+
+let rec map_tree f = function
+  | Empty -> Empty
+  | Node (e, g, d) ->
+    Node (f e, map_tree f g,
+          map_tree f d)
+(* ('a -> 'b)
+   -> 'a tree -> 'b tree *)
+
+let rec max_tree = function
+  | Empty -> invalid_arg "max_tree"
+  | Node (e, Empty, Empty) -> e
+  | Node (e, g, Empty) ->
+    max e (max_tree g)
+  | Node (e, Empty, d) ->
+    max e (max_tree d)
+  | Node (e, g, d) ->
+    max e (max (max_tree g)
+               (max_tree d))`}<p><i>Pièges : dans nb_feuilles, sans le cas de la feuille, on trouve toujours 0. Dans max_tree, sans les cas où un seul fils est vide, la fonction lève l'exception sur t, dont le nœud 3 n'a pas de fils droit.</i></p>`});
 
 /* ---------- quiz de l'examen de janvier (cachées avant le CC : elles visent des fiches de l'examen) ---------- */
 quiz.push(
@@ -2534,7 +2625,7 @@ SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:
  chapters:{1:"1. Expressions et types",2:"2. Fonctions et signatures",3:"3. Récursivité sur les entiers",4:"4. Listes (TD ex. 22 à 31)",5:"5. À relire avant le contrôle",6:"6. nbOcc et listes de listes",7:"7. Le filtrage",8:"8. Polymorphisme et types",9:"9. Exceptions",10:"10. Ordre supérieur et itérateurs",11:"11. Récursivité terminale et fonctions utiles"},
  concepts,quiz,td,ann,tdTitle:"Exercices de TD corrigés",tdPrefix:"Exercice",
  tdIntro:"Toute la feuille de TD, corrigée par moi et essayée dans OCaml (pas de corrigé officiel). Les exercices 1 à 31 sont écrits avec if, comme au CC ; à partir du 32, avec le filtrage, comme à l'examen. Écris ta réponse sur une feuille avant d'ouvrir le corrigé. Le bouton « En plus, par leçon » montre des exercices facultatifs, qui ne comptent nulle part : N1 à N46, inventés par moi, ce qui manquait à chaque leçon entre facile (★), comme en TD (★★) et comme à l'examen (★★★).",
- annIntro:"Pour l'examen du 6 janvier : les trois derniers sujets (janvier 2024, janvier 2022, juin 2022), en 2 h avec ta feuille A4. Les énoncés sont recopiés ; chaque corrigé dit s'il est officiel ou de moi. Le partiel d'octobre 2021, le CC d'octobre 2025 et le sujet blanc n° 2 (inventé par moi) avaient le format du CC, en 1 h : ils servent à revoir les bases.",
+ annIntro:"Pour l'examen du 6 janvier : les trois derniers sujets (janvier 2024, janvier 2022, juin 2022), en 2 h avec ta feuille A4. Les énoncés sont recopiés ; chaque corrigé dit s'il est officiel ou de moi. Ensuite, le « Sujet blanc de l'examen » : un entraînement de 2 h écrit par Claude, pas un vrai sujet. Le partiel d'octobre 2021, le CC d'octobre 2025 et le sujet blanc n° 2 (inventé par moi) avaient le format du CC, en 1 h : ils servent à revoir les bases.",
  pages:[{id:"infosct",t:"L'examen de janvier en bref",html:infosCT},{id:"rappel-examen",t:"Rappel examen : la PF (40 min)",html:rappelEx},{id:"feuillect",t:"Ma feuille A4 pour l'examen",html:feuilleCT},{id:"infos",t:"Le contrôle en bref",html:infos},{id:"recettes",t:"Recettes pas à pas",html:recettes},{id:"types",t:"Entraînement types et valeurs",html:types,after:true},{id:"feuille",t:"Ma feuille à recopier",html:feuille},{id:"feuille2",t:"Ma feuille expliquée",html:feuille2}],
  /* thèmes du CC et leur poids dans le partiel d'octobre 2021 (sur 20) */
  themes:[
@@ -2568,6 +2659,7 @@ SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:
  {id:"ctiter",ex:"ct",t:"TD ★★★ de l'ordre supérieur et des itérateurs, sur papier",min:50,p:1,td:["53","57","58","59"],links:[["td","Exercices de TD"]]},
  {id:"ctblanc1",ex:"ct",t:"Examen blanc : janvier 2024 en 2 h, puis correction",min:130,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"Exceptions, type nombre, fold_right, ensembles : la forme exacte de l'examen."},
  {id:"ctblanc2",ex:"ct",t:"Annale de janvier 2022 en 2 h, puis correction",min:130,p:1,manual:true,links:[["annales","Annales et chrono"]]},
+ {id:"ctblancC",ex:"ct",apres:"ctblanc1",suj:"Sujet blanc de l'examen",t:"Sujet blanc de l'examen en 2 h (entraînement écrit par Claude, pas un vrai sujet), puis correction et note sur 20",min:130,p:2,manual:true,links:[["annales","Annales et chrono"]],why:"Un sujet neuf de la forme de janvier 2024 : une auxiliaire récursive avec Not_found, un type somme avec exception et fold_right, des arbres."},
  {id:"ctblanc3",ex:"ct",t:"Annale de juin 2022 en 2 h",min:120,p:2,manual:true,links:[["annales","Annales et chrono"]]},
  {id:"ctfeuille",ex:"ct",t:"Recopier à la main ta feuille A4 pour l'examen (recto-verso)",min:30,p:1,manual:true,links:[["p/feuillect","Ma feuille A4 pour l'examen"]],why:"Celle du CC est pleine et s'arrête aux listes. Celle-ci garde l'essentiel des bases et ajoute types somme, exceptions et itérateurs."},
  {id:"ctquiz",ex:"ct",t:"Quiz de cours, questions de janvier comprises : au moins 80 %",min:15,p:1,manual:true,last:true,links:[["quiz","Quiz de cours"]]},
