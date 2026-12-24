@@ -166,7 +166,7 @@ cut -d: -f2 notes.txt | sort | head -n 1`}
 <li>Les étapes de gcc : le prétraitement (les ${K`#include`} sont recopiés ; ${K`gcc -E`}), la compilation en langage d'assemblage (${K`gcc -S`}, fichier .s), l'assemblage en fichier objet (${K`gcc -c`}, fichier .o), puis l'édition des liens, qui donne l'exécutable.</li>
 <li>Un fichier d'en-tête (${K`stdio.h`}) <b>déclare</b> les fonctions ; une bibliothèque contient leur code déjà compilé, ajouté à l'édition des liens (${K`-lm`} pour la bibliothèque mathématique). Deux autres options : ${K`-Wall`} affiche tous les avertissements, ${K`-g`} ajoute les informations de débogage pour gdb.</li>
 <li>${K`int main(int argc, char *argv[])`} : argc compte les mots de la commande, nom du programme compris ; ${K`argv[0]`} est ce nom, ${K`argv[1]`} le premier paramètre, du texte (${K`atoi`} pour un nombre).</li></ul>`,
-  piege:`Sans option, gcc va jusqu'à l'exécutable et l'appelle a.out. Et ${K`-o`} donne le nom du résultat : ${K`gcc -o prog.c prog.c`} écraserait ton fichier source.`,
+  piege:`Sans option, gcc va jusqu'à l'exécutable et l'appelle a.out. Et ${K`-o`} donne le nom du résultat : ${K`gcc -o prog.c prog.c`} donne une erreur : gcc refuse d'écrire le résultat dans ton fichier source.`,
   meth:`<p>Le fichier double.c :</p>${CC`#include <stdio.h>
 #include <stdlib.h>
 int main(int argc, char *argv[]) {
