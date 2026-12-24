@@ -268,7 +268,7 @@ push({id:"cor-2-4-3",type:"th",ref:"Cor 2.4.3",t:"ACA avec des angles placés n'
 
 /* ---------------- Thalès ---------------- */
 function thN(P){return inter(P.M,add(P.M,sub(P.C,P.B)),P.A,P.C);}
-push({id:"thales",type:"th",ref:"Théorème 2.5.1",t:"Le théorème de Thalès",cc:"Tombé en 2024 et 2025",
+push({id:"thales",type:"th",ref:"Théorème 2.5.1",t:"Le théorème de Thalès",cc:"Tombé en 2024, 2025 et 2026",
  plain:`Si on coupe un triangle par une droite ${hl("parallèle à un côté")}, on obtient un petit triangle qui est une réduction exacte du grand : toutes les longueurs sont multipliées par le même nombre.`,
  fig:()=>({w:560,h:330,P:{A:[250,60],B:[110,280],C:[450,270],M:[180,170]},
    con:{M:(p,P)=>{const q=onLine(p,P.A,P.B);return dpx(q,P.A)<12?add(P.A,mul(unit(sub(P.B,P.A)),12)):q;}},

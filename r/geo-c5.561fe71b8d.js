@@ -13,7 +13,7 @@ const onCircle=(O,r)=>(p)=>add(O,mul(unit(sub(p,O)),r));
 const sq=x=>fr(x*x);
 
 /* ---------------- Translations et homothéties (§3.3) ---------------- */
-push(5,{id:"g-homothetie",type:"def",ref:"Définition 3.3.1, théorèmes 3.3.2 et 3.3.4",t:"Translations et homothéties",short:"Translations, homothéties",cc:"définition de la translation demandée en 2025 (1 point)",
+push(5,{id:"g-homothetie",type:"def",ref:"Définition 3.3.1, théorèmes 3.3.2 et 3.3.4",t:"Translations et homothéties",short:"Translations, homothéties",cc:"définition de la translation demandée en 2025, de l'homothétie en 2026 (1 point)",
  plain:`La translation de vecteur ${vc("u")} envoie M sur le point M′ tel que ${vc("MM′")} = ${vc("u")}. L'homothétie de centre K et de rapport λ envoie M sur M′ tel que ${vc("KM′")} = λ${vc("KM")} : elle ${hl("multiplie les distances par |λ|")} et envoie chaque droite sur une droite parallèle. Fais varier λ.`,
  fig:()=>({w:560,h:300,P:{K:[90,200],A:[230,120],B:[250,230]},S:{l:1.7},labels:{K:"K"},
    sliders:[{k:"l",label:"Rapport λ :",min:-2,max:2.4,step:0.05,fmt:v=>fr(v)}],
@@ -27,7 +27,7 @@ push(5,{id:"g-homothetie",type:"def",ref:"Définition 3.3.1, théorèmes 3.3.2 e
  q:"Quelle est la définition de la translation de vecteur u ?",a:"L'application t : P → P qui à M associe l'unique point M′ tel que MM′ (vecteur) = u.",rel:["g-rotation"]});
 
 /* ---------------- Pythagore ---------------- */
-push(5,{id:"g-pythagore",type:"th",ref:"Théorème 4.1.1",t:"Théorème de Pythagore et sa réciproque",short:"Pythagore",cc:"5 points en 2024 (les deux démonstrations)",
+push(5,{id:"g-pythagore",type:"th",ref:"Théorème 4.1.1",t:"Théorème de Pythagore et sa réciproque",short:"Pythagore",cc:"5 points en 2024 (les deux démonstrations), 4 en 2026 (le sens direct)",
  plain:`ABC est rectangle en A ${hl("si et seulement si")} BC² = AB² + AC². Les deux sens se démontrent : le sens direct avec des triangles semblables, la réciproque avec un triangle isométrique. Déplace A : l'égalité n'est vraie que pour un angle droit.`,
  fig:()=>({w:560,h:300,P:{A:[200,90],B:[90,240],C:[430,240]},
    draw:(P)=>{const H=proj(P.A,P.B,P.C),right=Math.abs(absang(P.B,P.A,P.C)-PI/2)<0.02;
@@ -55,7 +55,7 @@ push(5,{id:"g-trigo",type:"def",ref:"Définition 4.2.1, propositions 4.2.2 et 4.
  q:"Dans un triangle ABC rectangle en A, comment montre-t-on que cos² + sin² = 1 pour l'angle en B ?",a:"(AB/BC)² + (AC/BC)² = (AB² + AC²)/BC² = 1, par Pythagore.",rel:["g-pythagore","g-aire"]});
 
 /* ---------------- Aire ---------------- */
-push(5,{id:"g-aire",type:"th",ref:"Théorème 4.2.6",t:"Théorème de l'aire : ½ ab sin Ĉ",short:"Aire = ½ ab sin Ĉ",cc:"2 points en 2025 (la démonstration)",
+push(5,{id:"g-aire",type:"th",ref:"Théorème 4.2.6",t:"Théorème de l'aire : ½ ab sin Ĉ",short:"Aire = ½ ab sin Ĉ",cc:"2 points en 2025 (la démonstration), 3 en 2026 (un calcul)",
  plain:`L'aire d'un triangle, c'est ${hl("la moitié du produit de deux côtés par le sinus de l'angle entre eux")}. La preuve : la hauteur vaut AH = AC sin Ĉ.`,
  fig:()=>({w:560,h:300,P:{A:[250,80],B:[90,240],C:[460,240]},
    draw:(P)=>{const H=proj(P.A,P.B,P.C);return tri(P.A,P.B,P.C,"l-ink","f-cob")+D.seg(P.A,H,"l-amb")+D.right(P.A,H,P.C,10,"l-thin")+D.marks(P.A,P.C,P.B,30,1,"l-cob")+D.pt(H,"H",P.A,"p-fix");},
@@ -68,7 +68,7 @@ push(5,{id:"g-aire",type:"th",ref:"Théorème 4.2.6",t:"Théorème de l'aire : �
  q:"Démontre la formule Aire(ABC) = ½ ab sin Ĉ, où a = BC et b = AC.",a:"H pied de la hauteur issue de A : Aire = ½ AH · BC, et AH = AC sin Ĉ dans le triangle AHC rectangle en H.",rel:["g-trigo","g-alkashi"]});
 
 /* ---------------- Al-Kashi ---------------- */
-push(5,{id:"g-alkashi",type:"th",ref:"Théorème 4.3.1",t:"Théorème d'Al-Kashi (Pythagore généralisé)",short:"Al-Kashi",cc:"énoncé demandé en 2025 (1 point)",
+push(5,{id:"g-alkashi",type:"th",ref:"Théorème 4.3.1",t:"Théorème d'Al-Kashi (Pythagore généralisé)",short:"Al-Kashi",cc:"énoncé demandé en 2025 (1 point), un exercice en 2026 (5 points)",
  plain:`Pour n'importe quel triangle : a² = b² + c² − 2bc cos Â. Quand Â est droit, ${hl("cos Â = 0")} et on retrouve Pythagore. Déforme le triangle.`,
  fig:()=>({w:560,h:300,P:{A:[230,90],B:[90,240],C:[450,230]},
    draw:(P)=>tri(P.A,P.B,P.C,"l-ink","f-cob")+D.marks(P.B,P.A,P.C,26,1,"l-amb"),
@@ -107,7 +107,7 @@ push(5,{id:"g-scalaire",type:"def",ref:"Définition 4.6.2, proposition 4.6.3",t:
  trap:`xx′ + yy′ n'est valable que dans un repère orthonormé.`,
  q:"Produit scalaire de (2, 1) et (−1, 2) dans un repère orthonormé ?",a:"2 × (−1) + 1 × 2 = 0 : les vecteurs sont orthogonaux.",rel:["g-alkashi"]});
 
-push(5,{id:"g-complexes",type:"th",ref:"Propositions 6.1.3, 6.1.4, 7.1.1, 7.2.1 et 7.3.1",t:"Les complexes en géométrie : distance, angle, transformations",short:"Complexes et transformations",cc:"au programme du CC2 2026 (jamais tombé)",
+push(5,{id:"g-complexes",type:"th",ref:"Propositions 6.1.3, 6.1.4, 7.1.1, 7.2.1 et 7.3.1",t:"Les complexes en géométrie : distance, angle, transformations",short:"Complexes et transformations",cc:"1 point au CC2 2026 (l'expression d'une rotation)",
  plain:`Dans un repère orthonormé, chaque point a une affixe. ${hl("AB = |z<sub>B</sub> − z<sub>A</sub>|")}, et l'angle orienté ${an("BAC")} est un argument de (z<sub>C</sub> − z<sub>A</sub>)/(z<sub>B</sub> − z<sub>A</sub>). Une translation s'écrit z ↦ z + w, une homothétie z ↦ λz + w (λ réel ≠ 1), une rotation z ↦ e<sup>iα</sup>z + w.`,
  formal:`<p><b>Prop. 6.1.3 et 6.1.4.</b> AB = |z<sub>B</sub> − z<sub>A</sub>| et ${an("BAC")} = arg((z<sub>C</sub> − z<sub>A</sub>)/(z<sub>B</sub> − z<sub>A</sub>)) mod 2π.</p><p><b>Prop. 7.1.1.</b> La translation de vecteur d'affixe w s'écrit t(z) = z + w.</p><p><b>Prop. 7.2.1.</b> L'homothétie de rapport λ ≠ 1 s'écrit h(z) = λz + w ; son centre a pour affixe w/(1 − λ).</p><p><b>Prop. 7.3.1.</b> La rotation d'angle α ≢ 0 s'écrit r(z) = e<sup>iα</sup>z + w ; son centre a pour affixe w/(1 − e<sup>iα</sup>).</p><p><b>Démonstration de 7.3.1.</b> r(M) = M′ équivaut à CM′ = CM et ${an("MCM′")} = α, soit |(z′ − z<sub>C</sub>)/(z − z<sub>C</sub>)| = 1 et arg((z′ − z<sub>C</sub>)/(z − z<sub>C</sub>)) = α : (z′ − z<sub>C</sub>)/(z − z<sub>C</sub>) = e<sup>iα</sup>, d'où z′ = e<sup>iα</sup>z + (1 − e<sup>iα</sup>)z<sub>C</sub>.</p>`,
  use:`<p>Pour reconnaître f(z) = az + w : a = 1, translation ; a réel ≠ 1, homothétie de rapport a ; |a| = 1 et a ≠ 1, rotation d'angle arg(a). Le centre a pour affixe w/(1 − a) : vérifie que f le laisse fixe. Voir la leçon « Les complexes en géométrie ».</p>`,
