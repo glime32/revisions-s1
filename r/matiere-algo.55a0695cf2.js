@@ -1542,7 +1542,7 @@ SPÉCIFICATIONS : renvoie la liste des 10 premiers multiples de n, dans l'ordre.
 DÉBUT
     Renvoyer multiples(n, 0)
 FIN`)}<p>multiples(3, 8) = cons(24, multiples(3, 9)) = cons(24, cons(27, [ ])) = [24, 27].</p>`},
- {src:"CC1 novembre 2024 · Cours, question 1",t:"Un récursif sans cas de base",en:"Que se passe-t-il si un algorithme récursif n'a pas de cas de base ? (Les questions 2 à 5 de ce CC portaient sur les tris, la dichotomie, la complexité et les preuves, pas encore vus cette année.)",
+ {src:"CC1 novembre 2024 · Cours, question 1",t:"Un récursif sans cas de base",en:"Que se passe-t-il si un algorithme récursif n'a pas de cas de base ? (Les questions 2 à 5 de ce CC portaient sur les tris, la dichotomie, la complexité et les preuves : hors du CC1 de cette année.)",
   sol:`<p>Il se rappelle récursivement à l'infini, sans pouvoir s'arrêter.</p>`},
  {src:"CC1 novembre 2024 · Ex. 1 · 2,5 pts",t:"avantdernier(L) en pseudo-code",en:"Écrire un algorithme en pseudo-code qui renvoie l'avant-dernière valeur d'une liste d'entiers.",go:"a-listes-rec",
   sol:C(`FONCTION : avantdernier (E L : liste d'entiers) : entier
@@ -1568,7 +1568,7 @@ FONCTION : NbCamionsMin (E L, W, H : tableaux de nombres, E Vmax : nombre) : ent
 DÉBUT
     Renvoyer ⌈Volume(L, W, H) / Vmax⌉
 FIN`)}<p>3. Volume total 6 m³, Vmax = 3 m³ : la fonction dit 2 camions, mais un carton de 2 m³ ne se coupe pas, donc il en faut 3.</p>`},
- {src:"CC1 octobre 2022 · Cours · 3 questions sur 5",t:"Fonction et procédure, récursif et itératif, variable et paramètre",en:"1. Quelle est la différence entre une fonction et une procédure ? 2. Un algorithme peut-il être à la fois récursif et itératif ? Justifier brièvement. 3. Citer une différence entre une variable d'algorithme et un paramètre d'algorithme. (Les questions 4 et 5 portaient sur la complexité, pas encore vue cette année.)",go:"a-bases",
+ {src:"CC1 octobre 2022 · Cours · 3 questions sur 5",t:"Fonction et procédure, récursif et itératif, variable et paramètre",en:"1. Quelle est la différence entre une fonction et une procédure ? 2. Un algorithme peut-il être à la fois récursif et itératif ? Justifier brièvement. 3. Citer une différence entre une variable d'algorithme et un paramètre d'algorithme. (Les questions 4 et 5 portaient sur la complexité : hors du CC1 de cette année.)",go:"a-bases",
   sol:`<ol><li>Une fonction est un algorithme qui renvoie un résultat principal. Une procédure est un algorithme qui n'en renvoie pas.</li><li>Oui, s'il contient au moins une boucle et au moins un appel récursif.</li><li>Une variable d'algorithme est une mémoire à l'intérieur d'un algorithme. Un paramètre d'algorithme est une mémoire à l'interface de l'intérieur et de l'extérieur de l'algorithme, qui lui permet d'échanger des informations avec l'extérieur. Autres différences : déclarations séparées, initialisations séparées, le paramètre peut être en lecture seule ou en écriture seule.</li></ol>`},
  {src:"CC1 octobre 2022 · Ex. 1 · 6 pts",t:"Arya et Bran : les N premiers éléments d'un tableau",en:`<p>On veut un algorithme F qui, étant donnés un tableau de nombres T et un entier N (avec 0 ≤ N ≤ taille(T)), renvoie une liste contenant les N premiers éléments de T dans le même ordre. Par exemple, F([15, 12, 4, 9, 7], 3) renvoie la liste [15, 12, 4].</p><p>1. Donner la signature de F.</p><p>2. Arya et Bran proposent chacun un corps pour cet algorithme.</p>${C(`Solution d'Arya :
 Variable : L : liste de nombres
@@ -1591,7 +1591,7 @@ DÉBUT
     fin pour;
     Renvoyer L
 FIN`)}`},
- {src:"CC1 octobre 2022 · Ex. 2 · 4 pts",t:"insereFin, en récursif et en itératif",en:"Écrire un algorithme en pseudo-code insereFin qui, étant donnés une liste de nombres L et un nombre x, renvoie une nouvelle liste constituée des éléments de L suivis de x. Par exemple, insereFin([3, 5, 9], 12) renvoie [3, 5, 9, 12]. Seules les fonctions du cours sont permises : tête, queue, cons, estVide. La liste vide est notée [ ]. (L'exercice 3 portait sur un invariant, pas encore vu cette année.)",go:"a-listes-rec",hint:"Récursif : si L est vide, la réponse est la liste [x] ; sinon on garde la tête et on insère x à la fin de la queue.",
+ {src:"CC1 octobre 2022 · Ex. 2 · 4 pts",t:"insereFin, en récursif et en itératif",en:"Écrire un algorithme en pseudo-code insereFin qui, étant donnés une liste de nombres L et un nombre x, renvoie une nouvelle liste constituée des éléments de L suivis de x. Par exemple, insereFin([3, 5, 9], 12) renvoie [3, 5, 9, 12]. Seules les fonctions du cours sont permises : tête, queue, cons, estVide. La liste vide est notée [ ]. (L'exercice 3 portait sur un invariant : hors du CC1 de cette année.)",go:"a-listes-rec",hint:"Récursif : si L est vide, la réponse est la liste [x] ; sinon on garde la tête et on insère x à la fin de la queue.",
   sol:`${C(`FONCTION : insereFin (E L : liste de nombres, E x : nombre) : liste de nombres
 SPÉCIFICATIONS : renvoie la liste des éléments de L suivis de x.
 DÉBUT
