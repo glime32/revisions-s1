@@ -119,7 +119,7 @@ tail -4 pair.c | grep return | wc`}`,
  q:"Quelle commande compte les lignes du fichier log.txt qui contiennent le mot erreur ?",a:"grep erreur log.txt | wc -l (ou grep -c erreur log.txt)",rel:["usi-regex","usi-redir"]});
 
 /* ---------- 4. recherches et regex ---------- */
-add(4,{id:"usi-find",type:"meth",ref:"Poly Pompidor §4.3.1 ; TD ex. 12, 14 ; examens 2022 à 2025 (Q1)",t:"Chercher des fichiers avec find",short:"find",cc:"Q1 de presque chaque examen (1 à 1,5 point)",
+add(4,{id:"usi-find",type:"meth",ref:"Poly Pompidor §4.3.1 ; TD ex. 12, 14 ; examens 2022 (Q3) et 2023 à 2025 (Q1)",t:"Chercher des fichiers avec find",short:"find",cc:"Q1 de presque chaque examen (1 à 1,5 point)",
  plain:`${k`find`} ${hl("parcourt tout l'arbre")} à partir d'un dossier et affiche les fichiers qui correspondent. Le motif du nom se met ${hl("entre guillemets")}.`,
  formal:`${SH`# depuis le dossier d'accueil : les .py (2023)
 find ~ -name "*.py"
@@ -136,7 +136,7 @@ find ~ -name "*#" -exec rm {} \;`}
  trap:`Le motif de ${k`-name`} est un motif de bash (${k`*`} et ${k`?`}), pas une expression régulière : ${k`"*.py"`}, pas ${k`".*\.py"`}.`,
  q:"Quelle commande cherche, à partir du dossier parent, les fichiers dont le nom contient DATA ?",a:"find .. -name \"*DATA*\" (examen 2025)",rel:["usi-regex","usi-filtres"]});
 
-add(4,{id:"usi-regex",type:"meth",ref:"Poly Pompidor §3.2 ; examens 2022 à 2026 (Q2)",t:"Expressions régulières",short:"Regex",cc:"une question à chaque examen",
+add(4,{id:"usi-regex",type:"meth",ref:"Poly Pompidor §3.2 ; examens 2022 (Q5), 2023 à 2025 (Q2) et 2026 (Q1)",t:"Expressions régulières",short:"Regex",cc:"une question à chaque examen",
  plain:`Une expression régulière décrit ${hl("la forme")} d'une chaîne. ${k`^`} colle au ${hl("début")}, ${k`$`} à la ${hl("fin")}. Sans eux, le motif peut être n'importe où dans la ligne.`,
  formal:`${tb(["Symbole","Sens"],[[k`.`,"un caractère quelconque"],[k`\.`,"un vrai point"],[k`[0-9]`+" ou "+k`\d`,"un chiffre"],[k`[a-z]`+", "+k`[A-Z]`,"une lettre minuscule, majuscule"],[k`[^.]`,"n'importe quel caractère sauf un point"],[k`*`,"le précédent, 0 fois ou plus"],[k`+`,"le précédent, 1 fois ou plus"],[k`?`,"le précédent, 0 ou 1 fois"],[k`{2}`+", "+k`{1,3}`,"exactement 2 fois, de 1 à 3 fois"],[k`(jpg|jpeg)`,"l'un ou l'autre"],[k`^`+" / "+k`$`,"début / fin de la chaîne"]])}<p>Les modèles des annales :</p>${TX`^[0-9]+$                  que des chiffres (2022)
 ^[0-9].*[0-9]$            commence et finit par un chiffre (2023)

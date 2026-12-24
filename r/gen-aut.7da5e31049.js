@@ -350,7 +350,7 @@ const QUOT_D={
  u1a:{a:"b*",b:"b*(ε + a)b*",dit:{a:"Le seul a permis est déjà lu : v n'a que des b.",b:"Un b ne compte pas : Lb = L."}},
  bbs:{a:"(a + b)*bb",b:"b + (a + b)*bb",dit:{a:"av finit par bb si et seulement si v finit par bb.",b:"bv finit par bb si v = b, ou si v finit lui-même par bb."}}};
 const QUOT_E=[
- {L:"(b + aba)*",q:{a:"ba(b + aba)*",ab:"a(b + aba)*",b:"(b + aba)*",aba:"(b + aba)*"},src:"janvier 2026, exercice 4, question 8"},
+ {L:"(b + aba)*",q:{a:"ba(b + aba)*",ab:"a(b + aba)*",b:"(b + aba)*",aba:"(b + aba)*"},src:"janvier 2026, exercice 4, question 6"},
  {L:"(ab)*",q:{a:"b(ab)*",b:"∅",ab:"(ab)*",aa:"∅"}},
  {L:"a*b*",q:{a:"a*b*",b:"b*",ab:"b*",ba:"∅"}},
  {L:"(ab + b)*a",q:{a:"ε + b(ab + b)*a",b:"(ab + b)*a",ab:"(ab + b)*a"}},
@@ -391,7 +391,7 @@ function tousQuotients(R,k){const B=R.choix(QUOT_TOUS[k]),A=autoDe(B.L),M=minima
     repBonne:{t:M.T.map((t,i)=>[nomDe(i),nomDe(t.a),nomDe(t.b),M.fin[i]?"oui":"non"])},repFausse:{t:M.T.map((t,i)=>[nomDe(i),nomDe(t.a),nomDe(t.b),M.fin[i]!==(i===0)?"oui":"non"])},nature:"quotients",ens:{type:"tousQ",L:B.L,q:B.q,n:M.n,ok:Mq}};}
 /* les démonstrations des sujets : l'opération garde les langages reconnaissables */
 const PREUVES=[
- {op:"le quotient à gauche",def:`${Lu("u")} = { v ∈ A* | uv ∈ L }`,src:"janvier 2026, exercice 4, questions 6 et 7 (corrigé officiel)",
+ {op:"le quotient à gauche",def:`${Lu("u")} = { v ∈ A* | uv ∈ L }`,src:"janvier 2026, exercice 4, questions 4 et 5 (corrigé officiel)",
   auto:"le même automate, avec q<sub>u</sub> = δ*(q<sub>0</sub>, u) comme état initial : A<sub>u</sub> = ⟨A, Q, q<sub>u</sub>, F, δ⟩",
   eq:"v ∈ L(A<sub>u</sub>) ⟺ δ*(q<sub>u</sub>, v) ∈ F ⟺ δ*(q<sub>0</sub>, uv) ∈ F ⟺ uv ∈ L ⟺ v ∈ L<sub>u</sub>",
   regles:"(L<sub>1</sub> ∪ L<sub>2</sub>)<sub>u</sub> = (L<sub>1</sub>)<sub>u</sub> ∪ (L<sub>2</sub>)<sub>u</sub> ; (L<sub>1</sub> ∩ L<sub>2</sub>)<sub>u</sub> = (L<sub>1</sub>)<sub>u</sub> ∩ (L<sub>2</sub>)<sub>u</sub> ; (complémentaire de L)<sub>u</sub> = complémentaire de L<sub>u</sub>",cle:"Lire u depuis q<sub>0</sub>, c'est arriver en q<sub>u</sub> : on démarre directement là."},

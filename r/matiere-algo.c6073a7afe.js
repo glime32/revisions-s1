@@ -3181,9 +3181,9 @@ SUBJ.algo={name:"Algorithmique 1",code:"HAI101I",color:"#3BE8F0",coef:5,share:0.
   {id:"compter",ex:"cc2",t:"Compter les opérations, équation de complexité",pts:4.5,src:"dans l'exercice à 8,5 points de janvier 2023",les:["a2-compter"],tasks:["td78"],fiches:["a-calcul-complexite"]},
   {id:"notations",ex:"cc2",t:"Ordres de complexité : θ, o, ω, O, Ω",pts:4,src:"3 points en janvier 2023 et à l'examen PEIP de 2023",les:["a2-notations"],fiches:["a-complexite"]},
   {id:"master",ex:"cc2",t:"Boucles imbriquées et master theorem",pts:3,src:"une question de cours en 2022, une question en janvier 2023",les:["a2-boucles"]},
-  {id:"tris",ex:"cc3",t:"Tri par sélection et tri par insertion",pts:6,src:"estimé : le TD 10",les:["a3-tris"],tasks:["td910"],fiches:["a-tri-selection","a-tri-insertion"]},
+  {id:"tris",ex:"cc3",t:"Tri par sélection et tri par insertion",pts:6,src:"estimé : le TD 10, et 3 points à l'examen PEIP de 2023 (tri par insertion)",les:["a3-tris"],tasks:["td910"],fiches:["a-tri-selection","a-tri-insertion"]},
   {id:"dicho",ex:"cc3",t:"Recherche linéaire et recherche dichotomique",pts:6,src:"estimé : le TD 9, et une question de cours au CC1 de 2024",les:["a3-dicho"],fiches:["a-recherche"]},
-  {id:"fusion",ex:"cc3",t:"Tri à bulles et tri fusion",pts:5,src:"estimé : 3 points à l'examen PEIP de 2023",les:["a3-fusion"],fiches:["a-tri-bulles","a-tri-fusion"]},
+  {id:"fusion",ex:"cc3",t:"Tri à bulles et tri fusion",pts:5,src:"estimé : une question de cours au CC1 de 2024",les:["a3-fusion"],fiches:["a-tri-bulles","a-tri-fusion"]},
   {id:"valeurs",ex:"cc3",t:"Tri par valeurs et borne inférieure d'un tri",pts:3,src:"5 points en janvier 2023",les:["a3-valeurs"],fiches:["a-tri-valeurs"]}],
  tasks:[
  {id:"feuille",ex:"cc1x",t:"Recopier ta feuille à la main (A5, en écrivant gros) et la relire",min:30,p:1,manual:true,links:[["p/feuille","Ma feuille à recopier"]],why:"Pas d'imprimante : la page donne la feuille ligne par ligne. Format confirmé par le mail du 24/9 : A5 recto-verso, écrite à la main."},

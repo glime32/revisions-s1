@@ -82,7 +82,7 @@ print(statistiques)`}
 <li>Un fichier : on prend son extension ; si c'est une clé du dictionnaire, on ajoute 1.</li>
 <li>Avec a.jpg, s1/b.png, s1/s2/c.jpg et notes.txt : ${K`{'jpg': 12, 'png': 26, 'gif': 0, 'webp': 12}`}. notes.txt est ignoré : txt n'est pas une clé.</li></ol>
 <p>À toi ensuite : le même parcours, de mémoire, qui crée lui-même les clés. Le sujet express te le fera écrire entier.</p>`},
- {id:"bash",t:"Un script Bash : variables, boucle et test",pts:2.5,ou:"Pompidor, question 2 ou 3 (2 à 2,5 points chaque année)",lect:2.5,exo:{g:"US7",lv:2},
+ {id:"bash",t:"Un script Bash : variables, boucle et test",pts:2.5,ou:"Pompidor, question 2, 3 ou 5 selon l'année (2 à 2,5 points)",lect:2.5,exo:{g:"US7",lv:2},
   ess:`<ul><li>Une variable : ${K`n=0`}, sans espace autour du =, puis ${K`$n`} pour la lire. Un calcul : ${K`n=$((n + 1))`}.</li>
 <li>${K`$1`} est le premier paramètre, ${K`$#`} le nombre de paramètres, et ${K`for p in "$@"`} parcourt tous les paramètres, un par un.</li>
 <li>${K`for f in *.txt`} : bash remplace ${K`*.txt`} par les fichiers du dossier courant qui finissent par .txt. ${K`for mot in $(cat $1)`} : les mots du fichier passé en paramètre.</li>
@@ -126,7 +126,7 @@ mkdir d`}
 <li>${K`chmod g-w tp`} : le groupe perd w ; tp passe de rwxrwx--- à rwxr-x--- (750). Les autres droits ne bougent pas.</li>
 <li>Avec umask 027 : le fichier f naît en 640 (rw-r-----), le répertoire d en 750 (rwxr-x---).</li>
 <li>Avec umask 033 : un fichier naît en 644. 6 = 110 et 3 = 011 : on éteint dans 110 les bits allumés dans 011, donc celui du milieu (le dernier est déjà 0), il reste 100 = 4.</li></ol>`},
- {id:"regex",t:"Les expressions régulières avec grep -E",pts:1.5,ou:"Pompidor, question 1 (2024, 2025, 2026)",lect:2,exo:{g:"US6",lv:2},
+ {id:"regex",t:"Les expressions régulières avec grep -E",pts:1.5,ou:"Pompidor, question 2 (2024, 2025), question 1 (2026)",lect:2,exo:{g:"US6",lv:2},
   ess:`<ul><li>${K`^`} colle au début, ${K`$`} à la fin. ${K`.`} est n'importe quel caractère, ${K`\.`} un vrai point.</li>
 <li>${K`[0-9]`} un chiffre, ${K`[a-z]`} une minuscule, ${K`[^/]`} n'importe quel caractère <b>sauf</b> / (la classe niée).</li>
 <li>Après un morceau : ${K`+`} une fois ou plus, ${K`*`} zéro fois ou plus, ${K`?`} facultatif, ${K`{2}`} exactement 2 fois, ${K`{1,3}`} de 1 à 3 fois. ${K`(jpg|jpeg)`} : l'un ou l'autre. Ces signes demandent ${K`grep -E`}.</li></ul>`,
@@ -148,7 +148,7 @@ true && echo A || echo B`}
 <li>false échoue : echo A est sauté, || lance echo B. On lit B.</li>
 <li>true réussit : A s'affiche ; echo A réussit, donc echo B est sauté.</li>
 <li>${K`ls | grep txt | wc -l`} crée 3 processus, qui tournent en même temps.</li></ol>`},
- {id:"tubes",t:"Tubes et filtres",pts:1.5,ou:"Meynard, estimé (TD ex. 36 et 39)",lect:1.5,exo:{g:"US4",lv:2},
+ {id:"tubes",t:"Tubes et filtres",pts:1.5,ou:"Meynard, estimé (TD ex. 40)",lect:1.5,exo:{g:"US4",lv:2},
   ess:`<ul><li>${K`a | b`} : ce que a affiche devient l'entrée de b.</li>
 <li>Les filtres : ${K`sort`} (tri en texte ; ${K`-n`} en nombres, ${K`-r`} à l'envers), ${K`head -n 3`}, ${K`tail -n 2`}, ${K`cut -d: -f1`} (le 1<sup>er</sup> champ, séparé par :), ${K`grep motif`}, ${K`wc -l`} (le nombre de lignes).</li>
 <li>${K`>`} écrit dans un fichier (en l'écrasant), ${K`>>`} ajoute à la fin, ${K`<`} lit un fichier.</li></ul>`,

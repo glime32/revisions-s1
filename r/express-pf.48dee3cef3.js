@@ -193,7 +193,7 @@ let prodFonc3 f l = List.fold_right (fun e acc -> f e * acc) l 1`)}
   | Cons (c, r) -> if i = 0 then c else my_get r (i - 1)`)}
 <ol><li>${k("my_get (Cons ('L', Cons ('1', Empty))) 1")} : i n'est pas 0, on passe à ${k("Cons ('1', Empty)")} avec i = 0, donc ${k("'1'")}.</li>
 <li>Avec i = 2, on arrive à ${k("Empty")} : l'exception ${k('Invalid_argument "my_get"')}, comme le veut le sujet.</li></ol>`},
- {id:"terminal",t:"La récursivité terminale, avec un accumulateur",pts:0.5,ou:"au programme (TD), jamais une question à part",lect:1.5,exo:{g:"PF6",lv:1},
+ {id:"terminal",t:"La récursivité terminale, avec un accumulateur",pts:0.5,ou:"au programme (cours), jamais une question à part",lect:1.5,exo:{g:"PF6",lv:1},
   ess:`<ul><li>Une fonction est <b>terminale</b> quand l'appel récursif est la toute dernière opération : rien n'est calculé après lui.</li>
 <li>On ajoute un accumulateur acc, qui porte le résultat partiel : ${k("let rec aux acc l = match l with | [] -> acc | x :: r -> aux (acc + x) r in aux 0 li")}.</li>
 <li>Le cas de base renvoie acc, et acc part du cas de base de la version récursive.</li></ul>`,

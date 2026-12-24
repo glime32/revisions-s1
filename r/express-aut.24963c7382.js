@@ -50,7 +50,7 @@ ${D(["0","1"],["0"],["1"],[["0","a","1"],["0","b","0"],["1","a","1"],["1","b","0
 ${tab(["état","a","b","acceptant ?"],[["(P, 0)","(I, 1)","(P, 0)","non"],["(I, 1)","(P, 1)","(I, 0)","oui"],["(P, 1)","(I, 1)","(P, 0)","non"],["(I, 0)","(P, 1)","(I, 0)","non"]])}
 <p>L'énoncé veut passer par l'union : dans l'union des deux complémentaires, un couple est acceptant s'il contient P ou 0. On échange, et il ne reste que (I, 1) : c'est le même automate.</p>`,
   piege:`Avant d'échanger acceptant et non acceptant, l'automate doit être déterministe et complet. Et il faut les deux conditions : aba finit par a, mais il a deux a, donc il est refusé ; aaba est accepté.`},
- {id:"qfini",t:"Le quotient à gauche sur des exemples",pts:4,ou:"exercice 4, questions 1, 2 et 8 (janvier 2026)",lect:2,exo:{g:"AU6",lv:0},
+ {id:"qfini",t:"Le quotient à gauche sur des exemples",pts:4,ou:"exercice 4, questions 1, 2 et 6 (janvier 2026)",lect:2,exo:{g:"AU6",lv:0},
   ess:`<ul><li>${Lu("u")} = { v | uv ∈ L } : les mots qu'on peut écrire <b>après u</b> pour obtenir un mot de L.</li>
 <li>L fini : on garde les mots de L qui commencent par u, et on <b>enlève</b> ce début u.</li>
 <li>L décrit par une phrase : on se demande ce qu'il faut encore à v, sachant que u est déjà lu.</li>
@@ -64,7 +64,7 @@ ${tab(["état","a","b","acceptant ?"],[["(P, 0)","(I, 1)","(P, 0)","non"],["(I, 
 <p>L = {aⁿbⁿ | n > 0} : ${Lu("a")} = {aᵏbᵏ⁺¹ | k ≥ 0} (il manque un a, donc un b de plus que de a) et ${Lu("b")} = ∅.</p>
 <p>Question 8, L = ${E("(b + aba)*")} : un mot qui commence par a commence par le bloc aba. Donc ${Lu("a")} = ${E("ba(b + aba)*")} et ${Lu("ab")} = ${E("a(b + aba)*")}.</p>`,
   piege:`Si u est lui-même dans L, alors ε ∈ ${Lu("u")} : c'est l'oubli le plus fréquent. Et ${Lu("u")} n'est pas « les mots de L qui commencent par u » : on enlève u.`},
- {id:"qtous",t:"Tous les quotients, puis l'automate qu'ils forment",pts:3,ou:"exercice 4, questions 3 à 5 (janvier 2026)",lect:2,exo:{g:"AU6",lv:3},
+ {id:"qtous",t:"Tous les quotients, puis l'automate qu'ils forment",pts:3,ou:"exercice 4, question 3 (janvier 2026)",lect:2,exo:{g:"AU6",lv:3},
   ess:`<ol><li>On part de L = ${Lu("ε")}. On calcule ${Lu("a")} et ${Lu("b")}.</li>
 <li>Pour chaque quotient nouveau, on calcule ses deux quotients, jusqu'à ne plus rien trouver de nouveau. ∅ compte comme un quotient.</li>
 <li>Un état par quotient distinct. L'état de ${Lu("u")} va, avec la lettre x, vers l'état de ${Lu("ux")}.</li>
@@ -95,7 +95,7 @@ ${tab(["état","a","b","acceptant ?"],[["{1}","{1, 2}","{3}","non"],["{1, 2}","{
 <p>Au moins deux b :</p><ul><li>oui : ${E("(a + b)*b(a + b)*b(a + b)*")}, ${E("(a + b)*b(a + ε)*b(a + b)*")} (car ${E("(a + ε)*")} = ${E("a*")}) et ${E("(a + b)*ba*b(a + b)*")} (on regarde les deux derniers b) ;</li>
 <li>non : ${E("(a + b)*(ba*b)*")} et ${E("(ba*b)*")} contiennent ε ; ${E("(b*a*b*)*")} donne tous les mots.</li></ul>`,
   piege:`Une étoile autour de tout, <span class="nf">(…)<sup>∗</sup></span>, contient toujours ε : si ε n'est pas dans le langage, l'expression est fausse.`},
- {id:"preuve",t:"Démontrer que l'opération garde « reconnaissable », et les règles",pts:2,ou:"exercice 4, questions 6 et 7 (janvier 2026) ; même question tous les ans",lect:1.5,
+ {id:"preuve",t:"Démontrer que l'opération garde « reconnaissable », et les règles",pts:2,ou:"exercice 4, questions 4 et 5 (janvier 2026) ; même question tous les ans",lect:1.5,
   rappel:{min:2,q:`Montre que si L est reconnaissable, alors ${Lu("u")} est reconnaissable : quel automate, et quelle suite d'équivalences ? Puis exprime (L₁ ∪ L₂)<sub>u</sub>, (L₁ ∩ L₂)<sub>u</sub> et le quotient du complémentaire de L.`,
    r:`<p>L est reconnu par un automate déterministe A = ⟨A, Q, q<sub>0</sub>, F, δ⟩. Soit q<sub>u</sub> = δ*(q<sub>0</sub>, u). L'automate A<sub>u</sub> = ⟨A, Q, q<sub>u</sub>, F, δ⟩ est le même, avec q<sub>u</sub> comme état initial. Pour tout mot v :</p>
 <p>v ∈ L(A<sub>u</sub>) ⟺ δ*(q<sub>u</sub>, v) ∈ F ⟺ δ*(q<sub>0</sub>, uv) ∈ F ⟺ uv ∈ L ⟺ v ∈ ${Lu("u")}. Donc ${Lu("u")} est reconnaissable.</p>

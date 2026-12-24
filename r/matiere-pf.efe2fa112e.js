@@ -1278,7 +1278,7 @@ let rec fusion l1 l2 = match l1, l2 with
  q:"Écris par filtrage une fonction récursive nbOcc x l, qui compte le nombre de fois que x apparaît dans la liste l.",a:"let rec nbOcc x = function [] -> 0 | e :: tl -> (if e = x then 1 else 0) + nbOcc x tl",rel:["pf-match","pf-listes-rec"]}));
 
 /* ---------- 8. polymorphisme et types ---------- */
-add(8,CT({id:"pf-curry",type:"def",ref:"Cours p. 327 à 330 (fonctions curryfiées) ; consigne de tous les examens",t:"Fonctions curryfiées et application partielle",short:"f x y, add 1",
+add(8,CT({id:"pf-curry",type:"def",ref:"Cours p. 119 à 122 (fonctions curryfiées) ; consigne de tous les examens",t:"Fonctions curryfiées et application partielle",short:"f x y, add 1",
  plain:`Les sujets l'exigent : ${hl("une fonction à plusieurs arguments s'écrit curryfiée")}, ${kc`let f x y = …`}, et s'appelle ${kc`f 3 4`}, pas ${kc`f (3, 4)`}. On peut ne donner que le premier argument : on obtient une fonction.`,
  formal:`${ML`let add x y = x + y        (* int -> int -> int *)
 let succ = add 1             (* int -> int : application partielle *)
@@ -1291,7 +1291,7 @@ let carre_succ = comp (fun x -> x * x) succ   (* carre_succ 1 = 4 *)`}<ul><li>${
  trap:`Le corrigé officiel de 2024 écrit ${kc`add_rat (Rat (1, 2), Rat (3, 4))`} avec un couple : la consigne demande pourtant la forme curryfiée. Écris ${kc`add_rat a b`}.`,
  q:"Quel est le type de la fonction définie par let add x y = x + y ? Et celui de add 1 ?",a:"int -> int -> int ; add 1 est de type int -> int.",rel:["pf-ordre-sup","pf-fonctions"]}));
 
-add(8,CT({id:"pf-somme",type:"def",ref:"Cours p. 286 à 297 ; TD ex. 41 et 42 ; examen de janvier 2024, ex. 2",t:"Types somme : définir, construire, filtrer",short:"type t = A | B of int",cc:"un exercice à chaque examen de janvier",
+add(8,CT({id:"pf-somme",type:"def",ref:"Cours p. 78 à 89 ; TD ex. 41 et 42 ; examen de janvier 2024, ex. 2",t:"Types somme : définir, construire, filtrer",short:"type t = A | B of int",cc:"un exercice à chaque examen de janvier",
  plain:`Un type somme liste ${hl("les formes possibles")} d'une valeur. Chaque forme a un ${hl("constructeur")} (avec une majuscule), qui porte éventuellement une donnée. On le lit avec un ${kc`match`}.`,
  formal:`${ML`type couleur = Bleu | Blanc | Rouge          (* type énuméré *)
 type nombre =
@@ -1313,7 +1313,7 @@ let add_number n1 n2 = match n1, n2 with     (* deux valeurs *)
  trap:`Un constructeur s'écrit avec une majuscule, et ses données entre parenthèses : ${kc`Rat (1, 2)`}, ${kc`Ent 3`}.`,
  q:"Avec type nombre = Ent of int | Rat of (int * int), écris inverse : nombre -> nombre, qui rend 1/x et lève Failure si x est nul.",a:"let inverse = function | Ent 0 | Rat (0, _) -> failwith \"inverse\" | Ent e -> Rat (1, e) | Rat (a, b) -> Rat (b, a)",rel:["pf-rectype","pf-match-ecrire"]}));
 
-add(8,CT({id:"pf-rectype",type:"meth",ref:"Cours p. 294 à 297 ; TD ex. 43 et 44 ; examens 2022 (my_string, chaine) et 2024 ('a set)",t:"Types somme récursifs : entiers de Peano, chaînes maison, ensembles, arbres",short:"type 'a tree = Empty | Node of …",cc:"7 à 8 points en 2022 et 6 en 2024",
+add(8,CT({id:"pf-rectype",type:"meth",ref:"Cours p. 86 à 89 ; TD ex. 43 et 44 ; examens 2022 (my_string, chaine) et 2024 ('a set)",t:"Types somme récursifs : entiers de Peano, chaînes maison, ensembles, arbres",short:"type 'a tree = Empty | Node of …",cc:"7 à 8 points en 2022 et 6 en 2024",
  plain:`Un type somme peut ${hl("se contenir lui-même")} : c'est une liste maison. Les fonctions dessus sont ${hl("récursives, avec un cas par constructeur")}, exactement comme sur les listes.`,
  formal:`${ML`type nat = O | S of nat                         (* 2 = S (S O) *)
 let rec add_nat n = function
@@ -1333,7 +1333,7 @@ let rec height = function                       (* TD ex. 44 *)
  trap:`${kc`type 'a tree = …`} : la variable de type ${kc`'a`} s'écrit avant le nom du type, avec une apostrophe.`,
  q:"Avec type my_string = Empty | Cons of char * my_string, écris my_length, qui rend le nombre de caractères d'une my_string.",a:"let rec my_length = function Empty -> 0 | Cons (_, r) -> 1 + my_length r",rel:["pf-somme","pf-match-ecrire"]}));
 
-add(8,CT({id:"pf-record",type:"def",ref:"Cours p. 298 à 306 ; TD ex. 46",t:"Enregistrements et abréviations de types",short:"{nom : string; age : int}",
+add(8,CT({id:"pf-record",type:"def",ref:"Cours p. 90 à 98 ; TD ex. 46",t:"Enregistrements et abréviations de types",short:"{nom : string; age : int}",
  plain:`Un enregistrement regroupe des données ${hl("nommées par des champs")}. On lit un champ avec un point : ${kc`p.age`}.`,
  formal:`${ML`type personne = {nom : string; prenom : string; age : int}
 
@@ -1349,7 +1349,7 @@ type prod = int * int`}`,
  q:"p1 et p2 sont deux enregistrements qui ont un champ age. Écris plus_age p1 p2, qui dit si p1 est plus âgée que p2.",a:"let plus_age p1 p2 = p1.age > p2.age",rel:["pf-somme"]}));
 
 /* ---------- 9. exceptions ---------- */
-add(9,CT({id:"pf-exc",type:"meth",ref:"Cours p. 307 à 325 ; TD ex. 47 à 51 ; tous les examens de janvier",t:"Exceptions : lever, définir, rattraper",short:"raise, failwith, try … with",cc:"dans chaque examen de janvier",
+add(9,CT({id:"pf-exc",type:"meth",ref:"Cours p. 99 à 117 ; TD ex. 47 à 51 ; tous les examens de janvier",t:"Exceptions : lever, définir, rattraper",short:"raise, failwith, try … with",cc:"dans chaque examen de janvier",
  plain:`Une exception ${hl("interrompt le calcul")}. On la ${hl("lève")} avec ${kc`raise`} (ou ${kc`failwith "message"`}), on la ${hl("rattrape")} avec ${kc`try … with`}.`,
  formal:`${ML`exception Impossible                   (* sans argument *)
 exception Inversion of nombre          (* avec un argument *)
@@ -1369,7 +1369,7 @@ let my_tl l = try List.tl l with Failure _ -> []`}<ul><li>Prédéfinies : ${kc`F
  q:"Comment lève-t-on l'exception Not_found ? Comment définit-on une exception Trouve qui porte un int ?",a:"raise Not_found ; exception Trouve of int (puis raise (Trouve 3)).",rel:["pf-erreurs","pf-somme"]}));
 
 /* ---------- 10. ordre supérieur ---------- */
-add(10,CT({id:"pf-ordre-sup",type:"code",ref:"Cours p. 326 à 336 ; TD ex. 52 et 53 ; examens de janvier 2022 et juin 2022, ex. 3 et 1",t:"Fonctions d'ordre supérieur : map, filter, fold à la main",short:"f en paramètre",cc:"un exercice en 2022 (7 points)",
+add(10,CT({id:"pf-ordre-sup",type:"code",ref:"Cours p. 118 à 128 ; TD ex. 52 et 53 ; examens de janvier 2022 et juin 2022, ex. 3 et 1",t:"Fonctions d'ordre supérieur : map, filter, fold à la main",short:"f en paramètre",cc:"un exercice en 2022 (7 points)",
  plain:`Une fonction peut ${hl("prendre une fonction en paramètre")}. On écrit alors une seule fois le parcours de liste, et la fonction décide du traitement de chaque élément.`,
  formal:`${ML`let rec my_map f = function
   | [] -> []
@@ -1392,7 +1392,7 @@ let rec map_sum f l =
  trap:`Dans ${kc`map_sum`}, le ${kc`+`} force le résultat de ${kc`f`} à être un ${kc`int`} : le type est ${kc`('a -> int) -> 'a list -> int`}, pas ${kc`('a -> 'b)`}.`,
  q:"Quel est le type de la fonction définie par let f g x = g x ?",a:"('a -> 'b) -> 'a -> 'b",rel:["pf-iter","pf-curry"]}));
 
-add(10,CT({id:"pf-iter",type:"code",ref:"Cours p. 335 à 347 ; TD ex. 57 à 59 ; examens 2022 et 2024",t:"Les itérateurs de List",short:"List.map, filter, fold_left, fold_right",cc:"imposé dans chaque examen",
+add(10,CT({id:"pf-iter",type:"code",ref:"Cours p. 127 à 139 ; TD ex. 57 à 59 ; examens 2022 et 2024",t:"Les itérateurs de List",short:"List.map, filter, fold_left, fold_right",cc:"imposé dans chaque examen",
  plain:`Les itérateurs de ${kc`List`} font le parcours à ta place. Le plus demandé : ${hl("List.fold_right")} et ${hl("List.fold_left")}, qui accumulent un résultat.`,
  formal:`${ML`List.map (fun e -> e + 1) [1; 2; 3]              (* [2; 3; 4] *)
 List.filter (fun e -> e >= 0) [1; -2; 3]        (* [1; 3] *)
@@ -1410,7 +1410,7 @@ let prodFonc f l = List.fold_right (fun e a -> f e * a) l 1`}<ul><li>${kc`List.f
  q:"Écris avec List.fold_left une fonction qui calcule la somme des entiers pairs d'une liste.",a:"let somme_pairs l = List.fold_left (fun a e -> if e mod 2 = 0 then a + e else a) 0 l",rel:["pf-ordre-sup"]}));
 
 /* ---------- 11. récursivité terminale ---------- */
-add(11,CT({id:"pf-terminal",type:"meth",ref:"Cours p. 68 à 70 du chapitre « Types » et p. 348 à 392",t:"Récursivité terminale et accumulateurs",short:"Appel terminal, accumulateur",
+add(11,CT({id:"pf-terminal",type:"meth",ref:"Cours p. 68 à 70 du chapitre « Types » et p. 140 à 162",t:"Récursivité terminale et accumulateurs",short:"Appel terminal, accumulateur",
  plain:`Un appel est ${hl("terminal")} s'il est la toute dernière opération de la fonction. Pour rendre une fonction terminale, on ajoute un ${hl("accumulateur")} qui porte le résultat partiel.`,
  formal:`${ML`let rec fact1 n = if n = 0 then 1 else n * fact1 (n - 1)
 (* pas terminale : il reste « n * … » à faire après l'appel *)
