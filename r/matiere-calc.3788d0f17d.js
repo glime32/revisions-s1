@@ -83,7 +83,7 @@ const MCH=["directe (xⁿ)","u′·u avec u = ln x","u′/u","u′·eᵘ","u′�
 add(1,{id:"c-domaine",type:"meth",ref:"TD 1, CC1 2025 ex. 1a",t:"Trouver un domaine de définition",short:"Domaine de définition",cc:"1 pt en 2025",
  plain:`On liste ${hl("ce qui est interdit")} : diviser par 0, prendre ln d'un nombre ≤ 0, la racine d'un nombre négatif. Le domaine, c'est tout le reste. Sur la figure, les valeurs interdites sont en pointillés rouges.`,
  fig:()=>curveFig("dom"),
- formal:`<ul><li>Fraction u/v : il faut v(x) ≠ 0.</li><li>ln(u) : il faut u(x) > 0. √u : il faut u(x) ≥ 0 (et u(x) > 0 pour la dérivabilité).</li><li>tan x : x ≠ π/2 + kπ.</li></ul>${F("CC1 2025 : D<sub>f</sub> = {x ∈ ℝ | x² + x ≠ 0} = {x ∈ ℝ | x(x + 1) ≠ 0} = ℝ ∖ {−1, 0}.")}`,
+ formal:`<ul><li>Fraction u/v : il faut v(x) ≠ 0.</li><li>ln(u) : il faut u(x) > 0. √u : il faut u(x) ≥ 0 (et u(x) > 0 pour utiliser (√u)′ = u′/(2√u)).</li><li>tan x : x ≠ π/2 + kπ.</li></ul>${F("CC1 2025 : D<sub>f</sub> = {x ∈ ℝ | x² + x ≠ 0} = {x ∈ ℝ | x(x + 1) ≠ 0} = ℝ ∖ {−1, 0}.")}`,
  use:`<p>Rédige avec un ensemble : « D<sub>f</sub> = {x ∈ ℝ | … } = … ». Factorise le dénominateur pour lire ses zéros.</p>`,
  trap:`On ne simplifie pas avant de chercher le domaine : x(x+5)/(x² + x) se simplifie en (x+5)/(x+1), mais 0 reste interdit.`,
  q:"Domaine de f(x) = ln((1 + e²ˣ)/x) ?",a:"Il faut (1 + e²ˣ)/x > 0. Le numérateur est toujours positif, donc x > 0 : D = ]0, +∞[.",rel:["c-limites","c-derivees"]});
@@ -103,7 +103,7 @@ add(1,{id:"c-derivees",type:"meth",ref:"TD 1, ex. 3 ; CC1 2025 ex. 1c-d",t:"Dér
  <tr><td>(uv)′</td><td>u′v + uv′</td></tr><tr><td>(u/v)′</td><td>(u′v − uv′)/v²</td></tr><tr><td>(u∘v)′ = (u(v))′</td><td>v′ × u′(v)</td></tr>
  <tr><td>(eᵘ)′</td><td>u′eᵘ</td></tr><tr><td>(ln u)′</td><td>u′/u</td></tr><tr><td>(√u)′</td><td>u′/(2√u)</td></tr><tr><td>(uⁿ)′</td><td>n u′ uⁿ⁻¹</td></tr><tr><td>(cos u)′, (sin u)′</td><td>−u′ sin u, u′ cos u</td></tr><tr><td>(tan x)′</td><td>1 + tan²x = 1/cos²x</td></tr></tbody></table></div>${F("CC1 2025 : f′(x) = ((2x+5)(x²+x) − (x²+5x)(2x+1)) / (x²+x)² = −4x²/(x²+x)².")}`,
  use:`<p>Justifie la dérivabilité avant de dériver : « f est dérivable sur D<sub>f</sub> comme quotient (ou produit, composée) de fonctions dérivables, le dénominateur ne s'annulant pas » (1 point en 2025). Développe proprement le numérateur et simplifie.</p>`,
- trap:`Pour √u, la fonction est définie quand u ≥ 0 mais dérivable seulement quand u > 0.`,
+ trap:`√u est définie quand u ≥ 0, mais la formule (√u)′ = u′/(2√u) ne sert que là où u > 0. Là où u = 0, on revient au taux d'accroissement.`,
  q:"Dérivée de e<sup>cos x</sup> ?",a:"(eᵘ)′ = u′eᵘ avec u = cos x : −sin(x) e<sup>cos x</sup>.",rel:["c-limites","c-primitives"]});
 
 /* ---------- chapitre 2 : primitives et intégrales ---------- */

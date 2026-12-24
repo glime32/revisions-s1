@@ -2162,7 +2162,7 @@ geo:{
 <tr><td>rectangle</td><td>quatre angles droits</td></tr>
 <tr><td>losange</td><td>quatre côtés de même longueur</td></tr>
 <tr><td>carré</td><td>quatre angles droits et quatre côtés égaux</td></tr></tbody></table></div>
-<p><b>Trois propriétés des segments</b> (exercice 1.2 du TD) :</p>
+<p><b>Trois propriétés des segments</b> (exercices 1.2 et 1.9 du TD) :</p>
 <ul><li>$[AB] = [BA]$ ;</li><li>si $M$ est sur $[AB]$, le segment se coupe en $[AM]$ et $[MB]$, qui n'ont que $M$ en commun ;</li><li>si $M$ et $M′$ sont sur $[AB]$, le segment $[MM′]$ est dedans aussi.</li></ul>`,
   "Encore sur les vecteurs (Prop 3.2.10, Déf 3.2.11, Prop 3.2.12)":`<p><b>La règle du parallélogramme :</b> $<span class="vec">AB</span> + <span class="vec">AD</span> = <span class="vec">AE</span>$ exactement quand $ABED$ est un parallélogramme. Les deux flèches partent du même point $A$, et leur somme est la diagonale.</p>
 <p><b>Multiplier un vecteur par un nombre $λ$ :</b> on garde la direction, on multiplie la longueur par $|λ|$, et on change le sens si $λ$ est négatif.</p>
