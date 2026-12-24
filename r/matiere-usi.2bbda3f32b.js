@@ -187,7 +187,7 @@ concat() {
 }
 concat a b`}<p>Le cours écrit aussi ${k`function concat { … }`}, et ${k`test -f monfic`} ou ${k`[ -f monfic ]`} pour les tests ; il conseille le double crochet ${k`[[ -f monfic ]]`}. Pour des nombres, le poly écrit ${k`(( $n > 10 ))`}, avec les signes habituels. Il montre aussi les tableaux et ${k`case`}, jamais demandés aux examens : voir l'exercice N41.</p>${tb(["Test","Vrai si…"],[[k`-f f`+", "+k`-d d`+", "+k`-e x`,"fichier régulier, répertoire, existe"],[k`$a == $b`+", "+k`$a != $b`,"chaînes égales, différentes"],[k`$f == *.txt`,"f finit par .txt (motif)"],[k`$n -eq 3`+", "+k`-ne`+", "+k`-lt`+", "+k`-le`+", "+k`-gt`+", "+k`-ge`,"comparaisons de nombres (=, ≠, <, ≤, >, ≥)"],[k`-z $v`,"v est vide"]])}`,
  use:`<p>Pour parcourir les fichiers d'un dossier sans ${k`ls`} : ${k`for f in *`}, ou ${k`for f in $1/*`} pour le dossier passé en paramètre.</p>`,
- trap:`${k`[[-f $1]]`} sans espaces est une erreur de syntaxe : il faut ${k`[[ -f $1 ]]`}.`,
+ trap:`${k`[[-f $1]]`} ne marche pas : sans espace après [[, bash cherche une commande de ce nom (« command not found »). Il faut ${k`[[ -f $1 ]]`}.`,
  q:"En Bash, quels mots ouvrent et ferment le bloc d'un if ? Et celui d'une boucle for ou while ?",a:"then … fi pour un if ; do … done pour for et while.",rel:["usi-bash-var","usi-bash-scripts"]});
 
 add(5,{id:"usi-bash-scripts",type:"code",ref:"Examens 2022 à 2026 (question Bash) ; TD ex. 44 à 46",t:"Les scripts Bash des examens",short:"Scripts d'examen",cc:"2 à 2,5 points chaque année",

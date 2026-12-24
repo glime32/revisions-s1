@@ -257,7 +257,7 @@ then
 else
     echo "n'existe pas"
 fi`}${tb(["Test","Vrai si…"],[[k`[[ -f f ]]`,"f est un fichier régulier"],[k`[[ -d d ]]`,"d est un répertoire"],[k`[[ -e x ]]`,"x existe"],[k`[[ $a == $b ]]`+", "+k`!=`,"chaînes égales, différentes"],[k`[[ $f == *.txt ]]`,"f finit par .txt (motif de bash)"],[k`[[ $n -lt 10 ]]`,"nombres : -eq, -ne, -lt, -le, -gt, -ge"]])}<p>Les espaces dans ${k`[[ … ]]`} sont <b>obligatoires</b>.</p>`),
- Q("Tester si $1 est un répertoire ?",[k`[[ -d $1 ]]`,k`[[ -f $1 ]]`,k`[[-d $1]]`],0,"-f teste un fichier régulier ; sans espaces dans les crochets, c'est une erreur de syntaxe."),
+ Q("Tester si $1 est un répertoire ?",[k`[[ -d $1 ]]`,k`[[ -f $1 ]]`,k`[[-d $1]]`],0,"-f teste un fichier régulier ; sans espace après [[, bash cherche une commande nommée [[-d : « command not found »."),
  L("Les boucles",`${SH`# chaque fichier .txt du dossier courant
 for f in *.txt
 do

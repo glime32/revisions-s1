@@ -2331,7 +2331,7 @@ cut -d: -f1 /etc/passwd            # le 1er champ de chaque ligne, séparé par 
 ${W.code(`find . -name "*.pdf"               # tous les .pdf sous le dossier courant
 find ~ -type d -name "tp*"          # les dossiers dont le nom commence par tp
 find . -name "*.tmp" -exec rm {} \\;  # supprime chaque .tmp trouvé`,"sh")}
-<ul><li>le départ : . (ici), ~ (ton dossier), / (tout le disque) ;</li><li>-name "motif" : le nom, avec * (n'importe quoi) et ? (un caractère) ;</li><li>-type f : seulement les fichiers ; -type d : seulement les dossiers ;</li><li>-exec … {} \; : une commande pour chaque fichier trouvé ; {} est remplacé par son nom.</li></ul>
+<ul><li>le départ : . (ici), ~ (ton dossier), / (tout le disque) ;</li><li>-name "motif" : le nom, avec * (n'importe quoi) et ? (un caractère) ;</li><li>-type f : seulement les fichiers ; -type d : seulement les dossiers ;</li><li>-exec … {} \\; : une commande pour chaque fichier trouvé ; {} est remplacé par son nom.</li></ul>
 <p><b>Attention :</b> le motif de -name s'écrit comme dans bash (*.pdf), pas comme une expression régulière.</p>`},
  "u-regex":{
   "Les briques":`<p><b>Une expression régulière décrit une forme de texte.</b> On la construit avec des briques :</p>
