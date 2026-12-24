@@ -67,7 +67,7 @@ let J=[];try{const r=JSON.parse(localStorage.getItem(JKEY)||"[]");if(Array.isArr
 const persistJ=()=>{try{localStorage.setItem(JKEY,JSON.stringify(J));}catch(e){}};
 const ST={};
 function cardIds(sid,lid){const L=(LES[sid]||[]).find(x=>x.id===lid);if(!L)return [];const out=[];let n=0;L.steps.forEach(st=>{if(st.k==="card")out.push(lid+"#"+(n++));});return out;}
-function blank(id){if(!local.open[id]||typeof local.open[id]!=="object")local.open[id]={};return {seen:{},known:{},review:{},knownOn:{},td:{},tdOn:{},tasks:{},best:0,quizOn:null,open:local.open[id],les:{},cards:{},pos:{},diag:{},prio:{},jv:{},pq:{},err:{},vues:{}};}
+function blank(id){if(!local.open[id]||typeof local.open[id]!=="object")local.open[id]={};return {seen:{},known:{},review:{},knownOn:{},td:{},tdOn:{},tasks:{},best:0,quizOn:null,open:local.open[id],les:{},cards:{},pos:{},diag:{},prio:{},jv:{},pq:{},err:{},vues:{},fd:{}};}
 /* ce qu'on sait d'un thème : chaque réponse (mini-contrôle, quiz, carte, erreur en leçon) ajoute une preuve.
    Une preuve perd la moitié de son poids en 3 jours ; un nouveau mini-contrôle divise encore les anciennes par 2. */
 const jnum=d=>{const[y,m,j]=d.split("-").map(Number);return Math.round(Date.UTC(y,m-1,j)/864e5);};
@@ -79,13 +79,24 @@ function preuve(st,th,ok,n,day,run,test){const d=st.diag[th]||(st.diag[th]={});
 function themeDe(S,l,c){if(!S||!S.themes)return null;
   if(!S.THX){S.THX={};S.themes.forEach(T=>{(T.les||[]).forEach(x=>{S.THX["l:"+x]=T.id;});(T.fiches||[]).forEach(x=>{S.THX["c:"+x]=T.id;});});}
   return S.THX[l?"l:"+l:"c:"+c]||null;}
+/* Le retour d'une carte, d'après l'idée de FSRS : ratée, elle revient le lendemain ; retrouvée, 3 jours après, puis 7, 15 et 30.
+   Un rang ne se gagne qu'un autre jour que l'erreur. ko : jours où elle a été ratée, chacun après le premier raccourcit les écarts.
+   Retrouvée après une attente plus longue que prévu, elle attend au moins autant. lr : dernière réponse. */
+const RETOURS=[1,3,7,15,30];
+function rateCarte(c,day){c.box=0;c.lr=0;c.due=addDays(day,1);if(c.kj!==day){c.kj=day;c.ko=(c.ko||0)+1;}return c;}
+function noteCarte(c,r,day){const av=c.last;c.last=day;if(r===0)return rateCarte(c,day);
+  const monte=r===2&&av!==day&&c.kj!==day;if(monte)c.box=Math.min(4,(c.box||0)+1);
+  let n=Math.max(1,Math.round(RETOURS[c.box||0]/(1+0.35*Math.max(0,(c.ko||0)-1))));if(monte&&av)n=Math.max(n,Math.min(30,jnum(day)-jnum(av)));
+  c.lr=r;c.due=addDays(day,n);return c;}
+/* les fiches en rouge aussi, à partir du 24/12 : celles d'avant ne reviennent pas toutes d'un coup */
+const FD0="2026-12-24";
 const neuve=day=>{CARTES.neuves[day]=(CARTES.neuves[day]||0)+1;};
 const mesureCarte=(e,day)=>{if(e.ms>0)CARTES.L.push([Math.min(180000,e.ms),e.re?0:1,day]);};
 const repondu=(st,cid,e,day)=>{const v=st.vues[cid]||(st.vues[cid]={n:0});v.lt=e.t;v.lj=day;};
 const sue=(sid,cid)=>{if(ST[sid]&&ST[sid].cards[cid])emit({k:"su",s:sid,c:cid});};
 function applyEv(e){
   const day=ymd(new Date(e.t));
-  if(e.k==="set"){if(e.key==="rythme")hub.rythme=e.v;else if(e.key==="vitesse")hub.vitesse=e.v;else if(typeof e.key==="string"&&e.key.indexOf("skip:")===0){const k=e.key.slice(5);if(e.v)hub.skip[k]=e.v;else delete hub.skip[k];}else if(typeof e.key==="string"&&e.key.indexOf("fin:")===0){const k=e.key.slice(4);if(e.v)hub.fin[k]=e.v;else delete hub.fin[k];}else if(typeof e.key==="string"&&e.key.indexOf("carnet:")===0){CARTES.carnet[e.key.slice(7)]=e.v;}else if(typeof e.key==="string"&&e.key.indexOf("cren:")===0){const k=e.key.slice(5);if(e.v&&e.v.d)hub.cren[k]=e.v;else delete hub.cren[k];}else if(typeof e.key==="string"&&e.key.indexOf("smat:")===0){const k=e.key.slice(5);if(e.v&&e.v.m)hub.smat[k]=e.v;else delete hub.smat[k];}else if(typeof e.key==="string"&&e.key.indexOf("sans:")===0){const k=e.key.slice(5);if(e.v)hub.sans[k]=+e.v;else delete hub.sans[k];}else if(typeof e.key==="string"&&e.key.indexOf("note:")===0){const k=e.key.slice(5);if(typeof e.v==="number"&&e.v>=0&&e.v<=20)hub.notes[k]=e.v;else delete hub.notes[k];}else if(typeof e.key==="string"&&e.key.indexOf("exam:")===0){const p=e.key.split(":");hub.exams[p[1]]=Object.assign({},hub.exams[p[1]],{[p[2]]:e.v});}return;}
+  if(e.k==="set"){if(e.key==="rythme")hub.rythme=e.v;else if(e.key==="vitesse")hub.vitesse=e.v;else if(typeof e.key==="string"&&e.key.indexOf("skip:")===0){const k=e.key.slice(5);if(e.v)hub.skip[k]=e.v;else delete hub.skip[k];}else if(typeof e.key==="string"&&e.key.indexOf("fin:")===0){const k=e.key.slice(4);if(!e.v)delete hub.fin[k];else/* sans c : la notification du téléphone, qui n'efface pas un chapitre déjà donné ici */hub.fin[k]="c" in e.v?e.v:Object.assign({},e.v.ou?{}:hub.fin[k],e.v);}else if(typeof e.key==="string"&&e.key.indexOf("carnet:")===0){CARTES.carnet[e.key.slice(7)]=e.v;}else if(typeof e.key==="string"&&e.key.indexOf("cren:")===0){const k=e.key.slice(5);if(e.v&&e.v.d)hub.cren[k]=e.v;else delete hub.cren[k];}else if(typeof e.key==="string"&&e.key.indexOf("smat:")===0){const k=e.key.slice(5);if(e.v&&e.v.m)hub.smat[k]=e.v;else delete hub.smat[k];}else if(typeof e.key==="string"&&e.key.indexOf("sans:")===0){const k=e.key.slice(5);if(e.v)hub.sans[k]=+e.v;else delete hub.sans[k];}else if(typeof e.key==="string"&&e.key.indexOf("note:")===0){const k=e.key.slice(5);if(typeof e.v==="number"&&e.v>=0&&e.v<=20)hub.notes[k]=e.v;else delete hub.notes[k];}else if(typeof e.key==="string"&&e.key.indexOf("exam:")===0){const p=e.key.split(":");hub.exams[p[1]]=Object.assign({},hub.exams[p[1]],{[p[2]]:e.v});}return;}
   if(e.k==="soir"){hub.soir[e.d+"|"+e.x]=!!e.v;return;}
   if(e.k==="mix"){hub.mixOn=day;hub.mixScore=e.n;hub.mixSur=e.sur||10;return;}
   /* séance en cours (mini-contrôle, quiz, cartes) : début, une réponse, fin */
@@ -93,31 +104,32 @@ function applyEv(e){
   if(e.k==="sr"){const s=hub.se[e.c];if(s&&s.run===e.run&&e.n>=0){s.rep[e.n]=e.a;s.ts=e.t;}return;}
   if(e.k==="sf"){const s=hub.se[e.c];if(s&&s.run===e.run)delete hub.se[e.c];return;}
   const st=ST[e.s];if(!st)return;
-  if(e.k==="st"){if(e.v==="known"){st.known[e.c]=true;delete st.review[e.c];st.knownOn[e.c]=day;st.seen[e.c]=true;}else if(e.v==="review"){st.review[e.c]=true;delete st.known[e.c];delete st.knownOn[e.c];st.seen[e.c]=true;}else if(e.v==="seen")st.seen[e.c]=true;}
+  if(e.k==="st"){if(e.v==="review"&&day>=FD0)rateCarte(st.fd[e.c]||(st.fd[e.c]={}),day);else if(e.v==="known"&&st.fd[e.c])noteCarte(st.fd[e.c],2,day);
+    if(e.v==="known"){st.known[e.c]=true;delete st.review[e.c];st.knownOn[e.c]=day;st.seen[e.c]=true;}else if(e.v==="review"){st.review[e.c]=true;delete st.known[e.c];delete st.knownOn[e.c];st.seen[e.c]=true;}else if(e.v==="seen")st.seen[e.c]=true;}
   else if(e.k==="td"){if(e.v){st.td[e.x]=true;st.tdOn[e.x]=day;}else{delete st.td[e.x];delete st.tdOn[e.x];}}
   else if(e.k==="task"){if(e.v)st.tasks[e.x]=day;else delete st.tasks[e.x];}
   else if(e.k==="quiz"){if(e.n>st.best)st.best=e.n;if(e.goal&&!st.quizOn)st.quizOn=day;}
   else if(e.k==="pos"){st.pos[e.l]=e.reset||typeof e.at!=="number"?null:{i:e.at,sig:e.sig,got:e.got||{},t:e.dur||0,ss:e.ss||{},ts:e.t};}
   else if(e.k==="les"){st.pos[e.l]=null;const L=st.les[e.l]||{n:0,best:0};L.n++;L.best=Math.max(L.best,e.sc||0);L.last=e.sc||0;L.on=day;L.dur=e.dur||0;L.ts=e.t;st.les[e.l]=L;delete st.prio[e.l];Object.keys(st.jv).forEach(k=>{if(st.jv[k]===e.l)delete st.jv[k];});
     if(e.dur&&L.n===1){const B=(LES[e.s]||[]).find(x=>x.id===e.l);if(B&&B.min){const r=Math.min(8,Math.max(1,e.dur/B.min));(SPEED.by[e.s]=SPEED.by[e.s]||[]).push(r);SPEED.all.push(r);}}cardIds(e.s,e.l).forEach(c=>{if(!st.cards[c]){st.cards[c]={box:0,n:0,due:addDays(day,1)};neuve(day);}});}
-  else if(e.k==="miss"){/* question ratée dans une leçon : une carte « m:leçon#écran », à revoir le jour même */const id="m:"+e.l+"#"+e.q;if(!st.cards[id])neuve(day);const c=st.cards[id]||{n:0};c.box=0;c.due=day;st.cards[id]=c;delete st.jv[id];const th=themeDe(SUBJ[e.s],e.l);if(th)preuve(st,th,0,1,day);}
-  else if(e.k==="qm"){/* question ratée au quiz ou au mini-contrôle mélangé : une carte « q:question », à revoir le jour même */const id="q:"+e.q;if(!st.cards[id])neuve(day);const c=st.cards[id]||{n:0};c.box=0;c.due=e.nsp?addDays(day,1):day;c.o=e.o;if(e.c)c.f=e.c;st.cards[id]=c;delete st.jv[id];}
+  else if(e.k==="miss"){/* question ratée dans une leçon : une carte « m:leçon#écran », à revoir le lendemain */const id="m:"+e.l+"#"+e.q;if(!st.cards[id])neuve(day);st.cards[id]=rateCarte(st.cards[id]||{n:0},day);delete st.jv[id];const th=themeDe(SUBJ[e.s],e.l);if(th)preuve(st,th,0,1,day);}
+  else if(e.k==="qm"){/* question ratée au quiz ou au mini-contrôle mélangé : une carte « q:question », à revoir le lendemain */const id="q:"+e.q;if(!st.cards[id])neuve(day);const c=rateCarte(st.cards[id]||{n:0},day);c.o=e.o;if(e.c)c.f=e.c;st.cards[id]=c;delete st.jv[id];}
   else if(e.k==="pq"){/* QCM d'une page (variation de la constante…) : réponses gardées ; ratée au premier essai = carte « p:page#question » */
     if(e.reset)st.pq[e.p]={};
     else{const P=st.pq[e.p]||(st.pq[e.p]={}),R=P[e.q]||(P[e.q]={bad:[],ok:false});
       if(e.ok)R.ok=true;else if(!R.bad.includes(e.o)){R.bad.push(e.o);
-        if(R.bad.length===1&&!R.ok){const id="p:"+e.p+"#"+e.q;if(!st.cards[id])neuve(day);const c=st.cards[id]||{n:0};c.box=0;c.due=day;st.cards[id]=c;delete st.jv[id];}}}}
+        if(R.bad.length===1&&!R.ok){const id="p:"+e.p+"#"+e.q;if(!st.cards[id])neuve(day);st.cards[id]=rateCarte(st.cards[id]||{n:0},day);delete st.jv[id];}}}}
   else if(e.k==="err"){/* genre d'une erreur à l'entraînement (choix 20b) : l'idée clé de l'exercice devient une carte « e:clé », revue le lendemain */
-    st.err[e.cle]=e.ty;const id="e:"+e.cle;if(e.gr==null||st.cards[id])return;neuve(day);st.cards[id]={box:0,n:0,due:addDays(day,1),g:e.g,lv:e.lv,gr:e.gr};}
+    st.err[e.cle]=e.ty;const id="e:"+e.cle;if(e.gr==null||st.cards[id])return;neuve(day);st.cards[id]=rateCarte({n:0,g:e.g,lv:e.lv,gr:e.gr},day);}
   else if(e.k==="jv"){/* « Jamais vu » dans Réviser : la carte attend la leçon qui l'explique, placée en tête du planning */st.jv[e.c]=e.l||true;if(e.l)st.prio[e.l]=e.t;}
   else if(e.k==="niv"){st.niv=e.v||0;}
   else if(e.k==="diag"){const d=st.diag[e.th]||(st.diag[e.th]={});if(e.self!=null)d.self=e.self;if(e.n)preuve(st,e.th,e.ok,e.n,day,e.run,true);}
-  else if(e.k==="cr"||e.k==="qr"){/* carte d'une fiche notée dans « Réviser », réponse à une question du quiz */const th=themeDe(SUBJ[e.s],null,e.c);if(th&&!e.re)preuve(st,th,e.k==="cr"?e.r/2:e.ok?1:0,1,day);if(e.k==="cr"){mesureCarte(e,day);repondu(st,"c:"+e.c,e,day);}}
+  else if(e.k==="cr"||e.k==="qr"){/* carte d'une fiche notée dans « Réviser », réponse à une question du quiz */const th=themeDe(SUBJ[e.s],null,e.c);if(th&&!e.re)preuve(st,th,e.k==="cr"?e.r/2:e.ok?1:0,1,day);if(e.k==="cr"){mesureCarte(e,day);repondu(st,"c:"+e.c,e,day);if(e.r<2&&st.fd[e.c])noteCarte(st.fd[e.c],e.r,day);}}
   /* K50a : une carte montrée dans « Réviser » est comptée, avec l'heure de sa première apparition dans la séance */
   else if(e.k==="cv"){const v=st.vues[e.c]||(st.vues[e.c]={n:0});v.n++;v.vt=e.t;v.vj=day;v.run=e.run;v.ri=e.n;}
   /* sa question retrouvée ailleurs (leçon, quiz, mini-contrôle) : la carte s'espace comme avec « Je savais », une fois par jour */
-  else if(e.k==="su"){const c=st.cards[e.c];if(c&&c.last!==day){c.box=Math.min(4,(c.box||0)+1);c.last=day;c.due=addDays(day,[1,1,2,4,7][c.box]);}repondu(st,e.c,e,day);}
-  else if(e.k==="card"){mesureCarte(e,day);repondu(st,e.c,e,day);const c=st.cards[e.c]||{box:0,n:0};c.n++;c.last=day;if(e.r===2)c.box=Math.min(4,c.box+1);else if(e.r===0)c.box=0;c.due=e.r===0?day:addDays(day,[1,1,2,4,7][c.box]);st.cards[e.c]=c;
+  else if(e.k==="su"){const c=st.cards[e.c];if(c&&c.last!==day)noteCarte(c,2,day);repondu(st,e.c,e,day);}
+  else if(e.k==="card"){mesureCarte(e,day);repondu(st,e.c,e,day);const c=st.cards[e.c]||{box:0,n:0};c.n++;st.cards[e.c]=noteCarte(c,e.r,day);
     if(!e.re){const th=themeDe(SUBJ[e.s],e.c.replace(/^m:/,"").split("#")[0]);if(th)preuve(st,th,e.r/2,1,day);}}
 }
 function rebuild(){SIDS.forEach(id=>{ST[id]=blank(id);});hub.exams={};hub.notes={};hub.skip={};hub.fin={};hub.cren={};hub.sans={};hub.rythme="normal";hub.vitesse="auto";SPEED.by={};SPEED.all=[];CARTES.L=[];CARTES.neuves={};CARTES.carnet={};hub.mixOn=null;hub.mixScore=0;hub.mixSur=10;hub.se={};hub.soir={};J.sort((a,b)=>(a.t-b.t)||(a.i<b.i?-1:a.i>b.i?1:0));J.forEach(e=>{try{applyEv(e);}catch(x){}});}

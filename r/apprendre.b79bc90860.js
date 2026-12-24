@@ -77,9 +77,10 @@ function dueCards(){
     const demain=cid=>{const v=st.vues[cid];return !eve&&!!v&&(v.lj===t||(v.vj===t&&!(v.lt>=v.vt)));};
     Object.entries(st.cards).forEach(([cid,c])=>{if(st.jv[cid]||demain(cid))return;const lid=lecDe(cid),L=BYL[id][lid];if(L&&!A.inScope(S,L))return;/* une leçon d'une autre épreuve : pas maintenant */
       if(RE[lid]&&!eve){if(t<j3(lid)||rappelFait(lid)||(rap[lid]||0)>=2)return;rap[lid]=(rap[lid]||0)+1;}
-      if(cardOf(id,cid)&&(c.due<=t||(eve&&c.last!==t)||RE[lid]))out.push({sid:id,cid,box:c.box});});
+      if(cardOf(id,cid)&&(c.due<=t||(eve&&(c.last!==t||c.lr===0))||RE[lid]))out.push({sid:id,cid,box:c.box});});
     /* une fiche en rouge : sa question seulement une fois faites les leçons qui l'expliquent (sinon, c'est la question ratée qui revient) */
-    S.ORDER.forEach(c=>{if(st.review[c.id]&&c.q&&!c.out&&!st.jv["c:"+c.id]&&!demain("c:"+c.id)&&expliquee(id,c.id))out.push({sid:id,cid:"c:"+c.id,box:-1});});});
+    /* une fiche ratée puis retrouvée revient aussi, à sa date */
+    S.ORDER.forEach(c=>{const f=st.fd[c.id];if((f?f.due<=t||(eve&&st.review[c.id]):st.review[c.id])&&c.q&&!c.out&&!st.jv["c:"+c.id]&&!demain("c:"+c.id)&&expliquee(id,c.id))out.push({sid:id,cid:"c:"+c.id,box:-1});});});
   out.forEach(o=>{o.rnd=Math.random();});
   out.sort((a,b)=>(examStart(SUBJ[a.sid])-examStart(SUBJ[b.sid]))||(a.box-b.box)||(a.rnd-b.rnd));
   return out;}
@@ -87,7 +88,12 @@ function dueCards(){
 function cartesDu(day){if(day<=today())return dueCards().length;let c=0;
   SIDS.forEach(id=>{const S=SUBJ[id],st=ST[id];if(exam(S).day<day)return;
     Object.entries(st.cards).forEach(([cid,k])=>{if(k.due!==day||st.jv[cid])return;const L=BYL[id][cid.replace(/^m:/,"").split("#")[0]];if(L&&!A.inScope(S,L))return;if(cardOf(id,cid))c++;});});
+  SIDS.forEach(id=>{if(exam(SUBJ[id]).day>=day)Object.entries(ST[id].fd).forEach(([k,f])=>{if(f.due===day&&!ST[id].jv["c:"+k]&&cardOf(id,"c:"+k))c++;});});
   return c+A.neuvesParJour();}
+/* « demain », « dans 3 jours, dimanche 27 décembre » : le prochain retour d'une carte, ramené à la veille de l'épreuve */
+function retourTxt(sid,cid){const st=ST[sid],c=cid.indexOf("c:")===0?st.fd[cid.slice(2)]:st.cards[cid],t=today(),S=SUBJ[sid],e=exam(S);if(!c||!c.due)return "";
+  let d=c.due;if(e&&!e.report&&examStart(S)>NOW()&&d>=e.day)d=addDays(e.day,-1);if(d<=t)return "";
+  return d===addDays(t,1)?"demain":`dans ${Math.round((new Date(d+"T12:00")-new Date(t+"T12:00"))/864e5)} jours, ${dayName(d,false)}${d!==c.due?", la veille de l'épreuve":""}`;}
 const dureeTxt=min=>min<1?"moins d'une minute":min<20?Math.round(min)+" min":hm(min);
 const secTxt=ms=>{const s=Math.round(ms/1000);return s<60?s+" s":Math.floor(s/60)+" min"+(s%60?" "+String(s%60).padStart(2,"0"):"");};
 const dureeCartes=n=>dureeTxt(n*A.tempsCarte().ms/60000);
@@ -190,7 +196,7 @@ function rappel(sid,lid){const L=BYL[sid][lid],S=SUBJ[sid],t0=Date.now(),DUR=180
   $("#rp-ok").addEventListener("click",ouvre);$("#rp-passe").addEventListener("click",ouvre);$("#rp-txt").focus();}
 function mark(v,s,ch){const first=LP.got[LP.i]==null;
   A.logRep(Object.assign({o:"leçon",s:LP.sid,l:LP.id,ecran:LP.i,genre:s&&s.k,note:v,ok:v>=1?1:0,premiere:first?1:0,ms:Date.now()-(LP.shownT||Date.now())},s?A.repQ(s,ch==null?-2:ch):{}));if(first){LP.got[LP.i]=v;progSave();}if(v<1&&s&&s.c&&SUBJ[LP.sid].BY[s.c])emit({k:"st",s:LP.sid,c:s.c,v:"review"});
-  /* une question ratée revient dans « Réviser », le jour même puis les jours suivants */
+  /* une question ratée revient dans « Réviser », dès le lendemain, puis de plus en plus tard */
   if(first&&v<1&&s&&(s.k==="qcm"||s.k==="blanks"||s.k==="order"))emit({k:"miss",s:LP.sid,l:LP.id,q:qh(s)});
   /* retrouvée du premier coup dans la leçon : sa carte (question ratée ici, au quiz ou au mini-contrôle) s'espace */
   if(first&&v>=1&&s&&(s.k==="qcm"||s.k==="blanks"||s.k==="order")){A.sue(LP.sid,"m:"+LP.id+"#"+qh(s));A.sue(LP.sid,"q:"+A.hq(s));}}
@@ -397,7 +403,7 @@ function reviser(){
   drawCard();}
 function drawCard(){
   const top=ttl("Réviser",rvLead());
-  if(!RV.q.length){$("#main").innerHTML=`<div class="page">${top}<div class="empty"><p class="score">0 carte</p><p>Rien à revoir pour l'instant. Les cartes arrivent quand tu termines des leçons, et reviennent le lendemain.</p><div class="acts">${(()=>{let nt=null;try{nt=nextTask();}catch(e){}return nt?`<a class="btn pri" href="${hrefTask(nt.sid,nt.t)}">${nt.resume?"Continuer":"À faire ensuite"} : ${esc(nt.t.t)}</a>`:`<a class="btn pri" href="#/apprendre">Faire une leçon</a>`;})()}<a class="btn" href="#/mix">Mini-contrôle mélangé (12 questions)</a></div></div></div>`;RV.end=true;return;}
+  if(!RV.q.length){$("#main").innerHTML=`<div class="page">${top}<div class="empty"><p class="score">0 carte</p><p>Rien à revoir pour l'instant. Les cartes arrivent quand tu termines des leçons, puis reviennent le lendemain, 3 jours après et 7 jours après.</p><div class="acts">${(()=>{let nt=null;try{nt=nextTask();}catch(e){}return nt?`<a class="btn pri" href="${hrefTask(nt.sid,nt.t)}">${nt.resume?"Continuer":"À faire ensuite"} : ${esc(nt.t.t)}</a>`:`<a class="btn pri" href="#/apprendre">Faire une leçon</a>`;})()}<a class="btn" href="#/mix">Mini-contrôle mélangé (12 questions)</a></div></div></div>`;RV.end=true;return;}
   if(RV.i>=RV.q.length){RV.end=true;A.seanceFin("cartes",RV.run);const more=dueCards().length;$("#main").innerHTML=`<div class="page">${top}<div class="empty">${RV.n?`<p class="score">${RV.ok} / ${RV.n}</p>`:""}${RV.msg?`<p class="muted">${RV.msg}</p>`:""}<p>Session terminée. ${!RV.n?"":RV.ok<RV.n?"Chaque carte ratée est revenue jusqu'à ce que tu la retrouves (3 fois au plus) ; elle reviendra aussi demain : c'est voulu.":"Tout est su : bravo."}</p><div class="acts">${more?`<button class="btn pri" id="rvmore">Encore ${more} ${plural(more,"carte")}</button>`:""}<a class="btn pri" href="#/">Retour à aujourd'hui</a><a class="btn" href="#/mix">Mini-contrôle mélangé</a></div></div></div>`;const m=$("#rvmore");if(m)m.addEventListener("click",()=>{RV=null;reviser();});badges();return;}
   const it=RV.q[RV.i],S=SUBJ[it.sid],c=cardOf(it.sid,it.cid);
   if(!c||ST[it.sid].jv[it.cid]){if(c)A.seanceRep("cartes",RV,rvDebut,RV.i,-1);RV.i++;return drawCard();}
@@ -424,6 +430,7 @@ function drawCard(){
     if(k===1){RV.n++;if(r===2)RV.ok++;}
     A.seanceRep("cartes",RV,()=>RV.q.map(x=>({s:x.sid,c:x.cid,b:x.box})),RV.i,r);
     if(r===0&&k<3)RV.q.push(it);
+    else{const q=retourTxt(it.sid,it.cid);if(q)RV.msg=`La carte d'avant revient ${q}.`;}
     RV.i++;RV.flip=false;RV.repris=false;drawCard();}));
   badges();}
 

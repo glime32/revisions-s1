@@ -22,7 +22,10 @@ const LIGNES=[["calc","Calculus"],["lin","Algèbre"],["aut","Automates"],["ana",
 const fini=(c,n)=>c.day<A.today()||c.day===A.today()&&A.mm(c.end)<=n.getHours()*60+n.getMinutes();
 /* le cours fait avancer le plan : le CM, ou le TD quand la matière n'a pas de CM */
 const compte=c=>PLAN[c.sid]&&(/^CM/.test(c.detail)||c.sid==="calc");
-const cle=c=>c.day+":"+c.start,rep=c=>(A.hub.fin||{})[cle(c)];
+/* « Arrêté où ? » écrit dans la notification du téléphone (« 7.3 », « fini le chapitre 7 ») : le chapitre, s'il se lit sans deviner */
+function lu(sid,ou){const P=PLAN[sid],m=(sid==="calc"?/(?:feuille|td)\s*(\d{1,2})/i:/^\s*(\d{1,2})(?:[.,]\d+)+(?!\d)|^\s*(\d{1,2})\s*$|\bch(?:a\S*p\S*)?\.?\s*(\d{1,2})/i).exec(ou),n=m&&+(m[1]||m[2]||m[3]);
+  return P&&n>=1&&n<=P.t.length?{c:n-1,f:/\bfini\b/i.test(ou)&&!/\bpas\b/i.test(ou)?1:0}:null;}
+const cle=c=>c.day+":"+c.start,rep=c=>{const r=(A.hub.fin||{})[cle(c)];return r&&r.ou&&r.c==null?Object.assign({},r,lu(c.sid,r.ou)):r;};
 function passes(){const n=A.NOW();return Object.keys(A.CLASSES).filter(d=>d<=A.today()).sort().flatMap(d=>A.coursJour(d)).filter(c=>compte(c)&&fini(c,n));}
 /* un seul cours par matière, le dernier passé : le prof n'est jamais revenu en arrière. Rien quand la dernière épreuve est passée. */
 function aDemander(){const D={};passes().forEach(c=>{D[c.sid]=c;});
@@ -48,6 +51,7 @@ const bouton=(k,v,t,on)=>`<button class="btn" type="button" data-av="${k}" data-
 function question(c,e){const P=PLAN[c.sid];
   if(e.p==null)return `<div class="filters">${bouton("p",1,"J'y étais")}${bouton("p",0,"Pas venu")}</div>`;
   return `<p>${e.p?"Où le prof s'est-il arrêté ?":"Même si tu as raté ce cours : où le prof s'est-il arrêté ? Un camarade le sait peut-être."}</p>
+  ${e.ou?`<p class="muted">Ta réponse sur le téléphone : « ${String(e.ou).replace(/[&<>]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[x])} »</p>`:""}
   <div class="filters">${P.t.map((t,i)=>bouton("c",i,`${/^TD/.test(t)?"":i+1+". "}${t}`,e.c===i)).join("")}${bouton("c","","Je ne sais pas")}</div>
   ${e.c!=null?`<div class="filters">${bouton("f",1,"Fini",e.f===1)}${bouton("f",0,"Pas fini",e.f===0)}</div>`:""}`;}
 /* garde la réponse, puis suite(texte) */
@@ -59,7 +63,7 @@ function lier(box,c,e,suite){
   box.addEventListener("click",x=>{const b=x.target.closest("[data-av]");if(!b)return;x.stopPropagation();const k=b.dataset.av,v=b.dataset.v;
     if(k==="p"){e.p=+v;e.dit=1;}else if(k==="c"){if(v===""){e.c=null;return garde();}e.c=+v;e.f=null;}else{e.f=+v;return garde();}
     dessine();});}
-const depart=c=>{const r=rep(c);return r?{p:r.p,c:r.c,f:r.f}:{p:absent(c)?0:null,c:null,f:null};};
+const depart=c=>{const r=rep(c);return r?{p:r.p,c:r.c,f:r.f,ou:r.ou}:{p:absent(c)?0:null,c:null,f:null};};
 
 const accueil=()=>(location.hash||"#/").replace(/^#\/?/,"")==="";
 const edtDe=pg=>[...pg.querySelectorAll(".tiroir")].find(t=>/^Emploi du temps/.test((t.querySelector(".tiroir__title")||{}).textContent||""));
