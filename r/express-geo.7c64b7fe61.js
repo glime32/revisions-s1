@@ -114,8 +114,8 @@ window.EXPRESS.geo.ccf={
 <li>Pour l'argument : on calcule le quotient sous la forme algébrique, puis on l'écrit $ρe^{iθ}$ : l'angle est θ.</li></ul>`,
   meth:`<p>CC3 2026, ex. 2 : $z_{A} = 1 + i$, $z_{B} = 1 − √3$, $z_{C} = 1 + 3i$.</p>
 <ol><li>(1) $z_{B} − z_{A} = −√3 − i$ et $z_{C} − z_{A} = 2i$, donc $AB = √(3 + 1) = 2$ et $AC = 2$ : ABC est isocèle en A.</li>
-<li>(2) $(z_{B} − z_{A})/(z_{C} − z_{A}) = (−√3 − i)/(2i) = (−1 + i√3)/2 = e^{2iπ/3}$ : on a multiplié en haut et en bas par −i. Donc ${an("CAB")} = 2π/3$ [2π].</li>
-<li>(3) ABC est isocèle en A, et la somme des angles vaut π : ${ab("BCA")} = (π − 2π/3)/2 = π/6$.</li></ol>`,
+<li>(2) $(z_{B} − z_{A})/(z_{C} − z_{A}) = (−√3 − i)/(2i) = (−1 + i√3)/2 = e^{2iπ/3}$ : on a multiplié en haut et en bas par −i. Donc ${an("CAB")} = $2π/3$ [2π].</li>
+<li>(3) ABC est isocèle en A, et la somme des angles vaut π : ${ab("BCA")} = $(π − 2π/3)/2 = π/6$.</li></ol>`,
   piege:`L'ordre compte : ([AB), [AC)) est l'argument de $(z_{C} − z_{A})/(z_{B} − z_{A})$, avec z<sub>C</sub> en haut. Le quotient à l'envers donne l'angle opposé.`},
  {id:"rotz",t:"L'expression complexe d'une rotation, l'image d'un point",pts:3,ou:"CC3 2026, ex. 2 (5) et (6) ; janvier 2025, ex. 3 (a), (d) et (f)",lect:2,exo:{g:"GE9",lv:3},
   ess:`<ul><li>La rotation de centre Ω (affixe ω) et d'angle α : $r(z) = e^{iα}(z − ω) + ω$. Le poly l'écrit $r(z) = e^{iα}z + w$, avec $w = (1 − e^{iα})ω$ (proposition 7.3.1).</li>
@@ -192,7 +192,7 @@ window.EXPRESS.geo.ccf={
   meth:`<p>Janvier 2024, ex. 3 : AB = AF = 1 et $BF = (√5 − 1)/2$.</p>
 <ol><li>$BF^{2} = 1 + 1 − 2cos(Â)$ dans le triangle ABF.</li>
 <li>$BF^{2} = (6 − 2√5)/4$, donc $cos(Â) = 1 − BF^{2}/2 = (1 + √5)/4$.</li>
-<li>C'est cos(π/5) (notion sur les formules d'addition) : ${ab("BAF")} = π/5$.</li></ol>`,
+<li>C'est cos(π/5) (notion sur les formules d'addition) : ${ab("BAF")} = $π/5$.</li></ol>`,
   piege:`Le « moins 2 AB · AC cos » : un cosinus négatif rend le troisième côté plus long que dans un triangle rectangle.`}],
  blanc:[
   {t:"Les définitions du cours",ou:"questions de cours (CC3 2026)",pts:3,g:"GC6",lv:0},

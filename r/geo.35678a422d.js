@@ -104,6 +104,7 @@ function defs(){
    P            {A:[x,y], …} points libres
    drag         liste des points déplaçables (défaut : tous)
    con          {M:(p,P,S)=>p'} contraintes de déplacement
+   suit         points remis sur leur contrainte quand un autre point bouge
    labels       {A:"A"} étiquettes des poignées (défaut : le nom), false pour aucune
    S            état initial (curseurs, options)
    sliders      [{k,label,min,max,step,fmt}]
@@ -146,7 +147,7 @@ function Figure(host,spec){
       F.render();
     });
   }
-  F.reset=function(){F.P=JSON.parse(JSON.stringify(F.P0));F.S=Object.assign({},F.S0,{step:F.S.step});if(ctrls){ctrls.querySelectorAll("[data-sl]").forEach(i=>i.value=F.S[i.dataset.sl]);ctrls.querySelectorAll("[data-tg]").forEach(b=>b.setAttribute("aria-pressed",!!F.S[b.dataset.tg]));}F.render();};
+  F.reset=function(){F.P=JSON.parse(JSON.stringify(F.P0));F.S=Object.assign({},F.S0,{step:F.S.step});F._i=F._init=0;if(ctrls){ctrls.querySelectorAll("[data-sl]").forEach(i=>i.value=F.S[i.dataset.sl]);ctrls.querySelectorAll("[data-tg]").forEach(b=>b.setAttribute("aria-pressed",!!F.S[b.dataset.tg]));}F.render();};
   let focusId=null,dragId=null;
   F.render=function(){
     const P=F.P,S=F.S;
@@ -176,7 +177,7 @@ function Figure(host,spec){
     p=V(Math.max(8,Math.min(w-8,p.x)),Math.max(8,Math.min(h-8,p.y)));
     if(spec.con&&spec.con[k])p=spec.con[k](p,F.P,F.S);
     if(!p||!isFinite(p.x)||!isFinite(p.y))return;
-    F.P[k]=p;F.render();
+    F.P[k]=p;(spec.suit||[]).forEach(j=>{if(j!==k)F.P[j]=spec.con[j](F.P[j],F.P,F.S);});F.render();
   }
   svg.addEventListener("pointerdown",e=>{
     const t=e.target.closest("[data-p]");if(!t)return;

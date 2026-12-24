@@ -30,17 +30,18 @@ function curveFig(mode){
   function lim(f,a){return(f(a-1e-6)+f(a+1e-6))/2;}
 }
 function areaFig(){
-  const W0=560,H0=300,fs=[{t:"x sin x (CC 2023)",f:x=>x*Math.sin(x),xr:[-1,7],yr:[-5,3],a:0,b:2*Math.PI,exact:"−2π ≈ −6,28 sur [0, 2π]"},{t:"2x cos(x²) (CC 2025)",f:x=>2*x*Math.cos(x*x),xr:[-3,3],yr:[-5,5],a:-Math.sqrt(Math.PI/2),b:Math.sqrt(2*Math.PI),exact:"−1 sur [−√(π/2), √(2π)]"},{t:"x ln x (CC 2025)",f:x=>x>0?x*Math.log(x):NaN,xr:[-0.2,3],yr:[-0.6,3.5],a:1,b:2,exact:"2 ln 2 − 3/4 ≈ 0,64 sur [1, 2]"},{t:"x³ (impaire)",f:x=>x**3,xr:[-2,2],yr:[-6,6],a:-1.5,b:1.5,exact:"0 sur un intervalle symétrique"}];
+  const W0=560,H0=300,fs=[{t:"x sin x (CC 2023)",f:x=>x*Math.sin(x),xr:[-1,7],yr:[-5,3],a:0,b:2*Math.PI,exact:"−2π ≈ −6,28 sur [0, 2π]"},{t:"2x cos(x²) (CC 2025)",f:x=>2*x*Math.cos(x*x),xr:[-3,3],yr:[-5,5],a:-Math.sqrt(Math.PI/2),b:Math.sqrt(2*Math.PI),exact:"−1 sur [−√(π/2), √(2π)]"},{t:"x ln x (CC 2025)",f:x=>x>0?x*Math.log(x):NaN,xr:[-0.2,3],yr:[-0.6,3.5],min:0,a:1,b:2,exact:"2 ln 2 − 3/4 ≈ 0,64 sur [1, 2]"},{t:"x³ (impaire)",f:x=>x**3,xr:[-2,2],yr:[-6,6],a:-1.5,b:1.5,exact:"0 sur un intervalle symétrique"}];
   const pp=S=>{const g=fs[S.k];return W.plotter(W0,H0,g.xr[0],g.xr[1],g.yr[0],g.yr[1]);};
   return {w:W0,h:H0,P:{A:[0,0],B:[0,0]},S:{k:0},labels:{A:"a",B:"b"},
    buttons:fs.map((g,i)=>({label:g.t,act:(P,S)=>{S.k=i;place(P,S);}})),
-   con:{A:(p,P,S)=>V(p.x,pp(S).Y(0)),B:(p,P,S)=>V(p.x,pp(S).Y(0))},
+   con:{A:borne,B:borne},
    after:(P,S,Fg)=>{if(!Fg._init){Fg._init=1;place(P,S);Fg.render();}},
    draw:(P,S)=>{const g=fs[S.k],pl=pp(S),a=pl.ix(P.A.x),b=pl.ix(P.B.x);const lo=Math.min(a,b),hi=Math.max(a,b);
      return pl.axes()+pl.area(x=>{const y=g.f(x);return isFinite(y)&&y>0?y:0;},lo,hi,"f-ok")+pl.area(x=>{const y=g.f(x);return isFinite(y)&&y<0?y:0;},lo,hi,"f-red")+pl.path(g.f,"l-cob");},
    info:(P,S)=>{const g=fs[S.k],pl=pp(S),a=pl.ix(P.A.x),b=pl.ix(P.B.x);let s=0;const n=400,h=(b-a)/n;for(let i=0;i<=n;i++){let y=g.f(a+i*h);if(!isFinite(y))y=0;s+=(i===0||i===n?1:i%2?4:2)*y;}s*=h/3;
      return R.m([["a",fr(a)],["b",fr(b)],["∫ₐᵇ f",fr(s,3)]])+R.v(`Vert : aire comptée positivement, rouge : négativement. L'intégrale est une aire « algébrique ». Valeur exacte du CC : ${g.exact}.`,"info");},
    hint:"Attrape a et b sur l'axe."};
+  function borne(p,P,S){const g=fs[S.k],pl=pp(S);return V("min" in g?Math.max(p.x,pl.X(g.min)):p.x,pl.Y(0));}
   function place(P,S){const g=fs[S.k],pl=pp(S);P.A=V(pl.X(g.a),pl.Y(0));P.B=V(pl.X(g.b),pl.Y(0));}
 }
 const ED1=[{t:"y′ + πy = 0",a:x=>Math.PI,A:x=>Math.PI*x,sol:"y = C e<sup>−πx</sup>"},{t:"y′ + x³y = 0",a:x=>x**3,A:x=>x**4/4,sol:"y = C e<sup>−x⁴/4</sup>"},{t:"y′ + x/(1+x²) y = 0",a:x=>x/(1+x*x),A:x=>0.5*Math.log(1+x*x),sol:"y = C/√(1+x²)"},{t:"y′ + eˣ y = 0",a:x=>Math.exp(x),A:x=>Math.exp(x),sol:"y = C e<sup>−eˣ</sup>"},{t:"y′ − 4y = 0",a:x=>-4,A:x=>-4*x,sol:"y = C e<sup>4x</sup>"}];
@@ -69,7 +70,7 @@ function cplxFig(){
   return {w:W0,h:H0,P:{Z:[pl.X(1),pl.Y(Math.sqrt(3))]},labels:{Z:"z"},
    con:{Z:(p)=>{const x=Math.round(pl.ix(p.x)*4)/4,y=Math.round(pl.iy(p.y)*4)/4;return V(pl.X(x),pl.Y(y));}},
    draw:(P)=>{const O=V(pl.X(0),pl.Y(0)),x=pl.ix(P.Z.x),y=pl.iy(P.Z.y),Zb=V(pl.X(x),pl.Y(-y));return pl.axes()+D.seg(O,P.Z,"l-cob")+D.circ(O,G.dpx(O,P.Z),"l-cons")+(Math.hypot(x,y)>0.01?D.arc(V(O.x+40,O.y),O,P.Z,26,"l-amb",true,"amb"):"")+D.pt(Zb,"z̄",O,"p-fix","t-mut")+D.seg(P.Z,V(P.Z.x,O.y),"l-cons")+D.seg(P.Z,V(O.x,P.Z.y),"l-cons");},
-   info:(P)=>{const x=pl.ix(P.Z.x),y=pl.iy(P.Z.y),r=Math.hypot(x,y),t=Math.atan2(y,x);return R.m([["z",`${fr(x)} ${y<0?"−":"+"} ${fr(Math.abs(y))} i`],["|z|",fr(r,3)],["arg z",r>0.01?G.fa(t):"non défini"],["forme polaire",r>0.01?`${fr(r,2)} e<sup>i ${G.piTxt(t)}</sup>`:"0"],["z̄",`${fr(x)} ${y<0?"+":"−"} ${fr(Math.abs(y))} i`]])+R.v("Le module est la distance à O, l'argument l'angle avec l'axe réel (dans ]−π, π]).","info");},
+   info:(P)=>{const x=pl.ix(P.Z.x),y=pl.iy(P.Z.y),r=Math.hypot(x,y),t=G.norm(Math.atan2(y,x));return R.m([["z",`${fr(x)} ${y<0?"−":"+"} ${fr(Math.abs(y))} i`],["|z|",fr(r,3)],["arg z",r>0.01?G.fa(t):"non défini"],["forme polaire",r>0.01?`${fr(r,2)} e<sup>i ${G.piTxt(t)}</sup>`:"0"],["z̄",`${fr(x)} ${y<0?"+":"−"} ${fr(Math.abs(y))} i`]])+R.v("Le module est la distance à O, l'argument l'angle avec l'axe réel (dans ]−π, π]).","info");},
    hint:"Déplace z (il s'aimante tous les 0,25)."};
 }
 const METH=[

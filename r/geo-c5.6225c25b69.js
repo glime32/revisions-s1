@@ -10,6 +10,11 @@ const tri=(A,B,Cc,cl,fill)=>(fill?D.poly([A,B,Cc],fill):"")+D.pline([A,B,Cc,A],c
 const mod2pi=x=>{x=x%(2*PI);if(x>PI)x-=2*PI;if(x<=-PI)x+=2*PI;return x;};
 const modpi=x=>{x=x%PI;if(x>PI/2)x-=PI;if(x<=-PI/2)x+=PI;return x;};
 const onCircle=(O,r)=>(p)=>add(O,mul(unit(sub(p,O)),r));
+/* ramène p sur la perpendiculaire à (OX) en O quand il en est tout près */
+const aimantDroit=(p,O,X)=>G.snapLine(p,O,add(O,perp(sub(X,O))),4.5);
+/* droite à moins d'un pixel du cercle : on la dessine exactement tangente */
+const tangente=(P,S)=>{const M=proj(P.O,P.P1,P.P2),e=S.r-d(P.O,M);if(Math.abs(e)>0.026)return P;const v=mul(unit(sub(M,P.O)),e*40);return{O:P.O,P1:add(P.P1,v),P2:add(P.P2,v)};};
+const centre=p=>V(Math.max(135,Math.min(425,p.x)),Math.max(135,Math.min(185,p.y)));
 const sq=x=>fr(x*x);
 
 /* ---------------- Translations et homothéties (§3.3) ---------------- */
@@ -19,7 +24,7 @@ push(5,{id:"g-homothetie",type:"def",ref:"Définition 3.3.1, théorèmes 3.3.2 e
    sliders:[{k:"l",label:"Rapport λ :",min:-2,max:2.4,step:0.05,fmt:v=>fr(v)}],
    draw:(P,S)=>{const h=X=>add(P.K,mul(sub(X,P.K),S.l)),A2=h(P.A),B2=h(P.B);
      return D.line(P.K,P.A,"l-cons")+D.line(P.K,P.B,"l-cons")+D.seg(P.A,P.B,"l-ink")+D.seg(A2,B2,"l-cob")+D.pt(A2,"A′",P.K,"p-cob","t-cob")+D.pt(B2,"B′",P.K,"p-cob","t-cob");},
-   info:(P,S)=>{const h=X=>add(P.K,mul(sub(X,P.K),S.l)),A2=h(P.A),B2=h(P.B);return R.m([["AB",fl(P.A,P.B)],["A′B′",fl(A2,B2)],["|λ| · AB",fr(Math.abs(S.l)*d(P.A,P.B))]])+R.v("A′B′ = |λ| AB et (A′B′) est parallèle à (AB). Avec λ &lt; 0, l'image passe de l'autre côté de K.","ok");},
+   info:(P,S)=>{const h=X=>add(P.K,mul(sub(X,P.K),S.l)),A2=h(P.A),B2=h(P.B);return R.m([["AB",fl(P.A,P.B)],["A′B′",fl(A2,B2)],["|λ| · AB",fr(Math.abs(S.l)*d(P.A,P.B))]])+R.v(Math.abs(S.l)<1e-9?"λ = 0 : A′ et B′ sont tous les deux en K, il n'y a plus de droite (A′B′).":"A′B′ = |λ| AB et (A′B′) est parallèle à (AB). Avec λ &lt; 0, l'image passe de l'autre côté de K.",Math.abs(S.l)<1e-9?"":"ok");},
    hint:"Change λ : positif, négatif, puis −1 (c'est la symétrie centrale)."}),
  formal:`<p><b>Définition 3.3.1.</b> La translation de vecteur ${vc("u")} est l'application t : P → P où t(M) est l'unique point M′ tel que ${vc("MM′")} = ${vc("u")}. Si ${vc("u")} = ${vc("AB")}, ABM′M est un parallélogramme.</p><p><b>Théorème 3.3.2.</b> Une translation préserve les distances, envoie une droite sur une droite parallèle et préserve les angles orientés.</p><p><b>Homothétie</b> de centre K et de rapport λ : h(M) est le point M′ tel que ${vc("KM′")} = λ${vc("KM")}.</p><p><b>Théorème 3.3.4.</b> Elle multiplie les distances par |λ| ; si λ ≠ 0, elle envoie une droite sur une droite parallèle et préserve les angles orientés. (Pour λ &gt; 0, c'est une reformulation de Thalès.)</p>`,
  use:`<p>Deux homothéties de même centre K se composent en une homothétie de centre K (rapports multipliés), et l'ordre ne compte pas. C'est l'outil de l'exercice 2 du CC2 2025.</p>`,
@@ -30,9 +35,10 @@ push(5,{id:"g-homothetie",type:"def",ref:"Définition 3.3.1, théorèmes 3.3.2 e
 push(5,{id:"g-pythagore",type:"th",ref:"Théorème 4.1.1",t:"Théorème de Pythagore et sa réciproque",short:"Pythagore",cc:"5 points en 2024 (les deux démonstrations), 4 en 2026 (le sens direct)",
  plain:`ABC est rectangle en A ${hl("si et seulement si")} BC² = AB² + AC². Les deux sens se démontrent : le sens direct avec des triangles semblables, la réciproque avec un triangle isométrique. Déplace A : l'égalité n'est vraie que pour un angle droit.`,
  fig:()=>({w:560,h:300,P:{A:[200,90],B:[90,240],C:[430,240]},
-   draw:(P)=>{const H=proj(P.A,P.B,P.C),right=Math.abs(absang(P.B,P.A,P.C)-PI/2)<0.02;
+   con:{A:(p,P)=>{const q=onCircle(mid(P.B,P.C),dpx(P.B,P.C)/2)(p);return dpx(p,q)<4.5?q:p;},B:(p,P)=>aimantDroit(p,P.A,P.C),C:(p,P)=>aimantDroit(p,P.A,P.B)},
+   draw:(P)=>{const H=proj(P.A,P.B,P.C),right=Math.abs(absang(P.B,P.A,P.C)-PI/2)<1e-6;
      return tri(P.A,P.B,P.C,"l-ink",right?"f-ok":"f-cob")+D.seg(P.A,H,"l-cons")+(right?D.right(P.B,P.A,P.C,12,"l-ok"):"")+D.pt(H,"H",P.A,"p-fix");},
-   info:(P)=>{const a=d(P.B,P.C),b=d(P.A,P.C),c=d(P.A,P.B),right=Math.abs(absang(P.B,P.A,P.C)-PI/2)<0.02;
+   info:(P)=>{const a=d(P.B,P.C),b=d(P.A,P.C),c=d(P.A,P.B),right=Math.abs(absang(P.B,P.A,P.C)-PI/2)<1e-6;
      return R.m([["|Â|",fa(absang(P.B,P.A,P.C))],["BC²",sq(a)],["AB² + AC²",fr(b*b+c*c)]])+R.v(right?"Angle droit en A : BC² = AB² + AC².":"Pas d'angle droit en A : BC² ≠ AB² + AC². Si l'angle en A est obtus, BC² est plus grand ; s'il est aigu, plus petit.",right?"ok":"");},
    hint:"Déplace A jusqu'à obtenir un angle droit."}),
  formal:`<p><b>Théorème 4.1.1.</b> Soit ABC un triangle du plan. Les deux assertions suivantes sont équivalentes : le triangle ABC est rectangle en A ; BC² = AB² + AC².</p><p><b>Sens direct.</b> H est le pied de la hauteur issue de A ; H ∈ [BC] car les angles en B et C sont aigus, donc BH + HC = BC. Les triangles ACB et HAB sont semblables (un angle droit, l'angle en B commun), donc BC/BA = BA/BH, d'où AB² = BC · BH. De même AC² = BC · HC. Donc AB² + AC² = BC(BH + HC) = BC².</p><p><b>Réciproque.</b> Soit C′ sur la perpendiculaire à (AB) en A avec AC′ = AC. Par le sens direct dans ABC′ : BC′² = AB² + AC′² = AB² + AC² = BC², donc BC′ = BC. Les triangles ABC et ABC′ ont leurs trois côtés égaux : ils sont isométriques, donc |BAC| = |BAC′| = π/2.</p>`,
@@ -44,7 +50,7 @@ push(5,{id:"g-pythagore",type:"th",ref:"Théorème 4.1.1",t:"Théorème de Pytha
 push(5,{id:"g-trigo",type:"def",ref:"Définition 4.2.1, propositions 4.2.2 et 4.2.3",t:"Cosinus, sinus et tangente",short:"cos, sin, tan",
  plain:`Dans un triangle rectangle, cos = ${hl("adjacent / hypoténuse")}, sin = ${hl("opposé / hypoténuse")}, tan = opposé / adjacent (CAH-SOH-TOA). Ces rapports ne dépendent que de l'angle. Déplace B ou C.`,
  fig:()=>({w:560,h:300,P:{A:[110,240],B:[430,240],C:[110,80]},
-   con:{B:(p,P)=>V(Math.max(P.A.x+40,p.x),P.A.y),C:(p,P)=>V(P.A.x,Math.min(P.A.y-40,p.y))},
+   con:{A:p=>V(Math.min(p.x,500),Math.max(p.y,60)),B:(p,P)=>V(Math.max(P.A.x+40,p.x),P.A.y),C:(p,P)=>V(P.A.x,Math.min(P.A.y-40,p.y))},suit:["B","C"],
    draw:(P)=>tri(P.A,P.B,P.C,"l-ink","f-cob")+D.right(P.B,P.A,P.C,12,"l-thin")+D.marks(P.A,P.B,P.C,28,1,"l-amb")+D.seg(P.A,P.B,"l-amb")+D.seg(P.A,P.C,"l-cob"),
    info:(P)=>{const AB=d(P.A,P.B),AC=d(P.A,P.C),BC=d(P.B,P.C),x=absang(P.A,P.B,P.C);
      return R.m([["|B̂|",fa(x)],["cos B̂ = AB/BC",fr(AB/BC,3)],["sin B̂ = AC/BC",fr(AC/BC,3)],["tan B̂ = AC/AB",fr(AC/AB,3)],["cos² + sin²",fr((AB/BC)**2+(AC/BC)**2,3)]])+R.v("cos² B̂ + sin² B̂ = 1 : c'est le théorème de Pythagore divisé par BC².","ok");},
@@ -98,9 +104,10 @@ push(5,{id:"g-rotation",type:"def",ref:"Définition 4.5.1, théorème 4.5.2",t:"
 push(5,{id:"g-scalaire",type:"def",ref:"Définition 4.6.2, proposition 4.6.3",t:"Produit scalaire",short:"Produit scalaire",
  plain:`⟨${vc("u")}, ${vc("v")}⟩ = ‖${vc("u")}‖ · ‖${vc("v")}‖ · cos(angle). Dans un repère orthonormé, c'est ${hl("xx′ + yy′")}. Il est nul exactement quand les vecteurs sont orthogonaux.`,
  fig:()=>({w:560,h:300,P:{O:[260,180],U:[400,120],W:[330,60]},labels:{O:"O",U:"u",W:"v"},
+   con:{U:(p,P)=>aimantDroit(p,P.O,P.W),W:(p,P)=>aimantDroit(p,P.O,P.U)},
    draw:(P)=>D.seg(V(40,P.O.y),V(520,P.O.y),"l-thin")+D.seg(V(P.O.x,20),V(P.O.x,290),"l-thin")+D.vec(P.O,P.U,"l-cob")+D.vec(P.O,P.W,"l-amb")+D.arc(P.U,P.O,P.W,30,"l-cons"),
    info:(P)=>{const u=V((P.U.x-P.O.x)/40,(P.O.y-P.U.y)/40),w=V((P.W.x-P.O.x)/40,(P.O.y-P.W.y)/40),nu=Math.hypot(u.x,u.y),nw=Math.hypot(w.x,w.y),t=absang(P.U,P.O,P.W);
-     const ps=u.x*w.x+u.y*w.y;return R.m([["u",`(${fr(u.x,1)} ; ${fr(u.y,1)})`],["v",`(${fr(w.x,1)} ; ${fr(w.y,1)})`],["‖u‖ ‖v‖ cos θ",fr(nu*nw*Math.cos(t))],["xx′ + yy′",fr(ps)]])+R.v(Math.abs(ps)<0.15?"Produit scalaire nul : les vecteurs sont orthogonaux.":"Les deux formules donnent le même nombre.",Math.abs(ps)<0.15?"ok":"");},
+     const ps=u.x*w.x+u.y*w.y;return R.m([["u",`(${fr(u.x,1)} ; ${fr(u.y,1)})`],["v",`(${fr(w.x,1)} ; ${fr(w.y,1)})`],["‖u‖ ‖v‖ cos θ",fr(nu*nw*Math.cos(t))],["xx′ + yy′",fr(ps)]])+R.v(Math.abs(ps)<1e-6?"Produit scalaire nul : les vecteurs sont orthogonaux.":"Les deux formules donnent le même nombre.",Math.abs(ps)<1e-6?"ok":"");},
    hint:"Rends les deux vecteurs perpendiculaires : le produit scalaire s'annule."}),
  formal:`<p><b>Définition 4.6.2.</b> ⟨${vc("u")}, ${vc("v")}⟩ = ‖${vc("u")}‖ · ‖${vc("v")}‖ · cos(angle(${vc("u")}, ${vc("v")})). Il est symétrique.</p><p><b>Proposition 4.6.3.</b> Dans un repère orthonormé, si P et Q ont pour coordonnées (x, y) et (x′, y′) : ⟨${vc("OP")}, ${vc("OQ")}⟩ = xx′ + yy′, et OP = √(x² + y²).</p><p>Al-Kashi s'écrit BC² = AB² + AC² − 2⟨${vc("AB")}, ${vc("AC")}⟩.</p>`,
  use:`<p>Deux vecteurs non nuls sont orthogonaux si et seulement si leur produit scalaire est nul.</p>`,
@@ -119,10 +126,10 @@ push(6,{id:"g-cercle-droite",ex:"ccf",type:"th",ref:"Théorèmes 5.1.1 et 5.1.2"
  plain:`On compare la distance OM du centre à la droite (M est le projeté de O) au rayon r : ${hl("OM > r")} pas d'intersection, ${hl("OM = r")} tangente, ${hl("OM < r")} deux points, dont M est le milieu.`,
  fig:()=>({w:560,h:300,P:{O:[260,150],P1:[60,250],P2:[520,180]},S:{r:2.6},labels:{O:"O",P1:"",P2:"Δ"},
    sliders:[{k:"r",label:"Rayon r :",min:0.8,max:3.6,step:0.05,fmt:v=>fr(v)}],
-   draw:(P,S)=>{const r=S.r*40,M=proj(P.O,P.P1,P.P2),om=dpx(P.O,M);let s=D.circ(P.O,r,"l-ink")+D.line(P.P1,P.P2,"l-cob")+D.seg(P.O,M,"l-amb")+D.pt(M,"M",P.O,"p-fix");
+   draw:(P,S)=>{P=tangente(P,S);const r=S.r*40,M=proj(P.O,P.P1,P.P2),om=dpx(P.O,M);let s=D.circ(P.O,r,"l-ink")+D.line(P.P1,P.P2,"l-cob")+D.seg(P.O,M,"l-amb")+D.pt(M,"M",P.O,"p-fix");
      if(om<r-0.5){const k=Math.sqrt(r*r-om*om),u=unit(sub(P.P2,P.P1));s+=D.pt(add(M,mul(u,k)),"A",P.O,"p-cob","t-cob")+D.pt(add(M,mul(u,-k)),"B",P.O,"p-cob","t-cob");}
      return s;},
-   info:(P,S)=>{const M=proj(P.O,P.P1,P.P2),om=d(P.O,M),r=S.r;const c=Math.abs(om-r)<0.06?"tangente":om>r?"extérieure":"sécante";
+   info:(P,S)=>{P=tangente(P,S);const M=proj(P.O,P.P1,P.P2),om=d(P.O,M),r=S.r;const c=Math.abs(om-r)<1e-6?"tangente":om>r?"extérieure":"sécante";
      return R.m([["OM",fr(om)],["r",fr(r)]])+R.v(c==="tangente"?"OM = r : la droite est tangente en M, perpendiculaire à (OM).":c==="extérieure"?"OM > r : la droite ne coupe pas le cercle.":"OM < r : deux points A et B, et M est le milieu de [AB].",c==="tangente"?"ok":"");},
    hint:"Change le rayon ou bouge la droite."}),
  formal:`<p><b>Théorème 5.1.1.</b> M projeté orthogonal de O sur Δ : si OM > r, Δ ∩ C = ∅ ; si OM = r, Δ ∩ C = {M} (Δ tangente) ; si OM < r, deux points A et B et M est le milieu de [AB]. Preuve : OX² = OM² + XM² ≥ OM² (Pythagore dans OXM).</p><p><b>Théorème 5.1.2.</b> Si M ∈ C, la tangente en M est l'unique perpendiculaire à (OM) passant par M. Si M est extérieur, il y a deux tangentes, de points de contact T et T′, avec MT = MT′ = √(OM² − r²).</p>`,
@@ -134,7 +141,7 @@ push(6,{id:"g-cercle-droite",ex:"ccf",type:"th",ref:"Théorèmes 5.1.1 et 5.1.2"
 push(6,{id:"g-angle-centre",ex:"ccf",type:"th",ref:"Théorème 5.2.1",t:"Théorème de l'angle au centre",short:"Angle au centre",cc:"3 points en 2025 (la démonstration)",
  plain:`Sur un cercle de centre O, pour A et B fixés : ${hl("l'angle au centre AOB est le double de l'angle inscrit AMB")}, quel que soit M sur le cercle (en angles orientés, modulo 2π). Déplace M sur le cercle.`,
  fig:()=>({w:560,h:320,P:{O:[280,165],A:[180,240],B:[390,250],M:[300,40]},labels:{O:"O"},
-   con:{A:(p,P)=>onCircle(P.O,125)(p),B:(p,P)=>onCircle(P.O,125)(p),M:(p,P)=>onCircle(P.O,125)(p)},
+   con:{O:centre,A:(p,P)=>onCircle(P.O,125)(p),B:(p,P)=>onCircle(P.O,125)(p),M:(p,P)=>onCircle(P.O,125)(p)},suit:["A","B","M"],
    after:(P,S,Fg)=>{if(!Fg._i){Fg._i=1;["A","B","M"].forEach(k=>{P[k]=onCircle(P.O,125)(P[k]);});Fg.render();}},
    draw:(P)=>D.circ(P.O,125,"l-ink")+D.seg(P.O,P.A,"l-amb")+D.seg(P.O,P.B,"l-amb")+D.seg(P.M,P.A,"l-cob")+D.seg(P.M,P.B,"l-cob")+D.arc(P.A,P.O,P.B,26,"l-amb")+D.arc(P.A,P.M,P.B,30,"l-cob")+D.seg(P.O,P.M,"l-cons"),
    info:(P)=>{const a=ang(P.A,P.O,P.B),b=ang(P.A,P.M,P.B);return R.m([[an("AOB"),fa(a,false)],[an("AMB"),fa(b,false)],["2 × "+an("AMB")+" (mod 2π)",fa(mod2pi(2*b),false)]])+R.v("L'angle au centre vaut le double de l'angle inscrit, modulo 2π.","ok");},
@@ -148,10 +155,10 @@ push(6,{id:"g-angle-centre",ex:"ccf",type:"th",ref:"Théorème 5.2.1",t:"Théor�
 push(6,{id:"g-cocycliques",ex:"ccf",type:"th",ref:"Corollaires 5.2.5 et 5.2.7",t:"Cercle de diamètre et points cocycliques",short:"Cocycliques",
  plain:`M est sur le cercle de diamètre [AB] ${hl("si et seulement si")} AMB est rectangle en M. Et quatre points A, B, C, D sont cocycliques (ou alignés) si et seulement si ((CA), (CB)) = ((DA), (DB)) modulo π. Déplace D.`,
  fig:()=>({w:560,h:320,P:{O:[280,165],A:[170,230],B:[400,240],C:[250,45],Dd:[420,90]},labels:{O:"O",Dd:"D"},
-   con:{A:(p,P)=>onCircle(P.O,125)(p),B:(p,P)=>onCircle(P.O,125)(p),C:(p,P)=>onCircle(P.O,125)(p)},
+   con:{O:centre,A:(p,P)=>onCircle(P.O,125)(p),B:(p,P)=>onCircle(P.O,125)(p),C:(p,P)=>onCircle(P.O,125)(p),Dd:(p,P)=>{const q=onCircle(P.O,125)(p);return dpx(p,q)<4.5?q:p;}},suit:["A","B","C"],
    after:(P,S,Fg)=>{if(!Fg._i){Fg._i=1;["A","B","C"].forEach(k=>{P[k]=onCircle(P.O,125)(P[k]);});Fg.render();}},
    draw:(P)=>D.circ(P.O,125,"l-ink")+D.seg(P.C,P.A,"l-cob")+D.seg(P.C,P.B,"l-cob")+D.seg(P.Dd,P.A,"l-amb")+D.seg(P.Dd,P.B,"l-amb"),
-   info:(P)=>{const c=modpi(ang(P.A,P.C,P.B)),dd=modpi(ang(P.A,P.Dd,P.B)),ok=Math.abs(modpi(c-dd))<0.03;
+   info:(P)=>{const c=modpi(ang(P.A,P.C,P.B)),dd=modpi(ang(P.A,P.Dd,P.B)),ok=Math.abs(dpx(P.O,P.Dd)-125)<1e-6;
      return R.m([["((CA), (CB))",fa(c,false)],["((DA), (DB))",fa(dd,false)]])+R.v(ok?"Égaux modulo π : A, B, C, D sont cocycliques (D est sur le cercle).":"Différents : D n'est pas sur le cercle de A, B, C.",ok?"ok":"");},
    hint:"Amène D sur le cercle : les deux angles deviennent égaux."}),
  formal:`<p><b>Corollaire 5.2.5.</b> O milieu de [AB], M ≠ A, B : M est sur le cercle de diamètre [AB] si et seulement si AMB est rectangle en M.</p><p><b>Corollaire 5.2.7.</b> A, B, C, D distincts sont cocycliques ou alignés si et seulement si ((CA), (CB)) = ((DA), (DB)) [π].</p>`,

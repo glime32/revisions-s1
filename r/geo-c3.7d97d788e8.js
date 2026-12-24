@@ -223,7 +223,7 @@ push4({id:"td-paralleles",type:"td",ref:"TD 1.3",t:"Parallèles à une même dro
 push4({id:"td-ccc-cac",type:"td",ref:"TD 1.12",t:"CCC ⇔ CAC, même pour des triangles aplatis",short:"CCC et CAC dégénérés (TD 1.12)",
  plain:`Pour un triangle aplati (dégénéré), l'angle en A vaut ${hl("0 ou π")}, et il se lit sur les longueurs : BC = AB + AC (A entre B et C) ou BC = |AB − AC|. Donc CCC et CAC restent équivalents. Pas ACA.`,
  fig:()=>({w:560,h:260,P:{A:[260,140],B:[100,160],C:[440,120]},
-   con:{C:(p,P)=>onLine(p,P.A,P.B)},
+   con:{C:(p,P)=>onLine(p,P.A,P.B)},suit:["C"],
    draw:(P)=>D.line(P.A,P.B,"l-cons")+D.seg(P.B,P.C,"l-ink")+D.dot(P.A,"p-cob",5),
    info:(P)=>{const a=absang(P.B,P.A,P.C),between=param(P.A,P.B,P.C)>0&&param(P.A,P.B,P.C)<1;return R.m([["|Â|",fa(a)],["AB",fl(P.A,P.B)],["AC",fl(P.A,P.C)],["BC",fl(P.B,P.C)],[between?"AB + AC":"|AB − AC|",fr(between?d(P.A,P.B)+d(P.A,P.C):Math.abs(d(P.A,P.B)-d(P.A,P.C)))]])+R.v(between?"A est entre B et C : |Â| = π et BC = AB + AC.":"A n'est pas entre B et C : |Â| = 0 et BC = |AB − AC|.","info");},
    hint:"C glisse sur la droite (AB)."}),

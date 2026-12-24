@@ -36,7 +36,7 @@ push({id:"demo-2-1-2",type:"demo",ref:"Proposition 2.1.2",t:"Démo : une isomét
  hyp:"s est une isométrie et Δ est une droite.",concl:"s(Δ) est une droite.",
  idea:`Segment → segment (on garde AM + MB = AB), puis demi-droite → demi-droite par double inclusion, puis Δ = [AB) ∪ [BA).`,
  fig:()=>({w:600,h:320,P:{A:[80,250],B:[220,180],M:[300,140]},S:{step:0},
-   con:{M:(p,P)=>onLine(p,P.A,P.B)},
+   con:{M:(p,P)=>onLine(p,P.A,P.B)},suit:["M"],
    draw:(P,S)=>{const O=V(330,200),t=-1.1,f=q=>add(rot(q,O,t),V(80,-20));const A2=f(P.A),B2=f(P.B),M2=f(P.M),k=S.step;
      let s=D.line(P.A,P.B,k===4?"l-cob":"l-cons")+D.line(A2,B2,k===4?"l-cob":"l-cons");
      if(k===0){s+=D.seg(P.A,P.B,"l-cob")+D.seg(A2,B2,"l-cob");}
@@ -213,7 +213,7 @@ push({id:"demo-2-4-1",type:"demo",ref:"Proposition 2.4.1",t:"Démo : l'aire du t
  hyp:"ABC est un triangle et H<sub>A</sub> est le pied de la hauteur issue de A.",concl:"𝒜(ABC) = BC × AH<sub>A</sub> / 2.",
  idea:`Cas rectangle : un rectangle = deux triangles isométriques. Cas général : somme (H<sub>A</sub> ∈ [BC]) ou différence (H<sub>A</sub> ∉ [BC]) de deux triangles rectangles.`,
  fig:()=>({w:560,h:300,P:{A:[120,80],B:[120,250],C:[400,250]},S:{step:0},drag:["A"],
-   con:{A:(p,P,S)=>S.step<2?V(P.B.x,Math.min(p.y,P.B.y-40)):V(p.x,Math.min(p.y,P.B.y-40))},
+   con:{A:(p,P,S)=>S.step<2?V(P.B.x,Math.min(p.y,P.B.y-40)):V(S.step===2?Math.max(P.B.x,Math.min(p.x,P.C.x)):Math.max(p.x,P.C.x),Math.min(p.y,P.B.y-40))},
    onStep:(k,P)=>{if(k<2)P.A=V(P.B.x,P.A.y);else if(k===2)P.A=V(230,P.A.y);else P.A=V(500,P.A.y);},
    draw:(P,S)=>{const k=S.step,H=V(P.A.x,P.B.y);let s=D.line(P.B,P.C,"l-cons")+D.pt(P.B,"B",V(P.B.x+20,P.B.y-40))+D.pt(P.C,"C",V(P.C.x-30,P.C.y-40));
      if(k<2){const Dd=V(P.C.x,P.A.y);s+=D.poly([P.A,P.B,P.C,Dd],k===1?"f-amb":"f-ink")+D.poly([P.A,P.B,P.C],"f-cob")+D.pline([P.A,P.B,P.C,Dd,P.A],"l-ink")+D.seg(P.A,P.C,"l-cob")+D.right(P.A,P.B,P.C,12,"l-thin")+D.pt(Dd,"D",P.B,"pk2","tk2");return s;}
@@ -271,7 +271,7 @@ function thN(P){return inter(P.M,add(P.M,sub(P.C,P.B)),P.A,P.C);}
 push({id:"thales",type:"th",ref:"Théorème 2.5.1",t:"Le théorème de Thalès",cc:"Tombé en 2024, 2025 et 2026",
  plain:`Si on coupe un triangle par une droite ${hl("parallèle à un côté")}, on obtient un petit triangle qui est une réduction exacte du grand : toutes les longueurs sont multipliées par le même nombre.`,
  fig:()=>({w:560,h:330,P:{A:[250,60],B:[110,280],C:[450,270],M:[180,170]},
-   con:{M:(p,P)=>{const q=onLine(p,P.A,P.B);return dpx(q,P.A)<12?add(P.A,mul(unit(sub(P.B,P.A)),12)):q;}},
+   con:{M:(p,P)=>{const q=onLine(p,P.A,P.B);return dpx(q,P.A)<12?add(P.A,mul(unit(sub(P.B,P.A)),12)):q;}},suit:["M"],
    draw:(P)=>{const N=thN(P);if(!N)return "";return D.line(P.A,P.B,"l-cons")+D.line(P.A,P.C,"l-cons")+D.poly([P.A,P.B,P.C],"f-ink")+D.pline([P.A,P.B,P.C,P.A],"l-ink")+D.line(P.M,N,"l-thin")+D.poly([P.A,P.M,N],"f-cob")+D.seg(P.M,N,"l-cob")+D.seg(P.A,P.M,"l-cob")+D.seg(P.A,N,"l-cob")+D.pt(N,"N",V(N.x-80,N.y),"p-cob","t-cob");},
    info:(P)=>{const N=thN(P);if(!N)return "";const r1=d(P.A,P.M)/d(P.A,P.B),r2=d(P.A,N)/d(P.A,P.C),r3=d(P.M,N)/d(P.B,P.C);
      return R.m([["AM / AB",fr(r1,3)],["AN / AC",fr(r2,3)],["MN / BC",fr(r3,3)]])+R.v(param(P.M,P.A,P.B)<0?"M est de l'autre côté de A : les trois rapports restent égaux. Thalès marche avec M ∈ (AB).":"(MN) // (BC) : les trois rapports sont égaux.","ok");},
@@ -325,7 +325,7 @@ push({id:"demo-2-5-2",type:"demo",ref:"Théorème 2.5.2",t:"Démo : la réciproq
  idea:`Trace la parallèle à (BC) par M : elle coupe [AC) en N′. Thalès donne AN′ = AN, donc N′ = N (axiome III e).`,
  explore:()=>({w:560,h:320,P:{A:[240,70],B:[110,280],C:[450,260],M:[180,170]},S:{flip:false},drag:["A","B","C","M"],
    toggles:[{k:"flip",label:"Mettre N de l'autre côté de A"}],
-   con:{M:(p,P)=>onRay(p,lerp(P.A,P.B,0.1),P.B)},
+   con:{M:(p,P)=>onRay(p,lerp(P.A,P.B,0.1),P.B)},suit:["M"],
    draw:(P,S)=>{const r=d(P.A,P.M)/d(P.A,P.B),u=unit(sub(P.C,P.A)),N=add(P.A,mul(u,(S.flip?-1:1)*r*dpx(P.A,P.C)));const par=parallel(P.M,N,P.B,P.C,0.003);
      return D.line(P.A,P.C,"l-cons")+D.pline([P.A,P.B,P.C,P.A],"l-ink")+D.line(P.M,N,par?"l-ok":"l-red")+D.pt(N,"N",P.B,"p-cob","t-cob");},
    info:(P,S)=>{const r=d(P.A,P.M)/d(P.A,P.B),u=unit(sub(P.C,P.A)),N=add(P.A,mul(u,(S.flip?-1:1)*r*dpx(P.A,P.C)));const par=parallel(P.M,N,P.B,P.C,0.003);
