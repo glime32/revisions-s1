@@ -26,7 +26,7 @@ const MINI=window.MINI={lin:[
 
 /* La suite, pour les examens de janvier (24/12). VOIR : 0 = éteinte (absente d'« Apprendre », lisible par son adresse), 1 = un seul lien par
    matière, vers la première leçon, 2 = un lien par leçon. */
-const VOIR=0,SUITE=window.MINI_SUITE={};
+const VOIR=2,SUITE=window.MINI_SUITE={};
 {
 const F=s=>`<div class="formula">${s}</div>`,p=(...L)=>L.map(s=>s[0]==="<"&&s.startsWith("<div")?s:`<p>${s}</p>`).join(""),an=s=>`<span class="ang">${s}</span>`,ve=s=>`<span class="vec">${s}</span>`;
 SUITE.lin=[
@@ -48,7 +48,7 @@ SUITE.lin=[
   e:"On développe : AB − 2A − 2B + 4I. Comme AB = 2A + 2B, il reste 4I."},
  {id:"libre",t:"Famille libre ou liée",E:[
   ["Liée : un vecteur se fabrique avec les autres",p(F("u = (1, 0, 1), v = (0, 1, 1),<br>w = (1, 1, 2)"),"Ici w = u + v. La famille (u, v, w) est <b>liée</b>.")],
-  ["Libre : la définition",p("La famille est <b>libre</b> quand au + bv + cw = 0 oblige a, b et c à valoir tous 0.")],
+  ["Libre : la définition",p("La famille est <b>libre</b> (le poly dit : des vecteurs <b>linéairement indépendants</b>) quand au + bv + cw = 0 oblige a, b et c à valoir tous 0.")],
   ["La méthode : poser le système",p("Pour u = (1, 0, 1), v = (0, 1, 1), t = (1, 1, 0), on écrit au + bv + ct = 0, une ligne par coordonnée :",F("a + c = 0<br>b + c = 0<br>a + b = 0"))],
   ["On résout",p("Les deux premières lignes donnent a = −c et b = −c.","La troisième devient −2c = 0, donc c = 0, puis a = 0 et b = 0.","La famille (u, v, t) est <b>libre</b>.")],
   ["Le raccourci pour deux vecteurs",p("Deux vecteurs sont liés exactement quand l'un est un multiple de l'autre.",F("(2, 4, −2) = 2 × (1, 2, −1)"),"Ces deux-là sont liés.")]],
@@ -147,6 +147,7 @@ SUITE.ana=[
   ["L'idée",p("Une courbe lisse qui part et arrive à la même hauteur a, quelque part, une tangente <b>horizontale</b>.")],
   ["Les trois conditions",p("f est continue sur [a ; b], dérivable sur ]a ; b[, et f(a) = f(b). Alors",F("il existe c ∈ ]a ; b[<br>tel que f′(c) = 0"))],
   ["Un exemple",p("Sur [0 ; 4] :",F("f(x) = x² − 4x + 1"),"f(0) = 1 et f(4) = 16 − 16 + 1 = 1. f′(x) = 2x − 4 s'annule en <b>c = 2</b>.")],
+  ["Pourquoi ça marche : l'extremum",p("Dans l'exemple, f a son minimum en 2, à l'intérieur de l'intervalle.",F("extremum local en c<br>⇒ f′(c) = 0"),"Il faut que f soit dérivable en c, et que c ne soit pas au bord. Dans l'autre sens, c'est faux : x³ a une dérivée nulle en 0, sans extremum.")],
   ["À l'examen",p("Rolle dit que c <b>existe</b>, pas où il est : on cite les trois conditions, puis on écrit « il existe c ».")]],
   q:"f(x) = x² − 2x. Sur quel intervalle peut-on appliquer Rolle ?",o:["[0 ; 2]","[0 ; 1]","[1 ; 3]"],a:0,
   e:"f(0) = 0 et f(2) = 0 : même hauteur. Mais f(1) = −1 et f(3) = 3, donc les deux autres intervalles ne conviennent pas."},
@@ -154,7 +155,8 @@ SUITE.ana=[
   ["L'idée",p("Entre deux points d'une courbe lisse, il y a un endroit où la tangente est <b>parallèle à la corde</b>.")],
   ["L'énoncé",p("f est continue sur [a ; b] et dérivable sur ]a ; b[. Alors il existe c ∈ ]a ; b[ tel que",F("f(b) − f(a) = f′(c)(b − a)"))],
   ["Un exemple",p("f(x) = x² sur [1 ; 3] : la corde a pour pente",F("(9 − 1)/(3 − 1) = 4"),"f′(c) = 2c = 4 donne <b>c = 2</b>.")],
-  ["À quoi ça sert : une inégalité",p("Pour 1 ≤ a &lt; b, avec la racine carrée :",F("√b − √a = (b − a)/(2√c)"),"Comme c ≥ 1, on a √b − √a ≤ (b − a)/2.")]],
+  ["À quoi ça sert : une inégalité",p("Pour 1 ≤ a &lt; b, avec la racine carrée :",F("√b − √a = (b − a)/(2√c)"),"Comme c ≥ 1, on a √b − √a ≤ (b − a)/2.")],
+  ["Et le signe de la dérivée",p("Si f est dérivable sur un intervalle I :",F("f′ ≥ 0 sur I : f croissante<br>f′ ≤ 0 sur I : f décroissante<br>f′ = 0 sur I : f constante"),"Pour f(x) = x² sur [0 ; +∞[ : f′(x) = 2x ≥ 0, donc f est croissante.")]],
   q:"f est dérivable sur ℝ, f(0) = 1 et f′(x) ≤ 3 pour tout x. Que peut-on dire de f(2) ?",o:["f(2) ≤ 7","f(2) ≤ 6","f(2) ≤ 4"],a:0,
   e:"f(2) − f(0) = 2f′(c) ≤ 6, donc f(2) ≤ 1 + 6 = 7. Avec f(x) = 1 + 3x, on atteint 7 : on ne peut pas dire mieux."}];
 
@@ -338,7 +340,8 @@ tab[j+1] ← a`}<p>Tant que la valeur de gauche est plus grande que a, on la dé
   ["Fusionner deux listes triées",`<p>On compare les deux premières valeurs, et on prend la plus petite.</p>${F("[2, 5] et [1, 6]<br>1, puis 2, puis 5, puis 6<br>[1, 2, 5, 6]")}<p>Quand une liste est vide, on recopie l'autre.</p>`],
   ["Trier : couper, puis fusionner",`${F("[6, 3, 8, 1]<br>[6, 3] et [8, 1]<br>[3, 6] et [1, 8]<br>[1, 3, 6, 8]")}<p>On coupe au milieu, on trie chaque moitié de la même façon, puis on fusionne.</p>`],
   ["Dans quel ordre ?",`<p>On finit <b>toute la moitié gauche</b> avant de toucher à la droite. Le tableau après chaque fusion :</p>${F("[3, 6, 8, 1]<br>[3, 6, 1, 8]<br>[1, 3, 6, 8]")}`],
-  ["Son coût",`${F("tri fusion : θ(n log n)<br>insertion, sélection, bulles : θ(n²)")}<p>Il est plus rapide sur les grands tableaux. En échange, il n'est <b>pas en place</b> : il lui faut de la mémoire en plus.</p>`]],
+  ["Son coût",`${F("tri fusion : θ(n log n)<br>insertion, sélection, bulles : θ(n²)")}<p>Il est plus rapide sur les grands tableaux. En échange, il n'est <b>pas en place</b> : il lui faut de la mémoire en plus.</p>`],
+  ["Deux autres tris, à citer",`${F("tri par tas : θ(n log n)<br>tri rapide : θ(n²) au pire,<br>θ(n log n) en moyenne")}<p>Le cours les cite seulement (diapo 114) : retiens leur nom et leur coût.</p>`]],
   q:"On fusionne [3, 7] et [4, 5]. Quelle est la troisième valeur écrite ?",o:["5","7","4"],a:0,
   e:"On écrit 3, puis 4 (4 &lt; 7), puis 5 (5 &lt; 7). La deuxième liste est vide : on recopie 7."},
  {id:"valeurs",t:"Le tri par valeurs",E:[
@@ -404,7 +407,7 @@ SUITE.aut=[
   e:`N'importe quoi, puis b. ${X("a*b")} oublie bb. ${X("(ab)*")} contient ε, qui ne finit pas par b.`},
  {id:"sous-mot",t:"Un sous-mot ou un facteur",E:[
   ["Un sous-mot : on efface",`<p>On efface des lettres, sans changer l'ordre de celles qui restent.</p>${F("a<s>b</s>c<s>b</s> → ac")}<p>ac est un sous-mot de abcb. ca n'en est pas un : l'ordre a changé.</p>`],
-  ["Un facteur : un seul morceau",`<p>Les lettres doivent se suivre, sans trou.</p>${F("a<b>bc</b>b")}<p>bc est un facteur de abcb. ac n'en est pas un : il y a un b au milieu.</p>`],
+  ["Un facteur : un seul morceau",`<p>Les lettres doivent se suivre, sans trou.</p>${F("a<b>bc</b>b")}<p>bc est un facteur de abcb. ac n'en est pas un : il y a un b au milieu.</p><p>Le cours 2 (page 17) écrit « facteur (ou sous-mot) ». Le TD 1 et l'examen de 2026 les séparent : fais comme eux.</p>`],
   ["Vérifier un sous-mot",`<p>aba est-il un sous-mot de abcab ? On lit de gauche à droite, et on coche chaque lettre dès qu'on la trouve.</p>${F("<b>ab</b>c<b>a</b>b")}<p>Les trois lettres sont trouvées, dans l'ordre : oui.</p>`]],
   q:"Lequel est un sous-mot de bacab, mais pas un facteur ?",o:["bcb","aca","bba"],a:0,
   e:"bcb : on efface les deux a, et ces lettres ne se suivent pas dans bacab. aca est un facteur. bba n'est même pas un sous-mot : aucun a après le dernier b."}];
@@ -436,7 +439,7 @@ Ent (-2)`}<p>Le constructeur, puis ce qu'il contient. Un nombre négatif se met 
   ["On déroule",`<p>La longueur de « ab » :</p>${F("1 + (longueur de « b »)<br>1 + (1 + (longueur de la chaîne vide))<br>1 + (1 + 0) = 2")}`],
   ["Le piège",`<p>L'appel récursif se fait sur <b>r</b>, le reste, et jamais sur s : sinon, le calcul ne finit pas.</p>`]],
   q:`Avec ${k`type 'a set = Empty | Add of 'a * 'a set`}, on additionne les éléments d'un ensemble d'entiers. Que renvoie le cas ${k`Empty`} ?`,o:[k`0`,k`1`,k`Empty`],a:0,
-  e:`La somme de rien vaut 0, et ajouter 0 ne change pas le total. ${k`Empty`} est un ensemble, alors que la fonction renvoie un entier.`},
+  e:`La somme de rien vaut 0. ${k`Empty`} est un ensemble, et la fonction renvoie un entier.`},
  {id:"auxiliaire",t:"Chercher à partir du rang n",E:[
   ["La question du sujet",`<p>Les nombres de Mersenne sont les Mₙ = 2ⁿ − 1.</p>${F("M₁ = 1, M₂ = 3, M₃ = 7, M₄ = 15, M₅ = 31")}<p>p est-il l'un d'eux ? On les essaie un par un, mais il faut savoir quand s'arrêter.</p>`],
   ["Trois cas",`${F("Mₙ = p : trouvé, true<br>Mₙ &gt; p : trop loin, false<br>Mₙ &lt; p : on essaie le rang n + 1")}<p>Les Mₙ grandissent. Dès qu'on dépasse p, inutile de continuer.</p>`],
@@ -553,7 +556,7 @@ echo $n`}<p>${k`$1`} est le dossier donné au script. Il compte ses fichiers ord
  {id:"regex",t:"Une expression régulière",E:[
   ["Le début et la fin",`${F(`${k`^`} : le début<br>${k`$`} : la fin`)}<p>${k`^image`} : ce qui commence par image. ${k`txt$`} : ce qui finit par txt.</p><p>Sans eux, le morceau peut être n'importe où.</p>`],
   ["Le point est un piège",`${F(`${k`.`} : n'importe quel caractère<br>${k`\.`} : un vrai point`)}<p>${k`\.txt$`} garde a.txt, et refuse atxt.</p>`],
-  ["Un caractère au choix",`${F(`${k`[0-9]`} : un chiffre<br>${k`[a-z]`} : une minuscule<br>${k`[^.]`} : tout sauf un point`)}<p>Des crochets, c'est toujours <b>un seul</b> caractère.</p>`],
+  ["Un caractère au choix",`${F(`${k`[0-9]`} : un chiffre<br>${k`[a-z]`} : une minuscule<br>${k`[^.]`} : tout sauf un point`)}<p>Des crochets, c'est toujours <b>un seul</b> caractère.</p><p>${k`\d`} veut dire un chiffre en Python, mais pas avec ${k`grep -E`}.</p>`],
   ["Combien de fois ?",`${F(`${k`+`} : une fois ou plus<br>${k`*`} : zéro fois ou plus<br>${k`?`} : zéro ou une fois`)}<p>Le signe porte sur ce qui est juste avant : ${k`[0-9]+`} est une suite de chiffres.</p>`],
   ["Une vraie commande",`${SH`ls | grep -E "\.jpe?g$"`}<p>Un point, jp, un e facultatif, g, et la fin : les fichiers .jpg et .jpeg.</p>`]],
   q:"Quelle expression ne garde que les noms faits seulement de chiffres, comme 7 ou 2026 ?",o:[k`^[0-9]+$`,k`[0-9]+`,k`^[0-9]$`],a:0,

@@ -1719,9 +1719,58 @@ ${sec(7,"Le tri par valeurs",`<p>Quand les valeurs sont des entiers de 0 à p �
 ${sec(8,"La question de cours : quel tri ?",`<ul><li><b>Complexités</b> : par valeurs θ(n + p) ; à bulles, par sélection, par insertion θ(n²) ; fusion θ(n log n).</li><li><b>Deux tris seulement cités</b> (diapo 114) : le tri par tas, θ(n log n) ; le tri rapide, ou tri par pivot, θ(n²) dans le pire des cas et θ(n log n) en moyenne.</li><li><b>Bornes</b> : tout tri est en Ω(n), il faut lire chaque case, donc θ(1) est impossible. Un tri par comparaison est en Ω(n log n).</li><li><b>Lequel choisir</b> : peu de valeurs différentes, par valeurs ; seulement deux voisins à la fois, à bulles ; deux éléments quelconques, à bulles ou par sélection ; valeurs toutes différentes et de la place, le tri fusion.</li></ul>${repC2("Un tri en θ(1) existe-t-il ?","Non : un tri doit au moins lire chaque case, donc il est en Ω(n).")}`)}
 ${sec(9,"Le test final",`${repC2("1. RechDic cherche 11 dans [1, 3, 5, 7, 9, 11, 13]. Les (deb, fin, mil), et le résultat ?","(0, 6, 3), (4, 6, 5), (4, 4, 4), puis deb = 5 et T[5] = 11 : elle renvoie 5, en 3 tours.")}${repC2("2. Combien de tours pour 64 cases, quand e est plus grand que tout ?","64 = 2<sup>6</sup>, donc 6 + 1 = 7 tours.")}${repC2("3. Le tri par insertion sur [3, 1, 2] : le tableau après chaque tour ?","[1, 3, 2], puis [1, 2, 3].")}${repC2("4. Le tri par valeurs sur [2, 0, 2, 1] avec p = 3 : Cpt, puis le résultat ?","Cpt = [1, 1, 2], puis [0, 1, 2, 2].")}${repC2("5. Un million de notes entières de 0 à 20 : quel tri, et quelle complexité ?","Par valeurs, avec p = 21 : θ(n + 21) = θ(n).")}<p>Tout juste ? Fais le sujet blanc du CC3 (onglet Annales). Une erreur ? Rouvre la leçon : <a href="#/lecon/algo/a3-dicho">recherches</a>, <a href="#/lecon/algo/a3-tris">sélection et insertion</a>, <a href="#/lecon/algo/a3-fusion">bulles et fusion</a>, <a href="#/lecon/algo/a3-valeurs">par valeurs</a>.</p>`)}`;
 const feuille=({sec})=>`<div class="title-row"><h1>Ma feuille à recopier</h1></div>
-<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Pas d'imprimante : cette feuille est faite pour être recopiée à la main, en écrivant gros. Chaque ligne du modèle est une ligne de ta feuille (32 caractères au plus). Pour le CC3 du mercredi 6 janvier : chercher et insérer au recto, les autres tris au verso.</p></details>
-${sec(1,"Quel format",`<p>C'est confirmé par le mail du responsable de l'UE (24/9) : pour chaque CC, une feuille <b>A5 recto-verso</b>, <b>écrite à la main</b> (pas de photocopie). Une A5, c'est une feuille A4 pliée en deux, tenue en hauteur.</p><p>Tu refais une feuille pour chaque CC. Celle du CC3 est ci-dessous ; celles du CC2 et du CC1 sont gardées en bas de la page.</p>`)}
-${sec(2,"CC3, recto : chercher, insérer (24 lignes)",C(`RECHLIN : non trié, case par
+<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Pas d'imprimante : cette feuille est faite pour être recopiée à la main, en écrivant gros. Chaque ligne du modèle est une ligne de ta feuille (32 caractères au plus). Pour le CC3 du mercredi 6 janvier : les algorithmes à écrire au recto ; choisir un tri, prouver et compter au verso.</p></details>
+${sec(1,"Quel format",`<p>C'est confirmé par le mail du responsable de l'UE (24/9) : pour chaque CC, une feuille <b>A5 recto-verso</b>, <b>écrite à la main</b> (pas de photocopie). Une A5, c'est une feuille A4 pliée en deux, tenue en hauteur.</p><p>Le programme du CC3 n'est pas annoncé. La recherche et les tris (TD 9 et 10) sont supposés, d'après l'ordre du cours. Les preuves peuvent retomber : elles sont au verso.</p><p>La nouvelle feuille du CC3 est juste en dessous. L'ancienne, avec tous les tris mais sans les preuves, vient après, puis celles du CC2 et du CC1.</p>`)}
+${sec(2,"CC3, recto : les algorithmes à écrire (24 lignes)",`<div class="modele mo-a5"><pre><b>RECHDIC : T trié, θ(log n)</b>
+ deb, fin ← 0, taille(T)-1
+ tant que deb≤fin faire
+  mil ← (deb+fin) div 2
+  si T[mil]&lt;e alors deb ← mil+1
+  sinon fin ← mil-1 fin si;
+ fin tq;
+ Renvoyer cond(deb&lt;taille(T) et
+  T[deb]=e, deb, -1)
+ 2 fois plus de cases: 1 essai +
+<b>INSERTION: pire θ(n²), trié θ(n)</b>
+ pour k de 1 à n-1 faire
+  a ← T[k] ; j ← k-1
+  tant que j≥0 et T[j]&gt;a faire
+   T[j+1] ← T[j] ; j ← j-1
+  fin tq;
+  T[j+1] ← a
+ fin pour;
+<b>SÉLECTION : toujours θ(n²)</b>
+ pour i de 0 à n-2 :
+  m ← indice du min de T[i..n-1]
+  échanger T[i] et T[m]
+<b>CITÉS : tas toujours θ(n log n)</b>
+ rapide: θ(n²), moy θ(n log n)</pre></div>`)}
+${sec(3,"CC3, verso : choisir un tri, prouver, compter (24 lignes)",`<div class="modele mo-a5"><pre><b>QUEL TRI ? Toujours justifier</b>
+ peu de valeurs:par valeurs θ(n)
+ échanger voisins : bulles θ(n²)
+ sinon: fusion θ(n log n)
+ θ(1) impossible: lire n cases
+<b>INVARIANT (ordre des lignes !)</b>
+ x0 = ..   xi = ..x(i-1)..
+ Inv_i « xi = .. »  vrai pour 0
+ si vrai à i-1, alors vrai à i
+ fin : i=n, donc renvoie ..
+<b>ARRÊT DU TANT QUE</b>
+ « L'entier .. vaut .. au début,
+ décroît strictement à chaque
+ tour. On sort quand il est ≤ 0,
+ donc après au plus .. tours. »
+<b>RÉCURSIF : finit ET bon résultat</b>
+ base F(0) ; F(n-1) donne F(n)
+<b>MASTER T(n) ≤ aT(n/b) + O(n^d)</b>
+ b^d&gt;a: n^d     b^d=a: n^d log n
+ b^d&lt;a: n^(log a / log b)
+<b>CE QUE JE RATE</b>
+<i> ..............................</i>
+<i> ..............................</i>
+<i> ..............................</i></pre></div>`)}
+${sec(4,"Pourquoi ces blocs",`<ul><li><b>Une ligne ici, une ligne chez toi.</b> « .. » se remplit le jour du CC.</li><li><b>Les preuves</b> : en janvier 2023, 2 points pour le récursif et 2 points pour l'arrêt. L'invariant : exercices à 5 points en octobre 2022 et en mai 2023.</li><li><b>Quel tri ?</b> 2 points en janvier 2023, et une question de cours en novembre 2024.</li><li><b>L'insertion</b> : 3 points en mai 2023, deux trous à remplir.</li><li><b>La recherche dichotomique</b> : en novembre 2024, 7 mesures pour 128 chevaux.</li><li><b>Le master theorem</b> : 1,5 point en janvier 2023.</li><li><b>Laissés dehors</b> : les codes des tris à bulles, fusion et par valeurs, jamais demandés aux annales. Ils sont dans l'ancienne feuille.</li><li><b>« Ce que je rate »</b> : laisse les trois lignes vides jusqu'au sujet blanc du CC3. Après la correction, écris tes trois erreurs les plus chères : la ligne juste, pas l'erreur.</li></ul>`)}
+${sec(5,"L'ancienne, recto : chercher, insérer (24 lignes)",C(`RECHLIN : non trié, case par
  case, θ(n)
 RECHDIC : T TRIÉ, θ(log n)
  deb, fin ← 0, taille(T)-1
@@ -1745,7 +1794,7 @@ INSERTION
   tab[j+1] ← a
  fin pour;
  pire θ(n²), déjà trié θ(n)`,"txt"))}
-${sec(3,"CC3, verso : les autres tris (24 lignes)",C(`SÉLECTION : θ(n²) toujours
+${sec(6,"L'ancienne, verso : les autres tris (24 lignes)",C(`SÉLECTION : θ(n²) toujours
  pour i de 0 à n-2 faire
   m ← i ; pour j de i+1 à n-1 :
    si tab[j]<tab[m] alors m ← j
@@ -1769,8 +1818,8 @@ CHOIX : peu de valeurs → valeurs
  voisins → bulles ; sinon fusion
 k RECHERCHES : trier d'abord si
  k grandit plus vite que log n`,"txt"))}
-${sec(4,"Comment lire la feuille du CC3",`<ul><li><b>Dernier indice</b> : pour renvoyer le plus grand indice de e, le test devient T[mil] ≤ e, et on renvoie cond(fin ≥ 0 et T[fin] = e, fin, -1).</li><li><b>TOURS</b> : avec deux fois plus de cases, RechDic fait un seul tour de plus. Pour n = 2<sup>k</sup> cases et un e absent, plus grand que tout, elle fait k + 1 tours.</li><li><b>SÉLECTION, BULLES</b> : les « fin si; » et « fin pour; » ont été enlevés pour gagner de la place. Remets-les sur ta copie.</li><li><b>« Trie [deb..mil], puis [mil+1..fin], puis fusionne »</b> : c'est l'ordre des appels de triFusionAux. La moitié gauche est entièrement triée avant de toucher à la droite.</li><li><b>CHOIX</b> : « voisins », quand l'énoncé ne permet que d'échanger deux voisins.</li></ul><p>Le CC3 peut aussi demander une preuve ou un calcul de complexité, comme au CC2. S'il te reste de la place, reprends en petit les blocs « ARRÊT » et « MASTER » de la feuille du CC2, plus bas.</p><p>Chaque bloc est expliqué dans une leçon : <a href="#/lecon/algo/a3-dicho">les deux recherches</a>, <a href="#/lecon/algo/a3-tris">sélection et insertion</a>, <a href="#/lecon/algo/a3-fusion">bulles et fusion</a>, <a href="#/lecon/algo/a3-valeurs">tri par valeurs</a>.</p>`)}
-${sec(5,"CC2, recto : prouver (24 lignes)",C(`BOUCLE, 4 étapes
+${sec(7,"Comment lire l'ancienne feuille du CC3",`<ul><li><b>Dernier indice</b> : pour renvoyer le plus grand indice de e, le test devient T[mil] ≤ e, et on renvoie cond(fin ≥ 0 et T[fin] = e, fin, -1).</li><li><b>TOURS</b> : avec deux fois plus de cases, RechDic fait un seul tour de plus. Pour n = 2<sup>k</sup> cases et un e absent, plus grand que tout, elle fait k + 1 tours.</li><li><b>SÉLECTION, BULLES</b> : les « fin si; » et « fin pour; » ont été enlevés pour gagner de la place. Remets-les sur ta copie.</li><li><b>« Trie [deb..mil], puis [mil+1..fin], puis fusionne »</b> : c'est l'ordre des appels de triFusionAux. La moitié gauche est entièrement triée avant de toucher à la droite.</li><li><b>CHOIX</b> : « voisins », quand l'énoncé ne permet que d'échanger deux voisins.</li></ul><p>Le CC3 peut aussi demander une preuve ou un calcul de complexité, comme au CC2. S'il te reste de la place, reprends en petit les blocs « ARRÊT » et « MASTER » de la feuille du CC2, plus bas.</p><p>Chaque bloc est expliqué dans une leçon : <a href="#/lecon/algo/a3-dicho">les deux recherches</a>, <a href="#/lecon/algo/a3-tris">sélection et insertion</a>, <a href="#/lecon/algo/a3-fusion">bulles et fusion</a>, <a href="#/lecon/algo/a3-valeurs">tri par valeurs</a>.</p>`)}
+${sec(8,"CC2, recto : prouver (24 lignes)",C(`BOUCLE, 4 étapes
 1 Éq. d'itération (vérité) :
   x0 = ..  et  xi = ..x(i-1)..
 2 Invariant (hypothèse) :
@@ -1794,7 +1843,7 @@ RÉCURSIF. Base : F(0) renvoie ..
  des op. élém. + appels F(n-1) :
  se termine et renvoie .. : bon.
  Concl : vrai pour tout n.`,"txt"))}
-${sec(6,"CC2, verso : compter et complexité (24 lignes)",C(`COMPTER : 1 pour ←, calcul,
+${sec(9,"CC2, verso : compter et complexité (24 lignes)",C(`COMPTER : 1 pour ←, calcul,
  comparaison, appel, case T[i]
  ligne dans un pour de 1 à n: ×n
  tant que : test fait tours + 1
@@ -1818,8 +1867,8 @@ MASTER : T(n) ≤ aT(n/b) + O(n^d)
  b^d > a : O(n^d)
  b^d = a : O(n^d log n)
  b^d < a : O(n^(log a / log b))`,"txt"))}
-${sec(7,"Comment lire la feuille du CC2",`<ul><li><b>« .. »</b> remplace ce que tu écris toi-même le jour du CC : une valeur, une formule, le nom d'une variable.</li><li><b>x0, xi, x(i-1)</b> : x<sub>0</sub> est la valeur de la variable x avant la boucle, x<sub>i</sub> sa valeur à la fin de l'itération numéro i, x<sub>i−1</sub> sa valeur à la fin de l'itération d'avant. Mets le nom de ta variable à la place de x (res, k, Z…).</li><li><b>Inv_i</b> : l'invariant au rang i, c'est-à-dire la phrase « x<sub>i</sub> = … ». « Init », « Réc » et « Concl » sont les trois temps de la preuve par récurrence : initialisation, récurrence, conclusion.</li><li><b>Le bloc ARRÊT</b> est la phrase du corrigé officiel de janvier 2023, avec des trous. « L'entier .. » : la quantité qui diminue. C'est souvent une variable du test, parfois une somme (a + b), ou un écart comme n − i quand la variable i monte vers n.</li><li><b>Le bloc RÉCURSIF</b> est le plan du corrigé officiel de janvier 2023. « op. élém. » : opérations élémentaires. Si le cas de base de l'énoncé est n = 1, écris F(1) à la place de F(0).</li><li><b>COMPTER</b> : la convention du cours (diapos 69 à 72). « ×n » : une ligne placée dans un pour de 1 à n est comptée n fois. « tours + 1 » : le test d'un tant que est fait une fois de plus que le nombre de tours, car la dernière fois il est faux. On ne compte ni la gestion du pour, ni la ligne Renvoyer.</li><li><b>T0, Tn, T(n-1)</b> : T<sub>0</sub>, T<sub>n</sub> et T<sub>n−1</sub>, les nombres d'opérations. « Tn = c+T(n-1) » : chaque appel fait c opérations, puis un appel au rang n − 1 ; on ajoute c à chaque rang (suite arithmétique). « Tn = 2T(n-1)+c » : deux appels au rang n − 1 ; la suite U<sub>n</sub> = T<sub>n</sub> + c est multipliée par 2 à chaque rang (suite géométrique), donc T<sub>n</sub> = U<sub>0</sub> × 2<sup>n</sup> − c.</li><li><b>2^n, n^d, b^d</b> : 2<sup>n</sup>, n<sup>d</sup>, b<sup>d</sup>. Le signe « ^ » veut dire « puissance », comme dans le pseudo-code du cours. « log2(n) » : le nombre de fois qu'on peut diviser n par 2 avant d'arriver à 1.</li><li><b>ORDRE</b> : on divise T<sub>n</sub> par la suite de référence R<sub>n</sub> et on regarde ce que devient le quotient quand n devient très grand.</li><li><b>MASTER</b> : « ÷b » : la taille de l'entrée est divisée par b à chaque appel. « n^d à côté » : O(n<sup>d</sup>) opérations en plus des appels récursifs (d = 0 s'il n'y a pas de boucle, d = 1 pour une boucle de n tours, d = 2 pour deux boucles imbriquées de n tours).</li></ul><p>Chaque bloc est expliqué dans une leçon : <a href="#/lecon/algo/a2-invariant">prouver une boucle</a>, <a href="#/lecon/algo/a2-recursif">prouver un algorithme récursif</a>, <a href="#/lecon/algo/a2-compter">compter les opérations</a>, <a href="#/lecon/algo/a2-notations">l'ordre de complexité</a>, <a href="#/lecon/algo/a2-boucles">le master theorem</a>. Les réponses officielles aux questions de cours déjà posées sont sur la page <a href="#/algo/p/aucasou">Questions de cours déjà tombées</a>.</p><p>Une fois la feuille recopiée, fais un exercice de l'onglet « S'entraîner » avec elle sous les yeux : tu verras tout de suite s'il te manque une ligne.</p>`)}
-${sec(8,"La feuille du CC1, pour mémoire",`<p>Un CC peut reprendre ce qui précède. S'il te reste de la place, reprends ici les lignes dont tu n'es pas sûr. « .. » remplace ce que tu écris toi-même. « f(L)=cond(…) » est le modèle d'une fonction récursive sur une liste : la valeur du cas de base, puis un calcul avec le premier élément et l'appel sur le reste. « affiche » : pour trouver ce qu'affiche une procédure récursive G, calcule d'abord G(1), G(2), G(3) dans l'ordre des instructions.</p>${C(`FONCTION: f(E x: entier): entier
+${sec(10,"Comment lire la feuille du CC2",`<ul><li><b>« .. »</b> remplace ce que tu écris toi-même le jour du CC : une valeur, une formule, le nom d'une variable.</li><li><b>x0, xi, x(i-1)</b> : x<sub>0</sub> est la valeur de la variable x avant la boucle, x<sub>i</sub> sa valeur à la fin de l'itération numéro i, x<sub>i−1</sub> sa valeur à la fin de l'itération d'avant. Mets le nom de ta variable à la place de x (res, k, Z…).</li><li><b>Inv_i</b> : l'invariant au rang i, c'est-à-dire la phrase « x<sub>i</sub> = … ». « Init », « Réc » et « Concl » sont les trois temps de la preuve par récurrence : initialisation, récurrence, conclusion.</li><li><b>Le bloc ARRÊT</b> est la phrase du corrigé officiel de janvier 2023, avec des trous. « L'entier .. » : la quantité qui diminue. C'est souvent une variable du test, parfois une somme (a + b), ou un écart comme n − i quand la variable i monte vers n.</li><li><b>Le bloc RÉCURSIF</b> est le plan du corrigé officiel de janvier 2023. « op. élém. » : opérations élémentaires. Si le cas de base de l'énoncé est n = 1, écris F(1) à la place de F(0).</li><li><b>COMPTER</b> : la convention du cours (diapos 69 à 72). « ×n » : une ligne placée dans un pour de 1 à n est comptée n fois. « tours + 1 » : le test d'un tant que est fait une fois de plus que le nombre de tours, car la dernière fois il est faux. On ne compte ni la gestion du pour, ni la ligne Renvoyer.</li><li><b>T0, Tn, T(n-1)</b> : T<sub>0</sub>, T<sub>n</sub> et T<sub>n−1</sub>, les nombres d'opérations. « Tn = c+T(n-1) » : chaque appel fait c opérations, puis un appel au rang n − 1 ; on ajoute c à chaque rang (suite arithmétique). « Tn = 2T(n-1)+c » : deux appels au rang n − 1 ; la suite U<sub>n</sub> = T<sub>n</sub> + c est multipliée par 2 à chaque rang (suite géométrique), donc T<sub>n</sub> = U<sub>0</sub> × 2<sup>n</sup> − c.</li><li><b>2^n, n^d, b^d</b> : 2<sup>n</sup>, n<sup>d</sup>, b<sup>d</sup>. Le signe « ^ » veut dire « puissance », comme dans le pseudo-code du cours. « log2(n) » : le nombre de fois qu'on peut diviser n par 2 avant d'arriver à 1.</li><li><b>ORDRE</b> : on divise T<sub>n</sub> par la suite de référence R<sub>n</sub> et on regarde ce que devient le quotient quand n devient très grand.</li><li><b>MASTER</b> : « ÷b » : la taille de l'entrée est divisée par b à chaque appel. « n^d à côté » : O(n<sup>d</sup>) opérations en plus des appels récursifs (d = 0 s'il n'y a pas de boucle, d = 1 pour une boucle de n tours, d = 2 pour deux boucles imbriquées de n tours).</li></ul><p>Chaque bloc est expliqué dans une leçon : <a href="#/lecon/algo/a2-invariant">prouver une boucle</a>, <a href="#/lecon/algo/a2-recursif">prouver un algorithme récursif</a>, <a href="#/lecon/algo/a2-compter">compter les opérations</a>, <a href="#/lecon/algo/a2-notations">l'ordre de complexité</a>, <a href="#/lecon/algo/a2-boucles">le master theorem</a>. Les réponses officielles aux questions de cours déjà posées sont sur la page <a href="#/algo/p/aucasou">Questions de cours déjà tombées</a>.</p><p>Une fois la feuille recopiée, fais un exercice de l'onglet « S'entraîner » avec elle sous les yeux : tu verras tout de suite s'il te manque une ligne.</p>`)}
+${sec(11,"La feuille du CC1, pour mémoire",`<p>Un CC peut reprendre ce qui précède. S'il te reste de la place, reprends ici les lignes dont tu n'es pas sûr. « .. » remplace ce que tu écris toi-même. « f(L)=cond(…) » est le modèle d'une fonction récursive sur une liste : la valeur du cas de base, puis un calcul avec le premier élément et l'appel sur le reste. « affiche » : pour trouver ce qu'affiche une procédure récursive G, calcule d'abord G(1), G(2), G(3) dans l'ordre des instructions.</p>${C(`FONCTION: f(E x: entier): entier
 SPÉCIFICATIONS: ce que f renvoie
 Variable: s: entier
  (ni paramètres, ni i du pour)

@@ -651,7 +651,7 @@ function subject(sid){
    +(S.quiz.length?sw({href:`#/${sid}/quiz`,c,tile:"?",kicker:"Se tester",name:"Quiz de cours",sub:`Meilleur score : ${st.best} sur ${A.activeQuiz(S).length}`}):"")
    +(S.td.length?sw({href:`#/${sid}/td`,c,tile:ico("i-pen"),kicker:"Sur papier",name:esc(S.tdTitle||"Exercices de TD"),sub:`${tdk} sur ${TD.length} sus`}):"")
    +(A.annOf(S).length?sw({href:`#/${sid}/annales`,c,tile:ico("i-doc"),kicker:exW(S)==="CC"?"Comme au CC":"Comme à l'examen",name:"Annales et chrono",sub:`${A.sujetsDe(sid).length} ${plural(A.sujetsDe(sid).length,"sujet")} corrigé${A.sujetsDe(sid).length>1?"s":""}`}):"")
-   +(A4[sid]?sw({href:`#/${sid}/p/feuille`,c,tile:ico("i-doc"),kicker:"Pour le jour du CC",name:"Ma feuille à recopier",sub:A4[sid]}):"")
+   +(A4[sid]?sw(Object.assign({c,tile:ico("i-doc"),sub:A4[sid]},sid==="pf"&&exW(S)!=="CC"?{href:"#/pf/p/feuillect",kicker:"Pour le jour de l'examen",name:"Ma feuille A4 pour l'examen"}:{href:`#/${sid}/p/feuille`,kicker:"Pour le jour du CC",name:"Ma feuille à recopier"})):"")
    +`</ul>`;
   const mn=A.notesHTML(sid);if(mn)h+=tiroir("Mes notes",`<div class="check" id="mesnotes">${mn}</div>`,c);
   const chs=[...new Set(S.ORDER.map(x=>x.ch))],isOut=ch=>S.ORDER.filter(x=>x.ch===ch).every(x=>x.out);

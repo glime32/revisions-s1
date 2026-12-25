@@ -2537,9 +2537,82 @@ ${sec(8,"La récursivité terminale",`<p>Terminale : l'appel récursif est la to
 ${sec(9,"Le test final",`${repP("1. Écris la valeur de type <code>my_string</code> pour « ok ».","<code>Cons ('o', Cons ('k', Empty))</code>.")}${repP("2. Pourquoi <code>2 ** 3</code> est-il refusé ?","<code>**</code> prend des <code>float</code> : il faut <code>2. ** 3.</code>, qui vaut <code>8.</code>.")}${repP("3. Que vaut <code>String.sub \"bonjour\" 0 3</code> ?","<code>\"bon\"</code> : 3 caractères à partir du rang 0.")}${repP("4. Dans <code>List.fold_right f l init</code>, dans quel ordre f reçoit-elle ses arguments ?","L'élément, puis l'accumulateur : <code>fun e acc -> …</code>.")}<p>Tout juste ? Fais le parcours « L'examen de PF en 2 h », puis un ancien sujet (onglet Annales) avec ta feuille A4. Une erreur ? Rouvre la leçon : <a href="#/lecon/pf/p2-somme">types somme</a>, <a href="#/lecon/pf/p2-rectype">types récursifs</a>, <a href="#/lecon/pf/p2-exc">exceptions</a>, <a href="#/lecon/pf/p2-ordre-sup">map, filter, fold</a>, <a href="#/lecon/pf/p2-poly">deviner le type</a>, <a href="#/lecon/pf/p2-terminal">récursivité terminale</a>.</p>`)}`;
 /* 36 lignes de 48 caractères par face, comptées par tools/verif-exos-pf.js */
 const feuilleCT=({sec})=>`<div class="title-row"><h1>Ma feuille A4 pour l'examen</h1></div>
-<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Pas d'imprimante : cette feuille est faite pour être recopiée à la main, en écrivant gros. Chaque ligne du modèle est une ligne de ta feuille. Elle remplace celle du CC : les bases en court, puis tout ce qui tombe en janvier.</p></details>
-${sec(1,"Quel format",`<p>Les trois anciens sujets le disent : « Le seul document autorisé est une feuille A4 recto-verso. » Écris des deux côtés, feuille en hauteur : 36 lignes par face.</p>`)}
-${sec(2,"Recto : types, filtrage, itérateurs",W.code(`TYPES
+<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Pas d'imprimante : cette feuille est faite pour être recopiée à la main, en écrivant gros. Chaque ligne du modèle est une ligne de ta feuille. Elle remplace celle du CC : les modèles qui tombent en janvier, et neuf lignes vides pour ce que tu rates.</p></details>
+${sec(1,"Quel format",`<p>Les trois anciens sujets le disent : « Le seul document autorisé est une feuille A4 recto-verso. » Écris des deux côtés, feuille en hauteur : 36 lignes par face.</p><p><b>Pas confirmé pour janvier 2027</b> : aucun mail trouvé pour l'examen lui-même. À la main ou imprimée, aucun texte ne le dit. Écris-la à la main : c'est accepté dans les deux cas.</p><p>La nouvelle feuille est juste en dessous. L'ancienne, plus remplie, vient après.</p>`)}
+${sec(2,"Recto : les types somme",`<div class="modele mo-a4"><pre><b>TYPE SOMME : une branche par constructeur</b>
+type nombre = Ent of int | Rat of (int * int)
+let add_rat a b = match a, b with
+  | Rat (x, y), Rat (z, t) ->
+      Rat (x * t + z * y, y * t)
+  | _ -> failwith "add_rat"
+liste :  | [] -> ..   | Ent e :: tl -> ..
+         | Rat (x, y) :: tl -> ..
+
+<b>TYPE RÉCURSIF : comme une liste</b>
+type 'a set = Empty | Add of 'a * 'a set
+let rec mem x = function
+  | Empty -> false
+  | Add (e, r) -> x = e || mem x r
+let rec union a b = match a with
+  | Empty -> b
+  | Add (e, r) -> if mem e b then union r b
+                  else Add (e, union r b)
+inter : if mem e b then Add (e, inter r b)
+        else inter r b
+nœuds : | Node (x, g, d) -> 1 + nb g + nb d
+<b>STRING VERS TYPE MAISON, ET RETOUR</b>
+let rec conv s = if s = "" then Empty
+  else Cons (String.get s 0,
+    conv (String.sub s 1 (String.length s - 1)))
+retour :  Char.escaped c ^ retour r
+let rec get s i = match s with
+  | Empty -> invalid_arg "get"
+  | Cons (c, r) -> if i = 0 then c
+                   else get r (i - 1)
+<b>CE QUE JE RATE</b>
+<i>  ............................................</i>
+<i>  ............................................</i>
+<i>  ............................................</i>
+<i>  ............................................</i>
+<i>  ............................................</i></pre></div>`)}
+${sec(3,"Verso : chercher un rang, trois façons, exceptions",`<div class="modele mo-a4"><pre><b>CHERCHER UN RANG (Fermat, Mersenne, Pythagore)</b>
+let pow x y = int_of_float
+  (float_of_int x ** float_of_int y)
+let rec est_rec p n =
+  let m = rang n in
+  if m > p then false
+  else m = p || est_rec p (n + 1)
+let est p = est_rec p 1     1er rang : 0 ou 1 ?
+les n premiers :  if n = 0 then []
+                  else rang n :: liste (n - 1)
+pas trouvé, le sujet veut :  raise Not_found
+
+<b>LA MÊME FONCTION DE TROIS FAÇONS</b>
+1. if l = [] then 0
+   else f (List.hd l) + s f (List.tl l)
+2. | [] -> 0   | e :: tl -> f e + s f tl
+3. List.fold_left (fun acc e -> acc + f e) 0 l
+   List.fold_right (fun e acc -> f e + acc) l 0
+type :  ('a -> int) -> 'a list -> int
+filtrer : List.fold_right (fun e acc ->
+  if p e then e :: acc else acc) l []
+
+<b>EXCEPTIONS</b>
+failwith "m" : Failure    raise Not_found
+exception Inv of nombre   raise (Inv (Ent 0))
+try e with Not_found -> 0
+<b>PIÈGES</b>
+base : somme 0, produit 1, liste []
+cas précis d'abord, _ à la fin ; Ent (-3)
+x :: liste, jamais liste :: x
+curryfiée : f x y, pas f (x, y)
+<b>CE QUE JE RATE</b>
+<i>  ............................................</i>
+<i>  ............................................</i>
+<i>  ............................................</i>
+<i>  ............................................</i></pre></div>`)}
+${sec(4,"Pourquoi ces blocs",`<ul><li><b>Une ligne ici, une ligne chez toi.</b> « .. », rang et f se remplacent par ceux du sujet.</li><li>Les points des trois sujets (janvier 2022, juin 2022, janvier 2024), 62 en tout : <b>types somme et types récursifs</b> 28, <b>chercher un rang</b> 21, <b>de trois façons</b> 13. Les 7 points de Pythagore, en 2024, sont déduits.</li><li><b>Laissée dehors</b> : la récursivité terminale, au programme mais absente des trois sujets. S'il te reste de la place, ajoute-la en premier. Elle est en bas du recto de l'ancienne feuille.</li><li><b>« Ce que je rate »</b> : laisse les lignes vides jusqu'à l'examen blanc. Après la correction, écris la ligne juste, du côté du bon thème.</li></ul>`)}
+${sec(5,"L'ancienne, recto : types, filtrage, itérateurs",W.code(`TYPES
 int + - * / mod      float +. -. *. /. **
 2 puiss. n: int_of_float (2. ** float_of_int n)
 string ^ char 'a'   Char.escaped 'a' = "a"
@@ -2575,7 +2648,7 @@ garder: fold_right (fun e a ->
 TERMINALE: rien à faire après l'appel
 let rec aux acc = function
   | [] -> acc  | e :: tl -> aux (acc + e) tl`,"txt"))}
-${sec(3,"Verso : les modèles des sujets",W.code(`TYPE SOMME
+${sec(6,"L'ancienne, verso : les modèles des sujets",W.code(`TYPE SOMME
 type nombre = Ent of int | Rat of (int * int)
 let add_rat a b = match a, b with
   | Rat (x, y), Rat (z, t) ->
@@ -2611,7 +2684,7 @@ FICHE   type t = {nom : string; age : int}
 PIÈGES  Ent (-3) avec parenthèses
 2 ** 3 faux    [2, 3] un seul élément
 x :: liste, jamais liste :: x`,"txt"))}
-${sec(4,"Comment la lire",`<p>« .. » remplace ce que tu écris toi-même, « base » la valeur du cas de base, et « s sans le 1er » la ligne String.sub du recto. À l'examen, cherche le modèle qui ressemble à la question : la somme de deux valeurs d'un type somme, add_rat ; une fonction sur une liste maison, mem ou union ; « existe-t-il un rang tel que… », est_rec ; « avec List.fold_right », la ligne « garder ». Ce que veut dire chaque idée : <a href="#/pf/p/rappel-examen">Rappel examen</a>.</p>`)}`;
+${sec(7,"Comment lire l'ancienne",`<p>« .. » remplace ce que tu écris toi-même, « base » la valeur du cas de base, et « s sans le 1er » la ligne String.sub du recto. À l'examen, cherche le modèle qui ressemble à la question : la somme de deux valeurs d'un type somme, add_rat ; une fonction sur une liste maison, mem ou union ; « existe-t-il un rang tel que… », est_rec ; « avec List.fold_right », la ligne « garder ». Ce que veut dire chaque idée : <a href="#/pf/p/rappel-examen">Rappel examen</a>.</p>`)}`;
 const infosCT=({sec})=>`<div class="title-row"><h1>L'examen de janvier en bref</h1></div>
  ${sec(1,"Quand et où",`<p>${hl("Mercredi 6 janvier 2027, de 16h à 18h")}, d'après le calendrier officiel des examens (publié le 15/12) : amphi 5.01, TD36.101 ou TD36.302, sans dire qui va où. Le même jour, le CC3 d'Algo a lieu de 13h à 14h. 2 h, sur papier.</p><p>Seul document : ${hl("une feuille A4 recto-verso")}, à recopier d'après <a href="#/pf/p/feuillect">Ma feuille A4 pour l'examen</a>. L'examen compte pour ${hl("67 %")} de la note de l'UE (le CC 30 %, le TP 3 %).</p>`)}
  ${sec(2,"Le programme",`<p>Tout le cours, en particulier ce qui n'était pas au CC : le filtrage, le polymorphisme, les types somme (dont récursifs : listes maison, ensembles, arbres), les enregistrements, les exceptions, l'ordre supérieur et les itérateurs de List, la récursivité terminale.</p>`)}
