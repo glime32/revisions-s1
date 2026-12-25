@@ -163,12 +163,13 @@ window.EXPRESS.geo.ccf={
  {id:"milieu",t:"Milieu, parallélogramme, produit scalaire avec les affixes",pts:2,ou:"seconde session 2024, ex. 3 ; CC3 2026, ex. 2 (4), (7) et (8)",lect:2,exo:{g:"GE9",lv:0},
   ess:`<ul><li>Milieu I de [BC] : $z_{I} = (z_{B} + z_{C})/2$.</li>
 <li>ABCD est un parallélogramme exactement quand ${ve("AB")} = ${ve("DC")}, soit $z_{B} − z_{A} = z_{C} − z_{D}$.</li>
-<li>Produit scalaire : si ${ve("u")} et ${ve("v")} ont pour affixes z et z′, $⟨u, v⟩ = Re(z̄ z′)$ = xx′ + yy′ (proposition 6.1.2). Deux vecteurs sont orthogonaux quand il vaut 0.</li></ul>`,
+<li>Produit scalaire : si ${ve("u")} et ${ve("v")} ont pour affixes z et z′, $⟨u, v⟩ = Re(z̄ z′)$ = xx′ + yy′ (proposition 6.1.2). Deux vecteurs sont orthogonaux quand il vaut 0.</li>
+<li>Équation complexe d'une droite (proposition 6.2.1) : $Re(wz) = c$, avec w ≠ 0 et c réel. La droite $ax + by = c$ donne $w = a − ib$.</li></ul>`,
   meth:`<p>Seconde session 2024, ex. 3 : $z_{A} = 1 + i$, $z_{B} = 4 + 5i$, $z_{C} = 5 − 2i$.</p>
 <ol><li>AB = |3 + 4i| = 5 et AC = |4 − 3i| = 5.</li>
 <li>ABKC rectangle (c'est un parallélogramme) : $z_{K} = z_{B} + z_{C} − z_{A} = 8 + 2i$.</li>
 <li>AGBC parallélogramme : $z_{G} = z_{A} + z_{B} − z_{C} = 8i$. Le milieu de [KG] a pour affixe (8 + 2i + 8i)/2 = 4 + 5i : c'est B.</li>
-<li>CC3 2026, ex. 2 (7) : M est sur la hauteur issue de A exactement quand $⟨AM, BC⟩ = 0$, ce qui donne une équation de la droite.</li></ol>`,
+<li>CC3 2026, ex. 2 (7) et (8), avec $z_{A} = 1 + i$, $z_{B} = 1 − √3$ et $z_{C} = 1 + 3i$ : M est sur la hauteur issue de A exactement quand $⟨AM, BC⟩ = 0$. ${ve("BC")} a pour affixe $√3 + 3i$, donc $Re((√3 − 3i)(z − 1 − i)) = 0$, soit $Re((√3 − 3i)z) = 3 + √3$.</li></ol>`,
   piege:`Dans ABKC, les sommets se suivent dans l'ordre des lettres : K est opposé à A, pas à B. On retranche l'affixe du sommet opposé.`},
  {id:"nature",t:"Reconnaître z ↦ az + b : translation, homothétie, rotation",pts:2,ou:"CC3 2026, question de cours (6) (1,5 point) ; seconde session 2024, ex. 4",lect:1.5,exo:{g:"GE9",lv:4},
   ess:`<ul><li>a = 1 : translation de vecteur d'affixe b (7.1.1).</li>
