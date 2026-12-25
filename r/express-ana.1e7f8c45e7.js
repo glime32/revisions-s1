@@ -275,7 +275,8 @@ ct:{
  {id:"taf",t:"Accroissements finis : une inégalité",pts:1.5,ou:"examen 2025, ex. 2 (Rolle, 4 points) ; TD 5, ex. 3, 4 et 11",lect:2,exo:{g:"AN14",lv:1},
   ess:`<ul><li><b>Rolle</b> : f continue sur [a ; b], dérivable sur ]a ; b[, f(a) = f(b) ⇒ ∃c ∈ ]a ; b[, f′(c) = 0.</li>
 <li><b>Accroissements finis</b> : mêmes hypothèses, sans f(a) = f(b) ⇒ ∃c ∈ ]a ; b[, $f(b) − f(a) = f′(c)(b − a)$.</li>
-<li><b>Inégalité</b> : si $|f′| ≤ M$ sur ]a ; b[, alors $|f(b) − f(a)| ≤ M|b − a|$.</li></ul>`,
+<li><b>Inégalité</b> : si $|f′| ≤ M$ sur ]a ; b[, alors $|f(b) − f(a)| ≤ M|b − a|$.</li>
+<li><b>Extremum local</b> : f dérivable sur un intervalle I, a intérieur à I ; si f a un maximum ou un minimum local en a, alors $f′(a) = 0$. La réciproque est fausse : x³ en 0.</li></ul>`,
   piege:`c dépend de a et de b, et on ne le connaît pas : on ne le calcule pas, on <b>majore</b> f′(c) pour tous les c possibles.`,
   meth:`<p>Le TD 5, ex. 11 : $√(1 + x) ≤ 1 + x/2$ pour tout x &gt; 0.</p>
 <ol><li>Soit x &gt; 0. $f(t) = √(1 + t)$ est continue sur [0 ; x] et dérivable sur ]0 ; x[, avec $f′(t) = 1/(2√(1 + t))$.</li>
