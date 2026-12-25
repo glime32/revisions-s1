@@ -138,6 +138,7 @@ mkdir d`}
 <li>Janvier 2024 : « deux points, et seulement deux » : ${K`^[^.]*\.[^.]*\.[^.]*$`}. Entre les points, ${K`[^.]*`} : tout sauf un point. a.b.c passe ; a.b et a.b.c.d ne passent pas.</li></ol>`},
  {id:"processus",t:"Les processus, et l'enchaînement des commandes",pts:1.5,ou:"Meynard, estimé (cours et TD ex. 30 à 39)",lect:1.5,exo:{g:"US10",lv:1},
   ess:`<ul><li>Pour une commande externe, bash crée un processus : il se clone (fork), le clone devient la commande (exec), bash attend (wait). Les commandes internes (cd, echo, export, exit) n'en créent pas.</li>
+<li>Un processus est <b>actif</b> (il a le processeur), <b>prêt</b> (il n'attend que lui) ou <b>bloqué</b> (il attend autre chose, comme le clavier). L'ordonnanceur choisit le prochain actif parmi les prêts. Deux modes : utilisateur, et noyau pendant un appel système.</li>
 <li>${K`a ; b`} : les deux. ${K`a && b`} : b seulement si a réussit. ${K`a || b`} : b seulement si a échoue.</li>
 <li>${K`$?`} est le code de retour de la dernière commande : 0 veut dire réussite.</li></ul>`,
   piege:`La commande ${K`echo`} est interne : aucun processus. Et un code de retour 0 est une réussite, pas un échec.`,
