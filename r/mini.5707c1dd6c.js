@@ -28,7 +28,7 @@ const MINI=window.MINI={lin:[
    matière, vers la première leçon, 2 = un lien par leçon. */
 const VOIR=2,SUITE=window.MINI_SUITE={};
 {
-const F=s=>`<div class="formula">${s}</div>`,p=(...L)=>L.map(s=>s[0]==="<"&&s.startsWith("<div")?s:`<p>${s}</p>`).join(""),an=s=>`<span class="ang">${s}</span>`,ve=s=>`<span class="vec">${s}</span>`;
+const F=s=>`<div class="formula">${s}</div>`,p=(...L)=>L.map(s=>s[0]==="<"&&s.startsWith("<div")?s:`<p>${s}</p>`).join(""),an=s=>`<span class="ang">${s}</span>`,ve=s=>`<span class="vec">${s}</span>`,zb=`<span style="text-decoration:overline">z</span>`;
 SUITE.lin=[
  {id:"inverse-relation",t:"Inverser avec une relation",E:[
   ["Le but : A × quelque chose = I",p("Si A et B sont carrées et si AB = I, alors A est inversible et <b>A⁻¹ = B</b>.")],
@@ -296,7 +296,23 @@ SUITE.geo=[
   ["Un exemple",p("r = 5 et OM = 3. Un point commun X donne un triangle OMX rectangle en M :",F("MX² = 25 − 9 = 16"),"Les deux points communs sont à <b>4</b> de M.")],
   ["La preuve tombée en 2026",p("Si OM = r et si X est commun au cercle et à Δ :",F("OX² = OM² + MX²<br>r² = r² + MX²"),"Donc MX = 0 et X = M : <b>un seul point commun</b>.")]],
   q:"Le cercle a pour rayon 13, et OM = 5. À quelle distance de M sont les points communs au cercle et à Δ ?",o:["12","8","18"],a:0,
-  e:"Pythagore : MX² = 13² − 5² = 169 − 25 = 144, donc MX = 12."}];
+  e:"Pythagore : MX² = 13² − 5² = 169 − 25 = 144, donc MX = 12."},
+ {id:"droite-complexe",t:"L'équation complexe d'une droite",E:[
+  ["La forme à connaître",p("Le point d'affixe z est sur la droite exactement quand",F("Re(wz) = c"),"w est un complexe non nul, et c un réel (poly, proposition 6.2.1, page 46).")],
+  ["Depuis ax + by = c",p("On prend w = a − ib, avec un <b>moins</b>.",F("x − y = 1"),"Ici a = 1 et b = −1, donc w = 1 + i :",F("Re((1 + i)z) = 1"))],
+  ["D'où ça vient",p("Avec z = x + iy :",F("(a − ib)(x + iy)<br>= (ax + by) + i(ay − bx)"),"La partie réelle est bien ax + by.")],
+  ["La hauteur, au CC3 de 2026",p("A, B, C ont pour affixes 1 + i, 1 − √3 et 1 + 3i. M est sur la hauteur issue de A quand le produit scalaire de "+ve("AM")+" et "+ve("BC")+" est nul.","L'affixe de "+ve("BC")+" est √3 + 3i. On prend son <b>conjugué</b> :",F("Re((√3 − 3i)(z − 1 − i)) = 0"))],
+  ["On développe",p(F("(√3 − 3i)(1 + i)<br>= (3 + √3) + i(√3 − 3)"),"On garde la partie réelle, 3 + √3, et on la passe à droite :",F("Re((√3 − 3i)z) = 3 + √3"))]],
+  q:"Quelle est l'équation complexe de la droite 2x + 3y = 5 ?",o:["Re((2 − 3i)z) = 5","Re((2 + 3i)z) = 5","Re((3 − 2i)z) = 5"],a:0,
+  e:"a = 2 et b = 3, donc w = 2 − 3i. Contrôle avec z = 1 + i, qui est sur la droite : (2 − 3i)(1 + i) = 5 − i, de partie réelle 5."},
+ {id:"conjugaison",t:"Le principe de conjugaison",E:[
+  ["L'énoncé",p("f est une isométrie, et s la symétrie d'axe Δ. Alors",F("f ∘ s ∘ f⁻¹"),"est la symétrie d'axe <b>f(Δ)</b> (poly, proposition 7.4.1, page 51).")],
+  ["Comment la lire",p("De droite à gauche : on revient en arrière avec f⁻¹, on fait la symétrie s, puis on repart avec f.")],
+  ["Un exemple",p("s est la symétrie d'axe les abscisses, et f(z) = z + i monte tout de 1.",F(`f⁻¹ : z − i<br>puis s : ${zb} + i<br>puis f : ${zb} + 2i`),"C'est la symétrie d'axe la droite y = 1. Contrôle : 0 va sur 2i.")],
+  ["À quoi ça sert",p("Δ fait un angle α avec l'axe des abscisses, et passe par le point d'affixe λie<sup>iα</sup>. Avec f(z) = e<sup>iα</sup>(z + λi), on trouve",F(`s(z) = e<sup>2iα</sup>${zb} + 2λie<sup>iα</sup>`),"C'est la symétrie d'axe Δ (proposition 7.4.2, page 52).")],
+  ["Pourquoi c'est vrai",p("s(M) est le point tel que [M s(M)] soit perpendiculaire à Δ, avec son milieu sur Δ. f garde les distances et les angles, donc les milieux et les angles droits :",F("f(s(M)) est le symétrique<br>de f(M) par rapport à f(Δ)"))]],
+  q:"s est la symétrie d'axe la droite y = x, et f la translation de vecteur d'affixe 2. Quel est l'axe de f ∘ s ∘ f⁻¹ ?",o:["y = x − 2","y = x + 2","y = 2x"],a:0,
+  e:"L'axe est f(Δ) : la droite y = x décalée de 2 vers la droite. Elle passe par (2, 0), donc c'est y = x − 2."}];
 }
 /* Informatique : ce qui rapporte le plus aux annales d'abord. Codes exécutés et automates refaits par tools/verif-mini-info.js. */
 {
@@ -410,7 +426,23 @@ SUITE.aut=[
   ["Un facteur : un seul morceau",`<p>Les lettres doivent se suivre, sans trou.</p>${F("a<b>bc</b>b")}<p>bc est un facteur de abcb. ac n'en est pas un : il y a un b au milieu.</p><p>Le cours 2 (page 17) écrit « facteur (ou sous-mot) ». Le TD 1 et l'examen de 2026 les séparent : fais comme eux.</p>`],
   ["Vérifier un sous-mot",`<p>aba est-il un sous-mot de abcab ? On lit de gauche à droite, et on coche chaque lettre dès qu'on la trouve.</p>${F("<b>ab</b>c<b>a</b>b")}<p>Les trois lettres sont trouvées, dans l'ordre : oui.</p>`]],
   q:"Lequel est un sous-mot de bacab, mais pas un facteur ?",o:["bcb","aca","bba"],a:0,
-  e:"bcb : on efface les deux a, et ces lettres ne se suivent pas dans bacab. aca est un facteur. bba n'est même pas un sous-mot : aucun a après le dernier b."}];
+  e:"bcb : on efface les deux a, et ces lettres ne se suivent pas dans bacab. aca est un facteur. bba n'est même pas un sous-mot : aucun a après le dernier b."},
+ {id:"standard",t:"L'automate standard",E:[
+  ["Rien n'arrive au départ",`${D(["0","1"],["0"],["1"],[["0","b","0"],["0","a","1"],["1","a","1"],["1","b","0"]])}<p>Un automate déterministe est <b>standard</b> quand aucune flèche n'arrive sur son départ (cours 3, page 18).</p><p>Celui-ci ne l'est pas : la boucle b et la flèche 1 → 0 arrivent en 0.</p>`],
+  ["Le rendre standard",`${D(["i","0","1"],["i"],["1"],[["i","a","1"],["i","b","0"],["0","b","0"],["0","a","1"],["1","a","1"],["1","b","0"]])}<p>On ajoute un départ i, avec une <b>copie des flèches qui sortent</b> de 0 (page 19). 0 reste, mais n'est plus le départ.</p><p>Si 0 était acceptant, i l'est aussi.</p>`],
+  ["L'étoile L*",`${D(["0","1","2"],["0"],["0","2"],[["0","a","2"],["1","b","2"],["2","b","1"],["2","a","2"]])}<p>Feuille 3, exercice 8. L'automate de départ : 0 → 2 par a, 2 → 1 et 1 → 2 par b. Rien n'arrive en 0.</p><p>Pour L*, <b>0 devient acceptant</b>, et l'acceptant 2 reçoit une copie de la flèche du départ : 2 → 2 par a (page 23).</p>`],
+  ["Le produit L₁.L₂",`${D(["0","1","2","3"],["0"],["3"],[["0","b","0"],["0","a","1"],["1","a","1"],["1","b","0"],["1","b","2"],["2","b","3"]])}<p>L₁ : les mots qui finissent par a. L₂ : le seul mot bb, avec un automate standard d → 2 → 3.</p><p>L'acceptant 1 de L₁ reçoit une copie de la flèche de d, puis on enlève d (page 21). Seul 3 est acceptant, car ε n'est pas dans L₂.</p>`],
+  ["Pourquoi standard ?",`<p>Dans le premier automate, « finit par a », rends 0 acceptant sans ajouter i :</p>${F("b : 0 → 0, accepté")}<p>C'est faux : b n'est pas dans L*, dont tous les mots finissent par a, sauf ε.</p>`]],
+  q:"Départ 0, acceptant 2. Flèches : 0 → 1 par a, 1 → 1 par b, 1 → 2 par a. Cet automate est-il standard ?",o:["Oui, rien n'arrive en 0","Non, une boucle arrive en 1","Non, rien n'arrive en 0"],a:0,
+  e:"Seul le départ compte. La boucle est sur 1, qui n'est pas le départ : elle ne gêne pas."},
+ {id:"prefixe",t:"La fermeture préfixe Pref(L)",E:[
+  ["Tous les débuts de mots",`${F("L = {aba, bba}<br>Pref(L) = {ε, a, ab, aba, b, bb, bba}")}<p>Pref(L) contient les débuts des mots de L, <b>ε et les mots entiers compris</b> (feuille 4, exercice 4).</p>`],
+  ["Avec un langage infini",`${F("L : les mots qui contiennent ab<br>Pref(L) : tous les mots")}<p>N'importe quel mot peut devenir un mot de L : on lui ajoute ab à la fin.</p>`],
+  ["Avec l'automate",`${D(["0","1","2"],["0"],["0","1"],[["0","a","0"],["0","b","1"],["1","a","2"],["1","b","2"],["2","a","2"],["2","b","2"]])}<p>Dans l'automate déterministe de ${X("a*b")}, seul 1 était acceptant.</p><p>Pour Pref(L), on rend acceptant <b>chaque état d'où l'on peut encore atteindre un acceptant</b> : 0 le devient. Les flèches ne changent pas.</p>`],
+  ["Le piège : le puits",`<p>2 est un puits : on n'en sort plus, donc il ne devient <b>jamais</b> acceptant.</p>`],
+  ["La preuve, tombée en 2025",`${F("m est dans Pref(L)<br>⇔ il existe v tel que mv ∈ L<br>⇔ après m, on peut encore<br>atteindre un acceptant")}<p>Donc l'automate accepte exactement Pref(L), et Pref(L) est reconnaissable.</p>`]],
+  q:"L = {ba, bb}. Que vaut Pref(L) ?",o:["{ε, b, ba, bb}","{b, ba, bb}","{ε, a, b, ba, bb}"],a:0,
+  e:"ε est le début de tous les mots. Le mot a, lui, n'est le début d'aucun mot de L."}];
 }
 
 SUITE.pf=[
@@ -575,7 +607,16 @@ echo $n`}<p>${k`$1`} est le dossier donné au script. Il compte ses fichiers ord
   ["Sur un dossier",`${F("r : voir la liste<br>w : créer ou supprimer dedans<br>x : entrer")}<p>Pour supprimer un fichier, il faut w et x sur <b>son dossier</b>, pas sur le fichier.</p>`],
   ["Le umask retire des droits",`<p>Un fichier neuf part de 666, un dossier neuf de 777. Avec umask 022, on retire w au groupe et aux autres :</p>${F("fichier : 644<br>dossier : 755")}`]],
   q:"Comment s'écrit rwxr-x--x en chiffres ?",o:["751","741","651"],a:0,
-  e:"rwx = 4 + 2 + 1 = 7, r-x = 4 + 1 = 5, --x = 1."}];
+  e:"rwx = 4 + 2 + 1 = 7, r-x = 4 + 1 = 5, --x = 1."},
+ {id:"processus",t:"Les états d'un processus",E:[
+  ["Trois états",`${F("actif : il a le processeur<br>prêt : il n'attend que lui<br>bloqué : il attend autre chose")}<p>Un processus est un programme en train de s'exécuter. « Autre chose », c'est une touche du clavier, ou le disque (cours, diapo 85).</p>`],
+  ["Un exemple : attendre une touche",`${F("actif → bloqué : il attend<br>bloqué → prêt : tu as tapé<br>prêt → actif : il est choisi")}<p>Après la touche, il ne repart pas tout de suite : il attend son tour, à l'état prêt.</p>`],
+  ["La règle à retenir",`<p>On ne devient actif <b>qu'en passant par prêt</b> : il n'y a jamais de flèche de bloqué à actif.</p>`],
+  ["L'ordonnanceur",`<p>C'est la partie du système qui choisit le prochain actif : parmi les prêts, celui de <b>plus haute priorité</b> (diapo 94).</p>`],
+  ["Le changement de contexte",`${F("on sauvegarde le contexte<br>de celui qui s'arrête,<br>on restitue celui de l'élu")}<p>Le contexte, c'est ce qui serait perdu : où il en est dans son code, ses registres. Grâce à lui, un processus reprend là où il s'était arrêté (diapo 88).</p>`],
+  ["Deux modes",`${F("utilisateur : son propre code<br>noyau : le code du système")}<p>Un <b>appel système</b> ou une interruption fait passer en mode noyau. Au retour, on revient en mode utilisateur (diapo 86).</p>`]],
+  q:"Un processus attend une lecture sur le disque. Le processeur est libre. Dans quel état est ce processus ?",o:["bloqué","prêt","actif"],a:0,
+  e:"Il lui manque autre chose que le processeur. Quand la lecture finit, il passe à prêt, puis l'ordonnanceur peut le choisir."}];
 }
 const TOUT={};for(const s in SUITE){TOUT[s]=[...(MINI[s]||[]),...SUITE[s]];if(VOIR)MINI[s]=VOIR===1?TOUT[s].slice(0,1):TOUT[s];}
 

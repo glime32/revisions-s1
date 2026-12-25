@@ -216,7 +216,13 @@ function finir(){const N=niveaux();S.fini=true;S.monte=Object.keys(N).filter(id=
   rempart("sport?n="+S.r.filter(r=>r!=null).length+"&r="+S.r.reduce((a,r)=>a+(r||0),0));}
 
 /* Rempart (sur le tel) : son bilan du soir et le minuteur de l'Horloge */
-function rempart(q){if(android)location.href=`intent://${q}#Intent;scheme=rempart;package=fr.glime.rempart;end`;}
+/* j : le lien vient bien d'ici et pas d'une autre page. Tiré de l'identifiant de la sauvegarde, que Rempart connaît déjà ;
+   sans sauvegarde, pas de jeton : Rempart refuserait un faux */
+async function rempart(q){if(!android)return;let j="";
+  try{const g=JSON.parse(localStorage.getItem("rev-s1-synchro")).gist;
+    if(g){const h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("rempart\n"+g)));
+      j="&j="+[...h.slice(0,16)].map(b=>b.toString(16).padStart(2,"0")).join("");}}catch(e){}
+  location.href=`intent://${q}${j}#Intent;scheme=rempart;package=fr.glime.rempart;end`;}
 
 function arreter(){if(S&&S.r.length)A.emit({k:"spf",se:S.se,debut:S.debut,s:Math.round((Date.now()-S.debut)/1000),min:Math.round((Date.now()-S.debut)/60000),n:S.r.filter(r=>r!=null).length,stop:1});
   if(S)clearTimeout(S.tic);S=null;eveille(false);location.hash="#/";}
