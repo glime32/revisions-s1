@@ -263,7 +263,7 @@ ct:{
 <li><b>Distance à un plan</b> P : ax + by + cz = 0 : n = (a, b, c), H = M − λn, on écrit H ∈ P pour trouver λ, et d(M, P) = |λ| ‖n‖.</li>
 <li><b>Distance à une droite</b> D = Vect(u) de l'espace : H = tu, on écrit HM · u = 0 pour trouver t, et d(M, D) = ‖HM‖.</li></ul>`,
   piege:`Pour une droite de l'espace, HM n'est pas un multiple d'un vecteur normal : on part de H = tu. Et la distance est une norme : n'oublie pas la racine.`,
-  meth:`<p>Deux exemples du poly réunis (chapitre 7) : P = Vect((1, 1, 0), (0, 1, 1)), et M = (3, 0, 0).</p>
+  meth:`<p>Le plan du poly (page 111), avec un autre point, pour un λ entier : P = Vect((1, 1, 0), (0, 1, 1)), et M = (3, 0, 0).</p>
 <ol><li>n = (1, 1, 0) ∧ (0, 1, 1) = (1, −1, 1). Contrôle : n · (1, 1, 0) = 0 et n · (0, 1, 1) = 0.</li>
 <li>P a pour équation x − y + z = 0.</li>
 <li>H = M − λn = (3 − λ, λ, −λ). H ∈ P : 3 − λ − λ − λ = 0, donc λ = 1 et H = (2, 1, −1).</li>
@@ -319,7 +319,8 @@ ct:{
  {id:"libre",t:"Familles libres et liées, et la démonstration de janvier 2026",pts:1,ou:"janvier 2026, ex. 5 ; CC2 2022 et 2023, ex. 6",lect:1.5,exo:{g:"AL11",lv:3},
   ess:`<ul><li>(u, v, w) est <b>libre</b> si au + bv + cw = 0 oblige a = b = c = 0 ; sinon elle est <b>liée</b>, et une solution non nulle donne une relation.</li>
 <li>On résout par le pivot, les vecteurs en colonnes : une colonne sans pivot, la famille est liée ; un pivot dans chaque colonne, elle est libre.</li>
-<li>Dans une démonstration, « liée » donne des coefficients pas tous nuls dont la combinaison est nulle ; « libre » dit que la seule combinaison nulle est celle où tout vaut 0.</li></ul>`,
+<li>Dans une démonstration, « liée » donne des coefficients pas tous nuls dont la combinaison est nulle ; « libre » dit que la seule combinaison nulle est celle où tout vaut 0.</li>
+<li>« u, v, w sont <b>linéairement indépendants</b> » (poly, page 86, et CC2 de décembre) veut dire la même chose que « (u, v, w) est libre ».</li></ul>`,
   piege:`Liée veut dire « pas tous nuls », pas « tous non nuls ». Dans la démonstration, c'est le coefficient α de v qu'il faut montrer non nul, pour pouvoir diviser par α.`,
   meth:`<p>Janvier 2026, ex. 5 : (v₁, …, vₖ, v) est liée et (v₁, …, vₖ) est libre. Montrer que v ∈ Vect(v₁, …, vₖ).</p>
 <ol><li>(v₁, …, vₖ, v) est liée : il existe λ₁, …, λₖ, α pas tous nuls avec λ₁v₁ + … + λₖvₖ + αv = 0.</li>
