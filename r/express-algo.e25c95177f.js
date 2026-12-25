@@ -267,6 +267,7 @@ fin pour;</pre>
   rappel:{min:2,q:`Donne la complexité du tri par valeurs, des tris à bulles, par sélection et par insertion, et du tri fusion. Dis lesquels sont stables, et lequel n'est pas en place. Puis donne les deux bornes inférieures : pour tout tri, et pour un tri par comparaison.`,
    r:`<p>Par valeurs : θ(n + p), soit θ(n). À bulles, par sélection, par insertion : θ(n²). Fusion : θ(n log n).</p><p>Stables : le tri à bulles et le tri fusion (le cours le dit), et aussi le tri par insertion, avec son test tab[j] &gt; a. Pas en place : le tri fusion.</p><p>Tout tri est en Ω(n), car il faut lire chaque case. Un tri par comparaison est en Ω(n log n), et le tri fusion l'atteint.</p>`},
   ess:`<ul><li>Par valeurs : θ(n + p). À bulles, par sélection, par insertion : θ(n²). Fusion : θ(n log n).</li>
+<li>Cités par la diapo 114, sans l'algorithme : le tri par tas, θ(n log n) ; le tri rapide (par pivot), θ(n²) au pire, θ(n log n) en moyenne.</li>
 <li>Tout tri est en Ω(n), il faut lire chaque case : θ(1) est impossible. Un tri par comparaison est en Ω(n log n).</li>
 <li><b>Quel tri ?</b> Peu de valeurs différentes : par valeurs. Permuter seulement deux voisins : à bulles. Permuter deux éléments quelconques : à bulles ou par sélection. Valeurs toutes différentes, et de la place : le tri fusion.</li></ul>`,
   piege:`En janvier 2023, proposer θ(n log n) comme meilleur ordre pour trier des chiffres coûtait 0,5 point : avec seulement 10 valeurs possibles, le tri par valeurs fait θ(n).`,
