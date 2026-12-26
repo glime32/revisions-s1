@@ -993,7 +993,7 @@ for q in range(n):
         score += 1
     else:
         print("Non :", capitales[i])
-print(score, "bonnes réponses sur", n, ":", 100 * score / n, "%")`}<p>Le pays et sa capitale sont au même indice dans les deux listes. ${k`random.randint(0, len(pays) - 1)`} : les deux bornes sont comprises, d'où le − 1. Essayé avec le fragment de trois lignes, dans les deux sens.</p>`},
+print(score, "bonnes réponses sur", n, ":", 100 * score / n, "%")`}<p>Le pays et sa capitale sont au même indice dans les deux listes. ${k`random.randint(0, len(pays) - 1)`} : les deux bornes sont comprises, d'où le − 1.</p><p>Le corrigé de Pierre Pompidor (Moodle) évite les répétitions autrement : après chaque question, il enlève le pays et sa capitale des deux listes, avec ${k`del pays[i]`} puis ${k`del capitales[i]`}. Plus besoin de ${k`dejaPosees`} ni de la boucle ${k`while`}. Il vérifie aussi que le paramètre est un nombre, avec ${k`sys.argv[1].isdigit()`}. Les deux versions sont essayées avec le vrai fichier de 195 pays.</p>`},
  {id:"Py6",s:3,note:P+" n° 2",t:"Exploration d'une arborescence de dossiers (indexation.py)",en:`<p>Ecrivez un script nommé indexation.py qui lancé avec comme paramètre un nom de répertoire, indexe les fichiers qui se trouvent dans l'arborescence définie par ce répertoire suivant leurs suffixes. Ce script comportera <b>une fonction récursive</b> (càd qui s'appelle elle-même) qui sera appelée sur chaque répertoire de l'arborescence. Je vous rappelle la structure générale du programme :</p>${TX`import os, sys
 ...
 def parcours (rep) :
