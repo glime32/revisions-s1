@@ -1,5 +1,5 @@
 /* « Mes chapitres » (idée V2 du 24/12) : une carte par chapitre de la prochaine épreuve, solide, fragile ou jamais vu, d'après ses réponses.
-   Éteint par défaut (réglage chapitres, dans le journal, donc sur tous ses appareils) : tant qu'il ne l'allume pas, seule la page
+   Allumé par défaut depuis le 26/12, son choix ALL2a (réglage chapitres, dans le journal, donc sur tous ses appareils) : s'il l'éteint, seule la page
    #/chapitres existe, avec le bouton. Rien ici ne change le planning. */
 (function(){
 "use strict";

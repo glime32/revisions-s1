@@ -132,7 +132,7 @@ function applyEv(e){
   else if(e.k==="card"){mesureCarte(e,day);repondu(st,e.c,e,day);const c=st.cards[e.c]||{box:0,n:0};c.n++;st.cards[e.c]=noteCarte(c,e.r,day);
     if(!e.re){const th=themeDe(SUBJ[e.s],e.c.replace(/^m:/,"").split("#")[0]);if(th)preuve(st,th,e.r/2,1,day);}}
 }
-function rebuild(){SIDS.forEach(id=>{ST[id]=blank(id);});hub.exams={};hub.notes={};hub.skip={};hub.fin={};hub.cren={};hub.sans={};hub.chapitres=false;hub.rythme="normal";hub.vitesse="auto";SPEED.by={};SPEED.all=[];CARTES.L=[];CARTES.neuves={};CARTES.carnet={};hub.mixOn=null;hub.mixScore=0;hub.mixSur=10;hub.se={};hub.soir={};J.sort((a,b)=>(a.t-b.t)||(a.i<b.i?-1:a.i>b.i?1:0));J.forEach(e=>{try{applyEv(e);}catch(x){}});}
+function rebuild(){SIDS.forEach(id=>{ST[id]=blank(id);});hub.exams={};hub.notes={};hub.skip={};hub.fin={};hub.cren={};hub.sans={};hub.chapitres=true;hub.rythme="normal";hub.vitesse="auto";SPEED.by={};SPEED.all=[];CARTES.L=[];CARTES.neuves={};CARTES.carnet={};hub.mixOn=null;hub.mixScore=0;hub.mixSur=10;hub.se={};hub.soir={};J.sort((a,b)=>(a.t-b.t)||(a.i<b.i?-1:a.i>b.i?1:0));J.forEach(e=>{try{applyEv(e);}catch(x){}});}
 /* reprise de l'ancienne sauvegarde (une clé par matière) la première fois */
 (function migrate(){if(J.length)return;let n=0;
   const T=d=>{if(typeof d!=="string"||!/^\d{4}-\d\d-\d\d$/.test(d))d=ymd(new Date());const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd,0,0,1).getTime()+n;};
@@ -1518,7 +1518,13 @@ window.addEventListener("hashchange",route);
 route();
 /* hors ligne : seulement dans la version installable (celle qui a un manifeste et un sw.js à côté) */
 if("serviceWorker" in navigator&&document.querySelector('link[rel="manifest"]')&&(location.protocol==="https:"||location.hostname==="localhost")){try{navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}}
-/* la copie gardée s'est affichée et la page neuve vient d'arriver en fond (message de sw.js) : une ligne discrète pour recharger (choix 37b du 20/11) */
-if("serviceWorker" in navigator)try{navigator.serviceWorker.addEventListener("message",e=>{const s=$("#syncb");if(!e.data||e.data.k!=="neuve"||$("#neuveb")||!s)return;
-  s.insertAdjacentHTML("afterend",`<a class="syncb" id="neuveb" href="#">Nouvelle version : recharger</a>`);$("#neuveb").addEventListener("click",ev=>{ev.preventDefault();location.reload();});});}catch(e){}
+/* la copie gardée s'est affichée et une version neuve est là : une ligne discrète pour recharger (choix 37b du 20/11). Deux signes :
+   le message de sw.js, ou une version installée pendant que le site est ouvert (onglet ou appli gardés des jours : on demande au retour) */
+if("serviceWorker" in navigator)try{const sw=navigator.serviceWorker,deja=!!sw.controller;let vu=Date.now();
+  const neuve=()=>{const s=$("#syncb");if($("#neuveb")||!s)return;
+    s.insertAdjacentHTML("afterend",`<a class="syncb" id="neuveb" href="#">Nouvelle version : recharger</a>`);$("#neuveb").addEventListener("click",ev=>{ev.preventDefault();location.reload();});};
+  sw.addEventListener("message",e=>{if(e.data&&e.data.k==="neuve")neuve();});
+  sw.addEventListener("controllerchange",async()=>{if(!deja)return;const p=await caches.match("index.html",{cacheName:"revisions-page"}),t=p?await p.text():"";
+    if(t&&[...document.querySelectorAll('script[src^="r/"],link[href^="r/"]')].some(x=>!t.includes('"'+(x.getAttribute("src")||x.getAttribute("href"))+'"')))neuve();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden||Date.now()-vu<18e5)return;vu=Date.now();sw.getRegistration().then(r=>r&&r.update()).catch(()=>{});});}catch(e){}
 })();
