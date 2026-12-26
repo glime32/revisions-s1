@@ -496,7 +496,7 @@ G(4) fait G(2), affiche ****, fait G(3) → ** / * / **** / * / *** / ** / *`)}<
  trap:`L'ordre compte : « G(n−2) ; afficher ; G(n−1) » et « G(n−1) ; afficher ; G(n−2) » ne donnent pas le même affichage. Change la variante dans la figure pour le voir.`,
  q:"Avec G(n) = « si n > 0 : G(n−2), afficher n étoiles, G(n−1) », qu'affiche G(2) ?",a:"G(0) n'affiche rien, puis ** , puis G(1) qui affiche * : donc ** puis * (deux lignes).",rel:["a-recursif","a-motifs"]});
 
-add(2,{id:"a-arret",type:"meth",maybe:"Tombé au CC1 2024, mais les preuves (TD 6) ne sont pas encore faites cette année : pas sûr que ça tombe. Lis-la s'il te reste du temps.",ref:"CC1 2024, exercice 2.1",t:"Prouver qu'un algorithme récursif s'arrête",short:"Prouver l'arrêt",
+add(2,{id:"a-arret",type:"meth",ref:"CC1 2024, exercice 2.1",t:"Prouver qu'un algorithme récursif s'arrête",short:"Prouver l'arrêt",
  plain:`On prouve l'arrêt ${hl("par récurrence")} sur le paramètre : les cas de base s'arrêtent, et si les appels plus petits s'arrêtent, l'appel courant aussi. Quand G s'appelle sur n−1 et n−2, c'est une récurrence « à deux pas ».`,
  fig:()=>h=>{h.innerHTML=`<div class="redac"><p>Pour n ∈ ℤ, on note P<sub>n</sub> : « G(n) s'arrête ».</p><p><b>Initialisation</b> : si n ≤ 0, G(n) fait uniquement le test « n > 0 », donc s'arrête : P<sub>n</sub> est vraie.</p><p><b>Hérédité</b> (récurrence à deux pas) : pour n ≥ 1, supposons P<sub>n−2</sub> et P<sub>n−1</sub> vraies. Après le test, G(n) appelle G(n − 2) et G(n − 1), qui s'arrêtent par hypothèse, et fait un affichage, qui s'arrête aussi. Donc G(n) s'arrête : P<sub>n</sub> est vraie.</p><p><b>Conclusion</b> : pour tout n ∈ ℤ, G(n) s'arrête.</p></div><p class="muted">Corrigé officiel du CC1 2024.</p>`;},
  formal:`<ul><li>On nomme la propriété : P<sub>n</sub> : « f(n) s'arrête ».</li><li>Initialisation : les cas de base (souvent n ≤ 0 ou n = 0) ne font aucun appel.</li><li>Hérédité : les appels se font sur des valeurs plus petites, qui s'arrêtent par hypothèse ; les autres instructions s'arrêtent.</li><li>Si f(n) appelle f(n − 1) et f(n − 2) : récurrence à deux pas (on suppose P<sub>n−1</sub> et P<sub>n−2</sub>).</li></ul>`,
@@ -1550,7 +1550,7 @@ SPÉCIFICATIONS : L contient au moins 2 éléments. Renvoie l'avant-dernier él�
 DÉBUT
     Renvoyer cond(estVide(queue(queue(L))), tête(L), avantdernier(queue(L)))
 FIN`)},
- {src:"CC1 novembre 2024 · Ex. 2 · 4 pts",t:"Arrêt et affichage de G",en:`${C(GA)}<p>1. Prouver que la procédure s'arrête (pas sûr cette année). 2. Qu'affiche G(4) ?</p>`,go:"a-arbre-appels",
+ {src:"CC1 novembre 2024 · Ex. 2 · 4 pts",t:"Arrêt et affichage de G",en:`${C(GA)}<p>1. Prouver que la procédure s'arrête. 2. Qu'affiche G(4) ?</p>`,go:"a-arbre-appels",
   sol:`<p>1. P<sub>n</sub> : « G(n) s'arrête ». Si n ≤ 0, G fait seulement le test, donc s'arrête. Pour n ≥ 1, si P<sub>n−2</sub> et P<sub>n−1</sub> sont vraies, G(n) appelle G(n−2) et G(n−1) qui s'arrêtent et fait un affichage : P<sub>n</sub> est vraie (récurrence à deux pas).</p><p>2. G(1) : * ; G(2) : ** / * ; G(3) : * / *** / ** / * ; G(4) : ** / * / **** / * / *** / ** / *.</p>`},
  {src:"CC1 novembre 2024 · Ex. 3 · 6 pts",t:"Cartons et camions",en:"Trois tableaux L, W, H (longueurs, largeurs, hauteurs des cartons) et un volume maximal Vmax par camion. 1. Volume(L, W, H) : volume total. 2. NbCamionsMin : nombre minimal de camions si tous portent le même volume. 3. Exemple où il faut plus de camions (L = [2, 2, 2], W = H = [1, 1, 1]).",go:"a-tableaux",
   sol:`${C(`FONCTION : Volume (E L, W, H : tableaux de nombres) : nombre
