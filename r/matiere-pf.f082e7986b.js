@@ -2472,6 +2472,112 @@ let rec max_tree = function
     max e (max (max_tree g)
                (max_tree d))`}<p><i>Pièges : dans nb_feuilles, sans le cas de la feuille, on trouve toujours 0. Dans max_tree, sans les cas où un seul fils est vide, la fonction lève l'exception sur t, dont le nœud 3 n'a pas de fils droit.</i></p>`});
 
+ann.push(
+ {src:"Sujet blanc n° 2 de l'examen (entraînement écrit par Claude, pas un vrai sujet, 2 h, sur 20) · Ex. 1 · 7 pts",t:"Nombres de Cullen : calculer, chercher un rang, rattraper Not_found",en:`<p class="muted">Sujet d'entraînement fait par Claude, à faire après le premier, sur le modèle des examens de janvier et de juin 2022 : trois exercices, 7, 7 et 6 points. Il prend ce que le premier ne demande pas : les conversions entre entiers et flottants, un type récursif construit à partir d'une chaîne, une même fonction écrite de trois façons. Ce n'est pas un vrai sujet, et le détail des points est inventé. Une feuille A4 recto-verso autorisée, 2 h.</p><p>Dès qu'une fonction prendra plusieurs arguments (au moins deux), vous écrirez la fonction <b>sous sa forme curryfiée</b>. Vous avez le droit d'utiliser les fonctions des questions précédentes même si vous n'êtes pas parvenu à les écrire. Il est inutile de donner la signature d'une fonction, sauf si c'est demandé.</p><p>Les nombres de Cullen sont les nombres entiers qui s'écrivent n × 2ⁿ + 1, où n est un entier naturel. On note Cₙ le nombre de Cullen de rang n. Les premiers sont C₀ = 1, C₁ = 3, C₂ = 9, C₃ = 25, C₄ = 65. On admet que Cₙ grandit strictement avec n.</p><ol><li>Écrire la fonction puis2 qui, étant donné un entier naturel n, calcule l'entier 2ⁿ. Vous utiliserez <b>la fonction x ** y</b> qui, étant donnés deux nombres flottants x et y, calcule le nombre flottant x<sup>y</sup>, et les fonctions de conversion float_of_int et int_of_float. (1,5 pt)</li><li>Écrire la fonction cullen qui, étant donné un entier naturel n, calcule Cₙ. Par exemple, (cullen 3) vaut 25. (1 pt)</li><li>Écrire la fonction rang_cullen qui, étant donné un entier p, rend le rang n tel que p = Cₙ. Si p n'est pas un nombre de Cullen, cette fonction <b>lèvera l'exception Not_found</b>. Vous écrirez, au préalable, la fonction rang_cullen_aux qui, étant donnés deux entiers p et n, cherche le rang de p à partir du rang n. Par exemple, (rang_cullen 25) vaut 3, et (rang_cullen 10) lève Not_found. (2,5 pts)</li><li>Écrire la fonction est_cullen qui, étant donné un entier p, rend true si p est un nombre de Cullen et false sinon. Vous écrirez cette fonction <b>en utilisant rang_cullen</b>, et en rattrapant l'exception. (1 pt)</li><li>Écrire la fonction liste_cullen qui, étant donné un entier naturel n, rend la liste des n premiers nombres de Cullen, <b>dans l'ordre croissant</b>. Par exemple, (liste_cullen 4) vaut [1; 3; 9; 25]. (1 pt)</li></ol>`,hint:"3 : compare p à Cₙ. Égaux : c'est gagné. Cₙ plus grand que p : c'est perdu. Sinon, essaie le rang n + 1. 5 : une auxiliaire avec un rang i qui monte de 0 à n − 1.",go:"pf-exc",who:BLEX,sol:`${ML`let puis2 n =
+  int_of_float
+    (2. ** (float_of_int n))
+
+let cullen n = n * puis2 n + 1
+
+let rec rang_cullen_aux p n =
+  let c = cullen n in
+  if c = p then n
+  else if c > p
+  then raise Not_found
+  else
+    rang_cullen_aux p (n + 1)
+
+let rang_cullen p =
+  rang_cullen_aux p 0
+
+let est_cullen p =
+  try
+    let _ = rang_cullen p in
+    true
+  with Not_found -> false
+
+let rec liste_aux n i =
+  if i = n then []
+  else
+    cullen i
+    :: liste_aux n (i + 1)
+
+let liste_cullen n =
+  liste_aux n 0`}<p><b>Question 1</b> : ** ne prend que des flottants. On écrit donc 2. avec le point, on convertit n avec float_of_int, puis on revient à un entier avec int_of_float.</p><p><b>Question 3</b> : comme Cₙ grandit strictement, dès que Cₙ dépasse p, tous les suivants le dépassent aussi. C'est ce test qui arrête la recherche. Sans lui, (rang_cullen 10) ne s'arrêterait pas.</p><p><b>Question 5</b> : pour l'ordre croissant, le rang i monte et (cullen i) est placé en tête avant l'appel récursif. Avec une seule fonction qui descend de n à 0, on obtient l'ordre décroissant.</p><p><b>Piège de la question 4</b> : les deux branches de try … with ont le même type. Ici, true et false sont des booléens. Écrire try rang_cullen p with Not_found -&gt; false est refusé, car rang_cullen p est un entier.</p>`},
+ {src:"Sujet blanc n° 2 de l'examen · Ex. 2 · 7 pts",t:"Le type bits : des nombres écrits avec des 0 et des 1",en:`<p>On considère le type somme bits, représentant les suites de 0 et de 1, et défini de la façon suivante :</p>${ML`type bits =
+  | Fin
+  | Zero of bits
+  | Un of bits;;`}<p>Par exemple, la suite 101 est représentée par : ${kc`Un (Zero (Un Fin))`}</p><ol><li>Écrire la fonction bits_of_string qui, étant donnée une chaîne de caractères s de type string, rend la valeur de type bits correspondante. Si un caractère de s n'est ni '0' ni '1', vous devrez <b>lever l'exception Invalid_argument</b> avec le message de votre choix. (bits_of_string "") s'évalue en Fin ; (bits_of_string "101") s'évalue en Un (Zero (Un Fin)). Vous aurez besoin des 3 fonctions suivantes sur le type string : (String.length s) rend la taille de la chaîne s ; (String.get s i) rend le caractère à l'indice i dans s ; (String.sub s pos len) rend la sous-chaîne de s qui commence à la position pos et a la longueur len. (2 pts)</li><li>Écrire la fonction string_of_bits qui, étant donnée une valeur de type bits, rend la chaîne de caractères correspondante. Par exemple, (string_of_bits (Un (Zero (Un Fin)))) vaut "101". (1 pt)</li><li>Écrire la fonction nb_un qui, étant donnée une valeur de type bits, rend le nombre de 1 qu'elle contient. Par exemple, (nb_un (Un (Zero (Un Fin)))) vaut 2. (1 pt)</li><li>Écrire la fonction valeur qui, étant donnée une valeur de type bits, rend l'entier qu'elle représente en base 2. Vous écrirez, au préalable, la fonction <b>récursive terminale</b> valeur_aux qui prend un accumulateur acc : lire un 0 remplace acc par 2 × acc, et lire un 1 remplace acc par 2 × acc + 1. Par exemple, (valeur (Un (Zero (Un Fin)))) vaut 5, et (valeur Fin) vaut 0. (1,5 pt)</li><li>Écrire la fonction ieme_bit qui, étant donnés une valeur b de type bits et un entier i, rend l'entier 0 ou 1 qui se trouve à l'indice i dans b (le premier est à l'indice 0). S'il n'y a rien à l'indice i, vous devrez <b>lever l'exception Invalid_argument</b> avec le message de votre choix. Par exemple, pour la suite 101, l'indice 1 donne 0, et l'indice 3 lève une exception. (1,5 pt)</li></ol>`,hint:"Fin joue le rôle de [], et Zero r ou Un r celui de c :: r, où r est la suite de la liste. Il y a donc trois cas dans chaque filtrage. Question 1 : le premier caractère dit s'il faut Zero ou Un, et String.sub donne le reste.",go:"pf-rectype",who:BLEX,sol:`${ML`let rec bits_of_string s =
+  let n = String.length s in
+  if n = 0 then Fin
+  else
+    let c = String.get s 0
+    and r =
+      String.sub s 1 (n - 1) in
+    if c = '0'
+    then Zero (bits_of_string r)
+    else if c = '1'
+    then Un (bits_of_string r)
+    else invalid_arg "bits"
+
+let rec string_of_bits b =
+  match b with
+  | Fin -> ""
+  | Zero r ->
+    "0" ^ string_of_bits r
+  | Un r ->
+    "1" ^ string_of_bits r
+
+let rec nb_un = function
+  | Fin -> 0
+  | Zero r -> nb_un r
+  | Un r -> 1 + nb_un r
+
+let rec valeur_aux acc b =
+  match b with
+  | Fin -> acc
+  | Zero r ->
+    valeur_aux (2 * acc) r
+  | Un r ->
+    valeur_aux (2 * acc + 1) r
+
+let valeur b = valeur_aux 0 b
+
+let rec ieme_bit b i =
+  match b with
+  | Fin ->
+    invalid_arg "ieme_bit"
+  | Zero r ->
+    if i = 0 then 0
+    else ieme_bit r (i - 1)
+  | Un r ->
+    if i = 0 then 1
+    else ieme_bit r (i - 1)`}<p><b>Question 1</b> : le reste de la chaîne commence à la position 1 et a n − 1 caractères. (invalid_arg "…") fait la même chose que raise (Invalid_argument "…").</p><p><b>Question 4</b>, sur la suite 101 : acc vaut 0, puis 2 × 0 + 1 = 1, puis 2 × 1 = 2, puis 2 × 2 + 1 = 5. La fonction est récursive terminale, car il n'y a plus rien à calculer après l'appel récursif : 1 + nb_un r, à la question 3, ne l'est pas.</p><p><b>Pièges</b> : un caractère s'écrit entre apostrophes, '0', et une chaîne entre guillemets, "0". À la question 5, l'exception est dans le cas Fin : on arrive au bout sans avoir trouvé l'indice.</p>`},
+ {src:"Sujet blanc n° 2 de l'examen · Ex. 3 · 6 pts",t:"nb_sat de trois façons : compter les éléments qui vérifient un test",en:`<p>Étant données une fonction p, qui rend un booléen, et une liste l, on veut compter les éléments e de l tels que (p e) vaut true. Par exemple, (nb_sat (fun x -&gt; x &gt; 2) [1; 5; 3; 2]) vaut 2, et le résultat est 0 pour la liste vide.</p><ol><li>Écrire la fonction nb_sat <b>en utilisant uniquement les accesseurs sur les listes List.hd et List.tl</b>. Quelle est la signature de cette fonction ? (2,5 pts)</li><li>Réécrire la fonction nb_sat mais <b>en utilisant le filtrage</b> sur les listes (utilisation de match ou de function). (1,5 pt)</li><li>Réécrire la fonction nb_sat mais <b>en utilisant uniquement l'itérateur List.fold_left</b>. On rappelle que (List.fold_left f init [a1; …; an]) est équivalent à l'expression (f (… (f (f init a1) a2) …) an). (2 pts)</li></ol>`,hint:"Dans fold_left, la fonction reçoit d'abord l'accumulateur, puis l'élément. L'accumulateur est le nombre d'éléments déjà comptés : il part de 0.",go:"pf-iter",who:BLEX,sol:`${ML`(* 1 : List.hd et List.tl *)
+let rec nb_sat p l =
+  if l = [] then 0
+  else if p (List.hd l) then
+    1 + nb_sat p (List.tl l)
+  else
+    nb_sat p (List.tl l)
+(* ('a -> bool)
+   -> 'a list -> int *)
+
+(* 2 : le filtrage *)
+let rec nb_sat p = function
+  | [] -> 0
+  | e :: r ->
+    if p e then 1 + nb_sat p r
+    else nb_sat p r
+
+(* 3 : List.fold_left *)
+let nb_sat p l =
+  List.fold_left
+    (fun a e ->
+      if p e then a + 1
+      else a)
+    0 l`}<p><b>La signature</b> : p prend un élément de la liste et rend un booléen, donc son type est 'a -&gt; bool. La liste a le type 'a list, avec le même 'a, et le résultat est un entier : <b class="en-nb">('a -&gt; bool) -&gt; 'a list -&gt; int</b>. Les parenthèses autour de 'a -&gt; bool sont obligatoires : elles disent que le premier argument est une fonction.</p><p><b>Pièges</b> : à la question 1, tester la liste vide avant d'appeler List.hd, qui lève une exception sur []. À la question 3, ne pas oublier else a : quand e ne vérifie pas le test, l'accumulateur ne change pas. Et dans fold_left, l'ordre est a puis e, l'inverse de fold_right.</p>`});
+
 /* ---------- quiz de l'examen de janvier (cachées avant le CC : elles visent des fiches de l'examen) ---------- */
 quiz.push(
  {q:"Quel est le type de la fonction définie par let add x y = x + y ?",o:["int -> int -> int","int * int -> int","int -> int"],a:0,e:"Forme curryfiée : deux flèches.",link:"pf-curry"},
@@ -2698,7 +2804,7 @@ SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:
  chapters:{1:"1. Expressions et types",2:"2. Fonctions et signatures",3:"3. Récursivité sur les entiers",4:"4. Listes (TD ex. 22 à 31)",5:"5. À relire avant le contrôle",6:"6. nbOcc et listes de listes",7:"7. Le filtrage",8:"8. Polymorphisme et types",9:"9. Exceptions",10:"10. Ordre supérieur et itérateurs",11:"11. Récursivité terminale et fonctions utiles"},
  concepts,quiz,td,ann,tdTitle:"Exercices de TD corrigés",tdPrefix:"Exercice",
  tdIntro:"Toute la feuille de TD, corrigée par moi et essayée dans OCaml (pas de corrigé officiel). Les exercices 1 à 31 sont écrits avec if, comme au CC ; à partir du 32, avec le filtrage, comme à l'examen. Écris ta réponse sur une feuille avant d'ouvrir le corrigé. Le bouton « En plus, par leçon » montre des exercices facultatifs, qui ne comptent nulle part : N1 à N46, inventés par moi, ce qui manquait à chaque leçon entre facile (★), comme en TD (★★) et comme à l'examen (★★★).",
- annIntro:"Pour l'examen du 6 janvier : les trois derniers sujets (janvier 2024, janvier 2022, juin 2022), en 2 h avec ta feuille A4. Les énoncés sont recopiés ; chaque corrigé dit s'il est officiel ou de moi. Ensuite, le « Sujet blanc de l'examen » : un entraînement de 2 h écrit par Claude, pas un vrai sujet. Le partiel d'octobre 2021, le CC d'octobre 2025 et le sujet blanc n° 2 (inventé par moi) avaient le format du CC, en 1 h : ils servent à revoir les bases.",
+ annIntro:"Pour l'examen du 6 janvier : les trois derniers sujets (janvier 2024, janvier 2022, juin 2022), en 2 h avec ta feuille A4. Les énoncés sont recopiés ; chaque corrigé dit s'il est officiel ou de moi. Ensuite, le « Sujet blanc de l'examen » et le « Sujet blanc n° 2 de l'examen » : deux entraînements de 2 h écrits par Claude, pas de vrais sujets ; le n° 2 prend ce que le premier ne demande pas. Le partiel d'octobre 2021, le CC d'octobre 2025 et l'autre sujet blanc n° 2, sans « de l'examen » (inventé par moi), avaient le format du CC, en 1 h : ils servent à revoir les bases.",
  pages:[{id:"infosct",t:"L'examen de janvier en bref",html:infosCT},{id:"rappel-examen",t:"Rappel examen : la PF (40 min)",html:rappelEx},{id:"feuillect",t:"Ma feuille A4 pour l'examen",html:feuilleCT},{id:"infos",t:"Le contrôle en bref",html:infos},{id:"recettes",t:"Recettes pas à pas",html:recettes},{id:"types",t:"Entraînement types et valeurs",html:types,after:true},{id:"feuille",t:"Ma feuille à recopier",html:feuille},{id:"feuille2",t:"Ma feuille expliquée",html:feuille2}],
  /* thèmes du CC et leur poids dans le partiel d'octobre 2021 (sur 20) */
  themes:[
@@ -2733,6 +2839,7 @@ SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:
  {id:"ctblanc1",ex:"ct",t:"Examen blanc : janvier 2024 en 2 h, puis correction",min:130,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"Exceptions, type nombre, fold_right, ensembles : la forme exacte de l'examen."},
  {id:"ctblanc2",ex:"ct",t:"Annale de janvier 2022 en 2 h, puis correction",min:130,p:1,manual:true,links:[["annales","Annales et chrono"]]},
  {id:"ctblancC",ex:"ct",apres:"ctblanc1",suj:"Sujet blanc de l'examen",t:"Sujet blanc de l'examen en 2 h (entraînement écrit par Claude, pas un vrai sujet), puis correction et note sur 20",min:130,p:2,manual:true,links:[["annales","Annales et chrono"]],why:"Un sujet neuf de la forme de janvier 2024 : une auxiliaire récursive avec Not_found, un type somme avec exception et fold_right, des arbres."},
+ {id:"ctblancD",ex:"ct",apres:"ctblancC",suj:"Sujet blanc n° 2 de l'examen",t:"Sujet blanc n° 2 de l'examen en 2 h (entraînement écrit par Claude, pas un vrai sujet), puis correction et note sur 20",min:130,p:2,manual:true,links:[["annales","Annales et chrono"]],why:"La forme de 2022 : un rang à chercher avec des conversions en flottants et une exception à rattraper, un type récursif construit à partir d'une chaîne, une fonction de trois façons."},
  {id:"ctblanc3",ex:"ct",t:"Annale de juin 2022 en 2 h",min:120,p:2,manual:true,links:[["annales","Annales et chrono"]]},
  {id:"ctfeuille",ex:"ct",t:"Recopier à la main ta feuille A4 pour l'examen (recto-verso)",min:30,p:1,manual:true,links:[["p/feuillect","Ma feuille A4 pour l'examen"]],why:"Celle du CC est pleine et s'arrête aux listes. Celle-ci garde l'essentiel des bases et ajoute types somme, exceptions et itérateurs."},
  {id:"ctquiz",ex:"ct",t:"Quiz de cours, questions de janvier comprises : au moins 80 %",min:15,p:1,manual:true,last:true,links:[["quiz","Quiz de cours"]]},
