@@ -821,7 +821,7 @@ const quiz=[
 
 const repA=(q,r)=>`<p>${q}</p><details class="ex"><summary><span>Voir la réponse</span></summary><div class="redac">${r}</div></details>`;
 /* Fiche du CC2 du 16/12, refaite le 16/12 à midi sur le modèle de la fiche CC2 de Calculus : la précédente ne tenait pas en 1 h.
-   Sources : la discussion avec Mathis (le CC2 « sera comme celui de 2024/2025 à part la dernière question », TVI, corrigé des limites de 2025)
+   Sources : les conseils d'un camarade (réviser le sujet de 2024 sans sa dernière question, le TVI, les limites de 2025)
    et le mail de F. Wozniak du 11/12 (chapitres 4 à 7, sans les grands théorèmes). Rien d'autre.
    Durée de chaque partie : lecture à 150 mots par minute (recomptée par tools/verif-fiche-cc2-ana.js) plus le temps d'écrire l'exercice.
    Les calculs sont refaits par tools/verif-fiche-cc2-ana.js ; le minuteur est essayé par tools/essai-fiche-cc2-ana.html. */
@@ -852,7 +852,7 @@ const FA_CSS=`<style>
 </style>`;
 const ficheCc2=({sec})=>FA_CSS+W.tx(`<div class="fa-page">
 <div class="title-row"><h1>Le CC2 d'Analyse : 20 minutes d'essentiel, puis 10 de bonus</h1></div>
-<p><b>Aujourd'hui, 15 h, amphi 5.02</b>, 1 heure, aucun appareil. Mathis pense que le CC2 sera <b>comme celui de 2024</b>, sans sa dernière question. Ici : ses quatre questions, les limites de 2025 et le TVI, rien d'autre. Programme : chapitres 4 à 7 du poly (mail de Floriane Wozniak du 11/12).</p>
+<p><b>Aujourd'hui, 15 h, amphi 5.02</b>, 1 heure, aucun appareil. D'après un camarade, le sujet devrait ressembler à <b>celui de 2024</b>, la dernière question en moins. Ici : ses quatre questions, les limites de 2025 et le TVI, rien d'autre. Programme : chapitres 4 à 7 du poly (mail de Floriane Wozniak du 11/12).</p>
 <p><b>Parties 1 à 7 : 20 minutes</b>, à lire, sauf la preuve de la partie 1 que tu réécris. <b>Partie 8 : bonus de 10 minutes</b>, sur papier, si tu as le temps. Appuie sur « Commencer ».</p>
 <div id="fa-bar" class="nf"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg" aria-live="polite"></p><div class="fa-prog">${FA_P.map(p=>`<i style="flex:${p[1]} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
 
@@ -863,7 +863,7 @@ $$((f + g)(x) − (f + g)(x₀))/(x − x₀) ;; = (f(x) − f(x₀))/(x − x�
 <p>$f$ est dérivable en $x₀$ : le premier taux tend vers $f′(x₀)$. De même, le second tend vers $g′(x₀)$. Par somme de limites, le taux de $f + g$ tend vers $f′(x₀) + g′(x₀)$, qui est fini. Donc $f + g$ est dérivable en $x₀$ et $(f + g)′(x₀) = f′(x₀) + g′(x₀)$.</p>
 <div class="fa-toi"><p class="fa-k2">À toi, sur papier (3 min)</p><p>Cache la preuve. Réécris-la de mémoire, puis compare ligne à ligne.</p></div>`)}
 
-${sec(2,"Exercice 1 : domaine et dérivée",`${faInfo(1,"CC2 2024, 5 points. Mathis : « on a fait ça pendant un mois ».")}
+${sec(2,"Exercice 1 : domaine et dérivée",`${faInfo(1,"CC2 2024, 5 points. Très travaillé en TD, d'après un camarade.")}
 <p><b>La méthode.</b> 1) Les conditions : $ln$ veut $> 0$, $√$ veut $≥ 0$ (dérivable si $> 0$), un bas veut $≠ 0$. 2) La phrase « continue et dérivable sur … comme composée de fonctions dérivables ». 3) La dérivée. 4) Un bord à part : la limite, puis le taux.</p>
 <p><b>Exemple</b> (le sujet de 2024). $u(x) = ln(√(1 + x²))$ : $1 + x² ≥ 1 > 0$, donc $u$ est continue et dérivable sur ℝ. $u(x) = (1/2) ln(1 + x²)$, donc $u′(x) = x/(1 + x²)$.</p>
 <p class="why">Pourquoi : $ln(√A) = (1/2) ln(A)$, et $(ln u)′ = u′/u$.</p>
@@ -872,7 +872,7 @@ $$v′(x) = (ln x + (x + 1)/x) x^{x+1}$$
 <p class="why">Pourquoi : $x$ dans l'exposant, on écrit toujours $a^{b} = exp(b ln a)$, puis $(eᵘ)′ = u′eᵘ$.</p>
 <p><b>En 0.</b> $(x + 1) ln x → −∞$, donc $v(x) → 0 = v(0)$ : continue sur ℝ⁺. Le taux : $v(x)/x = xˣ = exp(x ln x) → e⁰ = 1$, car $x ln x → 0$ (croissances comparées). $v$ est dérivable sur ℝ⁺, $v′(0) = 1$.</p>`)}
 
-${sec(3,"Exercice 2 : deux morceaux et un paramètre",`${faInfo(2,"CC2 2024, 6 points. Mathis : « le 2 est déjà plus chaud ».")}
+${sec(3,"Exercice 2 : deux morceaux et un paramètre",`${faInfo(2,"CC2 2024, 6 points. Plus difficile que le premier, d'après un camarade.")}
 <p><b>La méthode.</b> 1) Chaque morceau : continu et dérivable par opérations. 2) Au raccord : limite à gauche = limite à droite = valeur, une équation en $a$. 3) Écrire « dérivable ⇒ continue, donc seule cette valeur peut marcher ». 4) Le taux à gauche et le taux à droite, simplifiés, puis leurs limites : égales, dérivable ; différentes, « aucune valeur de $a$ ».</p>
 <p><b>Exemple jumeau.</b> $f(x) = 3/(2 + x)$ si $0 ≤ x &lt; 1$, et $f(x) = 2x + ax²$ si $1 ≤ x ≤ 2$.</p>
 <p><b>Continuité en 1.</b> À gauche : $3/(2 + 1) = 1$. À droite, et $f(1)$ : $2 + a$. Continue ⇔ $2 + a = 1$ ⇔ $a = −1$.</p>
@@ -889,7 +889,7 @@ ${sec(4,"Exercice 3 : f(x)/x et une valeur à part en 0",`${faInfo(3,"CC2 2024, 
 $$g′(x) = (x f′(x) − f(x))/(x²)$$
 <p><b>Même idée, CC2 2025.</b> $g(x) = exp(−1/(x²))$ si $x ≠ 0$, $g(0) = 0$. Quand $x → 0$, $−1/(x²) → −∞$, donc $g(x) → 0 = g(0)$ : continue. Le taux $g(x)/x$ s'écrit $t e^{−t²}$ avec $t = 1/x$ ; il tend vers 0 par croissances comparées : $g′(0) = 0$. Pour $x ≠ 0$, $g′(x) = (2/(x³)) exp(−1/(x²))$.</p>`)}
 
-${sec(5,"Les limites (CC2 2025, exercice 2)",`${faInfo(4,"CC2 2025, 5 points. Mathis en a envoyé le corrigé.")}
+${sec(5,"Les limites (CC2 2025, exercice 2)",`${faInfo(4,"CC2 2025, 5 points. Corrigé donné par un camarade.")}
 <p><b>Un taux caché.</b> $(eˣ − 1)/x = (eˣ − e⁰)/(x − 0)$ : le taux de exp en 0, limite $e⁰ = 1$.</p>
 <p><b>La partie entière.</b> $7/x − 1 &lt; E(7/x) ≤ 7/x$. Si $x > 0$, on multiplie par $x/5 > 0$ : $7/5 − x/5 &lt; (x/5)E(7/x) ≤ 7/5$. Si $x &lt; 0$, le sens change : $7/5 ≤ (x/5)E(7/x) &lt; 7/5 − x/5$. Gendarmes des deux côtés : limite $7/5$.</p>
 <p><b>Le sinus.</b> $sin(5x)/(3x) = (5/3) × sin(5x)/(5x) → 5/3$, car $sin(u)/u → 1$.</p>
@@ -897,7 +897,7 @@ ${sec(5,"Les limites (CC2 2025, exercice 2)",`${faInfo(4,"CC2 2025, 5 points. Ma
 $$(√x − √3)/√(x² − 9) ;; = (x − 3)/((√x + √3)√(x − 3)√(x + 3)) ;; = √(x − 3)/((√x + √3)√(x + 3)) → 0$$
 <p>Le second : $√(x − 3)/√(x² − 9) = 1/√(x + 3) → 1/√6$. Limite : $−1/√6$.</p>`)}
 
-${sec(6,"Continuité et TVI",`${faInfo(5,"Chapitre 4. Mathis : continuité en x₀, à gauche et à droite, par les suites, le TVI : « c'est tout ce que tu dois savoir ».")}
+${sec(6,"Continuité et TVI",`${faInfo(5,"Chapitre 4. D'après un camarade, il suffit de savoir : la continuité en x₀, à gauche et à droite, par les suites, et le TVI.")}
 <p><b>Pas continue</b> (par les suites) : une suite $xₙ → x₀$ avec $f(xₙ)$ qui ne tend pas vers $f(x₀)$. Exemple : $xₙ = 1 − 1/n → 1$, mais $E(xₙ) = 0$ pour $n ≥ 2$, et $E(1) = 1$.</p>
 <p><b>TVI.</b> $f$ continue sur $[a ; b]$, $y$ entre $f(a)$ et $f(b)$ : il existe $c ∈ [a ; b]$ tel que $f(c) = y$. Ne parle pas de $f′$ : ça, c'est les accroissements finis, pas au CC2. Et une fonction continue sur un segment est bornée et atteint ses bornes.</p>
 <p><b>Exemple.</b> $x³ + x − 1 = 0$ a une solution dans $[0 ; 1]$ : $f(x) = x³ + x − 1$ est continue (polynôme), $f(0) = −1 &lt; 0 &lt; 1 = f(1)$. Par le TVI, il existe $c ∈ [0 ; 1]$ tel que $f(c) = 0$.</p>`)}
