@@ -1,4 +1,4 @@
-/* L'examen de Prog. fonctionnelle en 2 h (mercredi 6/01/2027, 16 h, 67 % de la note, une feuille A4 recto-verso).
+/* L'examen de Prog. fonctionnelle en 1 h 30 (mercredi 6/01/2027, 16 h, 67 % de la note, une feuille A4 recto-verso).
    Les trois anciens sujets (janvier 2022, juin 2022, janvier 2024) ont la même forme : un type somme à manipuler
    (7 points, 13 en 2024), un exercice d'arithmétique avec une fonction auxiliaire et une exception (7), une fonction
    « de trois façons » (6 ou 7). Les notions suivent cet ordre. Les exemples des méthodes sont exécutés par
@@ -6,9 +6,11 @@
 (()=>{
 const ml=s=>W.code(s,"ml"),k=s=>"<code>"+W.esc(s)+"</code>";
 (window.EXPRESS=window.EXPRESS||{}).pf={ct:{
- t:"L'examen de Prog. fonctionnelle en 2 h",du:"de l'examen",au:"à l'examen",duree:120,
- lead:"Tout le programme de l'examen de janvier, dans l'ordre de ce qui rapporte le plus aux trois anciens sujets (janvier 2022, juin 2022, janvier 2024) : le type somme, puis l'arithmétique avec une fonction auxiliaire, puis la fonction « de trois façons » (2022 et juin 2022). Pour chaque notion : l'essentiel, la méthode de l'examen sur un vrai exemple, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Ta feuille A4 est permise : ce qui est marqué « sur ta feuille » mérite d'y être recopié.",
- carte:"tout l'examen en 2 h, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
+ t:"L'examen de Prog. fonctionnelle en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["somme","recursif","auxiliaire","fold","trois","exceptions","liste-n","valeur"],court:[1,2,3,8],
+ lead:"Huit notions, 15,5 points sur 20, dans l'ordre de ce qui rapporte le plus aux trois anciens sujets (janvier 2022, juin 2022, janvier 2024) : le type somme, puis l'arithmétique avec une fonction auxiliaire, puis la fonction « de trois façons » (2022 et juin 2022). Les autres notions sont en bas de page, dans « Si tu as le temps ». Pour chaque notion : l'essentiel, la méthode de l'examen sur un vrai exemple, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Ta feuille A4 est permise : ce qui est marqué « sur ta feuille » mérite d'y être recopié.",
+ carte:"huit notions qui font 15,5 points sur 20, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
+ courtLead:"Quatre questions sur ce que tu viens de voir : une fonction récursive sur un entier, une exception à rattraper, une valeur d'un type somme et la fonction donnée à un fold. Fais-les sans revenir aux notions. La note qui sort est une estimation ; le sujet complet, neuf questions, est dans « Si tu as le temps ».",
+ plusLead:"Ce qui ne tient pas dans 1 h 30 : cinq notions qui rapportent moins (4,5 points sur 20, estimés par moi), puis le sujet express complet, neuf questions. Rien d'ici n'est dans ton planning.",
  blancLead:"Trois exercices dans l'ordre des anciens sujets : l'arithmétique et son exception, le type somme et le filtrage, puis la fonction de trois façons. Fais-les sans revenir aux notions. La note qui sort est une estimation : ici, tu complètes une ligne ou tu donnes une valeur ; à l'examen, tu écriras les fonctions entières.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[

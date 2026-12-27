@@ -25,6 +25,7 @@ const CSS=`<style>
 .fa-page .fa-toi>*,.fa-page .redac>*{min-width:0}
 .fa-page .preuve{border-left:3px solid var(--sc);padding-left:12px}
 .fa-page .preuve ol{margin:.3em 0}
+.fa-page pre.code{max-width:100%}@media (max-width:480px){.fa-page pre.code{font-size:.78rem}}
 .fa-page .mx-l{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </style>`;
 const mat=(R,aug)=>{const c=R[0].length;return `<span class="mat" style="--n:${c}">${R.map(r=>r.map((x,j)=>`<span${aug!=null&&j===aug?' class="au"':""}>${String(x).replace(/^-/,"−").replace(/^[a-z]$/,"<i>$&</i>")}</span>`).join("")).join("")}</span>`;};
