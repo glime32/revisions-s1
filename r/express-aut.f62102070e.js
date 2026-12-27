@@ -1,4 +1,4 @@
-/* L'examen d'Automates en 1 h (jeudi 7/01/2027, 13 h ; 100 % de la note, aucun document).
+/* L'examen d'Automates (jeudi 7/01/2027, 13 h, 1 h ; 100 % de la note, aucun document), préparé en 1 h 30.
    Modèle : le sujet de janvier 2026 de la même enseignante (A.-E. Baert), 1 h : QCM 5 points (sous-mot, deux questions
    d'expressions régulières, mots acceptés), ex. 1 automate complet à 3 états (1), ex. 2 expression et automate (2),
    ex. 3 déterminisation (3), ex. 4 quotients à gauche (9). Les sujets de 2023 et 2024 (2 h) posent la même chose avec
@@ -10,9 +10,11 @@ const E=s=>U.erH(s),D=(noms,init,fin,T)=>U.dessin(U.auto(noms,init,fin,T));
 const Lu=u=>`L<sub>${u}</sub>`;
 const tab=(tete,L)=>`<table class="tbl"><thead><tr>${tete.map(x=>`<th class="var">${x}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 (window.EXPRESS=window.EXPRESS||{}).aut={exam:{
- t:"L'examen d'Automates en 1 h",du:"de l'examen",au:"à l'examen",
- lead:"Tout l'examen de janvier, sans document. D'abord les exercices que l'enseignante a marqués en TD : A2 et A3 (« attention, CC », le 5 novembre), puis 3.5 (« examen », le 26 novembre). Ensuite, ce qui rapporte le plus au sujet de janvier 2026 (même enseignante, 1 h, barème QCM 5, exercices 1, 2, 3 et 9 points). Les sujets de 2023 et 2024 (en 2 h) posent les mêmes questions avec une autre opération que le quotient : le parcours les signale. L'automate combiné (2025) n'y est que pour l'intersection, et les équations de langages (2023 à 2025) n'y sont pas : le cours de cette année n'en parle plus. Pour chaque notion : l'essentiel, la méthode sur l'exercice du sujet, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20.",
- carte:"tout l'examen en 1 h, les exercices marqués par l'enseignante d'abord (A2, A3, 3.5), puis un sujet express noté sur 20.",
+ t:"L'examen d'Automates en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["table","deux","qfini","qtous","det","qcmer","preuve"],court:[0,1,2,3],
+ lead:"Sept notions, 18,5 points sur 20, sans document. D'abord les exercices que l'enseignante a marqués en TD : A2 et A3 (« attention, CC », le 5 novembre), puis 3.5 (« examen », le 26 novembre). Ensuite, ce qui rapporte le plus au sujet de janvier 2026 (même enseignante, 1 h, barème QCM 5, exercices 1, 2, 3 et 9 points). Les sujets de 2023 et 2024 (en 2 h) posent les mêmes questions avec une autre opération que le quotient : le parcours les signale. L'automate combiné (2025) n'y est que pour l'intersection, et les équations de langages (2023 à 2025) n'y sont pas : le cours de cette année n'en parle plus. Pour chaque notion : l'essentiel, la méthode sur l'exercice du sujet, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20.",
+ carte:"sept notions qui font 18,5 points sur 20, les exercices marqués par l'enseignante d'abord (A2, A3, 3.5), puis un sujet express noté sur 20.",
+ courtLead:"Quatre questions dans l'ordre du sujet de janvier 2026 : une question du QCM, un automate à construire, une déterminisation, puis les quotients. Fais-les sans revenir aux notions. La note qui sort est une estimation.",
+ plusLead:"Ce qui ne tient pas dans 1 h 30 : décrire un langage par une expression et un automate (1,5 point sur 20), puis un autre sujet express. Rien d'ici n'est dans ton planning.",
  blancLead:"Quatre questions dans l'ordre du sujet de janvier 2026 : une question du QCM, un automate à construire, une déterminisation, puis les quotients. Fais-les sans revenir aux notions. La note qui sort est une estimation.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
