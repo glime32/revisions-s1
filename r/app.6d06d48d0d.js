@@ -569,7 +569,7 @@ function pendingTasks(sid,sansParcours){const S=SUBJ[sid],attend=t=>{const a=t.a
   return R;}
 function couvertes(sid){const O=window.EXPRESS_OUTILS,S=SUBJ[sid],E=exam(S),C=E&&!E.off&&window.EXPRESS&&(window.EXPRESS[sid]||{})[E.id];if(!O||!C||!window.GEN)return null;
   let B;try{B=O.bilan(sid,E.id);}catch(e){return null;}const cov={},rate={};
-  C.notions.forEach(n=>{const g=n.exo&&GEN.par[n.exo.g];(g&&g.lecons||[]).forEach(l=>{cov[l]=1;if(B.essais[n.id]&&!B.ok[n.id])rate[l]=1;});});
+  O.toutes(sid,E.id).forEach(n=>{const g=n.exo&&GEN.par[n.exo.g];(g&&g.lecons||[]).forEach(l=>{cov[l]=1;if(B.essais[n.id]&&!B.ok[n.id])rate[l]=1;});});
   const reste=C.notions.filter(n=>!B.ok[n.id]).reduce((s,n)=>s+O.minNotion(n),0)+(B.blancs.length?0:O.minBlanc(C));
   return {E,C,B,cov,rate,reste:Math.round(reste),id:"xp-"+E.id};}
 /* un parcours de 1 h ou 2 h ne tient pas dans l'heure du jour : le planning le pose par blocs d'environ 25 min, une ou plusieurs notions

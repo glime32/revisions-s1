@@ -1,0 +1,89 @@
+/* Les feuilles d'1 h pour les épreuves de janvier (sa demande du 27/12) : une par matière, #/<matière>/p/feuille-1h, avec un minuteur.
+   Le contenu est dans f1h-<matière>.js. La durée de chaque partie est comptée par tools/verif-feuilles-1h.js :
+   40 mots par minute pour lire et comprendre, 1,3 fois le temps de l'épreuve pour chaque exercice, correction comprise. */
+(function(){
+"use strict";
+const CSS=`<style>
+#fa-bar{position:sticky;top:86px;z-index:6;margin:6px 0 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 14px;border:2px solid color-mix(in srgb,var(--sc) 60%,transparent);border-radius:16px;background:color-mix(in srgb,var(--sc) 9%,#050409);box-shadow:0 10px 28px rgba(0,0,0,.6)}
+#fa-bar .fa-k{display:block;font:760 .76rem/1.2 var(--f-sans);letter-spacing:.07em;text-transform:uppercase;color:var(--sc)}
+#fa-bar .fa-t{display:block;font:680 1.02rem/1.25 var(--f-sans);color:var(--encre);margin-top:2px}
+#fa-bar .fa-h{font:820 2rem/1 var(--f-sans);font-variant-numeric:tabular-nums;color:var(--encre);text-align:right}
+#fa-bar .fa-tot{display:block;font:600 .8rem/1.2 var(--f-sans);color:var(--graphite);text-align:right;margin-top:4px}
+#fa-bar.fa-over{border-color:var(--rouge)}#fa-bar.fa-over .fa-h{color:var(--rouge)}
+#fa-bar .fa-msg{grid-column:1/-1;margin:0;font:650 .9rem/1.3 var(--f-sans);color:var(--rouge)}#fa-bar .fa-msg:empty{display:none}
+#fa-bar .fa-acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}#fa-bar .fa-acts .btn{min-height:40px}
+#fa-bar .fa-prog{grid-column:1/-1;display:flex;gap:3px;height:7px}
+#fa-bar .fa-prog i{position:relative;overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--sc) 20%,transparent)}
+#fa-bar .fa-prog b{position:absolute;inset:0;background:var(--sc);transform:scaleX(0);transform-origin:left}
+.fa-page section.sec{scroll-margin-top:250px;border-radius:16px}
+@media (max-width:980px){#fa-bar{top:6px}.fa-page section.sec{scroll-margin-top:200px}}
+.fa-page section.sec.fa-cur>h2 .num{outline:3px solid var(--encre);outline-offset:3px}
+.fa-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;color:var(--graphite);font-size:.92rem}
+.fa-ici{margin-left:auto;background:none;border:0;padding:4px 0;color:var(--sc);font:650 .86rem var(--f-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fa-page .fa-k2{margin:0;font:760 .78rem/1.2 var(--f-sans);letter-spacing:.07em;text-transform:uppercase;color:var(--sc)}
+.fa-page .fa-toi{display:grid;gap:8px;padding:14px 16px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--sc) 55%,transparent)}
+.fa-page .fa-toi>*,.fa-page .redac>*{min-width:0}
+.fa-page .preuve{border-left:3px solid var(--sc);padding-left:12px}
+.fa-page .preuve ol{margin:.3em 0}
+.fa-page .mx-l{overflow-x:auto;-webkit-overflow-scrolling:touch}
+</style>`;
+const mat=(R,aug)=>{const c=R[0].length;return `<span class="mat" style="--n:${c}">${R.map(r=>r.map((x,j)=>`<span${aug!=null&&j===aug?' class="au"':""}>${String(x).replace(/^-/,"−").replace(/^[a-z]$/,"<i>$&</i>")}</span>`).join("")).join("")}</span>`;};
+/* une matrice sur sa ligne, avec ce qui la précède ; aug : le numéro de la première colonne après la barre */
+const ligne=(avant,R,aug)=>`<p class="mx-l">${avant} ${mat(R,aug)}</p>`;
+/* un exercice : cc = les minutes qu'il prendrait le jour de l'épreuve */
+const toi=(cc,q,r)=>`<div class="fa-toi" data-cc="${cc}"><p class="fa-k2">À toi, sur papier</p>${q}</div><details class="ex"><summary><span>Voir le corrigé</span></summary><div class="redac">${r}</div></details>`;
+
+function chrono(root,sid,P,fin){
+  const bar=root.querySelector("#fa-bar"),K="rev-s1-f1h-"+sid,N=P.length,TOT=P.reduce((s,p)=>s+p.min,0),secs=[...root.querySelectorAll("section.sec")],q=s=>bar.querySelector(s);
+  let st=null;try{st=JSON.parse(localStorage.getItem(K));}catch(e){}
+  if(!st||typeof st.i!=="number"||st.i>=N)st={i:-1};
+  const now=()=>Date.now(),save=()=>{try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}};
+  const ici=()=>st.el+(st.run?now()-st.run:0),tot=()=>st.tot+(st.run?now()-st.run:0);
+  const flush=()=>{if(st.run){const d=now()-st.run;st.el+=d;st.tot+=d;st.run=now();}};
+  const mmss=ms=>{const s=Math.floor(Math.abs(ms)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+  const aller=(k,voir)=>{if(st.i<0||st.fin)st={i:k,el:0,tot:0,run:now()};else{flush();st.i=k;st.el=0;if(!st.run)st.run=now();}save();montre(true);
+    if(voir&&secs[k])secs[k].scrollIntoView({behavior:"smooth",block:"start"});};
+  const bouton=(t,f,pri)=>{const b=document.createElement("button");b.type="button";b.className="btn"+(pri?" pri":"");b.textContent=t;b.onclick=f;return b;};
+  const zero=()=>{st={i:-1};save();montre(true);root.querySelector(".title-row").scrollIntoView({behavior:"smooth"});};
+  let mode="";
+  function montre(force){
+    const rest=st.i>=0&&!st.fin?P[st.i].min*60000-ici():0,over=rest<0,m=st.i<0?"zero":st.fin?"fin":(st.run?"run":"pause")+st.i+(over?"o":"");
+    const tx=(s,v)=>{const e=q(s);if(e.textContent!==v)e.textContent=v;};
+    if(st.i<0){tx(".fa-k",N+" parties, "+TOT+" min en tout");tx(".fa-t","Le minuteur part quand tu appuies sur Commencer");tx(".fa-h",TOT+":00");tx(".fa-tot","");}
+    else if(st.fin){tx(".fa-k","Feuille finie");tx(".fa-t",`Tu as tout fait en ${Math.max(1,Math.round(st.tot/60000))} min. ${fin}`);tx(".fa-h",mmss(st.tot));tx(".fa-tot","en tout");}
+    else{tx(".fa-k",`Partie ${st.i+1} sur ${N} · ${P[st.i].min} min${st.run?"":" · en pause"}`);tx(".fa-t",P[st.i].t);
+      tx(".fa-h",(over?"+":"")+mmss(rest));tx(".fa-tot",`en tout ${mmss(tot())} sur ${TOT}:00`);}
+    tx(".fa-msg",over?(st.i<N-1?"Le temps de cette partie est fini : passe à la suivante.":"Le temps est fini : la feuille est faite."):"");
+    bar.classList.toggle("fa-over",over);
+    bar.querySelectorAll(".fa-prog b").forEach((b,j)=>{b.style.transform="scaleX("+(st.fin||j<st.i?1:j===st.i?Math.min(1,ici()/(P[j].min*60000)):0).toFixed(3)+")";});
+    secs.forEach((s,j)=>s.classList.toggle("fa-cur",!st.fin&&j===st.i));
+    if(over&&st.bz!==st.i){st.bz=st.i;save();try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}
+    if(m===mode&&!force)return;mode=m;
+    const A=q(".fa-acts");A.textContent="";
+    if(st.i<0)A.append(bouton("Commencer · "+TOT+" min",()=>aller(0,true),true));
+    else if(st.fin)A.append(bouton("Recommencer la feuille",zero,true));
+    else{A.append(bouton(st.i<N-1?"Partie suivante":"J'ai fini",()=>{if(st.i<N-1)aller(st.i+1,true);else{flush();st.run=0;st.fin=1;save();montre(true);}},true));
+      A.append(bouton(st.run?"Pause":"Reprendre",()=>{if(st.run){flush();st.run=0;}else st.run=now();save();montre(true);}));
+      if(!st.run)A.append(bouton("Tout recommencer",zero));}}
+  root.querySelectorAll(".fa-ici").forEach(b=>b.onclick=()=>aller(+b.dataset.fa,false));
+  /* pas de dessin pendant qu'il fait défiler : le texte sautait sous le doigt */
+  let bouge=0;const vu=()=>{bouge=now();},EV=["scroll","touchmove","wheel"];EV.forEach(e=>addEventListener(e,vu,{passive:true}));
+  montre(true);const t=setInterval(()=>{if(!bar.isConnected){clearInterval(t);EV.forEach(e=>removeEventListener(e,vu));return;}if(now()-bouge>1200)montre(false);},1000);
+}
+
+const html=(D,sec)=>CSS+window.W.tx(`<div class="fa-page"><div class="title-row"><h1>${D.t}</h1></div>
+${D.lead}
+<div id="fa-bar" class="nf"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg" aria-live="polite"></p><div class="fa-prog">${D.parties.map(p=>`<i style="flex:${p.min} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
+${D.parties.map((p,k)=>sec(k+1,p.t,`<p class="fa-info"><span class="chip">${p.min} min</span><span>${p.info}</span><button type="button" class="fa-ici" data-fa="${k}">Minuteur sur cette partie</button></p>${p.h}`)).join("\n")}
+<p><b>Et après ?</b> ${D.apres}</p>
+<p class="muted">Durée comptée : 40 mots par minute pour lire et comprendre, et 1,3 fois le temps de l'épreuve pour chaque exercice, écriture et correction comprises. Les exercices sont écrits par Claude sur le modèle des anciens sujets, et leurs résultats sont recalculés par programme.</p></div>`);
+
+/* D : {ep, t, lead, carte, fin, apres, parties:[{t, min, info, h}]}. La carte s'affiche en tête de la matière, avant le parcours (express.js) */
+const L={};
+function pose(sid,D){L[sid]=D;const S=(window.SUBJ||{})[sid];if(!S)return;
+  D.t=D.t.replace(/1 h$/,"1\u00a0h");
+  S.pages.unshift({id:"feuille-1h",t:D.t,render:(el,{sec})=>{el.innerHTML=html(D,sec);chrono(el,sid,D.parties,D.fin);}});
+  S.fiches=S.fiches||{};
+  S.fiches[D.ep]=`<section class="el-recap xp-carte"><p class="prekick nf">La feuille d'une heure</p><p><b>${D.t}</b> : ${D.carte}</p><div class="acts"><a class="btn pri big" href="#/${sid}/p/feuille-1h">Ouvrir la feuille · 1 h</a></div></section>`+(S.fiches[D.ep]||"");}
+window.F1H={L,pose,toi,mat,ligne};
+})();

@@ -239,7 +239,7 @@ function genre(brut,avant,apres){
 /* exposants et indices écrits en caractères (x², e⁻ˣ, v₁) : remis en vraies balises, pour que les lettres puissent être en italique */
 const HAUT={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"−","⁼":"=","⁽":"(","⁾":")","ⁿ":"n","ⁱ":"i","ˣ":"x","ʸ":"y","ᵘ":"u","ᵉ":"e","ᵏ":"k","ᵗ":"t","ᵃ":"a","ᵇ":"b","ᶜ":"c","ᵈ":"d","ᵐ":"m","ᵖ":"p","ʳ":"r","ˢ":"s","ᵛ":"v","ʷ":"w","ᶻ":"z","ʰ":"h","ʲ":"j","ˡ":"l","ᵒ":"o","ᶠ":"f","ᵍ":"g","ᶿ":"θ","ᵅ":"α","′":"′","″":"′′"};
 const BAS={"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","₊":"+","₋":"−","₌":"=","₍":"(","₎":")","ₐ":"a","ₑ":"e","ₒ":"o","ₓ":"x","ₕ":"h","ₖ":"k","ₗ":"l","ₘ":"m","ₙ":"n","ₚ":"p","ₛ":"s","ₜ":"t","ᵢ":"i","ⱼ":"j","ᵣ":"r","ᵤ":"u","ᵥ":"v"};
-const DROIT=new Set("ln log exp cos sin tan cotan ch sh th lim arg max min sup inf det ker im Re Im Vect Card Mat Id rg dim Tr mod pgcd ppcm et ou si donc sur pour avec CC TD TP".split(" "));
+const DROIT=new Set("ln log exp cos sin tan cotan ch sh th lim arg max min sup inf det ker Ker im Re Im Vect Card Mat Id rg dim Tr mod pgcd ppcm et ou si donc sur pour avec CC TD TP".split(" "));
 const ATOME=/[0-9A-Za-zÀ-ÿα-ωΑ-Ω′″∞√-]/;
 const textes=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode()))L.push(n);return L;};
 function unGroupe(x){if(x[0]!=="("||x[x.length-1]!==")")return false;let p=0;for(let k=0;k<x.length;k++){if(x[k]==="(")p++;else if(x[k]===")"&&--p===0&&k<x.length-1)return false;}return p===0;}
