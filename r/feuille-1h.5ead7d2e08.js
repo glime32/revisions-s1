@@ -72,12 +72,14 @@ function chrono(root,sid,P,fin){
   montre(true);const t=setInterval(()=>{if(!bar.isConnected){clearInterval(t);EV.forEach(e=>removeEventListener(e,vu));return;}if(now()-bouge>1200)montre(false);},1000);
 }
 
-const html=(D,sec)=>CSS+window.W.tx(`<div class="fa-page"><div class="title-row"><h1>${D.t}</h1></div>
+/* une ligne ne commence jamais par « : », « ; », « ? » ou « » » ; le code et les formules ne sont pas touchés */
+const insec=h=>h.replace(/<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<[^>]+>|\$[^$]+\$| (?=[:;?!»])|(?<=«) /g,m=>m===" "?"\u00a0":m);
+const html=(D,sec)=>CSS+window.W.tx(insec(`<div class="fa-page"><div class="title-row"><h1>${D.t}</h1></div>
 ${D.lead}
 <div id="fa-bar" class="nf"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg" aria-live="polite"></p><div class="fa-prog">${D.parties.map(p=>`<i style="flex:${p.min} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
 ${D.parties.map((p,k)=>sec(k+1,p.t,`<p class="fa-info"><span class="chip">${p.min} min</span><span>${p.info}</span><button type="button" class="fa-ici" data-fa="${k}">Minuteur sur cette partie</button></p>${p.h}`)).join("\n")}
 <p><b>Et après ?</b> ${D.apres}</p>
-<p class="muted">Durée comptée : 40 mots par minute pour lire et comprendre, et 1,3 fois le temps de l'épreuve pour chaque exercice, écriture et correction comprises. Les exercices sont écrits par Claude sur le modèle des anciens sujets, et leurs résultats sont recalculés par programme.</p></div>`);
+<p class="muted">Durée comptée : 40 mots par minute pour lire et comprendre, et 1,3 fois le temps de l'épreuve pour chaque exercice, écriture et correction comprises. Les exercices sont écrits par Claude sur le modèle des anciens sujets, et leurs résultats sont recalculés par programme.</p></div>`));
 
 /* D : {ep, t, lead, carte, fin, apres, parties:[{t, min, info, h}]}. La carte s'affiche en tête de la matière, avant le parcours (express.js) */
 const L={};
