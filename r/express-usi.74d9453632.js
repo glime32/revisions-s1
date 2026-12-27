@@ -1,4 +1,4 @@
-/* L'examen d'USI en 2 h (mercredi 13/01/2027, 16 h, 100 % de la note, aucun document).
+/* L'examen d'USI en 1 h 30 (mercredi 13/01/2027, 16 h, 100 % de la note, aucun document).
    Moitié Pompidor (10 points) : la forme de ses sujets de 2023 à 2026, regex et find 2 à 3 points, Bash 2 à 2,5,
    Python 4,5 à 6 (CSV, dictionnaire, parcours récursif en 2025 et 2026). Moitié Meynard (10 points) : aucun ancien
    sujet, points estimés d'après la place de chaque chapitre dans son cours et ses TD (thèmes de matiere-usi.js).
@@ -10,9 +10,11 @@ const d36=h=>String(h).replace(/\$/g,"&#36;");
 const bloc=l=>(s,...v)=>d36(W.code(String.raw(s,...v),l)),SH=bloc("sh"),PY=bloc("py"),CC=bloc("c");
 const K=(s,...v)=>"<code>"+d36(W.esc(String.raw(s,...v)))+"</code>";
 (window.EXPRESS=window.EXPRESS||{}).usi={exam:{
- t:"L'examen d'USI en 2 h",du:"de l'examen",au:"à l'examen",duree:120,
- lead:"Tout le programme de l'examen de janvier, sans document, dans l'ordre de ce qui rapporte le plus. La moitié de Pompidor (10 points) suit ses sujets de 2023 à 2026 : le Python avec un fichier CSV, un dictionnaire et le parcours récursif d'un dossier, puis le script Bash, les expressions régulières et find. La moitié de Meynard (10 points) n'a aucun ancien sujet : ses points sont estimés d'après son cours et ses TD. Pour chaque notion : l'essentiel, la méthode sur un exemple, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20.",
- carte:"tout l'examen en 2 h, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
+ t:"L'examen d'USI en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["csv","parcours","bash","droits","regex","processus","tubes"],court:[0,2,4,7],
+ lead:"Sept notions, 13,5 points sur 20, sans document, dans l'ordre de ce qui rapporte le plus. Les autres notions sont en bas de page, dans « Si tu as le temps ». La moitié de Pompidor (10 points) suit ses sujets de 2023 à 2026 : le Python avec un fichier CSV, un dictionnaire et le parcours récursif d'un dossier, puis le script Bash, les expressions régulières et find. La moitié de Meynard (10 points) n'a aucun ancien sujet : ses points sont estimés d'après son cours et ses TD. Pour chaque notion : l'essentiel, la méthode sur un exemple, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20.",
+ carte:"sept notions qui font 13,5 points sur 20, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
+ courtLead:"Quatre questions sur ce que tu viens de voir : une commande grep -E, un script Bash, un umask et un tube. Fais-les sans revenir aux notions. La note qui sort est une estimation ; le sujet complet, neuf questions avec le parcours récursif en Python à écrire, est dans « Si tu as le temps ».",
+ plusLead:"Ce qui ne tient pas dans 1 h 30 : sept notions qui rapportent moins (6,5 points sur 20, estimés par moi), puis le sujet express complet, neuf questions. Rien d'ici n'est dans ton planning.",
  blancLead:"Les deux moitiés de l'examen : d'abord celle de Pompidor, dans l'ordre de ses sujets (regex, find, Bash, Python), puis celle de Meynard (umask, liens, processus, tubes, un programme C). Fais-les sans revenir aux notions. La note qui sort est une estimation : pour la moitié de Meynard, il n'y a aucun ancien sujet.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
