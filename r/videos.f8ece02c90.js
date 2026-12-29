@@ -1,0 +1,175 @@
+/* Vidéos (sa demande du 29/12) : #/videos, une seule vidéo « à voir maintenant », puis la liste dans l'ordre des examens.
+   Le lecteur note ce qui est vraiment lu ({k:"vid", v, vu, w, p}), activite.js en compte 75 %. Rien ne vient de son historique YouTube.
+   Vidéos choisies en lisant leurs sous-titres à côté de ses cours : deb et fin (en secondes) enlèvent ce qui est hors programme.
+   q : des questions du quiz ou des leçons, par leur empreinte (hq d'app.js). Contrôle : tools/verif-videos.js. */
+(function(){
+"use strict";
+const EXT=window.EXT;if(!EXT)return;
+const L=[
+{s:"lin",id:"QpwkRmrMWgc",t:"La matrice d'une application linéaire",qui:"Exo7Math",dur:1351,deb:340,fin:516,q:["gxcs2","1fg4rdt","360x"],
+ n:"Un seul exemple, de ℝ³ dans ℝ². Regarde comment chaque colonne est l'image d'un vecteur de la base canonique. Le reste de la vidéo change de base : ce n'est pas dans ton cours."},
+{s:"lin",id:"D3sb178BSqw",t:"Trouver le noyau, et dire si f est injective",qui:"jaicompris Maths",dur:582,fin:476,q:["1ry4w5d","5z61kq","7joojl"],
+ n:"Le noyau est tombé en janvier 2026. On résout f(u) = 0, puis on écrit la réponse avec Vect. Coupée avant le théorème du rang, absent de ton cours : pour l'image, garde la méthode de ta leçon, avec les équations."},
+{s:"lin",id:"DalK5o-DHB4",t:"L'inverse d'une matrice",qui:"Exo7Math",dur:542,q:["ymps1x","1wq6rhe","8dulo1"],
+ n:"La formule pour une matrice 2 × 2, puis le pivot sur (A | I₃), la double matrice de ton cours."},
+{s:"lin",id:"oxTywIAVJZY",t:"Famille libre ou liée",qui:"Exo7Math",dur:565,q:["w7t71e","1n5d4ip","f1cej"],
+ n:"On écrit une combinaison égale à 0, et on résout. Là où il dit « K-espace vectoriel E », lis ℝⁿ. L'exemple avec des polynômes n'est pas à savoir."},
+{s:"lin",id:"yjRUTRc35yQ",t:"Trouver une base d'un sous-espace",qui:"Bibmath",dur:559,q:["1vodlrj","11r23vf","1eol5la"],
+ n:"Quatre exemples complets : deux avec des équations, deux avec des vecteurs. Il parle de « dimension » : c'est le nombre de vecteurs de la base, un mot que ton cours n'emploie pas."},
+
+{s:"ana",id:"253AEiNBvGw",t:"La limite d'une suite, avec ε",qui:"Exo7Math",dur:1137,q:["cmm4mn","vuq5x9","1ecbl31"],
+ n:"La définition avec un dessin, les opérations, les gendarmes. Les deux preuves du milieu sont plus dures : l'idée suffit."},
+{s:"ana",id:"0W5KVpj769E",t:"Suites monotones, adjacentes, extraites",qui:"Exo7Math",dur:1016,fin:934,q:["6dbr5x","mxyigk","p4sul5"],
+ n:"Croissante et majorée, donc convergente : la phrase à savoir écrire. Coupée avant Bolzano-Weierstrass, absent de ton cours."},
+{s:"ana",id:"t1uRmjrMnp8",t:"Extremum local et théorème de Rolle",qui:"Exo7Math",dur:919,q:["113jtkd","xpznbj"],
+ n:"Les trois conditions de Rolle, puis sa preuve. « Point critique » veut dire f′(x) = 0."},
+{s:"ana",id:"VdsiZNpZs2A",t:"Les accroissements finis",qui:"Exo7Math",dur:815,fin:576,q:["19indc0","183j7vg","1qfxay0"],
+ n:"L'énoncé, la preuve avec Rolle, puis |sin x − sin y| ≤ |x − y|, l'exercice du CC2 de 2025. Coupée avant la règle de L'Hôpital, absente de ton cours."},
+
+{s:"algo",id:"EbPJjKYqXr8",t:"La recherche dichotomique",qui:"Clément Latek",dur:163,q:["wo45m5","1iulg9l","1l4v0bi"],
+ n:"L'idée est la même que dans ton cours. Une différence : ici la boucle s'arrête dès que la valeur est trouvée. La tienne continue, pour rendre le plus petit indice."},
+{s:"algo",id:"rbd727P20l8",t:"Le tri par insertion",qui:"Informatique Théorique",dur:225,q:["bc5z8","ps92n5"],
+ n:"Avec des cartes, puis sur un tableau. À la fin, d'où vient le θ(n²)."},
+{s:"algo",id:"ADcIf8iBdng",t:"Le tri fusion",qui:"Quantale",dur:239,q:["1hqc2xy","14h6bra","80nsgb"],
+ n:"Couper en deux, trier chaque moitié, fusionner. Le code est en Python : suis l'idée, pas la syntaxe."},
+{s:"algo",id:"AtR-RlsBeQw",t:"Prouver une boucle avec un invariant",qui:"Jean-Julien Fleck",dur:218,q:["8jsays","35b0cj","1umhf0m"],
+ n:"Les quatre étapes sur la factorielle : départ, passage, arrêt, conclusion. Le plan à recopier à chaque preuve."},
+
+{s:"pf",id:"DZACrNYu9sQ",t:"Les listes en OCaml",qui:"AlgoLab MA",dur:245,q:["of61","1j6krdy","1gmh5gw"],
+ n:"La tête, la queue, et la différence entre :: et @."},
+{s:"pf",id:"_vg461piF4s",t:"Parcourir une liste avec match",qui:"AlgoLab MA",dur:237,q:["18aifq8","rffrg0","12k7wph"],
+ n:"Deux cas, liste vide ou x :: q, et l'appel sur la queue. Écris longueur et somme en même temps que lui."},
+{s:"pf",id:"R8bCNAK0b0I",t:"Trois fonctions récursives sur les listes",qui:"AlgoLab MA",dur:254,fin:238,q:["6b79et","1f1xnee","1b6ovf0"],
+ n:"Appartient, maximum, et inverse avec un accumulateur. Coupée avant l'annonce de map et fold, hors programme cette année."},
+{s:"pf",id:"Bgwpi8ZT4v8",t:"Les types somme",qui:"AlgoLab MA",dur:248,q:["1beemcu","esbxez"],
+ n:"Un constructeur par forme, puis un cas par constructeur : l'exercice qui rapporte le plus à l'examen."},
+{s:"pf",id:"3riOExgcGik",t:"Les types récursifs : une liste, un arbre",qui:"AlgoLab MA",dur:232,q:["wzk9rt","1yxcnqp"],
+ n:"Refaire une liste à la main, comme les chaînes maison des anciens sujets, puis la taille et la hauteur d'un arbre."},
+
+{s:"aut",id:"-2BJJQ_seqM",t:"Déterminiser un automate",qui:"Infotéo",dur:291,q:["1990ibt","mmx9g0","1u7vo1n"],
+ n:"Chaque ensemble d'états devient un état. Il s'arrête sans l'état ∅ et ne marque pas tous les états acceptants : au contrôle, donne sa ligne à ∅, et entoure chaque ensemble qui contient 2."},
+{s:"aut",id:"H3muCuQ_YiU",t:"Les quotients d'un langage",qui:"Informatique Théorique",dur:313,fin:169,q:["1s5yz1m","uoj9on","1sug7yv"],
+ n:"9 points sur 20 en janvier 2026. Il écrit u⁻¹L ce que ton cours écrit L avec u en indice. Coupée avant les quotients à droite."},
+
+{s:"calc",id:"PxZmh1M9WCs",t:"Équation d'ordre 2 avec second membre",qui:"Yvan Monka",dur:634,q:["ap7czu","x8gw8k","6rwkch"],
+ n:"Un exercice entier : l'équation caractéristique, une solution particulière, puis la somme des deux."},
+
+{s:"geo",id:"CuXY9PsqnvU",t:"L'angle au centre",qui:"Yvan Monka",dur:303,q:["wuktoz","kj2hgj","lb0i1x"],
+ n:"L'angle au centre vaut le double de l'angle inscrit. Il compte en degrés, ton cours en radians : 180° = π."},
+{s:"geo",id:"_ECyBuYlB0M",t:"L'angle inscrit",qui:"Yvan Monka",dur:230,q:["271ut","16yu9tu"],
+ n:"Deux angles inscrits qui regardent le même arc sont égaux."},
+{s:"geo",id:"NjLZfbqRFB0",t:"Les complexes en géométrie",qui:"Yvan Monka",dur:485,q:["in5w3i","owmy0x"],
+ n:"Une distance est un module, un angle est un argument. Un triangle étudié en entier avec ces deux idées."},
+
+{s:"usi",id:"XRnSfI5gbnQ",t:"Les dictionnaires en Python",qui:"Nouvelle Classe",dur:405,q:["k9cfdx"],
+ n:"Lire, ajouter, modifier, parcourir : la base du script Python demandé chaque année."},
+{s:"usi",id:"6PcJWfLadbI",t:"Les droits d'un fichier et chmod",qui:"Savoir Pour Tous",dur:532,fin:372,q:["9tuglz","1me0548","10yk8u2"],
+ n:"Lire rwxr-xr--, puis changer les droits avec des lettres ou des chiffres. Coupée avant chown et chgrp, absents de ton cours."},
+{s:"usi",id:"JjCNl8ufsLs",t:"Un premier script Bash",qui:"Marie Développe",dur:783,q:["xcbom4","1b490m8","8ricx7"],
+ n:"Variable, if, for, while, écrits un par un. Elle oublie l'espace avant ] : regarde l'erreur que ça donne."}
+];
+const PAR={};L.forEach(v=>{v.d=(v.fin||v.dur)-(v.deb||0);PAR[v.id]=v;});
+const TAUX=.75,HOTE="https://www.youtube.com",EN_LIGNE="https://glime32.github.io/revisions-s1/";
+const CSS=`<style>
+.vi-cadre{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:2px solid var(--trait)}
+.vi-cadre iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vi-cadre .vi-non{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;text-align:center}
+.vi-page h2{margin:0;font:400 1.6rem/1.15 var(--f-serif);color:var(--head)}
+.vi-inf{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0;color:var(--graphite);font-size:.92rem}
+.vi-l{list-style:none;margin:0!important;padding:0 14px 14px!important;display:grid;gap:8px!important}
+.vi-l a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border:2px solid var(--trait);border-radius:12px;color:var(--encre);text-decoration:none}
+.vi-l a[aria-current]{border-color:var(--sc)}.vi-l a.vue b{color:var(--graphite)}
+.vi-l span{color:var(--graphite);font-size:.88rem;white-space:nowrap}
+</style>`;
+let A=null,Q=null,LU=null;
+
+const min=s=>Math.max(1,Math.round(s/60)),compte=s=>Math.round(s*TAUX/60);
+const duree=s=>{s=Math.round(s);return s<60?s+" s":Math.floor(s/60)+" min"+(s%60?" "+String(s%60).padStart(2,"0"):"");};
+/* ce que le journal sait d'une vidéo : secondes lues ici, dernière position, « déjà vue » */
+function etats(){const R={};A.journal().filter(e=>e.k==="vid"&&PAR[e.v]).sort((x,y)=>x.t-y.t).forEach(e=>{const r=R[e.v]||(R[e.v]={vu:0,p:0,deja:false});
+    if(e.deja!=null)r.deja=!!e.deja;else{r.vu+=(e.vu||0)/1000;r.p=e.p||0;}});
+  L.forEach(v=>{const r=R[v.id]||(R[v.id]={vu:0,p:0,deja:false});r.fait=r.deja||r.vu>=.85*v.d;});return R;}
+const venir=()=>A.SIDS.filter(s=>A.examStart(A.SUBJ[s])>A.NOW()&&L.some(v=>v.s===s)).sort((a,b)=>A.examStart(A.SUBJ[a])-A.examStart(A.SUBJ[b]));
+function suivante(R,sauf){for(const s of venir()){const v=L.find(v=>v.s===s&&!R[v.id].fait&&v.id!==sauf);if(v)return v;}return null;}
+
+/* le lecteur : YouTube envoie la position, l'état et la vitesse par messages ; aucun script de YouTube n'entre dans la page */
+function lecteur(v,r,cadre,dit){
+  const deb=v.deb||0,p=!r.fait&&r.p>deb+10&&r.p<(v.fin||v.dur)-20?Math.floor(r.p):deb,f=document.createElement("iframe");
+  f.src=`${HOTE}/embed/${v.id}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&rel=0&playsinline=1&hl=fr${p?"&start="+p:""}${v.fin?"&end="+v.fin:""}`;
+  f.title=v.t;f.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
+  const X={v,vu:0,w:0,pos:p,etat:-1,vit:1,av:null};
+  const envoie=o=>{if(f.contentWindow)f.contentWindow.postMessage(JSON.stringify(Object.assign({id:1,channel:"widget"},o)),HOTE);};
+  let pret=false,n=0;const appel=setInterval(()=>{if(pret||++n>120||!f.isConnected){clearInterval(appel);return;}envoie({event:"listening"});},500);
+  X.note=()=>{if(X.vu>=2){r.vu+=X.vu;A.emit({k:"vid",s:v.s,v:v.id,vu:Math.round(X.vu*1000),w:Math.round(X.w*1000),p:Math.round(X.pos)});X.vu=X.w=0;}};
+  X.recoit=e=>{if(e.source!==f.contentWindow||e.origin!==HOTE)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}
+    if(!pret){pret=true;["onError"].forEach(x=>envoie({event:"command",func:"addEventListener",args:[x]}));}
+    if(m.event==="onError"){dit.erreur();return;}
+    const i=m.info;if(!i||typeof i!=="object")return;
+    if(i.playbackRate>0)X.vit=i.playbackRate;
+    if(typeof i.playerState==="number"&&i.playerState!==X.etat){X.etat=i.playerState;X.av=null;if(X.etat!==1&&X.etat!==3){X.note();dit.temps();}if(X.etat===0)dit.fini();}
+    if(typeof i.currentTime!=="number")return;
+    const t=performance.now(),c=i.currentTime;
+    if(document.hidden)X.av=null;/* onglet caché : ça ne compte pas (sa règle du 3/12) */
+    else if(X.etat===1){
+      /* un saut en avant ou en arrière n'est pas du temps lu */
+      if(X.av){const dc=c-X.av.c,dw=(t-X.av.t)/1000;if(dc>0&&dc<=dw*X.vit+1){X.vu+=dc;X.w+=dc/X.vit;}}
+      X.av={c,t};X.pos=c;if(X.vu>=120)X.note();dit.temps();}
+  };
+  X.fin=()=>{X.note();clearInterval(appel);removeEventListener("message",X.recoit);};
+  addEventListener("message",X.recoit);cadre.append(f);return X;}
+const ferme=()=>{if(LU){const x=LU;LU=null;x.fin();}};
+addEventListener("hashchange",ferme,true);addEventListener("pagehide",()=>{if(LU)LU.note();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&LU)LU.note();},true);
+
+function questions(v){
+  if(!Q){Q={};A.SIDS.forEach(s=>{(A.LES[s]||[]).forEach(l=>l.steps.forEach(x=>{if(x.k==="qcm"&&!x.ctx)Q[s+A.hq(x)]=x;}));A.SUBJ[s].quiz.forEach(x=>{Q[s+A.hq(x)]=x;});});}
+  return (v.q||[]).map(k=>Q[v.s+k]).filter(Boolean);}
+function poseQuestions(hote,v){const S=A.SUBJ[v.s],T=questions(v);
+  T.forEach((q,k)=>{const b=document.createElement("div");b.className="qbox";let t0=0;
+    const ordre=q.o.map((_,i)=>i).sort(()=>Math.random()-.5);
+    b.innerHTML=`<p class="muted">Question ${k+1} sur ${T.length}</p><p class="qtxt">${q.q}</p>${q.code?W.code(q.code,q.lang||S.lang):""}<div class="opts">${ordre.map(i=>`<button type="button" data-o="${i}">${q.o[i]}</button>`).join("")}</div>`;
+    hote.append(b);
+    b.addEventListener("click",e=>{const o=e.target.closest("[data-o]");if(!o||o.disabled)return;const c=+o.dataset.o,ok=c===q.a?1:0,n=Date.now(),ms=Math.min(180000,n-Math.max(hote.t0||n,hote.der||0));hote.der=n;
+      b.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;const i=+x.dataset.o;if(i===q.a)x.className="good";else if(i===c)x.className="bad";});
+      b.insertAdjacentHTML("beforeend",`<div class="expl${ok?"":" no"}"><b>${ok?"Exact.":"Non."}</b> ${q.e||""}${q.link&&S.BY[q.link]?` <a href="#/${v.s}/c/${q.link}">Voir la fiche</a>`:""}</div>`);
+      A.logRep(Object.assign({o:"après une vidéo",s:v.s,fiche:q.link||null,ok},repQ(q,c)));
+      A.emit({k:"vq",s:v.s,v:v.id,ok,ms});
+      if(q.link)A.emit({k:"qr",s:v.s,c:q.link,ok});
+      if(ok)A.sue(v.s,"q:"+A.hq(q));else A.emit({k:"qm",s:v.s,q:A.hq(q),c:q.link||null,o:"quiz"});});});
+  return T.length;}
+const repQ=(q,c)=>A.repQ(q,c);
+
+function page(parts){ferme();
+  const R=etats(),v=PAR[parts&&parts[0]]||suivante(R)||L[0],r=R[v.id],S=A.SUBJ[v.s],local=!/^https?:$/.test(location.protocol),M=venir(),main=A.$("#main");
+  main.innerHTML=CSS+W.tx(`<div class="page vi-page"><a class="back" href="#/">‹ Aujourd'hui</a><div class="title-row"><h1>Vidéos</h1></div>
+   <p class="muted">Une heure de vidéo lue ici compte 45 min de révision. En vitesse 1,5, c'est le contenu vu qui compte, pas l'horloge. L'avance rapide et l'onglet caché ne comptent pas.</p>
+   <section class="s-${v.s}" style="display:grid;gap:12px"><p class="prekick nf">${r.fait?"Déjà vue":suivante(R)===v?"À voir maintenant":"Ton choix"} · ${S.name}</p><h2>${v.t}</h2>
+    <p class="vi-inf"><span class="chip">${duree(v.d)}</span><span>${v.qui}${v.deb||v.fin?", un passage de la vidéo":""}</span></p>
+    <p style="margin:0">${v.n}</p>
+    <div class="vi-cadre" id="vi-cadre"></div>
+    <p class="vi-inf" id="vi-tps" aria-live="off"></p>
+    <div class="acts" id="vi-acts"></div>
+    <p class="muted" style="margin:0">La vidéo ne démarre pas ? <a href="${HOTE}/watch?v=${v.id}${v.deb?"&amp;t="+v.deb+"s":""}" target="_blank" rel="noopener">Regarde-la sur YouTube</a>, puis touche « Je l'ai déjà vue ».</p>
+    <details class="day" id="vi-q"><summary><b>Les questions de cette vidéo</b><span>si tu veux, leur temps compte en plus</span></summary><div id="vi-qs" style="display:grid;gap:14px;padding:0 14px 14px"></div></details></section>
+   <h2>Toute la liste</h2>
+   ${M.map(s=>{const V=L.filter(x=>x.s===s),f=V.filter(x=>R[x.id].fait).length;return `<details class="day s-${s}"${s===v.s?" open":""}><summary><b>${A.SUBJ[s].name}</b><span>${A.dayName(A.exam(A.SUBJ[s]).day,false,true)} · ${f} sur ${V.length} ${f>1?"vues":"vue"} · ${min(V.reduce((n,x)=>n+x.d,0))} min</span></summary>
+    <ul class="vi-l">${V.map(x=>`<li><a href="#/videos/${x.id}"${x===v?' aria-current="true"':""}${R[x.id].fait?' class="vue"':""}><b>${x.t}</b><span>${R[x.id].fait?"vue · ":""}${duree(x.d)}</span></a></li>`).join("")}</ul></details>`;}).join("")||"<p>Tous les examens sont passés.</p>"}
+   <p class="muted">Vidéos choisies en lisant leurs sous-titres à côté de ton cours. Quand un passage est hors programme, le lecteur s'arrête avant.</p></div>`);
+  const $=x=>main.querySelector(x);
+  const temps=()=>{const e=$("#vi-tps");if(!e)return;const n=r.vu+(LU?LU.vu:0);
+    const x=r.deja?`Comptée : ${compte(Math.max(v.d,r.vu))} min de révision.`:n<1?`Vue en entier : ${compte(v.d)} min de révision.`:`Vu ici : ${duree(n)}, soit ${compte(n)} min de révision.`;if(e.textContent!==x)e.textContent=x;};
+  const boutons=()=>{const h=$("#vi-acts");if(!h)return;const s=suivante(etats(),v.id);
+    h.innerHTML=`<button type="button" class="btn" id="vi-deja">${r.deja?"Annuler « déjà vue »":"Je l'ai déjà vue"}</button>${s?`<a class="btn pri" href="#/videos/${s.id}">Vidéo suivante · ${duree(s.d)}</a>`:""}`;
+    $("#vi-deja").addEventListener("click",()=>{if(LU)LU.note();A.emit({k:"vid",s:v.s,v:v.id,d:v.d*1000,deja:r.deja?0:1});r.deja=!r.deja;boutons();temps();});};
+  boutons();
+  if(local)$("#vi-cadre").innerHTML=`<div class="vi-non"><p style="margin:0">Ici, le site est ouvert depuis un fichier : YouTube refuse d'y jouer.</p><a class="btn pri" href="${EN_LIGNE}#/videos/${v.id}">Ouvrir cette vidéo sur le site en ligne</a></div>`;
+  else LU=lecteur(v,r,$("#vi-cadre"),{temps,fini:()=>{boutons();const d=$("#vi-q");if(d)d.open=true;},
+    erreur:()=>{const c=$("#vi-cadre");if(c&&!c.querySelector(".vi-non"))c.insertAdjacentHTML("beforeend",`<div class="vi-non" style="background:#000"><p style="margin:0">YouTube refuse de lire cette vidéo ici.</p><a class="btn pri" href="${HOTE}/watch?v=${v.id}" target="_blank" rel="noopener">La regarder sur YouTube</a></div>`);}});
+  temps();
+  const qs=$("#vi-qs");$("#vi-q").addEventListener("toggle",e=>{if(e.target.open&&!qs.t0){qs.t0=Date.now();poseQuestions(qs,v);}});
+  if(!questions(v).length)$("#vi-q").remove();}
+
+const init0=EXT.init;
+EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;ext.routes=ext.routes||{};ext.routes.videos=page;return ext;};
+window.VIDEOS={L,questions,lien(){const v=A&&suivante(etats());return v?`<a href="#/videos">Regarder une vidéo qui compte : ${v.t} (${duree(v.d)})</a>`:"";}};
+})();

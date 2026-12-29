@@ -3,15 +3,24 @@
    « Mon mois » et à Rempart, dont ~/rempart/tools/minutes-revision.js lit ce fichier en direct. Cas d'essai : tools/verif/minutes.js. */
 globalThis.ACTIVITE=(()=>{
 "use strict";
-const MIN=60e3,ACTIFS=new Set(["les","tr","card","cch","cchb","qm","mix","miss","pq","xb","bil","quiz","fr"]);
+const MIN=60e3,ACTIFS=new Set(["les","tr","card","cch","cchb","qm","mix","miss","pq","xb","bil","quiz","fr","vq"]);
+/* une heure de vidéo vaut 45 min (sa demande du 29/12) */
+const VIDEO=.75;
 /* le journal est presque dans l'ordre : garder le dernier jour calculé évite des milliers de dates */
 let de=0,a=0,nom="";
 const jourDe=t=>{if(t>=de&&t<a)return nom;const d=new Date(t),A=d.getFullYear(),M=d.getMonth(),D=d.getDate();
   de=+new Date(A,M,D);a=+new Date(A,M,D+1);return nom=A+"-"+String(M+1).padStart(2,"0")+"-"+String(D).padStart(2,"0");};
+/* « déjà vue » : la dernière pose du bouton sur chaque vidéo ; d.reste, le contenu que le lecteur n'avait pas compté avant */
+function dejaVues(T){const D={},vu={};
+  T.forEach(e=>{if(e.k!=="vid")return;
+    if(e.deja==null){if(!D[e.v])vu[e.v]=(vu[e.v]||0)+(e.vu||0);}
+    else if(!e.deja)delete D[e.v];
+    else if(!D[e.v])D[e.v]={e,reste:Math.max(0,(e.d||0)-(vu[e.v]||0))};});
+  return D;}
 const somme=L=>L.reduce((n,x)=>n+x.b-x.a,0);
 
 function chronos(T,jour){
-  const L=[],lu={},P={};
+  const L=[],lu={},P={},V=dejaVues(T);
   const trait=(e,ms)=>({j:jourDe(e.t),a:e.t-ms,b:e.t,s:e.s||(e.sids&&e.sids.length===1?e.sids[0]:"mix")}),pose=(e,ms)=>{if(ms>0)L.push(trait(e,ms));};
   T.forEach(e=>{
     const j=jourDe(e.t),c=e.s+"/"+e.ep,parcours=()=>P[j+"|"+c]=P[j+"|"+c]||{chrono:[],notions:[]};
@@ -40,6 +49,8 @@ function chronos(T,jour){
       lu[k]={t:e.t,j,ms:fini&&av?Math.max(ms,av.ms):ms,fini};
       if(!jour||j===jour)pose(e,av&&av.j===j?Math.min(d,e.t-av.t):d);
     }
+    /* w : le temps à l'horloge ; vu : le contenu lu, plus long en vitesse 1,5. Après « déjà vue », la même vidéo ne recompte pas */
+    else if(e.k==="vid"){if(e.deja!=null||!(e.w>0)||jour&&j!==jour||V[e.v]&&V[e.v].e.t<e.t)return;L.push(Object.assign(trait(e,e.w),{f:VIDEO*Math.min(2,e.vu/e.w)}));}
     else if(e.k==="mix")pose(e,10*MIN);
     else if(ACTIFS.has(e.k))pose(e,e.ms||0);
   });
@@ -61,7 +72,7 @@ function sansChrono(T){
 /* {jour : {min, mat : {matière : min}, series, cochees}}. o.jour : ce jour seulement. o.prevu(e) : minutes prévues d'une étape cochée ou
    d'une leçon sans chrono (seul le site les connaît) ; sans lui, elles sont comptées dans cochees, pas dans min */
 function jours(E,o={}){
-  const garde=!o.jour?e=>e.t:e=>{if(!e.t)return false;const j=jourDe(e.t);return j===o.jour||j<o.jour&&(e.k==="xp"||e.k==="cchb"||e.k==="pos"||e.k==="les");};
+  const garde=!o.jour?e=>e.t:e=>{if(!e.t)return false;const j=jourDe(e.t);return j===o.jour||j<o.jour&&(e.k==="xp"||e.k==="cchb"||e.k==="pos"||e.k==="les"||e.k==="vid");};
   const T=E.filter(garde).sort((x,y)=>x.t-y.t),R={},P={};
   const du=j=>R[j]||(R[j]={min:0,mat:{},series:0,cochees:0}),ajoute=(j,s,n)=>{const r=du(j);r.min+=n;r.mat[s]=(r.mat[s]||0)+n;};
   T.forEach(e=>{if(e.k==="spt")du(jourDe(e.t)).series++;});
@@ -69,15 +80,16 @@ function jours(E,o={}){
   for(const j in P){
     let pris=[];
     /* les plus courts d'abord : une minute partagée va au travail le plus précis */
-    P[j].sort((x,y)=>(x.b-x.a)-(y.b-y.a)).forEach(({a,b,s})=>{
+    P[j].sort((x,y)=>(x.b-x.a)-(y.b-y.a)).forEach(({a,b,s,f=1})=>{
       const libre=b-a-pris.reduce((n,[c,d])=>n+Math.max(0,Math.min(b,d)-Math.max(a,c)),0);
       if(libre<=0)return;
-      ajoute(j,s,libre/MIN);
+      ajoute(j,s,f*libre/MIN);
       const pres=pris.filter(([c,d])=>d>=a&&c<=b);
       pris=pris.filter(([c,d])=>d<a||c>b);
       pris.push([Math.min(a,...pres.map(x=>x[0])),Math.max(b,...pres.map(x=>x[1]))]);
     });
   }
+  Object.values(dejaVues(T)).forEach(({e,reste})=>{const j=jourDe(e.t);if(reste&&(!o.jour||j===o.jour))ajoute(j,e.s,VIDEO*reste/MIN);});
   sansChrono(T).forEach(({j,e})=>{if(o.jour&&j!==o.jour)return;if(e.k==="task")du(j).cochees++;const n=o.prevu?o.prevu(e):0;if(n>0)ajoute(j,e.s,n);});
   return R;
 }
