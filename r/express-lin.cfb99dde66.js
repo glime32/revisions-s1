@@ -215,7 +215,7 @@ ct:{
  blancLead:"Huit questions de calcul, comme aux examens de janvier 2024 et 2026, plus une distance à un plan (chapitre 7) : une relation, une famille liée, le noyau et l'image, un sous-espace, une projection, une distance, puis une inverse. Fais-les sans revenir aux notions. Les démonstrations de cours ne sont pas dans ce sujet : refais-les sur papier avec leurs notions. La note qui sort est une estimation (barème estimé par moi).",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
- {id:"kerim",t:"Noyau, image, injective, surjective",pts:4,ou:"examens de janvier 2024 et 2026, ex. 6",lect:2,exo:{g:"AL13",lv:2},
+ {id:"kerim",t:"Noyau, image, injective, surjective",pts:4,ou:"examens de janvier 2024 et 2026, ex. 6 ; pas sûr cette année : dans le TD 5, pas dans le poly",lect:2,exo:{g:"AL13",lv:2},
   ess:`<ul><li>Quand f est donnée par sa matrice A, on écrit d'abord f(x, y, z) : la ligne i de A donne la i-ème coordonnée.</li>
 <li><b>ker f</b>, ce sont les X tels que AX = 0 : on résout ce système homogène et on l'écrit Vect(…).</li>
 <li><b>im f</b> est le Vect des colonnes de A. Pour une équation, on fait le pivot sur (A | a b c) : chaque ligne nulle à gauche donne une équation entre a, b, c.</li>

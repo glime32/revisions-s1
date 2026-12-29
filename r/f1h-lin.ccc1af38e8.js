@@ -7,7 +7,7 @@ carte:"les démonstrations, le noyau et l'image, l'inverse sans pivot, la projec
 lead:`<p><b>Lundi 4 janvier, 13 h, 2 heures</b>, sans document ni calculatrice. Prends des feuilles et un stylo. Dans chaque partie : les mots, un exemple, puis un exercice à écrire avant d'ouvrir le corrigé.</p>`,
 apres:`<a href="#/express/lin/ct">Le parcours en 1 h 30</a> reprend tout avec d'autres nombres. Pas dans cette feuille : l'inverse d'une matrice $3 × 3$ par la <a href="#/lin/c/lin-gauss-inv">double matrice</a>, et <a href="#/lecon/lin/l3-ortho">l'angle et la distance à une droite</a>.`,
 parties:[
-{t:"Les démonstrations sur Ker(f)",min:11,info:"Tombées en janvier 2026, exercice 1. Des points sûrs : tu les apprends ici.",h:`
+{t:"Les démonstrations sur Ker(f)",min:11,info:"Tombées en janvier 2026, exercice 1. Pas sûr cette année : le noyau est dans le TD 5, pas dans le poly.",h:`
 <p><b>Linéaire</b> : $f : ℝ^{n} → ℝ^{p}$ garde les sommes et les multiples. $f(X + X′) = f(X) + f(X′)$ et $f(λX) = λf(X)$. Avec $λ = 0$, on trouve $f(0) = 0$.</p>
 <p><b>Le noyau</b> $Ker(f)$ : tous les vecteurs de départ que $f$ envoie sur $0$.</p>
 <p><b>Injective</b> : deux vecteurs différents ont toujours deux images différentes. On le prouve ainsi : si $f(X) = f(X′)$, alors $X = X′$.</p>
@@ -20,7 +20,7 @@ parties:[
 ${toi(5,`<p>Cache la page. $f : ℝ^{n} → ℝ^{p}$ est linéaire. 1) Montrer que $Ker(f)$ est un sous-espace vectoriel de $ℝ^{n}$. 2) On suppose $Ker(f) = \{0\}$. Montrer que $f$ est injective.</p>`,
 `<p>Compare ligne à ligne avec les deux démonstrations. Tu dois avoir :</p><ul><li>les trois conditions, chacune finie par « donc … $∈ Ker(f)$ » ;</li><li>« Soient $X, X′$ tels que $f(X) = f(X′)$ » au début de la question 2 ;</li><li>« $X − X′ ∈ Ker(f)$, donc $X − X′ = 0$ » à la fin.</li></ul><p><b>Piège</b> : partir de $f(X) = 0$ dans la question 2. C'est l'hypothèse, pas ce qu'on veut montrer.</p>`)}`},
 
-{t:"Noyau et image, avec un seul pivot",min:17,info:"Exercice 6 des deux examens, 2024 et 2026. Il tombe à chaque fois.",h:`
+{t:"Noyau et image, avec un seul pivot",min:17,info:"Exercice 6 de janvier 2024 et de janvier 2026. Pas sûr cette année : dans le TD 5 (ex. 10 et 11), pas dans le poly.",h:`
 <p><b>L'image</b> $Im(f)$ : tous les vecteurs d'arrivée que $f$ atteint. <b>Surjective</b> : $f$ les atteint tous.</p>
 <p><b>La matrice</b> $A = Mat(f)$ : sa ligne 1 donne la première coordonnée de $f(x, y, z)$, et ainsi de suite.</p>
 <p><b>L'idée.</b> Pour le noyau, on résout $AX = 0$. Pour l'image, on cherche quand $AX = (a, b, c)$ a une solution. C'est le même pivot : on le fait une seule fois, avec $a, b, c$ à droite.</p>

@@ -1523,7 +1523,12 @@ if("serviceWorker" in navigator&&document.querySelector('link[rel="manifest"]')&
 /* la copie gardée s'est affichée et une version neuve est là : une ligne discrète pour recharger (choix 37b du 20/11). Deux signes :
    le message de sw.js, ou une version installée pendant que le site est ouvert (onglet ou appli gardés des jours : on demande au retour) */
 if("serviceWorker" in navigator)try{const sw=navigator.serviceWorker,deja=!!sw.controller;let vu=Date.now();
-  const neuve=()=>{const s=$("#syncb");if($("#neuveb")||!s)return;
+  /* une adresse que cette copie ne connaît pas (page ajoutée depuis) montrait l'accueil sans rien dire (29/12) : le site se recharge
+     tout seul, une fois par adresse, et ouvre la page demandée */
+  const connue=()=>{const f=(location.hash||"#/").slice(2).split("/")[0];return !f||SIDS.includes(f)||!!(APP.ext.routes||{})[f]||["edt","examens","mix","methode"].includes(f);};
+  const recharge=()=>{if(connue())return false;const h=location.hash;try{if(sessionStorage.getItem("rev-s1-recharge")===h)return false;sessionStorage.setItem("rev-s1-recharge",h);}catch(e){return false;}location.reload();return true;};
+  window.addEventListener("hashchange",()=>{if($("#neuveb"))recharge();});
+  const neuve=()=>{if(recharge())return;const s=$("#syncb");if($("#neuveb")||!s)return;
     s.insertAdjacentHTML("afterend",`<a class="syncb" id="neuveb" href="#">Nouvelle version : recharger</a>`);$("#neuveb").addEventListener("click",ev=>{ev.preventDefault();location.reload();});};
   sw.addEventListener("message",e=>{if(e.data&&e.data.k==="neuve")neuve();});
   sw.addEventListener("controllerchange",async()=>{if(!deja)return;const p=await caches.match("index.html",{cacheName:"revisions-page"}),t=p?await p.text():"";
