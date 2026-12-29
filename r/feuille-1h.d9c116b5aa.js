@@ -40,8 +40,26 @@ const ligne=(avant,R,aug)=>`<p class="mx-l">${avant} ${mat(R,aug)}</p>`;
 /* un exercice : cc = les minutes qu'il prendrait le jour de l'épreuve */
 const toi=(cc,q,r)=>`<div class="fa-toi" data-cc="${cc}"><p class="fa-k2">À toi, sur papier</p>${q}</div><details class="ex"><summary><span>Voir le corrigé</span></summary><div class="redac">${r}</div></details>`;
 
-function chrono(root,sid,P,fin){
-  const bar=root.querySelector("#fa-bar"),K="rev-s1-f1h-"+sid,N=P.length,TOT=P.reduce((s,p)=>s+p.min,0),secs=[...root.querySelectorAll("section.sec")],q=s=>bar.querySelector(s);
+/* d'après l'évaluation (sa demande du 29/12) : une partie sue passe en bas, repliée ; une partie à revoir commence par l'exercice, la méthode
+   en dessous ; le temps gagné va aux notions de l'examen que la feuille n'avait pas, tirées du parcours. Sans évaluation, rien ne change */
+const EX=/<div class="fa-toi"[\s\S]*?<\/details>/g,mots=h=>h.replace(/<[^>]+>/g," ").split(/\s+/).filter(m=>/[\p{L}\p{N}]/u.test(m)).length;
+function adaptee(sid,D){const V=window.EVALUATION,O=window.EXPRESS_OUTILS,M=V&&V.parties(sid);if(!M||!O||!V.de(sid,D.ep)||!V.fait(sid))return D;
+  const nv=V.niveaux(sid),su=[],norm=[],cas=[],vus={};let tot=0;
+  D.parties.forEach((p,k)=>{const ids=M[k]||[],L=ids.map(i=>nv[i]);ids.forEach(i=>{vus[i]=1;});if(L.length&&L.every(x=>x==="su")){su.push(p);return;}
+    let q=p;const exos=p.h.match(EX);
+    if(L.length&&exos&&L.every(x=>x==="su"||x==="revoir")){const cours=p.h.replace(EX,""),cc=[...p.h.matchAll(/data-cc="([\d.]+)"/g)].reduce((s,x)=>s+ +x[1],0),rap=ids.filter(i=>nv[i]==="revoir").map(i=>V.rappel(sid,i)).filter(Boolean);
+      q={t:p.t,info:"Déjà vu : l'exercice d'abord. "+p.info,min:Math.max(3,Math.round(cc*1.3+mots(rap.join(" "))/40+mots(cours)/80)),
+        h:rap.map(r=>`<p><b>À te rappeler.</b> ${r}</p>`).join("")+exos.join("")+`<details class="ex"><summary><span>Tu bloques ? Toute la méthode, avec l'exemple</span></summary><div class="redac">${cours}</div></details>`};}
+    tot+=q.min;(ids.length&&ids.every(i=>V.cas(sid,i))?cas:norm).push(q);});
+  O.toutes(sid,D.ep).forEach(n=>{if(vus[n.id]||nv[n.id]==="su"||!n.pts||V.cas(sid,n.id))return;const rev=nv[n.id]==="revoir",min=Math.max(2,Math.round(O.minNotion(n)));if(tot+min>60)return;tot+=min;
+    const lien=`<p><a class="btn" href="${O.lienNotion(sid,D.ep,n.id)}/exo">${n.exo?"L'exercice, corrigé tout de suite":"À réécrire de mémoire"}</a></p>`,meth=`${n.ess}<p><b>La méthode, sur un exemple.</b></p>${n.meth}<p><b>Piège.</b> ${n.piege||""}</p>`;
+    norm.push({t:n.t,info:(rev?"Déjà vu : l'exercice d'abord. ":"")+n.ou,min,h:rev?`<p><b>À te rappeler.</b> ${V.rappel(sid,n.id)}</p>${lien}<details class="ex"><summary><span>Tu bloques ? Toute la méthode, avec l'exemple</span></summary><div class="redac">${meth}</div></details>`:meth+lien});});
+  const parties=norm.concat(cas);if(!parties.length)return D;
+  return Object.assign({},D,{parties,sues:su,cle:"-"+mots(parties.map(p=>p.t).join(" "))+"-"+tot+"-"+parties.length,
+    lead:D.lead+`<p><b>Refaite d'après ton évaluation : ${tot} min.</b> ${su.length?`Ce que tu sais est replié en bas (${su.map(p=>p.t).join(" ; ")}). `:""}Une partie déjà vue commence par l'exercice.</p>`});}
+
+function chrono(root,sid,P,fin,cle){
+  const bar=root.querySelector("#fa-bar"),K="rev-s1-f1h-"+sid+(cle||""),N=P.length,TOT=P.reduce((s,p)=>s+p.min,0),secs=[...root.querySelectorAll("section.sec")],q=s=>bar.querySelector(s);
   let st=null;try{st=JSON.parse(localStorage.getItem(K));}catch(e){}
   if(!st||typeof st.i!=="number"||st.i>=N)st={i:-1};
   const now=()=>Date.now(),save=()=>{try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}};
@@ -84,6 +102,7 @@ const html=(D,sec)=>CSS+window.W.tx(insec(`<div class="fa-page"><div class="titl
 ${D.lead}
 <div id="fa-bar" class="nf"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg" aria-live="polite"></p><div class="fa-prog">${D.parties.map(p=>`<i style="flex:${p.min} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
 ${D.parties.map((p,k)=>sec(k+1,p.t,`<p class="fa-info"><span class="chip">${p.min} min</span><span>${p.info}</span><button type="button" class="fa-ici" data-fa="${k}">Minuteur sur cette partie</button></p>${p.h}`)).join("\n")}
+${D.sues&&D.sues.length?D.sues.map(p=>`<details class="ex"><summary><span>Tu sais déjà : ${p.t}</span></summary><div class="redac">${p.h}</div></details>`).join(""):""}
 <p><b>Et après ?</b> ${D.apres}</p>
 <p class="muted">Durée comptée : 40 mots par minute pour lire et comprendre, et 1,3 fois le temps de l'épreuve pour chaque exercice, écriture et correction comprises. Les exercices sont écrits par Claude sur le modèle des anciens sujets, et leurs résultats sont recalculés par programme.</p></div>`));
 
@@ -91,9 +110,9 @@ ${D.parties.map((p,k)=>sec(k+1,p.t,`<p class="fa-info"><span class="chip">${p.mi
 const L={};
 function pose(sid,D){L[sid]=D;D.hors=D.parties.filter(p=>p.hors);D.parties=D.parties.filter(p=>!p.hors);const S=(window.SUBJ||{})[sid];if(!S)return;
   D.t=D.t.replace(/1 h$/,"1\u00a0h");
-  S.pages.unshift({id:"feuille-1h",t:D.t,render:(el,{sec})=>{el.innerHTML=html(D,sec);chrono(el,sid,D.parties,D.fin);}});
+  S.pages.unshift({id:"feuille-1h",t:D.t,render:(el,{sec})=>{const F=adaptee(sid,D);el.innerHTML=html(F,sec);chrono(el,sid,F.parties,D.fin,F.cle);}});
   if(D.suite&&D.hors.length)S.pages.push({id:"feuille-suite",t:D.suite.t,render:(el,{sec})=>{el.innerHTML=CSS+window.W.tx(insec(`<div class="fa-page"><div class="title-row"><h1>${D.suite.t}</h1></div>${D.suite.lead}${D.hors.map((p,k)=>sec(k+1,p.t,`<p class="fa-info"><span class="chip">${p.min} min</span><span>${p.info}</span></p>${p.h}`)).join("\n")}</div>`));}});
   S.fiches=S.fiches||{};
   S.fiches[D.ep]=`<section class="el-recap xp-carte"><p class="prekick nf">La feuille d'une heure</p><p><b>${D.t}</b> : ${D.carte}</p><div class="acts"><a class="btn pri big" href="#/${sid}/p/feuille-1h">Ouvrir la feuille · 1 h</a></div></section>`+(S.fiches[D.ep]||"");}
-window.F1H={L,pose,toi,mat,ligne};
+window.F1H={L,pose,toi,mat,ligne,adaptee,insec};
 })();

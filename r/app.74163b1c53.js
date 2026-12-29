@@ -1394,6 +1394,7 @@ function panne(err,parts){console.error(err);noteErr(err,"#/"+parts.join("/"));c
   main.querySelector(".muted").textContent=String(err&&err.message||err);main.querySelector("button").onclick=()=>location.reload();}
 function render(parts){
   const first=parts[0]||"",main=$("#main");
+  try{if(window.EXPRESS_OUTILS)EXPRESS_OUTILS.adapteTout();}catch(e){console.error(e);}
   try{
   if(SIDS.includes(first)){
     const sid=first,rest=parts.slice(1),S=SUBJ[sid];let pg="home";
@@ -1442,7 +1443,7 @@ function recues(L){const p=CUR.page,sid=CUR.sid,a=document.activeElement,m=$("#m
   const la=place();render((location.hash||"#/").slice(2).split("/").filter(Boolean));remets(la);}
 /* version en ligne : les générateurs d'une matière et le niveau Débutant n'arrivent que pour une page qui s'en sert
    (window.PARESSEUX, posé par construire-version-telephone.py ; absent de la page des sources, qui charge tout) */
-const SANS_GEN=["edt","examens","synchro","plus","methode","annee","mois","mini","chapitres","videos"];
+const SANS_GEN=["edt","examens","synchro","plus","methode","annee","mois","mini","chapitres","videos","evaluer"];
 function aCharger(parts){const P=window.PARESSEUX;if(!P)return [];const f=parts[0]||"";if(!f||SANS_GEN.includes(f))return [];
   const s=SIDS.includes(f)?f:SIDS.includes(parts[1])?parts[1]:null,L=(s?[s]:SIDS).map(x=>"gen-"+x+".js");
   if(f==="lecon")L.push("lecons-debutant.js");return L.filter(n=>!P.ok(n));}

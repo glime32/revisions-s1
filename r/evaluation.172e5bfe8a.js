@@ -1,0 +1,134 @@
+/* L'évaluation avant les examens (sa demande du 29/12 : « je ne reviens pas à 0 pour l'exam », « en 1 h je dois avoir été évalué sur chaque matière »).
+   Le premier niveau vient du journal : notions réussies ou ratées dans les parcours des CC, bilans des vraies épreuves. L'évaluation ne pose que
+   le reste : 7 min par matière, le plus de points d'abord. Juste, une question plus dure ; faux ou « jamais vu », la notion suivante.
+   Les questions sont dans eval-<matière>.js, refaites par tools/verif-evaluation.js. Chaque réponse est un événement ev {s, n, q, r, ms} du
+   journal : la place se retrouve d'après lui, sur n'importe quel appareil, et rien n'est écrit dans le code public.
+   express.js (parcours, séance du jour) et feuille-1h.js lisent niveaux() pour enlever ce qui est su et commencer au bon endroit. */
+(function(){
+"use strict";
+const EXT=window.EXT,V=window.EVAL||{};if(!EXT||!window.EXPRESS_OUTILS)return;
+let A=null,DER=null;
+const $=s=>document.querySelector(s),tx=h=>window.W.tx(window.F1H.insec(h.replace(/(\d) h\b/g,"$1\u00a0h"))),O=window.EXPRESS_OUTILS;
+const BUDGET=7,MARGE=0.6,MOTS=40;
+const NOM={algo:"Algo",lin:"Algèbre",geo:"Géométrie",calc:"Calculus",ana:"Analyse",pf:"PF",usi:"USI",aut:"Automates"};
+const virg=x=>String(Math.round(x*10)/10).replace(".",",");
+const mots=h=>String(h||"").replace(/<[^>]+>/g," ").split(/\s+/).filter(m=>/[\p{L}\p{N}]/u.test(m)).length;
+const est=q=>mots(q.q+" "+(q.o||[]).join(" "))/MOTS+q.m;
+const horloge=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+
+/* ce que dit le journal, relu seulement quand il a grandi */
+let MJ={n:-1};
+function lu(){const J=A.journal();if(MJ.n===J.length)return MJ;const ev={},cc={},neuf=()=>({ms:0,L:[],rep:{}});
+  const met=(c,v,t)=>{if(!cc[c]||t>=cc[c].t)cc[c]={v,t};};
+  J.forEach(e=>{
+    if(e.k==="ev"){if(e.raz){ev[e.s]=neuf();return;}const o=ev[e.s]||(ev[e.s]=neuf());o.L.push(e);o.ms+=Math.min(e.ms||0,5*60e3);(o.rep[e.n]=o.rep[e.n]||{})[e.q]=e.r;}
+    else if(e.k==="cch")met(e.s+"/"+e.ep+"/"+e.n,e.ok?"su":"rate",e.t);
+    else if(e.k==="bep")Object.entries(e.n||{}).forEach(([n,v])=>met(e.s+"/"+e.ep+"/"+n,v==="r"?"su":v==="m"?"moitie":"rate",e.t));});
+  return MJ={n:J.length,ev,cc};}
+const evDe=sid=>lu().ev[sid]||{ms:0,L:[],rep:{}};
+const epDe=sid=>{const S=A.SUBJ[sid],i=(A.examsOf(S)||[]).findIndex(e=>e.id===V[sid].ep);return i>=0?A.examAt(S,i):null;};
+/* les matières dont l'examen est à venir, dans l'ordre des examens */
+const matieres=()=>Object.keys(V).filter(s=>A.SUBJ[s]).map(sid=>({sid,E:epDe(sid)})).filter(x=>x.E&&x.E.day&&A.NOW()<new Date(x.E.day+"T"+(x.E.start||"23:59")))
+  .sort((a,b)=>(a.E.day+a.E.start<b.E.day+b.E.start?-1:1));
+const notionsDe=sid=>O.toutes(sid,V[sid].ep),ptsDe=(sid,n)=>(notionsDe(sid).find(x=>x.id===n)||{}).pts||0;
+const themeDe=(sid,n)=>V[sid].themes.find(T=>T.n===n);
+/* sa dernière réponse connue sur la notion : même notion aux CC (T.av : « épreuve/notion »), ou déjà faite dans le parcours de l'examen */
+function avant(sid,n){const T=themeDe(sid,n),cc=lu().cc;let d=null;
+  (T&&T.av||[]).concat([V[sid].ep+"/"+n,V[sid].ep+"plus/"+n]).forEach(r=>{const x=cc[sid+"/"+r];if(x&&(!d||x.t>=d.t))d=x;});return d?d.v:"";}
+const reussie=(sid,n)=>["","plus","1h"].some(x=>(lu().cc[sid+"/"+V[sid].ep+x+"/"+n]||{}).v==="su");
+
+/* su : retiré ; revoir : l'exercice d'abord ; apprendre : l'explication d'abord ; "" : rien de connu */
+function niveau(sid,n){const R=evDe(sid).rep[n],av=avant(sid,n);
+  if(R){const r=Object.values(R),juste=r.includes(1);if(r.every(x=>x===1))return "su";
+    return juste||!r.includes(-1)&&(av==="su"||av==="moitie")?"revoir":"apprendre";}
+  return av?"revoir":"";}
+let NV={};
+function niveaux(sid){if(!V[sid]||!A)return {};const m=NV[sid],J=A.journal().length;if(m&&m.n===J)return m.o;
+  const o={};notionsDe(sid).forEach(n=>{o[n.id]=niveau(sid,n.id);});NV[sid]={n:J,o};return o;}
+
+function suivante(sid){const o=evDe(sid),reste=BUDGET+MARGE-o.ms/60e3,d=o.L[o.L.length-1],C=[];
+  V[sid].themes.forEach(T=>{const R=o.rep[T.n],av=avant(sid,T.n),pts=ptsDe(sid,T.n),dur=av==="su"&&T.q.length>1?1:0;
+    if(!R){if(!reussie(sid,T.n))C.push({T,q:dur,v:10+pts*({su:0.7,moitie:0.9,rate:0.35}[av]||1)*(T.cas?0.4:1)});}
+    else if(R[0]===1&&R[1]==null&&T.q.length>1)C.push({T,q:1,v:(d&&d.n===T.n&&pts>=3?100:0)+pts});});
+  return C.sort((a,b)=>b.v-a.v).find(x=>est(x.T.q[x.q])<=reste)||null;}
+const commence=sid=>evDe(sid).L.length>0,fait=sid=>commence(sid)&&!suivante(sid);
+const prochaine=()=>{const L=matieres();return L.find(x=>commence(x.sid)&&!fait(x.sid))||L.find(x=>!fait(x.sid))||null;};
+
+/* une fourchette, d'après les points de chaque notion (estimés) : rien de plus sûr que ça */
+function estimation(sid){const nv=niveaux(sid),N=notionsDe(sid),tot=N.reduce((s,n)=>s+n.pts,0),P={su:0.85,revoir:0.5,apprendre:0.12,"":0.3};
+  const x=20*N.reduce((s,n)=>s+n.pts*P[nv[n.id]],0)/(tot||1);return [Math.max(0,Math.floor(x-2)),Math.min(20,Math.ceil(x+1.5))];}
+const parNiveau=sid=>{const nv=niveaux(sid),r={su:[],revoir:[],apprendre:[],"":[]};notionsDe(sid).forEach(n=>r[nv[n.id]].push(n));return r;};
+const court=(sid,n)=>(themeDe(sid,n.id)||{}).c||n.t.charAt(0).toLowerCase()+n.t.slice(1);
+const liste=(sid,L)=>L.map(n=>court(sid,n)).join(", ");
+const quand=E=>A.dayName(E.day,false,true);
+
+function accueil(){const L=matieres(),P=prochaine(),nf=L.filter(x=>fait(x.sid)).length;$("#main").className="";
+  const ligne=x=>{const f=fait(x.sid),c=commence(x.sid),r=parNiveau(x.sid),e=estimation(x.sid);
+    const d=f?[["su",r.su],["à revoir",r.revoir],["à apprendre",r.apprendre],["pas mesuré",r[""]]].filter(y=>y[1].length).map(([k,M])=>`<strong>${k}</strong> : ${liste(x.sid,M)}`).join("<br>")
+      :c?"commencée : tu reprends à la même question":(k=>k?`le site connaît déjà ${k} notion${k>1?"s":""} de tes CC`:"environ 7 min")(r.revoir.length);
+    return `<a class="s-${x.sid}${f?"":" zero"}" href="#/evaluer/${x.sid}"><span>${NOM[x.sid]} · ${quand(x.E)}<small>${d}</small></span><b>${f?`${e[0]} à ${e[1]} / 20`:c?"en cours":"7 min"}</b></a>`;};
+  $("#main").innerHTML=tx(`<div class="page"><a class="back" href="#/">‹ Aujourd'hui</a><h1 class="stitle">Ton niveau avant les examens</h1>
+   <p class="hlead">Environ 7 min par matière, dans l'ordre des examens. Le site part de tes CC1 et CC2 et ne demande que le reste.</p>
+   ${P?`<ul><li>Prends un brouillon et un stylo.</li><li>La réponse est courte, corrigée toute seule.</li><li>Notion jamais vue : dis-le, on passe à la suivante.</li><li>Arrête-toi quand tu veux : ta place est gardée.</li></ul>
+   <div class="acts"><a class="btn pri big" href="#/evaluer/${P.sid}/go">${commence(P.sid)?"Reprendre":"Commencer"} : ${NOM[P.sid]}</a></div>`:`<p><b>C'est fait.</b> Tes feuilles d'1 h, tes parcours et ta séance du jour suivent ce résultat.</p>`}
+   <h2>${nf?"Où tu en es":"Les matières"}</h2><div class="el-bar">${L.map(ligne).join("")}</div>
+   ${nf?`<p class="muted">Les notes sont une estimation d'après quelques questions, avec des points par notion estimés par Claude. Ce n'est pas une promesse.</p>`:""}</div>`);}
+
+const lien=(sid,n)=>{const ep=V[sid].ep,E=(window.EXPRESS[sid]||{})[ep];return `#/express/${sid}/${E&&E.notions.some(x=>x.id===n.id)?ep:ep+"plus"}/notion/${n.id}`;};
+function bilan(sid){const r=parNiveau(sid),o=evDe(sid),e=estimation(sid),L=matieres(),S=A.SUBJ[sid],f=fait(sid),P=L.find(x=>x.sid!==sid&&!fait(x.sid));
+  const bloc=(t,M,aide)=>M.length?`<h2>${t}</h2><p class="muted">${aide}</p><div class="el-bar">${M.map(n=>`<a href="${lien(sid,n)}"><span>${n.t}</span><b>${virg(n.pts)} pt${n.pts>1?"s":""}</b></a>`).join("")}</div>`:"";
+  const faux=o.L.filter(x=>x.r!==1).map(x=>{const T=themeDe(sid,x.n);return T&&T.q[x.q];}).filter(Boolean);
+  document.body.classList.remove("in-lesson");$("#main").className="s-"+sid;
+  $("#main").innerHTML=tx(`<div class="page s-${sid}"><a class="back" href="#/evaluer">‹ Ton niveau</a><h1 class="stitle">${NOM[sid]} : ${f?"c'est mesuré":"ce que le site sait déjà"}</h1>
+   ${f?`<section class="el-recap"><p class="el-gros"><span class="el-n">${e[0]} à ${e[1]}</span> sur 20 si l'examen était aujourd'hui</p><p class="el-pt">Une estimation d'après ${o.L.length} question${o.L.length>1?"s":""} et tes CC. Pas une promesse.</p></section>`:""}
+   <div class="acts">${f?`${P?`<a class="btn pri big" href="#/evaluer/${P.sid}/go">${commence(P.sid)?"Reprendre":"Suite"} : ${NOM[P.sid]} · 7 min</a>`:""}<a class="btn${P?"":" pri big"}" href="#/${sid}/p/feuille-1h">Ma feuille d'1 h</a><a class="btn" href="#/express/${sid}/${V[sid].ep}">Mon parcours</a><a class="btn" href="#/evaluer">M'arrêter là</a>`:`<a class="btn pri big" href="#/evaluer/${sid}/go">${commence(sid)?"Reprendre":"Commencer · 7 min"}</a>`}</div>
+   ${bloc("À apprendre",r.apprendre,"L'explication d'abord, puis un exercice.")}${bloc("À revoir",r.revoir,f?"Déjà vu : l'exercice d'abord, la méthode si tu bloques.":"Vu à tes CC.")}${bloc("Su",r.su,"Retiré de ta feuille et de ton parcours, toujours à un clic.")}${bloc("Pas encore mesuré",r[""],f?"Pas eu le temps en 7 min : ces notions restent dans ta feuille et ton parcours.":"C'est ce que l'évaluation demande.")}
+   ${faux.length?`<details class="ex"><summary><span>Tes erreurs, corrigées (${faux.length})</span></summary><div class="body">${faux.map(q=>`<div class="redac"><div>${q.q}</div><p><b>Réponse : ${montre(q)}</b></p><p>${q.e}</p></div>`).join("")}</div></details>`:""}
+   ${o.L.length?`<p><button class="btn" id="ev-raz" type="button">Refaire l'évaluation ${/^[AÉE]/.test(NOM[sid])?"d'":"de "}${NOM[sid]}</button></p>`:""}</div>`);
+  const z=$("#ev-raz");if(z)z.addEventListener("click",()=>{A.emit({k:"ev",s:sid,raz:1});O.adapteTout();DER=null;location.hash=`#/evaluer/${sid}/go`;});}
+
+const montre=q=>q.o?q.o[q.r]:q.montre||String(q.r).split(";").map(x=>`$${x.trim().replace(/-/g,"−")}$`).join(" ; ");
+/* 1 juste, 0 faux, null : pas lisible */
+function juge(q,s){const G=window.GEN.outils;
+  if(q.x){const vars=Object.assign({e:Math.E},q.v||{}),a=G.calcule(s,vars),b=G.calcule(q.r,vars);return a==null||Number.isNaN(a)?null:Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b))?1:0;}
+  if(q.code){const p=x=>String(x).normalize("NFKC").replace(/[’′]/g,"'").replace(/\s+/g,q.espaces?" ":"").replace(/;+$/,"").trim(),b=p(s);return !b?null:[q.r].concat(q.ou||[]).some(r=>p(r)===b)?1:0;}
+  const R=String(q.r).split(";"),n=R.length,L=n>1?G.liste(s.replace(/^[^=]*=(?=[^=]*$)/,""),n):[G.nombre(s.replace(/^.*=/,""))];
+  return !L||L.some(x=>!x)?null:L.every((x,i)=>G.egal(x,G.nombre(R[i])))?1:0;}
+
+let T0=0,TIC=0;
+function question(sid){const X=suivante(sid);clearInterval(TIC);if(!X){if(commence(sid))O.adapteTout();return bilan(sid);}
+  const {T,q:k}=X,q=T.q[k],o=evDe(sid),pct=Math.min(100,o.ms/60e3/BUDGET*100),R0=window.GEN.outils.alea(parseInt(window.GEN.outils.hache(sid+T.n+k),36));
+  $("#main").className="s-"+sid;
+  $("#main").innerHTML=`<div class="lp s-${sid}"><div class="lp-top"><a class="lp-x" href="#/evaluer" aria-label="Quitter (tu reprendras ici)">✕</a><div class="lp-bar" role="progressbar" aria-label="Temps passé sur cette matière" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div><span class="lp-n" id="ev-ch"></span></div>
+   <div class="lp-kicker">${NOM[sid]} · question ${o.L.length+1}${k?" · un cran plus dur":""}</div><div class="lp-body" id="lpb"></div><div class="lp-foot" id="ev-pied"></div></div>`;
+  queueMicrotask(()=>document.body.classList.add("in-lesson"));window.scrollTo(0,0);
+  const ordre=q.o?R0.mel(q.o.map((_,i)=>i)):null;
+  $("#lpb").innerHTML=tx(`${DER&&DER.sid===sid?`<div class="verdict ${DER.r===1?"ok":"no"}">${DER.r===1?"Question d'avant : juste.":`Question d'avant : la réponse était ${montre(DER.q)}.`}</div>`:""}
+   <div class="lq lq-long">${/^\s*</.test(q.q)?q.q:`<p>${q.q}</p>`}</div>
+   ${q.o?`<div class="opts">${ordre.map(i=>`<button type="button" data-i="${i}">${q.o[i]}</button>`).join("")}</div>`
+     :`<div class="mq-row"><label class="en-case en-long">${q.l||"Réponse"}<input class="en-in en-large" id="ev-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${q.f||(String(q.r).includes(";")?"a ; b":"un nombre")}"></label></div><p class="muted" id="ev-msg" aria-live="polite"></p>`}
+   <p class="muted"><button class="linkbtn" type="button" id="ev-jv">Jamais vu</button> · <button class="linkbtn" type="button" id="ev-nsp">Je ne sais plus faire</button></p>`);
+  $("#ev-pied").innerHTML=q.o?"":`<button class="btn pri big" id="ev-ok" type="button">Valider</button>`;
+  T0=Date.now();const reste=()=>{const c=$("#ev-ch");if(!c){clearInterval(TIC);return;}c.textContent=horloge(BUDGET*60e3-o.ms-(Date.now()-T0));};reste();TIC=setInterval(reste,1000);
+  let parti=false;
+  const rend=r=>{if(parti)return;parti=true;const ms=Date.now()-T0;A.emit({k:"ev",s:sid,n:T.n,q:k,r,ms});
+    const g=(notionsDe(sid).find(n=>n.id===T.n)||{}).exo,th=T.th||g&&(window.GEN.par[g.g]||{}).th;if(th)A.emit({k:"diag",s:sid,th,ok:r===1?1:0,n:1});
+    DER={sid,q,r};question(sid);};
+  if(q.o)$("#lpb").querySelectorAll(".opts button").forEach(b=>b.addEventListener("click",()=>rend(+b.dataset.i===q.r?1:0)));
+  else{const inp=$("#ev-in"),va=()=>{const r=juge(q,inp.value);if(r==null){$("#ev-msg").textContent=inp.value.trim()?`Écris-le comme dans l'exemple : ${q.f||(String(q.r).includes(";")?"3 ; −1/2":"−3 ou 5/2")}`:"Écris une réponse, ou choisis en dessous.";inp.focus();return;}rend(r);};
+    $("#ev-ok").addEventListener("click",va);inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();va();}});if(matchMedia("(pointer:fine)").matches)inp.focus();}
+  $("#ev-jv").addEventListener("click",()=>rend(-1));$("#ev-nsp").addEventListener("click",()=>rend(0));}
+
+function route(p){clearInterval(TIC);const sid=p[0];if(sid==="go"){const x=prochaine();if(x){location.replace(`#/evaluer/${x.sid}/go`);return;}return accueil();}
+  if(!sid||!V[sid]||!epDe(sid))return accueil();if(p[1]==="go"&&!fait(sid)){if(!DER||DER.sid!==sid)DER=null;return question(sid);}return bilan(sid);}
+
+/* sur Aujourd'hui, sous le gros bouton : une carte tant que ce n'est pas fini, un lien ensuite */
+function carte(){const L=matieres(),P=prochaine();if(!L.length)return "";const nf=L.filter(x=>fait(x.sid)).length;
+  if(!P)return `<p class="gomore"><a href="#/evaluer">Ton niveau dans chaque matière</a></p>`;
+  return `<section class="el-recap xp-carte"><p class="prekick">Ton niveau avant les examens · ${nf} matière${nf>1?"s":""} sur ${L.length}</p><p><b>7 min par matière</b>, en partant de tes CC1 et CC2. Ensuite, tes feuilles, tes parcours et ta séance du jour enlèvent ce que tu sais.</p><div class="acts"><a class="btn pri" href="#/evaluer/${P.sid}/go">${commence(P.sid)?"Reprendre":"Commencer"} : ${NOM[P.sid]}</a><a class="btn" href="#/evaluer">Voir tout</a></div></section>`;}
+
+window.EVALUATION={carte,niveaux,fait,commence,estimation,parNiveau,suivante,matieres,est,juge,avant,rappel:(sid,n)=>(themeDe(sid,n)||{}).rap||"",
+  de:(sid,ep)=>!!(A&&V[sid]&&V[sid].ep===ep),parties:sid=>V[sid]&&V[sid].feuille||null,cas:(sid,n)=>!!(themeDe(sid,n)||{}).cas,liste:(sid,k)=>liste(sid,parNiveau(sid)[k])};
+const init0=EXT.init;
+EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;try{ext.routes=ext.routes||{};ext.routes.evaluer=route;O.adapteTout();}catch(e){console.error(e);}return ext;};
+})();
