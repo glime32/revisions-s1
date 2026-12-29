@@ -83,7 +83,7 @@ function bilan(sid){const r=parNiveau(sid),o=evDe(sid),e=estimation(sid),L=matie
   const bloc=(t,M,aide)=>M.length?`<h2>${t}</h2><p class="muted">${aide}</p><div class="el-bar">${M.map(n=>`<a href="${lien(sid,n)}"><span>${n.t}</span><b>${virg(n.pts)} pt${n.pts>1?"s":""}</b></a>`).join("")}</div>`:"";
   const faux=o.L.filter(x=>x.r!==1).map(x=>{const T=themeDe(sid,x.n);return T&&T.q[x.q];}).filter(Boolean);
   document.body.classList.remove("in-lesson");$("#main").className="s-"+sid;
-  $("#main").innerHTML=tx(`<div class="page s-${sid}"><a class="back" href="#/evaluer">‹ Ton niveau</a><h1 class="stitle">${NOM[sid]} : ${f?"c'est mesuré":"ce que le site sait déjà"}</h1>
+  $("#main").innerHTML=tx(`<div class="page s-${sid}"><a class="back" href="#/evaluer">‹ Ton niveau</a><h1 class="stitle">${NOM[sid]} : ${f?"c'est mesuré":commence(sid)?"en cours":"ce que le site sait déjà"}</h1>
    ${f?`<section class="el-recap"><p class="el-gros"><span class="el-n">${e[0]} à ${e[1]}</span> sur 20 si l'examen était aujourd'hui</p><p class="el-pt">Une estimation d'après ${o.L.length} question${o.L.length>1?"s":""}${V[sid].themes.some(T=>avant(sid,T.n))?" et tes CC":""}. Pas une promesse.</p></section>`:""}
    <div class="acts">${f?`${P?`<a class="btn pri big" href="#/evaluer/${P.sid}/go">${commence(P.sid)?"Reprendre":"Suite"} : ${NOM[P.sid]} · 7 min</a>`:""}<a class="btn${P?"":" pri big"}" href="#/${sid}/p/feuille-1h">Ma feuille d'1 h</a><a class="btn" href="#/express/${sid}/${V[sid].ep}">Mon parcours</a><a class="btn" href="#/evaluer">M'arrêter là</a>`:`<a class="btn pri big" href="#/evaluer/${sid}/go">${commence(sid)?"Reprendre":"Commencer · 7 min"}</a>`}</div>
    ${bloc("À apprendre",r.apprendre,"L'explication d'abord, puis un exercice.")}${bloc("À revoir",r.revoir,f?"Déjà vu : l'exercice d'abord, la méthode si tu bloques.":"Vu à tes CC.")}${bloc("Su",r.su,"Retiré de ta feuille et de ton parcours, toujours à un clic.")}${bloc("Pas encore mesuré",r[""],f?"Pas eu le temps en 7 min : ces notions restent dans ta feuille et ton parcours.":"C'est ce que l'évaluation demande.")}
@@ -117,11 +117,12 @@ function question(sid){const X=suivante(sid);clearInterval(TIC);if(!X){if(commen
   $("#ev-pied").innerHTML=q.o?"":`<button class="btn pri big" id="ev-ok" type="button">Valider</button>`;
   T0=Date.now();const reste=()=>{const c=$("#ev-ch");if(!c){clearInterval(TIC);return;}c.textContent=horloge(BUDGET*60e3-o.ms-(Date.now()-T0));};reste();TIC=setInterval(reste,1000);
   let parti=false;
-  const rend=r=>{if(parti)return;parti=true;const ms=Date.now()-T0;A.emit({k:"ev",s:sid,n:T.n,q:k,r,ms});
+  const rend=(r,tape)=>{if(parti)return;parti=true;const ms=Date.now()-T0;A.emit({k:"ev",s:sid,n:T.n,q:k,r,ms});
     const g=(notionsDe(sid).find(n=>n.id===T.n)||{}).exo,th=T.th||g&&(window.GEN.par[g.g]||{}).th;if(th)A.emit({k:"diag",s:sid,th,ok:r===1?1:0,n:1});
+    A.logRep({o:"Ton niveau avant les examens",s:sid,th:th||null,enonce:A.brut(q.q),reponse:tape||(r===-1?"jamais vu":"je ne sais plus faire"),ok:r===1?1:0,ms});
     DER={sid,q,r};question(sid);};
-  if(q.o)$("#lpb").querySelectorAll(".opts button").forEach(b=>b.addEventListener("click",()=>rend(+b.dataset.i===q.r?1:0)));
-  else{const inp=$("#ev-in"),va=()=>{const r=juge(q,inp.value);if(r==null){$("#ev-msg").textContent=inp.value.trim()?`Écris-le comme dans l'exemple : ${q.f||(String(q.r).includes(";")?"3 ; −1/2":"−3 ou 5/2")}`:"Écris une réponse, ou choisis en dessous.";inp.focus();return;}rend(r);};
+  if(q.o)$("#lpb").querySelectorAll(".opts button").forEach(b=>b.addEventListener("click",()=>rend(+b.dataset.i===q.r?1:0,A.brut(q.o[+b.dataset.i]))));
+  else{const inp=$("#ev-in"),va=()=>{const r=juge(q,inp.value);if(r==null){$("#ev-msg").textContent=inp.value.trim()?`Écris-le comme dans l'exemple : ${q.f||(String(q.r).includes(";")?"3 ; −1/2":"−3 ou 5/2")}`:"Écris une réponse, ou choisis en dessous.";inp.focus();return;}rend(r,inp.value.trim());};
     $("#ev-ok").addEventListener("click",va);inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();va();}});if(matchMedia("(pointer:fine)").matches)inp.focus();}
   $("#ev-jv").addEventListener("click",()=>rend(-1));$("#ev-nsp").addEventListener("click",()=>rend(0));}
 
@@ -133,7 +134,8 @@ function carte(){const L=matieres(),P=prochaine();if(!L.length)return "";const n
   if(!P)return `<p class="gomore"><a href="#/evaluer">Ton niveau dans chaque matière</a></p>`;
   return `<section class="el-recap xp-carte"><p class="prekick">Ton niveau avant les examens · ${nf} matière${nf>1?"s":""} sur ${L.length}</p><p><b>7 min par matière</b>, en partant de tes CC1 et CC2. Ensuite, tes feuilles, tes parcours et ta séance du jour enlèvent ce que tu sais.</p><div class="acts"><a class="btn pri" href="#/evaluer/${P.sid}/go">${commence(P.sid)?"Reprendre":"Commencer"} : ${NOM[P.sid]}</a><a class="btn" href="#/evaluer">Voir tout</a></div></section>`;}
 
-window.EVALUATION={carte,niveaux,fait,commence,estimation,parNiveau,suivante,matieres,est,juge,avant,rappel:(sid,n)=>(themeDe(sid,n)||{}).rap||"",
+/* quatre réponses suffisent pour refaire la feuille, même s'il s'arrête avant la fin */
+window.EVALUATION={assez:sid=>fait(sid)||evDe(sid).L.length>3,carte,niveaux,fait,commence,estimation,parNiveau,suivante,matieres,est,juge,avant,rappel:(sid,n)=>(themeDe(sid,n)||{}).rap||"",
   de:(sid,ep)=>!!(A&&V[sid]&&V[sid].ep===ep),parties:sid=>V[sid]&&V[sid].feuille||null,cas:estCas,liste:(sid,k)=>liste(sid,parNiveau(sid)[k])};
 const init0=EXT.init;
 EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;try{ext.routes=ext.routes||{};ext.routes.evaluer=route;O.adapteTout();}catch(e){console.error(e);}return ext;};

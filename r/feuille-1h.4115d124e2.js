@@ -43,7 +43,7 @@ const toi=(cc,q,r)=>`<div class="fa-toi" data-cc="${cc}"><p class="fa-k2">À toi
 /* d'après l'évaluation (sa demande du 29/12) : une partie sue passe en bas, repliée ; une partie à revoir commence par l'exercice, la méthode
    en dessous ; le temps gagné va aux notions de l'examen que la feuille n'avait pas, tirées du parcours. Sans évaluation, rien ne change */
 const EX=/<div class="fa-toi"[\s\S]*?<\/details>/g,mots=h=>h.replace(/<[^>]+>/g," ").split(/\s+/).filter(m=>/[\p{L}\p{N}]/u.test(m)).length;
-function adaptee(sid,D){const V=window.EVALUATION,O=window.EXPRESS_OUTILS,M=V&&V.parties(sid);if(!M||!O||!V.de(sid,D.ep)||!V.fait(sid))return D;
+function adaptee(sid,D){const V=window.EVALUATION,O=window.EXPRESS_OUTILS,M=V&&V.parties(sid);if(!M||!O||!V.de(sid,D.ep)||!V.assez(sid))return D;
   const nv=V.niveaux(sid),su=[],norm=[],cas=[],vus={};let tot=0;
   D.parties.forEach((p,k)=>{const ids=M[k]||[],L=ids.map(i=>nv[i]);ids.forEach(i=>{vus[i]=1;});if(L.length&&L.every(x=>x==="su")){su.push(p);return;}
     let q=p;const exos=p.h.match(EX);
