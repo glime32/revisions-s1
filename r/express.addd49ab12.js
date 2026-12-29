@@ -87,7 +87,7 @@ function accueil(sid,ep){arrete();const C=X(sid,ep),S=SUBJ[sid],B=bilan(sid,ep),
    <section class="el-recap"><p class="el-gros"><span class="el-n">${virg(B.pts)}</span> points ${C.du} sur 20 que tu sais aller chercher</p>${jauge(C,B.pts)}${B.dernier?`<p class="el-pt">Dernier sujet express : ${virg(B.dernier.note)} sur 20${B.meilleur>B.dernier.note?` (meilleur : ${virg(B.meilleur)})`:""}.</p>`:""}</section>
    <div class="acts"><a class="btn pri big" href="${base(sid,ep)}/go">${neuf?`Commencer · ${dureeTxt(C)} chrono`:ou}</a>${neuf?"":`<button class="btn" id="xp-zero">Tout recommencer</button>`}${p.i<N?`<a class="btn" href="${base(sid,ep)}/sujet">Aller au sujet express</a>`:""}</div>
    ${neuf?"":`<p class="muted">Chrono : ${passe} min sur ${maxMin(C)}.</p>`}
-   <h2>Le parcours, ce qui rapporte le plus d'abord</h2><div class="el-bar">${lignes}</div>
+   <h2>${C.liste||"Le parcours, ce qui rapporte le plus d'abord"}</h2><div class="el-bar">${lignes}</div>
    ${PL?`<h2>Si tu as le temps</h2><p>Pas compris dans les ${dureeTxt(C)}, et jamais dans ton planning : ${PL.notions.map(n=>n.t.charAt(0).toLowerCase()+n.t.slice(1)).join(" ; ")}, puis le sujet express complet.</p><div class="acts"><a class="btn" href="${base(sid,ep+"plus")}">La suite · ${dureeTxt(PL)}</a></div>`:""}</div>`;
   const z=$("#xp-zero");if(z)z.addEventListener("click",()=>{garde(sid,ep,{i:0,st:0,k:(p.k||0)+1,ms:0,bq:0,bres:[],bk:(p.bk||0)+1});accueil(sid,ep);});}
 
@@ -110,7 +110,7 @@ const lienLecon=(sid,n)=>{const g=n.exo&&GEN.par[n.exo.g],l=(g&&g.lecons||[]).ma
   return l?`Trop flou ? <a href="#/lecon/${sid}/${l.id}">La leçon pas à pas</a>, ${l.min} min.`:"";};
 const lienBase=(sid,k)=>{const f=(window.BASES||{})[k];if(!f)return "";const s=(SUBJ[sid].pages||[]).some(p=>p.id==="rappel-"+k)?sid:f[0];
   return `Une base te manque ? <a href="#/${s}/p/rappel-${k}">${f[1]}, en ${f[2]} min</a>.`;};
-const aideNotion=(sid,n)=>{const L=[lienLecon(sid,n),n.base?lienBase(sid,n.base):""].filter(Boolean);return L.length?`<p class="muted">${L.join(" ")} Ta place ici est gardée.</p>`:"";};
+const aideNotion=(sid,n,C)=>{const L=[C&&C.aide,lienLecon(sid,n),n.base?lienBase(sid,n.base):""].filter(Boolean);return L.length?`<p class="muted">${L.join(" ")} Ta place ici est gardée.</p>`:"";};
 /* la séance du jour en cours, si cette notion en fait partie */
 const enSeance=(sid,ep,id)=>{const o=seLit();return o&&!o.fin&&o.sid===sid&&o.ep===ep&&o.ids.includes(id)?o:null;};
 /* quand s'arrêter : à la fin du bloc, le bloc suivant du jour ou « c'est fini » ; au milieu, une pause toutes les 25 min de travail (chrono du parcours) */
@@ -123,7 +123,7 @@ function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(
   const n=C.notions[p.i],B=bilan(sid,ep),S=SUBJ[sid],s0=enSeance(sid,ep,n.id),rang=s0?s0.ids.indexOf(n.id)+1:p.i+1,sur=s0?s0.ids.length:N;/* dans la séance, on compte les notions du bloc, pas les dix du parcours */
   cadre(sid,ep,p.st>=2?`${rang}/${sur} · ${virg(n.pts)} pt${n.pts>1?"s":""} · ${exoMin(n)} min`:`Notion ${rang} sur ${sur}${s0?" de ta séance":""} · ${virg(n.pts)} point${n.pts>1?"s":""} ${C.du} · ${n.ou}`,B.pts);const b=$("#lpb");
   const va=st=>{tic();const q=posDe(sid,ep);q.st=st;garde(sid,ep,q);notion(sid,ep);};
-  if(p.st===0){b.innerHTML=tx(`<p class="prekick">L'essentiel · ${virg(Math.max(1,n.lect))} min</p><h2>${n.t}</h2>${n.ess}${aideNotion(sid,n)}`);
+  if(p.st===0){b.innerHTML=tx(`<p class="prekick">L'essentiel · ${virg(Math.max(1,n.lect))} min</p><h2>${n.t}</h2>${n.ess}${aideNotion(sid,n,C)}`);
     pied(`${presse(sid,ep)}<button class="btn pri big" id="xp-go">La méthode ${C.du}</button>`);$("#xp-go").addEventListener("click",()=>va(1));return;}
   if(p.st===1){b.innerHTML=tx(`<p class="prekick">La méthode ${C.du}</p><h2>${n.t}</h2>${n.meth}${n.piege?`<div class="piege"><b>Le piège.</b>${/^\s*<(p|ul|ol)[ >]/.test(n.piege)?n.piege:`<p>${n.piege}</p>`}</div>`:""}`);/* le piège après la méthode : il cite souvent son exemple */
     pied(`<button class="btn" id="xp-av">Revoir l'essentiel</button><button class="btn pri big" id="xp-go">À toi : l'exercice</button>`);

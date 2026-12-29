@@ -1509,7 +1509,7 @@ window.addEventListener("hashchange",route);
  addEventListener("resize",()=>{if(innerWidth!==lg){lg=innerWidth;planCoupe();}});
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(planCoupe);
  if(new URLSearchParams(location.search).get("maths")!=="0"){
-  const matiere=()=>{const p=(location.hash||"#/").slice(2).split("/").filter(Boolean),sid=p[0]==="lecon"?p[1]:p[0];
+  const matiere=()=>{const p=(location.hash||"#/").slice(2).split("/").filter(Boolean),sid=p[0]==="lecon"||p[0]==="express"&&p[1]==="aut"?p[1]:p[0];/* en Automates, a et b sont des lettres à lire, pas des nombres */
     if(SIDS.includes(sid))return sid;const q=main.querySelector("[data-mots]");return q?q.dataset.mots:"";};
   const passe=R=>{const sid=matiere();if(sid&&!MATHS.includes(sid))return;obs.disconnect();
     try{R.filter(e=>!R.some(x=>x!==e&&x.contains(e))).forEach(e=>W.formules(e,true));}catch(e){console.error(e);}
