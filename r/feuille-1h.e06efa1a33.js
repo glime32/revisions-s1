@@ -26,6 +26,12 @@ const CSS=`<style>
 .fa-page .preuve{border-left:3px solid var(--sc);padding-left:12px}
 .fa-page .preuve ol{margin:.3em 0}
 .fa-page pre.code{max-width:100%}@media (max-width:480px){.fa-page pre.code{font-size:.78rem}}
+.az-lampe{display:block;width:300px;max-width:100%;height:auto;margin:6px 0;font-size:14px}
+.az-pas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.az-pas li{display:grid;gap:4px;padding:12px;border:2px solid var(--trait);border-radius:14px;min-width:0}.az-pas p{margin:0}
+.az-mot{display:flex;gap:5px}.az-mot span{min-width:1.7em;text-align:center;border:2px solid var(--trait);border-radius:8px;font-weight:700}
+.az-mot .lu{opacity:.45}.az-mot .la{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 35%,#000)}
+.az-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.az-liste>div{display:flex;flex-wrap:wrap;gap:6px 12px;align-content:start;padding:12px 14px;border:2px solid var(--trait);border-radius:14px}.az-liste>div:first-child{border-color:var(--sc)}.az-liste b{flex-basis:100%}
 .fa-page .mx-l{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </style>`;
 const mat=(R,aug)=>{const c=R[0].length;return `<span class="mat" style="--n:${c}">${R.map(r=>r.map((x,j)=>`<span${aug!=null&&j===aug?' class="au"':""}>${String(x).replace(/^-/,"−").replace(/^[a-z]$/,"<i>$&</i>")}</span>`).join("")).join("")}</span>`;};
@@ -81,11 +87,12 @@ ${D.parties.map((p,k)=>sec(k+1,p.t,`<p class="fa-info"><span class="chip">${p.mi
 <p><b>Et après ?</b> ${D.apres}</p>
 <p class="muted">Durée comptée : 40 mots par minute pour lire et comprendre, et 1,3 fois le temps de l'épreuve pour chaque exercice, écriture et correction comprises. Les exercices sont écrits par Claude sur le modèle des anciens sujets, et leurs résultats sont recalculés par programme.</p></div>`));
 
-/* D : {ep, t, lead, carte, fin, apres, parties:[{t, min, info, h}]}. Une partie hors:true sort de la feuille et va dans D.hors. La carte s'affiche en tête de la matière, avant le parcours (express.js) */
+/* D : {ep, t, lead, carte, fin, apres, parties:[{t, min, info, h}]}. Une partie hors:true sort de la feuille et va dans D.hors ; avec suite:{t, lead}, ces parties ont leur page, #/<matière>/p/feuille-suite. La carte s'affiche en tête de la matière, avant le parcours (express.js) */
 const L={};
 function pose(sid,D){L[sid]=D;D.hors=D.parties.filter(p=>p.hors);D.parties=D.parties.filter(p=>!p.hors);const S=(window.SUBJ||{})[sid];if(!S)return;
   D.t=D.t.replace(/1 h$/,"1\u00a0h");
   S.pages.unshift({id:"feuille-1h",t:D.t,render:(el,{sec})=>{el.innerHTML=html(D,sec);chrono(el,sid,D.parties,D.fin);}});
+  if(D.suite&&D.hors.length)S.pages.push({id:"feuille-suite",t:D.suite.t,render:(el,{sec})=>{el.innerHTML=CSS+window.W.tx(insec(`<div class="fa-page"><div class="title-row"><h1>${D.suite.t}</h1></div>${D.suite.lead}${D.hors.map((p,k)=>sec(k+1,p.t,`<p class="fa-info"><span class="chip">${p.min} min</span><span>${p.info}</span></p>${p.h}`)).join("\n")}</div>`));}});
   S.fiches=S.fiches||{};
   S.fiches[D.ep]=`<section class="el-recap xp-carte"><p class="prekick nf">La feuille d'une heure</p><p><b>${D.t}</b> : ${D.carte}</p><div class="acts"><a class="btn pri big" href="#/${sid}/p/feuille-1h">Ouvrir la feuille · 1 h</a></div></section>`+(S.fiches[D.ep]||"");}
 window.F1H={L,pose,toi,mat,ligne};

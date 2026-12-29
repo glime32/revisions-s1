@@ -5,13 +5,49 @@
 const U=window.GEN&&window.GEN.aut;if(!U)return;
 const {pose,toi}=window.F1H,E=s=>U.erH(s),D=(noms,init,fin,T)=>U.dessin(U.auto(noms,init,fin,T)),Lu=u=>`L<sub>${u}</sub>`;
 const tab=(tete,L)=>`<table class="tbl"><thead><tr>${tete.map(x=>`<th class="var">${x}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+/* « Depuis zéro » (29/12, ses mots : « g pas compris 1 seul mots de la page des automates ») : la lampe, d'abord avec des gestes, puis avec les lettres.
+   gestes : les gestes en toutes lettres, sans départ ni rond double ; ici : l'état où l'on est */
+const LAMPE=[["0","a","1"],["0","b","0"],["1","a","0"],["1","b","1"]];
+function lampe({gestes,ici}){const X=[82,218],Y=88,R=27,[A,B]=gestes?["j'appuie","j'attends"]:["a","b"],fl=(x,y,ux,uy)=>`<path d="M${x},${y} L${x-9*ux-5*uy},${y-9*uy+5*ux} L${x-9*ux+5*uy},${y-9*uy-5*ux} Z" fill="currentColor" stroke="none"/>`,tr='fill="none" stroke="currentColor" stroke-width="1.6"',tx=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle">${s}</text>`;
+  const rond=k=>{const x=X[k],on=k===1,la=ici===k;return `<circle cx="${x}" cy="${Y}" r="${R}" fill="${la?"color-mix(in srgb,var(--sc) 55%,#000)":"var(--bg,transparent)"}" stroke="${la?"var(--sc)":"currentColor"}" stroke-width="${la?3.5:1.7}"/>${!gestes&&on?`<circle cx="${x}" cy="${Y}" r="${R-5}" fill="none" stroke="currentColor" stroke-width="1.4"/>`:""}<circle cx="${x}" cy="${Y-3}" r="8" fill="${on?"var(--ambre)":"none"}" stroke="${on?"var(--ambre)":"currentColor"}" stroke-width="1.6"/><path d="M${x-4},${Y+8} h8 M${x-3},${Y+12} h6" stroke="currentColor" stroke-width="1.8"/><path d="M${x-10},${Y-R+2} C${x-30},${Y-R-34} ${x+30},${Y-R-34} ${x+10},${Y-R+2}" ${tr}/>${fl(x+10,Y-R+2,-0.45,0.89)}${tx(x,Y-R-31,B)}${tx(x,Y+R+18,(gestes?"":k+" : ")+(on?"allumée":"éteinte"))}`;};
+  return `<svg class="az-lampe" viewBox="0 12 300 126" role="img" aria-label="${gestes?"Une lampe éteinte ou allumée : appuyer change, attendre ne change rien":"L'automate de la lampe : départ 0, rond double 1"+(ici==null?"":", tu es dans l'état "+ici)}"><path d="M${X[0]+22},${Y-17} Q150,46 ${X[1]-22},${Y-17}" ${tr}/>${fl(X[1]-22,Y-17,0.88,0.47)}${tx(150,52,A)}<path d="M${X[1]-22},${Y+17} Q150,130 ${X[0]+22},${Y+17}" ${tr}/>${fl(X[0]+22,Y+17,-0.88,-0.47)}${tx(150,134,A)}${rond(0)}${rond(1)}${gestes?"":`<path d="M20,${Y} H${X[0]-R}" ${tr}/>${fl(X[0]-R,Y,1,0)}`}</svg>`;}
+const va=(q,x)=>+LAMPE.find(t=>t[0]===String(q)&&t[1]===x)[2],DIT={a:"J'appuie",b:"J'attends"};
+function lecture(m){let q=0;const P=[["Au départ, la lampe est éteinte : état 0.",0,-1]];[...m].forEach((x,i)=>{const n=va(q,x);P.push([`${DIT[x]} : ${n===q?"je reste en "+n:"de "+q+" à "+n}.`,n,i]);q=n;});
+  return `<ol class="az-pas">${P.map(([s,n,i])=>`<li><p class="az-mot" aria-hidden="true">${[...m].map((x,k)=>`<span${k===i?' class="la"':k<i?' class="lu"':""}>${x}</span>`).join("")}</p>${lampe({ici:n})}<p>${s}</p></li>`).join("")}</ol>`;}
 const FINIT=[["1","a","1"],["1","b","1"],["1","a","2"],["2","b","3"]];
 pose("aut",{ep:"exam",t:"L'examen d'Automates en 1 h",fin:"Bon examen.",
-carte:"lire un automate, le déterminiser, les quotients et leur preuve, les expressions régulières. Tout est expliqué, avec cinq exercices.",
-lead:`<p><b>Jeudi 7 janvier, 13 h, 1 heure</b>, sans aucun document. Dans chaque partie : les mots, un exemple, puis un exercice à écrire avant d'ouvrir le corrigé.</p>`,
-apres:`<a href="#/express/aut/exam">Le parcours en 1 h 30</a> reprend tout sur le sujet de janvier 2026. Pas dans cette feuille : les <a href="#/aut/annales">autres opérations des sujets de 2023 à 2025</a>.`,
+carte:"on part de zéro, avec une lampe et un bouton. Puis lire un automate, le déterminiser, les quotients. Cinq exercices.",
+suite:{t:"Automates : la suite de la feuille",lead:`<p>Une partie de plus que <a href="#/aut/p/feuille-1h">la feuille d'1 h</a>, à faire après elle.</p>`},
+lead:`<p>Tu n'es pas allé en cours ? C'est fait pour. La première partie n'utilise aucun mot que tu ne connais pas.</p>`,
+apres:`<a href="#/express/aut/exam">Le parcours en 1 h 30</a> reprend tout sur le sujet de janvier 2026. Pas dans cette feuille : <a href="#/aut/p/feuille-suite">les expressions régulières et les deux conditions à la fois</a>, et les <a href="#/aut/annales">autres opérations des sujets de 2023 à 2025</a>.`,
 parties:[
-{t:"Lire un automate",min:10,info:"A2 et A3, marqués « attention, CC » au TD du 5 novembre. Question 4 du QCM.",h:`
+{t:"Depuis zéro : une lampe et un bouton",min:14,info:"Aucun cours à connaître avant.",h:`
+<p><b>Oublie le cours.</b> On part d'une lampe. Elle est éteinte ou allumée. Quand tu appuies sur le bouton, elle change. Quand tu attends, rien ne change.</p>
+${lampe({gestes:1})}
+<p>Suis les flèches avec le doigt. « J'appuie » mène à l'autre rond. « J'attends » fait un tour et revient au même rond.</p>
+<h3>Le même dessin, avec les mots du cours</h3>
+<p>On raccourcit : <b>a</b> pour « j'appuie », <b>b</b> pour « j'attends ». Au début, la lampe est éteinte. On veut finir avec la lampe allumée.</p>
+${lampe({})}
+<ul><li>Un geste s'appelle une <b>lettre</b> : ici a ou b.</li>
+<li>Un rond s'appelle un <b>état</b>. C'est la situation en ce moment. État 0 : éteinte. État 1 : allumée.</li>
+<li>Une <b>flèche</b> dit dans quel état on arrive quand on lit sa lettre.</li>
+<li>La petite flèche qui vient de nulle part montre le <b>départ</b>. Le cours dit « état initial ».</li>
+<li>Le rond double montre où il faut finir. Le cours dit « état <b>acceptant</b> ».</li>
+<li>Le dessin entier s'appelle un <b>automate</b>.</li></ul>
+<h3>Lire un mot, une lettre à la fois</h3>
+<p>Plusieurs gestes à la suite, c'est un <b>mot</b>. Le mot aba veut dire : j'appuie, j'attends, j'appuie. On le lit de gauche à droite. Le rond rempli montre où tu es.</p>
+${lecture("aba")}
+<p>Il n'y a plus de lettre. Tu es dans l'état 0, un rond simple : le mot aba est <b>refusé</b>.</p>
+<p>Arrête-toi une lettre plus tôt. Le mot ab finit dans l'état 1, le rond double : ab est <b>accepté</b>.</p>
+<h3>La liste des mots acceptés</h3>
+<p>À l'entrée d'une fête, quelqu'un a la liste des invités. Ici, les invités sont les mots qui finissent sur le rond double.</p>
+<div class="az-liste"><div><b>Sur la liste</b><span>a</span><span>ab</span><span>ba</span><span>bab</span><span>aaa</span><span>…</span></div><div><b>Pas sur la liste</b><span>b</span><span>aa</span><span>aba</span><span>bb</span><span>…</span></div></div>
+<p>Cette liste s'appelle un <b>langage</b>. Elle ne finit jamais, alors on la dit en une phrase. La lampe finit allumée si on a appuyé 1 fois, 3 fois, 5 fois… Le langage, c'est donc « les mots qui ont un nombre impair de a ».</p>
+<p>Et si tu ne fais aucun geste ? Ça compte comme un mot, le <b>mot vide</b>. On l'écrit <b>ε</b>. Tu restes au départ, dans l'état 0 : ε est refusé.</p>
+${toi(2,`<p>La même lampe, dessinée comme au cours :</p>${D(["0","1"],["0"],["1"],LAMPE)}<p>1) Lis bab. Écris l'état au départ, puis après chaque lettre. Accepté ou refusé ? 2) Pareil pour aab. 3) Trouve un mot accepté de 4 lettres.</p>`,
+`<ol><li>bab : 0, 0, 1, 1. Rond double : <b>accepté</b>.</li><li>aab : 0, 1, 0, 0. Rond simple : <b>refusé</b>.</li><li>Par exemple <b>abbb</b>, avec un seul a, ou <b>aaab</b>, avec trois a.</li></ol><p><b>Piège</b> : seul le dernier état compte. Passer par le rond double en chemin ne suffit pas.</p>`)}`},
+
+{t:"Lire un automate",min:9,info:"A2 et A3, marqués « attention, CC » au TD du 5 novembre. Question 4 du QCM.",h:`
 <p><b>Un mot</b> est une suite de lettres, ici a et b. <b>ε</b> est le mot vide, sans aucune lettre. <b>Un langage</b> est un ensemble de mots.</p>
 <p><b>Un automate</b> lit un mot lettre par lettre en suivant des flèches. Il part de l'état <b>initial</b> (la flèche d'entrée). Le mot est <b>accepté</b> si on peut finir sur un état <b>acceptant</b> (double rond).</p>
 ${D(["1","2","3"],["1"],["3"],FINIT)}
@@ -22,7 +58,7 @@ ${tab(["état","a","b"],[["→ 1","1, 2","1"],["2","—","3"],["* 3","—","—"
 ${toi(3.5,`${D(["p","q","r"],["p"],["r"],[["p","a","q"],["p","b","p"],["q","a","q"],["q","a","r"],["q","b","r"],["r","b","p"]])}<p>1) Écrire sa table. 2) Est-il déterministe ? complet ? 3) Les mots aa, abb et baab sont-ils acceptés ?</p>`,
 `${tab(["état","a","b"],[["→ p","q","p"],["q","q, r","r"],["* r","—","p"]])}<p>Non déterministe : deux états dans la case (q, a). Non complet : la case (r, a) est vide.</p><ul><li>aa : {p}, {q}, {q, r}. <b>Accepté</b>.</li><li>abb : {p}, {q}, {r}, {p}. <b>Refusé</b>.</li><li>baab : {p}, {p}, {q}, {q, r}, {p, r}. <b>Accepté</b>.</li></ul>`)}`},
 
-{t:"Déterminiser, puis le complémentaire",min:12,info:"Janvier 2026, exercice 3, 3 points. Une recette sans surprise.",h:`
+{t:"Déterminiser, puis le complémentaire",min:11,info:"Janvier 2026, exercice 3, 3 points. Une recette sans surprise.",h:`
 <p><b>L'idée</b> : au lieu de suivre plusieurs chemins, on suit <b>l'ensemble</b> des états possibles. Chaque ensemble devient un état.</p>
 <ol><li>La première ligne est l'ensemble des états initiaux.</li><li>Pour chaque lettre, on réunit les arrivées de tous les états de l'ensemble.</li><li>Chaque ensemble nouveau a sa ligne. On s'arrête quand il n'y en a plus.</li><li>Un ensemble est acceptant s'il contient au moins un état acceptant.</li></ol>
 <p><b>Exemple</b>, avec l'automate du début :</p>
@@ -33,7 +69,7 @@ ${tab(["état","a","b","acceptant ?"],[["{1}","{1, 2}","{1}","non"],["{1, 2}","{
 ${toi(5,`${D(["1","2","3"],["1"],["3"],[["1","a","1"],["1","a","2"],["2","b","2"],["2","b","3"],["3","a","1"]])}<p>1) Déterminiser cet automate : la table complète, avec la colonne « acceptant ? ». 2) Quels états seraient acceptants pour le complémentaire ?</p>`,
 `${tab(["état","a","b","acceptant ?"],[["{1}","{1, 2}","∅","non"],["{1, 2}","{1, 2}","{2, 3}","non"],["{2, 3}","{1}","{2, 3}","oui"],["∅","∅","∅","non"]])}<p>Pour le complémentaire : <b>{1}, {1, 2} et ∅</b>.</p><p><b>Piège</b> : oublier la ligne ∅. Sans elle, l'automate n'est pas complet.</p>`)}`},
 
-{t:"Les quotients",min:14,info:"Janvier 2026, exercice 4 : 9 points sur 20, avec la partie suivante.",h:`
+{t:"Les quotients",min:13,info:"Janvier 2026, exercice 4 : 9 points sur 20, avec la partie suivante.",h:`
 <p>${Lu("u")} = { v | uv ∈ L }. En mots : <b>ce qu'on peut écrire après u pour obtenir un mot de L</b>.</p>
 <p><b>L est une liste.</b> On garde les mots qui commencent par u, et on efface ce début. L = {ab, aab, ba} :</p>
 <ul><li>${Lu("a")} = {b, ab} ;</li><li>${Lu("b")} = {a} ;</li><li>${Lu("ab")} = {ε}, car après ab il n'y a plus rien à écrire.</li></ul>
@@ -58,7 +94,7 @@ ${tab(["état","a","b","acceptant ?"],[["→ q0 = "+E("ab*"),"q1","q2","non"],["
 ${toi(5.5,`<p>1) L = ${E("a*b")} : trouver tous ses quotients, puis la table de l'automate qu'ils forment. 2) Cache la page et réécris la preuve.</p>`,
 `<p>Par a : ${E("a*b")} = L. Par b : {ε}. De {ε}, on ne peut plus rien lire : ∅ par a et par b.</p>${tab(["état","a","b","acceptant ?"],[["→ q0 = "+E("a*b"),"q0","q1","non"],["q1 = {ε}","q2","q2","oui"],["q2 = ∅","q2","q2","non"]])}<p>Pour la preuve, il te faut trois choses : A déterministe, le nouvel état initial q<sub>u</sub>, et les quatre équivalences.</p>`)}`},
 
-{t:"Expressions régulières et deux conditions",min:11,info:"QCM (5 points), exercice 2, et 3.5 marqué « examen » au TD du 26 novembre.",h:`
+{t:"Expressions régulières et deux conditions",hors:true,min:11,info:"QCM (5 points), exercice 2, et 3.5 marqué « examen » au TD du 26 novembre.",h:`
 <p><b>+</b> veut dire « ou ». L'<b>étoile</b> répète zéro fois ou plus, donc ${E("(ab)*")} contient ε, ab, abab. ${E("(a + b)*")} donne tous les mots.</p>
 <ul><li>Au moins un a : ${E("(a + b)*a(a + b)*")}.</li><li>Un nombre pair de a : ${E("(b*ab*a)*b*")}.</li></ul>
 <p><b>Au QCM</b>, un seul mot suffit pour écarter une expression : un mot en trop, ou un mot qui manque. Essaie ε, a, b, puis un mot un peu long. Une mauvaise case coûte 0,5 point.</p>
