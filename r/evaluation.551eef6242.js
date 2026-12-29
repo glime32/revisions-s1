@@ -32,6 +32,8 @@ const matieres=()=>Object.keys(V).filter(s=>A.SUBJ[s]).map(sid=>({sid,E:epDe(sid
   .sort((a,b)=>(a.E.day+a.E.start<b.E.day+b.E.start?-1:1));
 /* ajout : une notion de la feuille d'1 h qui n'est pas dans le parcours de l'examen */
 const notionsDe=sid=>O.toutes(sid,V[sid].ep).concat(V[sid].ajout||[]),ptsDe=(sid,n)=>(notionsDe(sid).find(x=>x.id===n)||{}).pts||0;
+/* nf : ni « a », ni « f 0 », ni « x » ne passent en écriture mathématique (Automates, PF, USI) */
+const brut=(sid,h)=>V[sid].nf?`<div class="nf">${h}</div>`:h;
 const estCas=(sid,n)=>(V[sid]&&V[sid].cas||[]).includes(n);
 const themeDe=(sid,n)=>V[sid].themes.find(T=>T.n===n);
 /* sa dernière réponse connue sur la notion : même notion aux CC (T.av : « épreuve/notion »), ou déjà faite dans le parcours de l'examen */
@@ -82,14 +84,14 @@ function bilan(sid){const r=parNiveau(sid),o=evDe(sid),e=estimation(sid),L=matie
   const faux=o.L.filter(x=>x.r!==1).map(x=>{const T=themeDe(sid,x.n);return T&&T.q[x.q];}).filter(Boolean);
   document.body.classList.remove("in-lesson");$("#main").className="s-"+sid;
   $("#main").innerHTML=tx(`<div class="page s-${sid}"><a class="back" href="#/evaluer">‹ Ton niveau</a><h1 class="stitle">${NOM[sid]} : ${f?"c'est mesuré":"ce que le site sait déjà"}</h1>
-   ${f?`<section class="el-recap"><p class="el-gros"><span class="el-n">${e[0]} à ${e[1]}</span> sur 20 si l'examen était aujourd'hui</p><p class="el-pt">Une estimation d'après ${o.L.length} question${o.L.length>1?"s":""} et tes CC. Pas une promesse.</p></section>`:""}
+   ${f?`<section class="el-recap"><p class="el-gros"><span class="el-n">${e[0]} à ${e[1]}</span> sur 20 si l'examen était aujourd'hui</p><p class="el-pt">Une estimation d'après ${o.L.length} question${o.L.length>1?"s":""}${V[sid].themes.some(T=>avant(sid,T.n))?" et tes CC":""}. Pas une promesse.</p></section>`:""}
    <div class="acts">${f?`${P?`<a class="btn pri big" href="#/evaluer/${P.sid}/go">${commence(P.sid)?"Reprendre":"Suite"} : ${NOM[P.sid]} · 7 min</a>`:""}<a class="btn${P?"":" pri big"}" href="#/${sid}/p/feuille-1h">Ma feuille d'1 h</a><a class="btn" href="#/express/${sid}/${V[sid].ep}">Mon parcours</a><a class="btn" href="#/evaluer">M'arrêter là</a>`:`<a class="btn pri big" href="#/evaluer/${sid}/go">${commence(sid)?"Reprendre":"Commencer · 7 min"}</a>`}</div>
    ${bloc("À apprendre",r.apprendre,"L'explication d'abord, puis un exercice.")}${bloc("À revoir",r.revoir,f?"Déjà vu : l'exercice d'abord, la méthode si tu bloques.":"Vu à tes CC.")}${bloc("Su",r.su,"Retiré de ta feuille et de ton parcours, toujours à un clic.")}${bloc("Pas encore mesuré",r[""],f?"Pas eu le temps en 7 min : ces notions restent dans ta feuille et ton parcours.":"C'est ce que l'évaluation demande.")}
-   ${faux.length?`<details class="ex"><summary><span>Tes erreurs, corrigées (${faux.length})</span></summary><div class="body">${faux.map(q=>`<div class="redac"><div>${q.q}</div><p><b>Réponse : ${montre(q)}</b></p><p>${q.e}</p></div>`).join("")}</div></details>`:""}
+   ${faux.length?`<details class="ex"><summary><span>Tes erreurs, corrigées (${faux.length})</span></summary><div class="body">${faux.map(q=>`<div class="redac">${brut(sid,`<div>${q.q}</div><p><b>Réponse : ${montre(q)}</b></p><p>${q.e}</p>`)}</div>`).join("")}</div></details>`:""}
    ${o.L.length?`<p><button class="btn" id="ev-raz" type="button">Refaire l'évaluation ${/^[AÉE]/.test(NOM[sid])?"d'":"de "}${NOM[sid]}</button></p>`:""}</div>`);
   const z=$("#ev-raz");if(z)z.addEventListener("click",()=>{A.emit({k:"ev",s:sid,raz:1});O.adapteTout();DER=null;location.hash=`#/evaluer/${sid}/go`;});}
 
-const montre=q=>q.o?q.o[q.r]:q.montre||(q.code?"<code>"+window.W.esc(q.r)+"</code>":"")||String(q.r).split(";").map(x=>`$${x.trim().replace(/-/g,"−")}$`).join(" ; ");
+const montre=q=>q.o?q.o[q.r]:q.montre||(q.code?"<code>"+window.W.esc(q.r)+"</code>":"")||String(q.r).split(";").map(x=>x.trim().replace(/-/g,"−")).join(" ; ");
 /* 1 juste, 0 faux, null : pas lisible */
 function juge(q,s){const G=window.GEN.outils;
   if(q.x){const vars=Object.assign({e:Math.E},q.v||{}),a=G.calcule(s,vars),b=G.calcule(q.r,vars);return a==null||Number.isNaN(a)?null:Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b))?1:0;}
@@ -105,12 +107,13 @@ function question(sid){const X=suivante(sid);clearInterval(TIC);if(!X){if(commen
    <div class="lp-kicker">${NOM[sid]} · question ${o.L.length+1}${k?" · un cran plus dur":""}</div><div class="lp-body" id="lpb"></div><div class="lp-foot" id="ev-pied"></div></div>`;
   queueMicrotask(()=>document.body.classList.add("in-lesson"));window.scrollTo(0,0);
   const ordre=q.o?R0.mel(q.o.map((_,i)=>i)):null;
-  $("#lpb").innerHTML=tx(`${DER&&DER.sid===sid?`<div class="verdict ${DER.r===1?"ok":"no"}">${DER.r===1?"Question d'avant : juste.":`Question d'avant : la réponse était ${montre(DER.q)}.`}</div>`:""}
-   <div class="lq lq-long">${/^\s*</.test(q.q)?q.q:`<p>${q.q}</p>`}</div>
-   ${q.o?`<div class="opts">${ordre.map(i=>`<button type="button" data-i="${i}">${q.o[i]}</button>`).join("")}</div>`
+  $("#lpb").innerHTML=tx(`${DER&&DER.sid===sid?`<div class="verdict ${DER.r===1?"ok":"no"}">${DER.r===1?"Question d'avant : juste.":`Question d'avant : la réponse était <span${V[sid].nf?` class="nf"`:""}>${montre(DER.q)}</span>.`}</div>`:""}
+   <div class="lq lq-long${V[sid].nf?" nf":""}">${/^\s*</.test(q.q)?q.q:`<p>${q.q}</p>`}</div>
+   ${q.o?`<div class="opts${V[sid].nf?" nf":""}">${ordre.map(i=>`<button type="button" data-i="${i}">${q.o[i]}</button>`).join("")}</div>`
      :`<div class="mq-row"><label class="en-case en-long">${q.l||"Réponse"}<input class="en-in en-large" id="ev-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${q.f||(String(q.r).includes(";")?"a ; b":"un nombre")}"></label></div><p class="muted" id="ev-msg" aria-live="polite"></p>`}
-   ${q.s?`<p class="muted" id="ev-src">D'où ça vient : ${q.s}.</p>`:""}
+   ${q.s?`<p class="muted" id="ev-src"></p>`:""}
    <p class="muted"><button class="linkbtn" type="button" id="ev-jv">Jamais vu</button> · <button class="linkbtn" type="button" id="ev-nsp">Je ne sais plus faire</button></p>`);
+  if(q.s)$("#ev-src").textContent="D'où ça vient : "+q.s.replace(/^(Tombé|Cours|Poly|Comme|La |Partie|Question|Feuille)/,m=>m.toLowerCase())+".";
   $("#ev-pied").innerHTML=q.o?"":`<button class="btn pri big" id="ev-ok" type="button">Valider</button>`;
   T0=Date.now();const reste=()=>{const c=$("#ev-ch");if(!c){clearInterval(TIC);return;}c.textContent=horloge(BUDGET*60e3-o.ms-(Date.now()-T0));};reste();TIC=setInterval(reste,1000);
   let parti=false;
