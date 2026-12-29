@@ -1,7 +1,7 @@
 /* Vidéos (sa demande du 29/12) : #/videos, une seule vidéo « à voir maintenant », puis la liste dans l'ordre des examens.
    Le lecteur note ce qui est vraiment lu ({k:"vid", v, vu, w, p}), activite.js en compte 75 %. Rien ne vient de son historique YouTube.
    Vidéos choisies en lisant leurs sous-titres à côté de ses cours : deb et fin (en secondes) enlèvent ce qui est hors programme.
-   b:1 : les bases, en bas de la matière, jamais proposées d'office (sa demande du 29/12 au soir : le niveau de l'examen d'abord).
+   b : en bas de la matière, jamais proposée d'office (sa demande du 29/12 au soir : le niveau de l'examen d'abord). 1 : les bases ; 2 : au cas où.
    q : des questions du quiz ou des leçons, par leur empreinte (hq d'app.js), ou écrites ici, avec leurs réponses refaites par tools/verif-videos.js. Contrôle : tools/verif-videos.js. */
 (function(){
 "use strict";
@@ -25,16 +25,16 @@ const L=[
   {q:"P est le plan x − y + z = 0 et M = (1, 2, 4). Quel est le projeté orthogonal H de M sur P ?",o:["(0, 3, 3)","(2, 1, 5)","(1, −1, 1)","(0, 1, 3)"],a:0,e:"n = (1, −1, 1), n · M = 3 et n · n = 3, donc H = M − n = (0, 3, 3). Vérification : 0 − 3 + 3 = 0.",link:"lin-ortho"},
   "tm0gzl"],
  n:"Le chapitre 7 : la distance de M à P est la longueur MH, avec H le projeté. Il cherche H avec trois produits scalaires. Ton cours va plus vite quand le plan passe par l'origine : H = M − λn, et tu trouves λ en écrivant que H est dans P."},
-{s:"lin",id:"M6dyV7sUU-k",t:"Noyau et image, trois exercices",qui:"Méthode Maths",dur:1306,q:[
+{s:"lin",id:"M6dyV7sUU-k",b:2,t:"Noyau et image, trois exercices",qui:"Méthode Maths",dur:1306,q:[
   {q:"f(x, y, z) = (x − y, y − z, z − x). Que vaut Ker(f) ?",o:["Vect((1, 1, 1))","{(0, 0, 0)}","Vect((1, −1, 0))","Vect((1, 1, 0), (0, 1, 1))"],a:0,e:"f(x, y, z) = 0 donne x = y, y = z et z = x. Les solutions sont les (x, x, x), donc Vect((1, 1, 1)).",link:"lin-ker-im"},
   {q:"Même f : (x, y, z) ↦ (x − y, y − z, z − x). Quand est-ce que (a, b, c) est dans Im(f) ?",o:["a + b + c = 0","a = b = c","a − b + c = 0","toujours : f est surjective"],a:0,e:"(x − y) + (y − z) + (z − x) = 0, donc il faut a + b + c = 0. Et ça suffit : avec z = 0, y = b et x = a + b, on retrouve (a, b, c).",link:"lin-ker-im"},
   {q:"f : ℝ³ → ℝ³ est linéaire, de matrice A. Que suffit-il de montrer pour que f − Id soit bijective ? (janvier 2024, ex. 6)",o:["A − I₃ est inversible","A est inversible","Ker(f) = {0}","A est différente de I₃"],a:0,e:"La matrice de f − Id est A − I₃. Une application linéaire de ℝ³ dans ℝ³ est bijective quand sa matrice est inversible.",link:"lin-ker-im"}],
- n:"Pas sûr : dans le TD 5, pas dans le poly. C'était l'exercice 6 en janvier 2024 et en janvier 2026. Il parle de « dimension » et de « théorème du rang », absents de ton cours. Garde sa deuxième méthode, sans eux : les images de (1, 0, 0), (0, 1, 0) et (0, 0, 1) engendrent Im(f). Une erreur à 19 min : h va de ℝ² dans ℝ⁴, elle n'est pas surjective."},
+ n:"Au cas où : le noyau n'a été vu ni en cours magistral ni dans le poly, seulement au TD 5 (exercices 10 et 11) et dans les examens de janvier 2024 et 2026. Il parle de « dimension » et de « théorème du rang », absents de ton cours. Garde sa deuxième méthode, sans eux : les images de (1, 0, 0), (0, 1, 0) et (0, 0, 1) engendrent Im(f). Une erreur à 19 min : h va de ℝ² dans ℝ⁴, elle n'est pas surjective."},
 
 {s:"lin",id:"QpwkRmrMWgc",b:1,t:"La matrice d'une application linéaire",qui:"Exo7Math",dur:1351,deb:340,fin:516,q:["gxcs2","1fg4rdt","360x"],
  n:"Un seul exemple, de ℝ³ dans ℝ². Chaque colonne est l'image d'un vecteur de la base canonique. Le reste de la vidéo change de base : ce n'est pas dans ton cours."},
-{s:"lin",id:"D3sb178BSqw",b:1,t:"Trouver le noyau, et dire si f est injective",qui:"jaicompris Maths",dur:582,fin:476,q:["1ry4w5d","5z61kq","7joojl"],
- n:"Pas sûr : le noyau est dans le TD 5, pas dans le poly. On résout f(u) = 0, puis on écrit la réponse avec Vect. Coupée avant le théorème du rang, absent de ton cours : pour l'image, garde la méthode de ta leçon, avec les équations."},
+{s:"lin",id:"D3sb178BSqw",b:2,t:"Trouver le noyau, et dire si f est injective",qui:"jaicompris Maths",dur:582,fin:476,q:["1ry4w5d","5z61kq","7joojl"],
+ n:"Au cas où, plus simple que l'autre : on résout f(u) = 0, puis on écrit la réponse avec Vect. Coupée avant le théorème du rang, absent de ton cours : pour l'image, garde la méthode de ta leçon, avec les équations."},
 {s:"lin",id:"DalK5o-DHB4",b:1,t:"L'inverse d'une matrice",qui:"Exo7Math",dur:542,q:["ymps1x","1wq6rhe","8dulo1"],
  n:"La formule pour une matrice 2 × 2, puis le pivot sur (A | I₃), la double matrice de ton cours."},
 {s:"lin",id:"oxTywIAVJZY",b:1,t:"Famille libre ou liée",qui:"Exo7Math",dur:565,q:["w7t71e","1n5d4ip","f1cej"],
@@ -94,6 +94,7 @@ const L=[
  n:"Variable, if, for, while, écrits un par un. Elle oublie l'espace avant ] : regarde l'erreur que ça donne."}
 ];
 const PAR={};L.forEach(v=>{v.d=(v.fin||v.dur)-(v.deb||0);PAR[v.id]=v;});
+const CAS={lin:"Au cas où : le noyau n'est ni dans les cours magistraux ni dans le poly, seulement au TD 5 et dans les examens de janvier 2024 et 2026"};
 const TAUX=.75,HOTE="https://www.youtube.com",EN_LIGNE="https://glime32.github.io/revisions-s1/";
 const CSS=`<style>
 .vi-cadre{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:2px solid var(--trait)}
@@ -178,8 +179,8 @@ function page(parts){ferme();
     <p class="muted" style="margin:0">La vidéo ne démarre pas ? <a href="${HOTE}/watch?v=${v.id}${v.deb?"&amp;t="+v.deb+"s":""}" target="_blank" rel="noopener">Regarde-la sur YouTube</a>, puis touche « Je l'ai déjà vue ».</p>
     <details class="day" id="vi-q"><summary><b>Les questions de cette vidéo</b><span>si tu veux, leur temps compte en plus</span></summary><div id="vi-qs" style="display:grid;gap:14px;padding:0 14px 14px"></div></details></section>
    <h2>Toute la liste</h2>
-   ${M.map(s=>{const V=L.filter(x=>x.s===s&&!x.b),B=L.filter(x=>x.s===s&&x.b),li=x=>`<li><a href="#/videos/${x.id}"${x===v?' aria-current="true"':""}${R[x.id].fait?' class="vue"':""}><b>${x.t}</b><span>${R[x.id].fait?"vue · ":""}${duree(x.d)}</span></a></li>`,f=V.filter(x=>R[x.id].fait).length;return `<details class="day s-${s}"${s===v.s?" open":""}><summary><b>${A.SUBJ[s].name}</b><span>${A.dayName(A.exam(A.SUBJ[s]).day,false,true)} · ${f} sur ${V.length} ${f>1?"vues":"vue"} · ${min(V.reduce((n,x)=>n+x.d,0))} min</span></summary>
-    <ul class="vi-l">${V.map(li).join("")}</ul>${B.length?`<p class="muted" style="margin:0;padding:0 16px 8px">Bases, si besoin</p><ul class="vi-l">${B.map(li).join("")}</ul>`:""}</details>`;}).join("")||"<p>Tous les examens sont passés.</p>"}
+   ${M.map(s=>{const V=L.filter(x=>x.s===s&&!x.b),bas=[[2,CAS[s]||"Au cas où"],[1,"Bases, si besoin"]].map(([k,t])=>[t,L.filter(x=>x.s===s&&x.b===k)]).filter(x=>x[1].length),li=x=>`<li><a href="#/videos/${x.id}"${x===v?' aria-current="true"':""}${R[x.id].fait?' class="vue"':""}><b>${x.t}</b><span>${R[x.id].fait?"vue · ":""}${duree(x.d)}</span></a></li>`,f=V.filter(x=>R[x.id].fait).length;return `<details class="day s-${s}"${s===v.s?" open":""}><summary><b>${A.SUBJ[s].name}</b><span>${A.dayName(A.exam(A.SUBJ[s]).day,false,true)} · ${f} sur ${V.length} ${f>1?"vues":"vue"} · ${min(V.reduce((n,x)=>n+x.d,0))} min</span></summary>
+    <ul class="vi-l">${V.map(li).join("")}</ul>${bas.map(([t,B])=>`<p class="muted" style="margin:0;padding:0 16px 8px">${t}</p><ul class="vi-l">${B.map(li).join("")}</ul>`).join("")}</details>`;}).join("")||"<p>Tous les examens sont passés.</p>"}
    <p class="muted">Vidéos choisies en lisant leurs sous-titres à côté de ton cours. Quand un passage est hors programme, le lecteur s'arrête avant.</p></div>`);
   const $=x=>main.querySelector(x);
   const temps=()=>{const e=$("#vi-tps");if(!e)return;const n=r.vu+(LU?LU.vu:0);

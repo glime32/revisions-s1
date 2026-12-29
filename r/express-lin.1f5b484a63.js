@@ -207,15 +207,15 @@ $$ {{ x + 3y − 3z = 0 ;; y − 2z − t = 0 }}$$</li>
   {t:"Calculer A² − kA, la relation qui donne l'inverse",ou:"comme l'exercice 3 de 2022 et le 6 du CC1 2024",pts:5,g:"AL10",lv:1}]
 },
 ct:{
- t:"L'examen d'Algèbre en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["kerim","abab","cours","ortho","proj"],court:[2,3,6],
- lead:"Cinq notions, 14,5 points sur 20 : ce qui est tombé en janvier 2024 et janvier 2026, et ce qui rapporte le plus d'abord (points estimés par moi : aucun barème n'est connu). Les autres notions sont en bas de page, dans « Si tu as le temps ». Les polynômes et les nombres complexes des anciens sujets ne sont ni dans le poly ni dans les TD de cette année : tu les sautes (pas confirmé par le prof). Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
- carte:"cinq notions qui font 14,5 points sur 20, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
- courtLead:"Trois questions de calcul sur ce que tu viens de voir : le noyau, l'image et une distance à un plan. Fais-les sans revenir aux notions. La note qui sort est une estimation (barème estimé par moi) ; le sujet complet, huit questions, est dans « Si tu as le temps ».",
- plusLead:"Ce qui ne tient pas dans 1 h 30 : cinq notions qui rapportent moins (5,5 points sur 20, estimés par moi), puis le sujet express complet, huit questions. Rien d'ici n'est dans ton planning.",
+ t:"L'examen d'Algèbre en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["relation","abab","ortho","proj","cours"],court:[0,5,6],
+ lead:"Cinq notions, 12,5 points sur 20 : ce qui est dans le poly de cette année et qui est tombé en janvier 2024 ou 2026, plus le chapitre 7 (points estimés par moi : aucun barème n'est connu). Le noyau et l'image sont en bas de page, dans « Si tu as le temps » : ils n'ont pas été vus en cours magistral et ne sont pas dans le poly, seulement au TD 5 et dans les anciens examens. Les polynômes et les nombres complexes des anciens sujets ne sont ni dans le poly ni dans les TD de cette année : tu les sautes (pas confirmé par le prof). Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
+ carte:"cinq notions qui font 12,5 points sur 20, d'abord ce qui est dans le poly, puis un sujet express noté sur 20.",
+ courtLead:"Trois questions de calcul sur ce que tu viens de voir : un inverse par une relation, une projection et une distance à un plan. Fais-les sans revenir aux notions. La note qui sort est une estimation (barème estimé par moi) ; le sujet complet, huit questions, est dans « Si tu as le temps ».",
+ plusLead:"Ce qui ne tient pas dans 1 h 30 : cinq notions (7,5 points sur 20, estimés par moi), dont le noyau et l'image, au cas où, puis le sujet express complet, huit questions. Rien d'ici n'est dans ton planning.",
  blancLead:"Huit questions de calcul, comme aux examens de janvier 2024 et 2026, plus une distance à un plan (chapitre 7) : une relation, une famille liée, le noyau et l'image, un sous-espace, une projection, une distance, puis une inverse. Fais-les sans revenir aux notions. Les démonstrations de cours ne sont pas dans ce sujet : refais-les sur papier avec leurs notions. La note qui sort est une estimation (barème estimé par moi).",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
- {id:"kerim",t:"Noyau, image, injective, surjective",pts:4,ou:"examens de janvier 2024 et 2026, ex. 6 ; pas sûr cette année : dans le TD 5, pas dans le poly",lect:2,exo:{g:"AL13",lv:2},
+ {id:"kerim",t:"Noyau, image, injective, surjective",pts:4,ou:"examens de janvier 2024 et 2026, ex. 6 ; au cas où : pas vu en cours magistral, pas dans le poly, seulement au TD 5",lect:2,exo:{g:"AL13",lv:2},
   ess:`<ul><li>Quand f est donnée par sa matrice A, on écrit d'abord f(x, y, z) : la ligne i de A donne la i-ème coordonnée.</li>
 <li><b>ker f</b>, ce sont les X tels que AX = 0 : on résout ce système homogène et on l'écrit Vect(…).</li>
 <li><b>im f</b> est le Vect des colonnes de A. Pour une équation, on fait le pivot sur (A | a b c) : chaque ligne nulle à gauche donne une équation entre a, b, c.</li>
@@ -242,7 +242,7 @@ ct:{
 <li>I − A et I − B sont donc inverses l'une de l'autre : (I − A)⁻¹ = I − B.</li>
 <li>Alors (I − B)(I − A) = I aussi, soit I − A − B + BA = I : BA = A + B.</li>
 <li>Comme AB = A + B, on a AB = BA.</li></ol>`},
- {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"janvier 2026, ex. 1",lect:2,base:"logique",
+ {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"janvier 2026, ex. 1 ; celles sur le noyau sont au cas où : TD 5, pas dans le poly",lect:2,base:"logique",
   rappel:{min:6,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que ker f est un sous-espace vectoriel de ℝⁿ ; (4) montre que si ker f = {${Z}}, alors f est injective.`,
    r:`<ol><li>f est linéaire si, pour tous x, x′ ∈ ℝⁿ et tout λ ∈ ℝ : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x).</li>
 <li>g ∘ f(x + x′) = g(f(x) + f(x′)) (f linéaire) = g(f(x)) + g(f(x′)) (g linéaire) = g ∘ f(x) + g ∘ f(x′). De même, g ∘ f(λx) = g(λf(x)) = λg(f(x)) = λ g ∘ f(x).</li>
@@ -341,4 +341,6 @@ ct:{
 }};
 const L=window.EXPRESS.lin;
 L.ct.notions.push(Object.assign({},L.cc2.notions.find(n=>n.id==="inverse"),{pts:0.5,base:"fractions",ou:"CC2 2022 à 2024, ex. 2 (pas tombé aux examens de 2024 et 2026)",exo:{g:"AL8",lv:2}}));
+/* le noyau en dernier : ni dans les cours magistraux, ni dans le poly (29/12) */
+L.ct.notions.push(...L.ct.notions.splice(L.ct.notions.findIndex(n=>n.id==="kerim"),1));
 })();
