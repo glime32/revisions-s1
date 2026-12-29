@@ -30,7 +30,9 @@ const epDe=sid=>{const S=A.SUBJ[sid],i=(A.examsOf(S)||[]).findIndex(e=>e.id===V[
 /* les matières dont l'examen est à venir, dans l'ordre des examens */
 const matieres=()=>Object.keys(V).filter(s=>A.SUBJ[s]).map(sid=>({sid,E:epDe(sid)})).filter(x=>x.E&&x.E.day&&A.NOW()<new Date(x.E.day+"T"+(x.E.start||"23:59")))
   .sort((a,b)=>(a.E.day+a.E.start<b.E.day+b.E.start?-1:1));
-const notionsDe=sid=>O.toutes(sid,V[sid].ep),ptsDe=(sid,n)=>(notionsDe(sid).find(x=>x.id===n)||{}).pts||0;
+/* ajout : une notion de la feuille d'1 h qui n'est pas dans le parcours de l'examen */
+const notionsDe=sid=>O.toutes(sid,V[sid].ep).concat(V[sid].ajout||[]),ptsDe=(sid,n)=>(notionsDe(sid).find(x=>x.id===n)||{}).pts||0;
+const estCas=(sid,n)=>(V[sid]&&V[sid].cas||[]).includes(n);
 const themeDe=(sid,n)=>V[sid].themes.find(T=>T.n===n);
 /* sa dernière réponse connue sur la notion : même notion aux CC (T.av : « épreuve/notion »), ou déjà faite dans le parcours de l'examen */
 function avant(sid,n){const T=themeDe(sid,n),cc=lu().cc;let d=null;
@@ -48,16 +50,16 @@ function niveaux(sid){if(!V[sid]||!A)return {};const m=NV[sid],J=A.journal().len
 
 function suivante(sid){const o=evDe(sid),reste=BUDGET+MARGE-o.ms/60e3,d=o.L[o.L.length-1],C=[];
   V[sid].themes.forEach(T=>{const R=o.rep[T.n],av=avant(sid,T.n),pts=ptsDe(sid,T.n),dur=av==="su"&&T.q.length>1?1:0;
-    if(!R){if(!reussie(sid,T.n))C.push({T,q:dur,v:10+pts*({su:0.7,moitie:0.9,rate:0.35}[av]||1)*(T.cas?0.4:1)});}
+    if(!R){if(!reussie(sid,T.n))C.push({T,q:dur,v:10+pts*({su:0.7,moitie:0.9,rate:0.35}[av]||1)});}
     else if(R[0]===1&&R[1]==null&&T.q.length>1)C.push({T,q:1,v:(d&&d.n===T.n&&pts>=3?100:0)+pts});});
   return C.sort((a,b)=>b.v-a.v).find(x=>est(x.T.q[x.q])<=reste)||null;}
 const commence=sid=>evDe(sid).L.length>0,fait=sid=>commence(sid)&&!suivante(sid);
 const prochaine=()=>{const L=matieres();return L.find(x=>commence(x.sid)&&!fait(x.sid))||L.find(x=>!fait(x.sid))||null;};
 
 /* une fourchette, d'après les points de chaque notion (estimés) : rien de plus sûr que ça */
-function estimation(sid){const nv=niveaux(sid),N=notionsDe(sid),tot=N.reduce((s,n)=>s+n.pts,0),P={su:0.85,revoir:0.5,apprendre:0.12,"":0.3};
+function estimation(sid){const nv=niveaux(sid),N=notionsDe(sid).filter(n=>!estCas(sid,n.id)),tot=N.reduce((s,n)=>s+n.pts,0),P={su:0.85,revoir:0.5,apprendre:0.12,"":0.3};
   const x=20*N.reduce((s,n)=>s+n.pts*P[nv[n.id]],0)/(tot||1);return [Math.max(0,Math.floor(x-2)),Math.min(20,Math.ceil(x+1.5))];}
-const parNiveau=sid=>{const nv=niveaux(sid),r={su:[],revoir:[],apprendre:[],"":[]};notionsDe(sid).forEach(n=>r[nv[n.id]].push(n));return r;};
+const parNiveau=sid=>{const nv=niveaux(sid),r={su:[],revoir:[],apprendre:[],"":[]};notionsDe(sid).forEach(n=>{if(!estCas(sid,n.id))r[nv[n.id]].push(n);});return r;};
 const court=(sid,n)=>(themeDe(sid,n.id)||{}).c||n.t.charAt(0).toLowerCase()+n.t.slice(1);
 const liste=(sid,L)=>L.map(n=>court(sid,n)).join(", ");
 const quand=E=>A.dayName(E.day,false,true);
@@ -74,7 +76,7 @@ function accueil(){const L=matieres(),P=prochaine(),nf=L.filter(x=>fait(x.sid)).
    <h2>${nf?"Où tu en es":"Les matières"}</h2><div class="el-bar">${L.map(ligne).join("")}</div>
    ${nf?`<p class="muted">Les notes sont une estimation d'après quelques questions, avec des points par notion estimés par Claude. Ce n'est pas une promesse.</p>`:""}</div>`);}
 
-const lien=(sid,n)=>{const ep=V[sid].ep,E=(window.EXPRESS[sid]||{})[ep];return `#/express/${sid}/${E&&E.notions.some(x=>x.id===n.id)?ep:ep+"plus"}/notion/${n.id}`;};
+const lien=(sid,n)=>{if(n.lien)return n.lien;const ep=V[sid].ep,E=(window.EXPRESS[sid]||{})[ep];return `#/express/${sid}/${E&&E.notions.some(x=>x.id===n.id)?ep:ep+"plus"}/notion/${n.id}`;};
 function bilan(sid){const r=parNiveau(sid),o=evDe(sid),e=estimation(sid),L=matieres(),S=A.SUBJ[sid],f=fait(sid),P=L.find(x=>x.sid!==sid&&!fait(x.sid));
   const bloc=(t,M,aide)=>M.length?`<h2>${t}</h2><p class="muted">${aide}</p><div class="el-bar">${M.map(n=>`<a href="${lien(sid,n)}"><span>${n.t}</span><b>${virg(n.pts)} pt${n.pts>1?"s":""}</b></a>`).join("")}</div>`:"";
   const faux=o.L.filter(x=>x.r!==1).map(x=>{const T=themeDe(sid,x.n);return T&&T.q[x.q];}).filter(Boolean);
@@ -87,11 +89,11 @@ function bilan(sid){const r=parNiveau(sid),o=evDe(sid),e=estimation(sid),L=matie
    ${o.L.length?`<p><button class="btn" id="ev-raz" type="button">Refaire l'évaluation ${/^[AÉE]/.test(NOM[sid])?"d'":"de "}${NOM[sid]}</button></p>`:""}</div>`);
   const z=$("#ev-raz");if(z)z.addEventListener("click",()=>{A.emit({k:"ev",s:sid,raz:1});O.adapteTout();DER=null;location.hash=`#/evaluer/${sid}/go`;});}
 
-const montre=q=>q.o?q.o[q.r]:q.montre||String(q.r).split(";").map(x=>`$${x.trim().replace(/-/g,"−")}$`).join(" ; ");
+const montre=q=>q.o?q.o[q.r]:q.montre||(q.code?"<code>"+window.W.esc(q.r)+"</code>":"")||String(q.r).split(";").map(x=>`$${x.trim().replace(/-/g,"−")}$`).join(" ; ");
 /* 1 juste, 0 faux, null : pas lisible */
 function juge(q,s){const G=window.GEN.outils;
   if(q.x){const vars=Object.assign({e:Math.E},q.v||{}),a=G.calcule(s,vars),b=G.calcule(q.r,vars);return a==null||Number.isNaN(a)?null:Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b))?1:0;}
-  if(q.code){const p=x=>String(x).normalize("NFKC").replace(/[’′]/g,"'").replace(/\s+/g,q.espaces?" ":"").replace(/;+$/,"").trim(),b=p(s);return !b?null:[q.r].concat(q.ou||[]).some(r=>p(r)===b)?1:0;}
+  if(q.code){const p=x=>String(x).normalize("NFKC").replace(/[’‘′]/g,"'").replace(/[“”«»]/g,'"').replace(/[−–—]/g,"-").replace(/\s+/g,q.espaces?" ":"").replace(/;+$/,"").trim(),b=p(s);return !b?null:[q.r].concat(q.ou||[]).some(r=>p(r)===b)?1:0;}
   const R=String(q.r).split(";"),n=R.length,L=n>1?G.liste(s.replace(/^[^=]*=(?=[^=]*$)/,""),n):[G.nombre(s.replace(/^.*=/,""))];
   return !L||L.some(x=>!x)?null:L.every((x,i)=>G.egal(x,G.nombre(R[i])))?1:0;}
 
@@ -107,6 +109,7 @@ function question(sid){const X=suivante(sid);clearInterval(TIC);if(!X){if(commen
    <div class="lq lq-long">${/^\s*</.test(q.q)?q.q:`<p>${q.q}</p>`}</div>
    ${q.o?`<div class="opts">${ordre.map(i=>`<button type="button" data-i="${i}">${q.o[i]}</button>`).join("")}</div>`
      :`<div class="mq-row"><label class="en-case en-long">${q.l||"Réponse"}<input class="en-in en-large" id="ev-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${q.f||(String(q.r).includes(";")?"a ; b":"un nombre")}"></label></div><p class="muted" id="ev-msg" aria-live="polite"></p>`}
+   ${q.s?`<p class="muted" id="ev-src">D'où ça vient : ${q.s}.</p>`:""}
    <p class="muted"><button class="linkbtn" type="button" id="ev-jv">Jamais vu</button> · <button class="linkbtn" type="button" id="ev-nsp">Je ne sais plus faire</button></p>`);
   $("#ev-pied").innerHTML=q.o?"":`<button class="btn pri big" id="ev-ok" type="button">Valider</button>`;
   T0=Date.now();const reste=()=>{const c=$("#ev-ch");if(!c){clearInterval(TIC);return;}c.textContent=horloge(BUDGET*60e3-o.ms-(Date.now()-T0));};reste();TIC=setInterval(reste,1000);
@@ -128,7 +131,7 @@ function carte(){const L=matieres(),P=prochaine();if(!L.length)return "";const n
   return `<section class="el-recap xp-carte"><p class="prekick">Ton niveau avant les examens · ${nf} matière${nf>1?"s":""} sur ${L.length}</p><p><b>7 min par matière</b>, en partant de tes CC1 et CC2. Ensuite, tes feuilles, tes parcours et ta séance du jour enlèvent ce que tu sais.</p><div class="acts"><a class="btn pri" href="#/evaluer/${P.sid}/go">${commence(P.sid)?"Reprendre":"Commencer"} : ${NOM[P.sid]}</a><a class="btn" href="#/evaluer">Voir tout</a></div></section>`;}
 
 window.EVALUATION={carte,niveaux,fait,commence,estimation,parNiveau,suivante,matieres,est,juge,avant,rappel:(sid,n)=>(themeDe(sid,n)||{}).rap||"",
-  de:(sid,ep)=>!!(A&&V[sid]&&V[sid].ep===ep),parties:sid=>V[sid]&&V[sid].feuille||null,cas:(sid,n)=>!!(themeDe(sid,n)||{}).cas,liste:(sid,k)=>liste(sid,parNiveau(sid)[k])};
+  de:(sid,ep)=>!!(A&&V[sid]&&V[sid].ep===ep),parties:sid=>V[sid]&&V[sid].feuille||null,cas:estCas,liste:(sid,k)=>liste(sid,parNiveau(sid)[k])};
 const init0=EXT.init;
 EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;try{ext.routes=ext.routes||{};ext.routes.evaluer=route;O.adapteTout();}catch(e){console.error(e);}return ext;};
 })();

@@ -226,7 +226,10 @@ ct:{
 <li>(A | a b c) : L₂ ← L₂ + L₁ donne (0 4 −4 | a + b), et L₃ ← L₃ + L₁ donne (0 2 −2 | a + c).</li>
 <li>L₃ ← 2L₃ − L₂ : (0 0 0 | a − b + 2c).</li>
 <li>Noyau (a = b = c = 0) : 4y − 4z = 0, donc y = z, puis −x + 3y − 3z = 0 donne x = 0. ker f = Vect((0, 1, 1)) : f n'est pas injective.</li>
-<li>Image : (a, b, c) ∈ im f ⇔ a − b + 2c = 0. (1, 0, 0) n'y est pas, car 1 ≠ 0 : f n'est pas surjective.</li></ol>`},
+<li>Image : (a, b, c) ∈ im f ⇔ a − b + 2c = 0. (1, 0, 0) n'y est pas, car 1 ≠ 0 : f n'est pas surjective.</li></ol>
+<p>Janvier 2026, ex. 1, les deux démonstrations (corrigé officiel).</p>
+<ol><li>ker f = {x ∈ ℝⁿ | f(x) = 0} est un sous-espace : ${Z} ∈ ker f car f(${Z}) = 0 ; si x, x′ ∈ ker f, f(x + x′) = f(x) + f(x′) = 0 ; si x ∈ ker f et λ ∈ ℝ, f(λx) = λf(x) = 0.</li>
+<li>Si ker f = {${Z}} : soient x, x′ avec f(x) = f(x′). Alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f, et x = x′. f est injective.</li></ol>`},
  {id:"abab",t:"AB = A + B : deux matrices inverses l'une de l'autre",pts:2,ou:"janvier 2024, ex. 5 et janvier 2026, ex. 4",lect:1,
   rappel:{min:4,q:`Janvier 2024, ex. 5 : A et B sont deux matrices carrées n × n telles que AB = A + B. (1) Montre que (A − Iₙ)(B − Iₙ) = Iₙ. (2) Qu'en déduis-tu sur A − Iₙ et B − Iₙ ? (3) Montre que A et B commutent.`,
    r:`<ol><li>(A − Iₙ)(B − Iₙ) = AB − A − B + Iₙ = (A + B) − A − B + Iₙ = Iₙ.</li>
@@ -242,22 +245,23 @@ ct:{
 <li>I − A et I − B sont donc inverses l'une de l'autre : (I − A)⁻¹ = I − B.</li>
 <li>Alors (I − B)(I − A) = I aussi, soit I − A − B + BA = I : BA = A + B.</li>
 <li>Comme AB = A + B, on a AB = BA.</li></ol>`},
- {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"janvier 2026, ex. 1 ; celles sur le noyau sont au cas où : TD 5, pas dans le poly",lect:2,base:"logique",
-  rappel:{min:6,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que ker f est un sous-espace vectoriel de ℝⁿ ; (4) montre que si ker f = {${Z}}, alors f est injective.`,
+ {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"poly, théorème 96 et corollaire 97, démonstrations à savoir ; janvier 2026, ex. 1",lect:2,base:"logique",
+  rappel:{min:5,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que Mat(g ∘ f) = Mat(g) Mat(f) ; (4) f : ℝⁿ → ℝⁿ est linéaire et A = Mat(f) est inversible : montre que f est bijective.`,
    r:`<ol><li>f est linéaire si, pour tous x, x′ ∈ ℝⁿ et tout λ ∈ ℝ : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x).</li>
 <li>g ∘ f(x + x′) = g(f(x) + f(x′)) (f linéaire) = g(f(x)) + g(f(x′)) (g linéaire) = g ∘ f(x) + g ∘ f(x′). De même, g ∘ f(λx) = g(λf(x)) = λg(f(x)) = λ g ∘ f(x).</li>
-<li>${Z} ∈ ker f, car f(${Z}) = 0. Si x, x′ ∈ ker f : f(x + x′) = f(x) + f(x′) = 0 + 0 = 0. Si x ∈ ker f et λ ∈ ℝ : f(λx) = λf(x) = λ × 0 = 0.</li>
-<li>Si f(x) = f(x′), alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f = {${Z}}, et x = x′.</li></ol>`},
-  ess:`<ul><li>f est linéaire : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x), pour tous x, x′ et tout λ.</li>
+<li>Soit A = Mat(f) et B = Mat(g). Pour tout X ∈ ℝⁿ : g ∘ f(X) = g(AX) = B(AX) = (BA)X. Donc Mat(g ∘ f) = BA = Mat(g) Mat(f).</li>
+<li>Soit h l'application X ↦ A⁻¹X. Mat(h ∘ f) = A⁻¹A = Iₙ et Mat(f ∘ h) = AA⁻¹ = Iₙ. Donc h ∘ f = f ∘ h = id : f est bijective, et f⁻¹ = h a pour matrice A⁻¹.</li></ol>`},
+  ess:`<ul><li>f est linéaire : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x), pour tous x, x′ et tout λ. Le poly écrit les deux en une ligne : f(λx + μy) = λf(x) + μf(y).</li>
 <li>Une application linéaire envoie 0 sur 0 : f(${Z}) = f(0 · ${Z}) = 0 · f(${Z}) = 0<sub>ℝᵖ</sub>.</li>
-<li>Chaque égalité d'une démonstration a sa raison : « f linéaire », « g linéaire », « définition de g ∘ f ».</li>
-<li>Injective veut dire : f(x) = f(x′) ⇒ x = x′. On s'y ramène en montrant que x − x′ est dans ker f.</li>
-<li>Deux démonstrations à cœur dans le poly : Mat(g ∘ f) = Mat(g) Mat(f), et « f : ℝⁿ → ℝⁿ est bijective si et seulement si Mat(f) est inversible ».</li></ul>`,
-  piege:`Pour l'injectivité, on part de f(x) = f(x′) et on arrive à x = x′ : partir de f(x) = 0 redit seulement l'hypothèse. Et ker f est une partie de ℝⁿ, l'espace de départ, pas de ℝᵖ.`,
-  meth:`<p>Janvier 2026, ex. 1 (corrigé officiel), avec f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> linéaires.</p>
+<li><b>Théorème 96</b> : si f et g sont linéaires, g ∘ f est linéaire, et Mat(g ∘ f) = Mat(g) Mat(f).</li>
+<li><b>Corollaire 97</b> : f : ℝⁿ → ℝⁿ linéaire est bijective si et seulement si Mat(f) est inversible, et alors Mat(f⁻¹) = Mat(f)⁻¹.</li>
+<li>Chaque égalité d'une démonstration a sa raison : « f linéaire », « g linéaire », « définition de g ∘ f ».</li></ul>`,
+  piege:`L'ordre : Mat(g ∘ f) = Mat(g) Mat(f), avec g à gauche, car f agit en premier sur X. Et f linéaire ne sert pas à la même ligne que g linéaire : dis laquelle à chaque fois.`,
+  meth:`<p>Janvier 2026, ex. 1, et poly, théorème 96, avec f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> linéaires.</p>
 <ol><li>g ∘ f est linéaire : g ∘ f(x + x′) = g(f(x + x′)) = g(f(x) + f(x′)) par linéarité de f, = g(f(x)) + g(f(x′)) par linéarité de g. Même chose pour g ∘ f(λx) = λ g ∘ f(x).</li>
-<li>ker f = {x ∈ ℝⁿ | f(x) = 0} est un sous-espace : ${Z} ∈ ker f car f(${Z}) = 0 ; si x, x′ ∈ ker f, f(x + x′) = f(x) + f(x′) = 0, donc x + x′ ∈ ker f ; si x ∈ ker f et λ ∈ ℝ, f(λx) = λf(x) = 0, donc λx ∈ ker f.</li>
-<li>Si ker f = {${Z}} : soient x, x′ avec f(x) = f(x′). Alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f, x − x′ = ${Z} et x = x′. f est injective.</li></ol>`},
+<li>Sa matrice : avec A = Mat(f) et B = Mat(g), g ∘ f(X) = B(AX) = (BA)X pour tout X, car le produit de matrices est associatif. Donc Mat(g ∘ f) = BA.</li>
+<li>Corollaire 97, si A est inversible : h : X ↦ A⁻¹X vérifie h ∘ f = id et f ∘ h = id, car A⁻¹A = AA⁻¹ = Iₙ. Donc f est bijective et f⁻¹ = h.</li>
+<li>Dans l'autre sens, si f est bijective, f⁻¹ est linéaire ; avec B = Mat(f⁻¹), f ∘ f⁻¹ = f⁻¹ ∘ f = id donne AB = BA = Iₙ : A est inversible.</li></ol>`},
  {id:"ortho",t:"Angle, produit vectoriel, projeté orthogonal, distance",pts:3.5,ou:"poly du 10/12, chapitre 7 ; un exercice serait garanti d'après un camarade, pas confirmé par le prof",lect:2.5,exo:{g:"AL16",lv:3},
   ess:`<ul><li>x · y = x₁y₁ + … + xₙyₙ, ‖x‖ = √(x · x), et d(A, B) = ‖AB‖. x et y sont orthogonaux quand x · y = 0.</li>
 <li><b>Angle</b> θ ∈ [0, π] entre x et y non nuls : x · y = ‖x‖ ‖y‖ cos θ. À savoir démontrer (cœur du poly) : on calcule ‖x − y‖² avec Al-Kashi, ‖x‖² + ‖y‖² − 2‖x‖ ‖y‖ cos θ, puis en développant, ‖x‖² + ‖y‖² − 2x · y, et on compare.</li>

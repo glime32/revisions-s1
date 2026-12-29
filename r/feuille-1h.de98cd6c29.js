@@ -50,12 +50,12 @@ function adaptee(sid,D){const V=window.EVALUATION,O=window.EXPRESS_OUTILS,M=V&&V
     if(L.length&&exos&&L.every(x=>x==="su"||x==="revoir")){const cours=p.h.replace(EX,""),cc=[...p.h.matchAll(/data-cc="([\d.]+)"/g)].reduce((s,x)=>s+ +x[1],0),rap=ids.filter(i=>nv[i]==="revoir").map(i=>V.rappel(sid,i)).filter(Boolean);
       q={t:p.t,info:"Déjà vu : l'exercice d'abord. "+p.info,min:Math.max(3,Math.round(cc*1.3+mots(rap.join(" "))/40+mots(cours)/80)),
         h:rap.map(r=>`<p><b>À te rappeler.</b> ${r}</p>`).join("")+exos.join("")+`<details class="ex"><summary><span>Tu bloques ? Toute la méthode, avec l'exemple</span></summary><div class="redac">${cours}</div></details>`};}
-    tot+=q.min;(ids.length&&ids.every(i=>V.cas(sid,i))?cas:norm).push(q);});
+    if(ids.length&&ids.every(i=>V.cas(sid,i))){cas.push(p);return;}tot+=q.min;norm.push(q);});
   O.toutes(sid,D.ep).forEach(n=>{if(vus[n.id]||nv[n.id]==="su"||!n.pts||V.cas(sid,n.id))return;const rev=nv[n.id]==="revoir",min=Math.max(2,Math.round(O.minNotion(n)));if(tot+min>60)return;tot+=min;
     const lien=`<p><a class="btn" href="${O.lienNotion(sid,D.ep,n.id)}/exo">${n.exo?"L'exercice, corrigé tout de suite":"À réécrire de mémoire"}</a></p>`,meth=`${n.ess}<p><b>La méthode, sur un exemple.</b></p>${n.meth}<p><b>Piège.</b> ${n.piege||""}</p>`;
     norm.push({t:n.t,info:(rev?"Déjà vu : l'exercice d'abord. ":"")+n.ou,min,h:rev?`<p><b>À te rappeler.</b> ${V.rappel(sid,n.id)}</p>${lien}<details class="ex"><summary><span>Tu bloques ? Toute la méthode, avec l'exemple</span></summary><div class="redac">${meth}</div></details>`:meth+lien});});
-  const parties=norm.concat(cas);if(!parties.length)return D;
-  return Object.assign({},D,{parties,sues:su,cle:"-"+mots(parties.map(p=>p.t).join(" "))+"-"+tot+"-"+parties.length,
+  const parties=norm;if(!parties.length)return D;
+  return Object.assign({},D,{parties,sues:su,cas,cle:"-"+mots(parties.map(p=>p.t).join(" "))+"-"+tot+"-"+parties.length,
     lead:D.lead+`<p><b>Refaite d'après ton évaluation : ${tot} min.</b> ${su.length?`Ce que tu sais est replié en bas (${su.map(p=>p.t).join(" ; ")}). `:""}Une partie déjà vue commence par l'exercice.</p>`});}
 
 function chrono(root,sid,P,fin,cle){
@@ -102,7 +102,7 @@ const html=(D,sec)=>CSS+window.W.tx(insec(`<div class="fa-page"><div class="titl
 ${D.lead}
 <div id="fa-bar" class="nf"><div><span class="fa-k"></span><span class="fa-t"></span></div><div><div class="fa-h"></div><span class="fa-tot"></span></div><p class="fa-msg" aria-live="polite"></p><div class="fa-prog">${D.parties.map(p=>`<i style="flex:${p.min} 1 0"><b></b></i>`).join("")}</div><div class="fa-acts"></div></div>
 ${D.parties.map((p,k)=>sec(k+1,p.t,`<p class="fa-info"><span class="chip">${p.min} min</span><span>${p.info}</span><button type="button" class="fa-ici" data-fa="${k}">Minuteur sur cette partie</button></p>${p.h}`)).join("\n")}
-${D.sues&&D.sues.length?D.sues.map(p=>`<details class="ex"><summary><span>Tu sais déjà : ${p.t}</span></summary><div class="redac">${p.h}</div></details>`).join(""):""}
+${D.sues&&D.sues.length?D.sues.map(p=>`<details class="ex"><summary><span>Tu sais déjà : ${p.t}</span></summary><div class="redac">${p.h}</div></details>`).join(""):""}${(D.cas||[]).map(p=>`<details class="ex"><summary><span>Au cas où, hors de l'heure : ${p.t}</span></summary><div class="redac">${p.h}</div></details>`).join("")}
 <p><b>Et après ?</b> ${D.apres}</p>
 <p class="muted">Durée comptée : 40 mots par minute pour lire et comprendre, et 1,3 fois le temps de l'épreuve pour chaque exercice, écriture et correction comprises. Les exercices sont écrits par Claude sur le modèle des anciens sujets, et leurs résultats sont recalculés par programme.</p></div>`));
 

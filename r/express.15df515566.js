@@ -49,7 +49,7 @@ function adapteTout(){const V=window.EVALUATION;if(!V||!A||ADN===A.journal().len
     const m=n=>nv[n.id]==="revoir"?Object.assign({},n,{niv:"revoir",rap:V.rappel(sid,n.id),lect:Math.max(0.5,n.lect/2)}):nv[n.id]==="su"?Object.assign({},n,{niv:"su"}):n;
     const tous=B.n.concat(B.p).map(m),L=tous.slice(0,B.n.length).filter(n=>n.niv!=="su");
     if(L.length===B.n.length){C.notions=L;C.lead=B.lead;C.carte=B.carte;if(P)P.notions=tous.slice(B.n.length);}
-    else{let t=L.reduce((s,n)=>s+minNotion(n),0);tous.slice(B.n.length).forEach(n=>{if(n.niv!=="su"&&n.pts&&t+minNotion(n)<=max){L.push(n);t+=minNotion(n);}});
+    else{let t=L.reduce((s,n)=>s+minNotion(n),0);tous.slice(B.n.length).forEach(n=>{if(n.niv!=="su"&&n.pts&&!V.cas(sid,n.id)&&t+minNotion(n)<=max){L.push(n);t+=minNotion(n);}});
       const pts=virg(L.reduce((s,n)=>s+n.pts,0)),nb=L.length+(L.length>1?" notions":" notion");
       C.notions=L;C.eval=1;C.lead=`D'après ton évaluation : ${nb} à travailler, ${pts} points sur 20 (points estimés par moi). Une notion déjà vue à tes CC commence par l'exercice. À la fin, un sujet express noté sur 20.`;
       C.carte=`${nb} que tu ne sais pas encore, d'après ton évaluation (${pts} points sur 20), puis un sujet express noté sur 20.`;
