@@ -1,17 +1,18 @@
 /* L'examen de Prog. fonctionnelle en 1 h 30 (mercredi 6/01/2027, 16 h, 67 % de la note, une feuille A4 recto-verso).
    Les trois anciens sujets (janvier 2022, juin 2022, janvier 2024) ont la même forme : un type somme à manipuler
    (7 points, 13 en 2024), un exercice d'arithmétique avec une fonction auxiliaire et une exception (7), une fonction
-   « de trois façons » (6 ou 7). Les notions suivent cet ordre. Les exemples des méthodes sont exécutés par
+   « de trois façons » (6 ou 7). La troisième est hors programme cette année (ordre supérieur et itérateurs, mail du 28/12) :
+   ses notions forment un parcours à part, « hors », et leurs points sont rendus aux autres. Les exemples des méthodes sont exécutés par
    tools/verif/express/pf.js. Les exercices sont tirés de gen-pf.js. */
 (()=>{
 const ml=s=>W.code(s,"ml"),k=s=>"<code>"+W.esc(s)+"</code>";
 (window.EXPRESS=window.EXPRESS||{}).pf={ct:{
- t:"L'examen de Prog. fonctionnelle en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["somme","recursif","auxiliaire","fold","trois","exceptions","liste-n","valeur"],court:[1,2,3,8],
- lead:"Huit notions, 15,5 points sur 20, dans l'ordre de ce qui rapporte le plus aux trois anciens sujets (janvier 2022, juin 2022, janvier 2024) : le type somme, puis l'arithmétique avec une fonction auxiliaire, puis la fonction « de trois façons » (2022 et juin 2022). Les autres notions sont en bas de page, dans « Si tu as le temps ». Pour chaque notion : l'essentiel, la méthode de l'examen sur un vrai exemple, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Ta feuille A4 est permise : ce qui est marqué « sur ta feuille » mérite d'y être recopié.",
- carte:"huit notions qui font 15,5 points sur 20, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
- courtLead:"Quatre questions sur ce que tu viens de voir : une fonction récursive sur un entier, une exception à rattraper, une valeur d'un type somme et la fonction donnée à un fold. Fais-les sans revenir aux notions. La note qui sort est une estimation ; le sujet complet, neuf questions, est dans « Si tu as le temps ».",
- plusLead:"Ce qui ne tient pas dans 1 h 30 : cinq notions qui rapportent moins (4,5 points sur 20, estimés par moi), puis le sujet express complet, neuf questions. Rien d'ici n'est dans ton planning.",
- blancLead:"Trois exercices dans l'ordre des anciens sujets : l'arithmétique et son exception, le type somme et le filtrage, puis la fonction de trois façons. Fais-les sans revenir aux notions. La note qui sort est une estimation : ici, tu complètes une ligne ou tu donnes une valeur ; à l'examen, tu écriras les fonctions entières.",
+ t:"L'examen de Prog. fonctionnelle en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["somme","recursif","auxiliaire","chaine","liste-n","exceptions","valeur","puissance"],court:[1,2,3,4,5],
+ lead:"Huit notions, 18 points sur 20 (estimés par moi), dans l'ordre de ce qui rapporte le plus aux trois anciens sujets (janvier 2022, juin 2022, janvier 2024) : le type somme, puis l'arithmétique avec une fonction auxiliaire. <span class=\"hors-prog\">La fonction « de trois façons » de 2022 n'y est plus : l'ordre supérieur et les itérateurs sont <a href=\"#/pf/p/hors-programme\">hors programme cette année</a> (mail du 28/12).</span> Les autres notions sont en bas de page, dans « Si tu as le temps ». Pour chaque notion : l'essentiel, la méthode de l'examen sur un vrai exemple, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Ta feuille A4 est permise : ce qui est marqué « sur ta feuille » mérite d'y être recopié.",
+ carte:"huit notions qui font 18 points sur 20, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
+ courtLead:"Cinq questions sur ce que tu viens de voir : une fonction récursive sur un entier, une exception à rattraper, une valeur d'un type somme, une branche de match et un cas oublié. Fais-les sans revenir aux notions. La note qui sort est une estimation ; le sujet complet, neuf questions, est dans « Si tu as le temps ».",
+ plusLead:"Ce qui ne tient pas dans 1 h 30 : deux notions qui rapportent moins (2 points sur 20, estimés par moi), puis le sujet express complet, neuf questions. Rien d'ici n'est dans ton planning.",
+ blancLead:"Trois exercices, dans l'ordre des anciens sujets : l'arithmétique et son exception, le type somme et le filtrage, puis des fonctions sur une liste. Fais-les sans revenir aux notions. La note qui sort est une estimation : ici, tu complètes une ligne ou tu donnes une valeur ; à l'examen, tu écriras les fonctions entières.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
  {id:"valeur",t:"Écrire une valeur d'un type somme",pts:1,ou:"le type somme, tous les ans (exercice 2, ou 3 en juin 2022)",lect:1.5,
@@ -164,7 +165,7 @@ let rec map_sum2 f = function
 <ol><li>Le cas de base : la somme de rien vaut 0.</li>
 <li>Le cas général : f appliquée au premier, plus la somme du reste, avec le même f.</li>
 <li>${k("map_sum (fun x -> x * x) [1; 2; 3]")} = 1 + 4 + 9 = 14, avec les deux versions.</li></ol>`},
- {id:"signature",t:"La signature d'une fonction qui prend une fonction",pts:1,ou:"« Quelle est sa signature ? » (2022, juin 2022), le type de mem (2024)",lect:1.5,exo:{g:"PF1",lv:4},
+ {id:"signature",t:"La signature d'une fonction qui prend une fonction",pts:1,ou:"« Quelle est sa signature ? » (2022, juin 2022)",lect:1.5,exo:{g:"PF11",lv:0},
   ess:`<ul><li>On lit le corps et on note ce que chaque opération impose : ${k("x + 1")} force un int, ${k("f e")} force f à être une fonction.</li>
 <li>Ce qui n'est contraint par rien reste un type quelconque : ${k("'a")}, ${k("'b")}.</li>
 <li>Les flèches suivent l'ordre des arguments, et le dernier type est le résultat. Une fonction passée en argument se met entre parenthèses.</li>
@@ -174,18 +175,18 @@ let rec map_sum2 f = function
 <ol><li>${k("*")} impose : ${k("f (List.hd l)")} est un int, et le résultat aussi.</li>
 <li>Les éléments de l ne sont contraints par rien : l est une ${k("'a list")}, et f reçoit un 'a. Donc f : ${k("'a -> int")}.</li>
 <li>Signature : ${k("('a -> int) -> 'a list -> int")}.</li></ol>`},
- {id:"fold",t:"List.fold_left et List.fold_right",pts:2.5,ou:"3e version de « trois façons » (2022, juin 2022), simplifie_nombre (2024)",lect:2,exo:{g:"PF6",lv:2},
+ {id:"fold",t:"List.fold_left et List.fold_right",pts:2.5,ou:"3e version de « trois façons » (2022, juin 2022), simplifie_nombre (2024)",lect:2,exo:{g:"PF11",lv:3},
   ess:`<ul><li>${k("List.fold_left f init [a1; …; an]")} = f (… (f (f init a1) a2) …) an. La fonction reçoit <b>l'accumulateur, puis l'élément</b> : ${k("fun acc e -> …")}.</li>
 <li>${k("List.fold_right f [a1; …; an] init")} = f a1 (f a2 (… (f an init))). La fonction reçoit <b>l'élément, puis l'accumulateur</b> : ${k("fun e acc -> …")}, et la liste vient <b>avant</b> init.</li>
 <li>init est le cas de base de la version récursive : 0 pour une somme, 1 pour un produit, ${k("[]")} pour une liste.</li></ul>`,
-  piege:`L'ordre des arguments s'inverse entre les deux : c'est l'erreur la plus courante. Ces deux lignes méritent d'être sur ta feuille A4.`,
+  piege:`L'ordre des arguments s'inverse entre les deux : c'est l'erreur la plus courante.`,
   meth:`${ml(`let map_sum3 f l = List.fold_left (fun acc e -> acc + f e) 0 l
 let prodFonc3 f l = List.fold_right (fun e acc -> f e * acc) l 1`)}
 <ol><li>${k("map_sum3 (fun x -> x * x) [1; 2; 3]")} : acc part de 0, puis 0 + 1 = 1, 1 + 4 = 5, 5 + 9 = 14.</li>
 <li>${k("prodFonc3 (fun x -> x + 1) [1; 2; 3]")} = f 1 * (f 2 * (f 3 * 1)) = 2 × 3 × 4 = 24.</li>
 <li>Pour garder ou enlever des éléments (simplifie_nombre en 2024) : ${k("fun e acc -> if … then acc else e :: acc")}, avec ${k("[]")} pour init.</li></ol>`},
- {id:"deux-args",t:"Une fonction récursive sur une liste, comme au CC",pts:1,ou:"my_get (2022), union et inter (2024)",lect:1.5,exo:{g:"PF8",lv:3},
-  ess:`<ul><li>On filtre la liste : ${k("match li with | [] -> … | x :: r -> …")}. S'il y a un autre argument, il suit, et on le repasse à l'appel récursif.</li>
+ {id:"deux-args",t:"Une fonction récursive sur une liste, comme au CC",pts:1.5,ou:"my_get (2022), union et inter (2024)",lect:1.5,exo:{g:"PF8",lv:3},
+  ess:`<ul><li>On filtre la liste : ${k("match li with | [] -> … | x :: r -> …")}. Avec List.hd et List.tl, c'est le même calcul : ${k("if li = [] then … else …")}, où List.hd li remplace x et List.tl li remplace r.</li><li>S'il y a un autre argument, il suit, et on le repasse à l'appel récursif.</li>
 <li>Souvent les deux diminuent ensemble : on avance dans la liste et le rang baisse de 1.</li>
 <li>Deux cas de base possibles : la liste est vide, ou l'autre argument est arrivé à 0.</li>
 <li>Pour comparer deux éléments voisins (une liste triée), le motif ${k("x :: y :: r")} nomme les deux premiers.</li></ul>`,
@@ -214,7 +215,17 @@ let prodFonc3 f l = List.fold_right (fun e acc -> f e * acc) l 1`)}
   {t:"Un cas oublié dans un match",ou:"exercice 2",pts:2.5,g:"PF4",lv:2},
   {t:"Le cas général, avec l'appel récursif",ou:"exercice 3, question 1",pts:2,g:"PF3",lv:1},
   {t:"La signature d'une fonction",ou:"exercice 3, question 1",pts:1.5,g:"PF1",lv:3},
-  {t:"La fonction donnée à l'itérateur",ou:"exercice 3, question 3",pts:2.5,g:"PF3",lv:3}]
+  {t:"Une fonction récursive sur une liste",ou:"exercice 3",pts:2.5,g:"PF8",lv:2}]
 }};
-window.EXPRESS.pf.ct.notions.forEach(n=>{n.piege="<p>"+n.piege+"</p>";});
+const C=window.EXPRESS.pf.ct,H={trois:7,signature:4,fold:9};
+C.notions.forEach(n=>{n.piege="<p>"+n.piege+"</p>";});
+/* ouvert seulement depuis la page « Hors programme cette année » : ce n'est l'identifiant d'aucune épreuve, donc jamais au planning */
+window.EXPRESS.pf.hors={t:"Hors programme : trois façons, signature et fold",du:"de ce parcours",au:"dans les sujets de 2022",duree:30,
+ lead:"Rien d'ici ne tombe le 6 janvier : l'ordre supérieur et les itérateurs sont retirés de l'examen (mail du responsable de l'UE, 28/12). Le parcours est gardé entier, pour plus tard. Les points sont comptés sur 20 pour ce parcours seul.",
+ carte:"",blancLead:"Trois questions sur ces notions. La note est une estimation.",paliers:C.paliers,
+ notions:Object.keys(H).map(id=>Object.assign({},C.notions.find(n=>n.id===id),{pts:H[id]})),
+ blanc:[{t:"Que renvoie cette fonction ?",ou:"itérateurs",pts:6,g:"PF11",lv:1},{t:"La fonction donnée à fold, map ou filter",ou:"exercice 3, question 3",pts:7,g:"PF11",lv:2},{t:"Le type d'une fonction en argument",ou:"exercice 3, question 1",pts:7,g:"PF11",lv:0}]};
+C.notions=C.notions.filter(n=>!H[n.id]);
+/* les points rendus aux autres notions, d'après ce qui reste des trois sujets ; une estimation, le prof n'a pas dit ce qui remplace l'exercice 3 */
+Object.entries({valeur:1.5,somme:2.5,recursif:3.5,chaine:2,puissance:1.5,auxiliaire:3,"liste-n":2,exceptions:2}).forEach(([id,p])=>{C.notions.find(n=>n.id===id).pts=p;});
 })();

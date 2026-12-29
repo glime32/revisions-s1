@@ -118,11 +118,11 @@ window.LEX.pf=[
  D(Y,"enregistrement","Une valeur faite de champs nommés : {nom = \"Ada\"; age = 20}. On lit un champ avec p.age.",{x:"ct",a:["enregistrements","champ"]}),
  D(X,"exception","Un signal d'erreur qui arrête le calcul en cours et remonte jusqu'à un try … with qui le rattrape.",{x:"ct",a:["exceptions","raise","failwith"]}),
  D(X,"try … with","try e with E -> v : on calcule e ; si l'exception E est levée, le résultat est v.",{x:"ct",a:["try"]}),
- D(O,"ordre supérieur","Une fonction d'ordre supérieur reçoit une fonction en paramètre, ou en rend une. Exemple : List.map.",{x:"ct"}),
- D(O,"List.map","List.map f l applique f à chaque élément de l et rend la liste des résultats.",{x:"ct",a:["map"]}),
- D(O,"List.filter","List.filter p l garde les éléments de l pour lesquels p rend true.",{x:"ct",a:["filter"]}),
- D(O,"List.fold_left","List.fold_left f init l parcourt l de gauche à droite en gardant un résultat en cours, qui part de init : c'est une boucle « accumuler ».",{x:"ct",a:["fold_left","fold_right","fold"]}),
- D(O,"récursivité terminale","L'appel récursif est la toute dernière opération : il ne reste rien à calculer après. On y arrive avec un accumulateur.",{x:"ct",a:["récursive terminale","terminale","accumulateur"]})];}
+ D(O,"ordre supérieur","Une fonction d'ordre supérieur reçoit une fonction en paramètre, ou en rend une. Exemple : List.map.",{x:"hors"}),
+ D(O,"List.map","List.map f l applique f à chaque élément de l et rend la liste des résultats.",{x:"hors",a:["map"]}),
+ D(O,"List.filter","List.filter p l garde les éléments de l pour lesquels p rend true.",{x:"hors",a:["filter"]}),
+ D(O,"List.fold_left","List.fold_left f init l parcourt l de gauche à droite en gardant un résultat en cours, qui part de init : c'est une boucle « accumuler ».",{x:"hors",a:["fold_left","fold_right","fold"]}),
+ D(R,"récursivité terminale","L'appel récursif est la toute dernière opération : il ne reste rien à calculer après. On y arrive avec un accumulateur.",{x:"ct",a:["récursive terminale","terminale","accumulateur"]})];}
 
 /* ---------------- Calculus ---------------- */
 {const F="Fonctions",L="Limites",P="Primitives et intégrales",E="Équations différentielles",C="Nombres complexes";

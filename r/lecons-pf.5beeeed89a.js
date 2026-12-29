@@ -223,7 +223,7 @@ let rec liDivInf : int -> int -> int list = fun n i ->
    Le code suit le style du corrigé officiel de janvier 2024 (function / match, fonctions curryfiées). */
 const MLr=(s,...v)=>String.raw(s,...v);
 const kc=(s,...v)=>`<code>${W.esc(String.raw(s,...v))}</code>`;
-const CT=o=>Object.assign(o,{ex:"ct"});
+const CT=o=>Object.assign(o,{ex:"ct"}),HORS=o=>Object.assign(o,{ex:"hors"});
 const St=(h,intro,s,x)=>Object.assign({k:"steps",h,intro,s},x||{});
 LES.pf.forEach(L=>{if(L.id==="p-match")L.p=1;});
 LES.pf.push(
@@ -262,11 +262,7 @@ let add_c (x, y) = x + y     (* int * int -> int *)`)}<ul><li>${kc`add`} prend x
  Q("Type de add 1, avec add x y = x + y ?",[kc`int -> int`,kc`int`,"une erreur"],0,"On n'a donné qu'un argument : il en manque un, le résultat est une fonction."),
  L("fun et application partielle",`${M(MLr`let succ = add 1              (* application partielle *)
 let double = fun x -> 2 * x     (* fonction anonyme *)
-List.map (fun x -> x + 1) [1; 2; 3]   (* [2; 3; 4] *)
-
-let comp f g x = f (g x)
-(* ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b *)`)}<p>${kc`List.map f l`} applique f à chaque élément de la liste l (une leçon y revient plus loin). ${kc`let f x y = e`} est une écriture courte de ${kc`let f = fun x y -> e`}.</p>`),
- Q("Type de let comp f g x = f (g x) ?",[kc`('a -> 'b) -> ('c -> 'a) -> 'c -> 'b`,kc`('a -> 'b) -> ('b -> 'c) -> 'a -> 'c`,kc`('a -> 'b) -> ('c -> 'a) -> 'b`,kc`'a -> 'b -> 'c -> 'b`],0,"comp f g x calcule f (g x) : on applique g à x, puis f au résultat. Si x est de type 'c, g doit prendre un 'c et rendre quelque chose, disons un 'a. f prend ce 'a et rend un 'b. D'où ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b. Le type ('a -> 'b) -> ('b -> 'c) -> 'a -> 'c serait celui de fun f g x -> g (f x), l'autre ordre. Sans le 'c -> du milieu, on oublierait l'argument x."),
+(fun x -> x + 1) 4              (* 5 *)`)}<p>${kc`let f x y = e`} est une écriture courte de ${kc`let f = fun x y -> e`}.</p>`),
  K("Qu'est-ce qu'une fonction curryfiée ? Quelle est la différence avec une fonction qui prend un couple ?","let f x y = … : type a -> b -> c, appel f x y. Avec un couple, let f (x, y) = …, type a * b -> c : pas curryfiée.")]}),
 
 /* ------------------------------------------------------------------ */
@@ -400,7 +396,8 @@ let trouve_pytha x z = trouve_aux x 1 z`)}`,["Une fonction auxiliaire qui essaie
  K("Que devient une exception que le with ne filtre pas ?","Elle continue de remonter jusqu'au try suivant (ou arrête le programme).")]}),
 
 /* ------------------------------------------------------------------ */
-CT({id:"p2-ordre-sup",t:"Ordre supérieur : map, filter, fold à la main",min:14,goal:"Écrire une fonction qui prend une fonction en paramètre et donner son type (TD ex. 52 et 53, examens 2022 : map_sum et prodFonc).",steps:[
+/* hors programme cette année (mail du 28/12) : ces deux leçons s'ouvrent depuis la page « Hors programme cette année » */
+HORS({id:"p2-ordre-sup",t:"Ordre supérieur : map, filter, fold à la main",min:14,goal:"Écrire une fonction qui prend une fonction en paramètre et donner son type (TD ex. 52 et 53, examens 2022 : map_sum et prodFonc).",steps:[
  Q("Type de let f g x = g x ?",[kc`('a -> 'b) -> 'a -> 'b`,kc`'a -> 'b -> 'c`,kc`('a -> 'a) -> 'a`],0,"g est appliquée à x : g prend le type de x et rend autre chose."),
  L("Une fonction en paramètre",`${M(MLr`let rec my_map f = function
   | [] -> []
@@ -419,10 +416,11 @@ let rec my_filter p = function
  B("Complète my_fold_right (TD ex. 53)",MLr`let rec my_fold_right f l init = match l with
   | [] -> [[0]]
   | e :: tl -> f e ([[1]])`,[{o:["init","[]","0"],a:0},{o:["my_fold_right f tl init","my_fold_right f l init","f tl init"],a:0}],"f a1 (f a2 (… (f an init))) : init pour la liste vide."),
+ Q("Type de let comp f g x = f (g x) ?",[kc`('a -> 'b) -> ('c -> 'a) -> 'c -> 'b`,kc`('a -> 'b) -> ('b -> 'c) -> 'a -> 'c`,kc`('a -> 'b) -> ('c -> 'a) -> 'b`,kc`'a -> 'b -> 'c -> 'b`],0,"comp f g x calcule f (g x) : on applique g à x, puis f au résultat. Si x est de type 'c, g doit prendre un 'c et rendre quelque chose, disons un 'a. f prend ce 'a et rend un 'b. D'où ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b. Le type ('a -> 'b) -> ('b -> 'c) -> 'a -> 'c serait celui de fun f g x -> g (f x), l'autre ordre. Sans le 'c -> du milieu, on oublierait l'argument x."),
  K("Qu'est-ce qu'une fonction d'ordre supérieur ?","Elle prend une fonction en paramètre (ou en rend une). my_map f l, my_filter p l : le parcours est écrit une fois, f décide du traitement.")]}),
 
 /* ------------------------------------------------------------------ */
-CT({id:"p2-iter",t:"Les itérateurs de List",min:16,goal:"Utiliser List.map, filter, for_all, exists, fold_left et fold_right, imposés dans chaque examen.",steps:[
+HORS({id:"p2-iter",t:"Les itérateurs de List",min:16,goal:"Utiliser List.map, filter, for_all, exists, fold_left et fold_right.",steps:[
  Q("List.fold_left (fun a e -> a + e) 0 [1; 2; 3] vaut…",["6","[1; 2; 3]","0"],0,"fold_left part de l'accumulateur 0 et parcourt la liste de gauche à droite : 0 + 1 = 1, puis 1 + 2 = 3, puis 3 + 3 = 6. C'est la somme des éléments : ((0 + 1) + 2) + 3 = 6."),
  L("Les itérateurs",`${M(MLr`List.map (fun e -> e + 1) [1; 2; 3]            (* [2; 3; 4] *)
 List.filter (fun e -> e >= 0) [1; -2; 3]      (* [1; 3] *)

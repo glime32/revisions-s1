@@ -34,7 +34,14 @@ Object.values(window.EXPRESS||{}).forEach(E=>Object.keys(E).forEach(ep=>{const C
   E[ep+"plus"]={t:C.t.replace(/ en 1 h 30$/,"")+" : si tu as le temps",du:C.du,au:C.au,lead:C.plusLead,carte:"",blancLead:C.blancLead,paliers:C.paliers,notions:tous.filter(n=>!C.coeur.includes(n.id)),blanc:sujet};
   C.notions=C.coeur.map(id=>tous.find(n=>n.id===id));C.blanc=C.court.map(k=>sujet[k]);C.blancLead=C.courtLead;
   E[ep+"plus"].duree=Math.round(prevu(E[ep+"plus"])/5)*5;}));
-const paire=ep=>/plus$/.test(ep)?[ep.slice(0,-4),ep]:[ep,ep+"plus"],toutes=(sid,ep)=>paire(ep).flatMap(e=>(X(sid,e)||{notions:[]}).notions);
+/* un parcours de 2 h gardé, et le même en 1 h à côté (sa réponse du 29/12, Calculus et Géométrie). Dans le contenu, une = {t, lead, carte, blancLead,
+   ids : les notions gardées, qs : les questions du sujet express}. Il s'appelle « <ep>1h » : ce qui y est réussi compte aussi dans le parcours de 2 h */
+Object.values(window.EXPRESS||{}).forEach(E=>Object.keys(E).forEach(ep=>{const C=E[ep],U=C.une;if(!U)return;
+  ["lead","blancLead"].forEach(k=>{U[k]=U[k].replace(/(\d) h\b/g,"$1\u00a0h");});
+  E[ep+"1h"]=Object.assign({},C,U,{une:null,duree:60,notions:U.ids.map(id=>{const n=C.notions.find(m=>m.id===id);return Object.assign({},n,{rythme:RYTHME,lect:Math.round(mots([n.ess,n.meth,n.piege].join(" "))/40)});}),
+    blanc:U.qs.map(k=>Object.assign({},C.blanc[k],{rythme:RYTHME}))});}));
+const racine=ep=>ep.replace(/(plus|1h)$/,""),paire=ep=>{const r=racine(ep);return [r,r+"plus",r+"1h"];},toutes=(sid,ep)=>paire(ep).slice(0,2).flatMap(e=>(X(sid,e)||{notions:[]}).notions);
+const lien1h=(sid,ep)=>X(sid,ep+"1h")?`<a class="btn" href="${base(sid,ep+"1h")}">Le parcours en 1 h</a>`:"";
 /* « une heure et c'est tout » (sa demande du 23/12) : dans un parcours plus long, les premières notions qui tiennent en 60 min */
 const heure=C=>{let k=0,min=0,pts=0;for(const n of C.notions){if(min+minNotion(n)>60)break;min+=minNotion(n);pts+=n.pts;k++;}return maxMin(C)>60&&k?{k,min:Math.round(min),pts}:null;};
 
@@ -76,7 +83,7 @@ function accueil(sid,ep){arrete();const C=X(sid,ep),S=SUBJ[sid],B=bilan(sid,ep),
     `<a href="${base(sid,ep)}/sujet"${B.blancs.length?"":` class="zero"`}><span>${N+1}. Le sujet express, noté sur 20<small>${C.blanc.length} questions comme ${C.au} · ${minBlanc(C)} min</small></span><b>${B.meilleur!=null?virg(B.meilleur)+" / 20":"—"}</b></a>`;
   $("#main").className="s-"+sid;
   $("#main").innerHTML=`<div class="page s-${sid}"><a class="back" href="${suite?base(sid,paire(ep)[0]):"#/"+sid}">‹ ${suite?X(sid,paire(ep)[0]).t:S.name}</a><h1 class="stitle">${C.t}</h1>
-   <p class="hlead">${C.lead} Temps prévu : ${virg(min)} min.</p>${H?`<p><b>Une heure et c'est tout ?</b> Fais ${H.k<N?`les notions 1 à ${H.k}`:`les ${N} notions`} : environ ${H.min} min, ${virg(H.pts)} points sur 20. Puis arrête-toi, c'est fini. Le sujet express (${minBlanc(C)} min) est pour un autre jour.</p>`:""}
+   <p class="hlead">${C.lead} Temps prévu : ${virg(min)} min.</p>${lien1h(sid,ep)?`<p><b>Une heure et c'est tout ?</b> ${X(sid,ep+"1h").notions.length} notions et un sujet express court, en une heure. Ce que tu y réussis compte aussi ici.</p><div class="acts">${lien1h(sid,ep)}</div>`:H?`<p><b>Une heure et c'est tout ?</b> Fais ${H.k<N?`les notions 1 à ${H.k}`:`les ${N} notions`} : environ ${H.min} min, ${virg(H.pts)} points sur 20. Puis arrête-toi, c'est fini. Le sujet express (${minBlanc(C)} min) est pour un autre jour.</p>`:""}
    <section class="el-recap"><p class="el-gros"><span class="el-n">${virg(B.pts)}</span> points ${C.du} sur 20 que tu sais aller chercher</p>${jauge(C,B.pts)}${B.dernier?`<p class="el-pt">Dernier sujet express : ${virg(B.dernier.note)} sur 20${B.meilleur>B.dernier.note?` (meilleur : ${virg(B.meilleur)})`:""}.</p>`:""}</section>
    <div class="acts"><a class="btn pri big" href="${base(sid,ep)}/go">${neuf?`Commencer · ${dureeTxt(C)} chrono`:ou}</a>${neuf?"":`<button class="btn" id="xp-zero">Tout recommencer</button>`}${p.i<N?`<a class="btn" href="${base(sid,ep)}/sujet">Aller au sujet express</a>`:""}</div>
    ${neuf?"":`<p class="muted">Chrono : ${passe} min sur ${maxMin(C)}.</p>`}
@@ -215,7 +222,7 @@ function carte(){const main=$("#main");if(!main)return;const pg0=main.querySelec
   const L=h.length===1&&SUBJ[h[0]]?aVenir(h[0]):proche().filter(x=>!h.length||h[0]==="entrainer"&&h.length===1);if(!L.length)return;
   const html=L.map(x=>{const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),p=posDe(x.sid,x.ep),quand=x.j===0?"aujourd'hui":x.j===1?"demain":A.dayName(x.E.day,false,true);
     /* la feuille seulement sur la page de sa matière : dans « S'entraîner », huit cartes de plus noyaient la page */
-    return `${h[0]===x.sid&&(SUBJ[x.sid].fiches||{})[x.ep]||""}<section class="el-recap xp-carte"><p class="prekick">${x.E.label} ${SUBJ[x.sid].name} ${quand}${x.E.start?" à "+x.E.start.replace(":00"," h").replace(":"," h "):""}</p><p><b>${C.t}</b> : ${C.carte}</p>${jauge(C,B.pts)}<div class="acts"><a class="btn pri big" href="${base(x.sid,x.ep)}/go">${p.ms?"Reprendre":`Commencer · ${dureeTxt(C)} chrono`}</a><a class="btn" href="${base(x.sid,x.ep)}">Le parcours</a></div></section>`;}).join("");
+    return `${h[0]===x.sid&&(SUBJ[x.sid].fiches||{})[x.ep]||""}<section class="el-recap xp-carte"><p class="prekick">${x.E.label} ${SUBJ[x.sid].name} ${quand}${x.E.start?" à "+x.E.start.replace(":00"," h").replace(":"," h "):""}</p><p><b>${C.t}</b> : ${C.carte}</p>${jauge(C,B.pts)}<div class="acts"><a class="btn pri big" href="${base(x.sid,x.ep)}/go">${p.ms?"Reprendre":`Commencer · ${dureeTxt(C)} chrono`}</a><a class="btn" href="${base(x.sid,x.ep)}">Le parcours</a>${lien1h(x.sid,x.ep)}</div></section>`;}).join("");
   const h1=pg.querySelector("h1");let apres=h1;if(apres&&apres.nextElementSibling&&apres.nextElementSibling.matches(".hlead,.lead"))apres=apres.nextElementSibling;
   if(h.length===1&&SUBJ[h[0]]&&h1)apres=h1;
   if(apres)apres.insertAdjacentHTML("afterend",html);else pg.insertAdjacentHTML("afterbegin",html);
@@ -237,7 +244,7 @@ function accueilJour(pg){const L=proche(),S0=seance(),G=gagne(),BL=aBilanner(),/
 function pageParcours(){const L=A.SIDS.flatMap(sid=>aVenir(sid)).sort((a,b)=>a.j-b.j);
   const C0=L.length?X(L[0].sid,L[0].ep):null,leg=C0?C0.paliers.map(p=>`<b>${p[0]}</b> : ${p[1].charAt(0).toLowerCase()+p[1].slice(1)}`).join(", "):"";
   $("#main").innerHTML=`<div class="page wide"><a class="back" href="#/">‹ Aujourd'hui</a><h1>Tes parcours</h1><p class="lead">Pour chaque épreuve, les exercices qui rapportent le plus de points d'abord, puis un sujet express noté sur 20.${leg?` Sur chaque barre, ${leg}.`:""}</p>${L.map(x=>{const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),p=posDe(x.sid,x.ep);
-    return `<section class="el-recap xp-carte"><p class="prekick">${x.E.label} ${SUBJ[x.sid].name} · ${quandEp(x)}${x.E.start&&!x.E.report?" à "+x.E.start.replace(":00"," h").replace(":"," h "):""}</p><p><b>${C.t}</b> : ${C.carte}</p>${jauge(C,B.pts,"",true)}<div class="acts"><a class="btn pri" href="${base(x.sid,x.ep)}/go">${p.ms?"Reprendre":`Commencer · ${dureeTxt(C)} chrono`}</a><a class="btn" href="${base(x.sid,x.ep)}">Le parcours</a></div></section>`;}).join("")||`<p class="muted">Aucune épreuve à venir n'a de parcours.</p>`}</div>`;
+    return `<section class="el-recap xp-carte"><p class="prekick">${x.E.label} ${SUBJ[x.sid].name} · ${quandEp(x)}${x.E.start&&!x.E.report?" à "+x.E.start.replace(":00"," h").replace(":"," h "):""}</p><p><b>${C.t}</b> : ${C.carte}</p>${jauge(C,B.pts,"",true)}<div class="acts"><a class="btn pri" href="${base(x.sid,x.ep)}/go">${p.ms?"Reprendre":`Commencer · ${dureeTxt(C)} chrono`}</a><a class="btn" href="${base(x.sid,x.ep)}">Le parcours</a>${lien1h(x.sid,x.ep)}</div></section>`;}).join("")||`<p class="muted">Aucune épreuve à venir n'a de parcours.</p>`}</div>`;
   window.scrollTo(0,0);}
 
 /* choix 73a : la séance du jour, le plus court chemin vers la note : les notions pas encore réussies de l'épreuve la plus proche (25 min au plus), puis les cartes en rouge */
@@ -258,7 +265,7 @@ function carteSeance(S0){const {x,C,B,ids,rouges:r}=S0,quand=x.j===0?"aujourd'hu
   return `<section class="el-recap xp-carte xp-seance"><p class="prekick">Ta séance du jour${fait?" (faite : encore une ?)":""} · ${S0.min} min</p><p>${quoi}</p><div class="acts"><a class="btn pri" href="${go}">Commencer</a></div></section>`;}
 /* choix 78a : les leçons dont toutes les notions du parcours de la prochaine épreuve sont réussies, avec le jour de la réussite */
 function leconsReussies(sid){const S=SUBJ[sid],E=S&&A.exam(S),C=E&&X(sid,E.id),R={};if(!C)return R;const quand={},par={};
-  A.journal().forEach(e=>{if(e.k==="cch"&&e.s===sid&&e.ep===E.id&&e.ok&&!quand[e.n])quand[e.n]=e.t;});
+  A.journal().forEach(e=>{if(e.k==="cch"&&e.s===sid&&paire(E.id).includes(e.ep)&&e.ok&&!quand[e.n])quand[e.n]=e.t;});
   C.notions.forEach(n=>{const g=n.exo&&GEN.par[n.exo.g];(g&&g.lecons||[]).forEach(l=>{(par[l]=par[l]||[]).push(n.id);});});
   Object.entries(par).forEach(([l,ids])=>{if(ids.every(id=>quand[id]))R[l]=A.ymd(new Date(Math.max(...ids.map(id=>quand[id]))));});return R;}
 /* choix 79a : le temps gagné cette semaine, calculé : les minutes que le planning prévoyait pour les leçons réussies dans les parcours cette semaine,

@@ -506,13 +506,14 @@ with Failure _ -> 0`}<p>${k`premier []`} lève Failure. try la rattrape, et le t
   ["Avec le filtrage",`${ML`let rec somme = function
   | [] -> 0
   | e :: tl -> e + somme tl`}<p>C'est le même calcul. ${k`List.hd l`} est devenu e, ${k`List.tl l`} est devenu tl.</p>`],
-  ["Avec une fonction f en plus",`${ML`let rec total f = function
-  | [] -> 0
-  | e :: tl -> f e + total f tl`}<p>On applique f à chaque élément, et on <b>redonne f</b> à l'appel suivant.</p>${ML`total (fun x -> 2 * x) [1; 4]`}<p>2 + 8 = 10.</p>`],
   ["Le cas de base",`<p>La somme d'une liste vide vaut <b>0</b> : c'est le nombre qui ne change rien quand on l'ajoute.</p>`]],
   q:`Une fonction récursive <b>multiplie</b> tous les éléments d'une liste. Que renvoie-t-elle pour ${k`[]`} ?`,o:[k`1`,k`0`,k`[]`],a:0,
   e:"1 ne change rien dans un produit. Avec 0, tout le résultat vaudrait 0."},
- {id:"fold",t:"Un calcul qui avance : fold_left",E:[
+ /* hors programme cette année (mail du 28/12) : ouverte seulement depuis la page « Hors programme cette année » */
+ {id:"fold",hors:true,t:"Un calcul qui avance : fold_left",E:[
+  ["Une fonction f en argument",`${ML`let rec total f = function
+  | [] -> 0
+  | e :: tl -> f e + total f tl`}<p>On applique f à chaque élément, et on <b>redonne f</b> à l'appel suivant.</p>${ML`total (fun x -> 2 * x) [1; 4]`}<p>2 + 8 = 10.</p>`],
   ["Un total qui avance",`<p>On additionne [2; 5; 1] en gardant un total, l'<b>accumulateur</b>.</p>${F("départ : 0<br>0 + 2 = 2<br>2 + 5 = 7<br>7 + 1 = 8")}`],
   ["fold_left fait exactement ça",`${ML`List.fold_left
   (fun acc e -> acc + e)
@@ -618,12 +619,12 @@ echo $n`}<p>${k`$1`} est le dossier donné au script. Il compte ses fichiers ord
   q:"Un processus attend une lecture sur le disque. Le processeur est libre. Dans quel état est ce processus ?",o:["bloqué","prêt","actif"],a:0,
   e:"Il lui manque autre chose que le processeur. Quand la lecture finit, il passe à prêt, puis l'ordonnanceur peut le choisir."}];
 }
-const TOUT={};for(const s in SUITE){TOUT[s]=[...(MINI[s]||[]),...SUITE[s]];if(VOIR)MINI[s]=VOIR===1?TOUT[s].slice(0,1):TOUT[s];}
+const TOUT={};for(const s in SUITE){TOUT[s]=[...(MINI[s]||[]),...SUITE[s]];const V=TOUT[s].filter(m=>!m.hors);if(VOIR)MINI[s]=VOIR===1?V.slice(0,1):V;}
 
 let M=null;
 function page(p){const V=MINI[p[0]]||[],L=!VOIR&&V.some(m=>m.id===p[1])?V:TOUT[p[0]]||[],k=L.findIndex(m=>m.id===p[1]),m=L[k];
   if(!m){A.$("#main").innerHTML=`<div class="page"><h1>Mini-leçon introuvable</h1><p><a class="btn pri" href="#/">Aujourd'hui</a></p></div>`;return;}
-  M={sid:p[0],m,suite:L[k+1],i:0,rep:null,o:m.o.map((_,i)=>i).sort(()=>Math.random()-.5)};dessine();}
+  M={sid:p[0],m,suite:L.slice(k+1).find(x=>!x.hors),i:0,rep:null,o:m.o.map((_,i)=>i).sort(()=>Math.random()-.5)};dessine();}
 function dessine(){const {sid,m,suite,i,rep,o}=M,N=m.E.length+1,q=i===N-1;
   A.$("#main").innerHTML=`<div class="lp mini s-${sid}">
    <div class="lp-top"><a class="lp-x" href="#/apprendre" aria-label="Quitter la mini-leçon">✕</a><div class="lp-bar" role="progressbar" aria-label="Avancement" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${i+1}"><i style="width:${(i+(rep==null?0:1))/N*100}%"></i></div><span class="lp-n">${i+1}/${N}</span></div>

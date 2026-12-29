@@ -1248,12 +1248,15 @@ const infos=({sec})=>`<div class="title-row"><h1>Le contrôle de programmation f
 
 /* ================== examen de janvier (CT, 67 % de la note, 2 h, une feuille A4 recto-verso) ==================
    Programme : tout le cours (plan du PDF : expressions, fonctions, listes et filtrage, typage avancé — polymorphisme,
-   types sommes, enregistrements, abréviations —, exceptions, ordre supérieur et itérateurs, récursivité terminale).
+   types sommes, enregistrements, abréviations —, exceptions, récursivité terminale), sauf l'ordre supérieur et les itérateurs :
+   mail du responsable du 28/12. Ce qui en parle porte ex:"hors" et se lit sur la page « Hors programme cette année ».
+   L'application partielle reste : elle est déjà au chapitre 2 (cours p. 46).
    Annales : janvier 2022, juin 2022 (session 2), janvier 2024 (corrigé officiel en .ml sur Moodle).
    Le code est écrit comme le corrigé officiel de 2024 : fonctions curryfiées, function / match, sans signature. */
 const ML=(s,...v)=>W.code(String.raw(s,...v),"ml");
 const kc=(s,...v)=>`<code>${esc(String.raw(s,...v))}</code>`;
 const CT=o=>Object.assign(o,{ex:"ct"});
+const horsP=h=>`<div class="hors-prog"><p><b>Hors programme cette année</b>, avec un itérateur :</p>${h}</div>`;
 
 /* ---------- 7. filtrage ---------- */
 add(7,CT({id:"pf-match-ecrire",type:"code",ref:"Cours p. 58 à 67 ; TD ex. 33 à 36 ; tous les examens de janvier",t:"Écrire une fonction avec le filtrage",short:"function | [] -> … | e :: tl -> …",
@@ -1278,18 +1281,14 @@ let rec fusion l1 l2 = match l1, l2 with
  q:"Écris par filtrage une fonction récursive nbOcc x l, qui compte le nombre de fois que x apparaît dans la liste l.",a:"let rec nbOcc x = function [] -> 0 | e :: tl -> (if e = x then 1 else 0) + nbOcc x tl",rel:["pf-match","pf-listes-rec"]}));
 
 /* ---------- 8. polymorphisme et types ---------- */
-add(8,CT({id:"pf-curry",type:"def",ref:"Cours p. 119 à 122 (fonctions curryfiées) ; consigne de tous les examens",t:"Fonctions curryfiées et application partielle",short:"f x y, add 1",
+add(8,CT({id:"pf-curry",type:"def",ref:"Cours p. 45 à 47 (arité des fonctions) ; consigne de tous les examens",t:"Fonctions curryfiées et application partielle",short:"f x y, add 1",
  plain:`Les sujets l'exigent : ${hl("une fonction à plusieurs arguments s'écrit curryfiée")}, ${kc`let f x y = …`}, et s'appelle ${kc`f 3 4`}, pas ${kc`f (3, 4)`}. On peut ne donner que le premier argument : on obtient une fonction.`,
  formal:`${ML`let add x y = x + y        (* int -> int -> int *)
 let succ = add 1             (* int -> int : application partielle *)
-let add_c (x, y) = x + y     (* int * int -> int : PAS curryfiée *)
-
-let comp f g x = f (g x)
-(* ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b *)
-let carre_succ = comp (fun x -> x * x) succ   (* carre_succ 1 = 4 *)`}<ul><li>${kc`fun x -> …`} : une fonction sans nom, à passer en paramètre.</li><li>${kc`let f x y = e`} est une écriture courte de ${kc`let f = fun x y -> e`}.</li><li>Le type ${kc`int -> int -> int`} se lit ${kc`int -> (int -> int)`}.</li></ul>`,
+let add_c (x, y) = x + y     (* int * int -> int : PAS curryfiée *)`}<ul><li>${kc`fun x -> …`} : une fonction sans nom.</li><li>${kc`let f x y = e`} est une écriture courte de ${kc`let f = fun x y -> e`}.</li><li>Le type ${kc`int -> int -> int`} se lit ${kc`int -> (int -> int)`}.</li></ul>`,
  use:`<p>Pour lire un type de fonction : tout ce qui est avant la dernière flèche, ce sont les arguments, dans l'ordre ; après, le résultat.</p>`,
  trap:`Le corrigé officiel de 2024 écrit ${kc`add_rat (Rat (1, 2), Rat (3, 4))`} avec un couple : la consigne demande pourtant la forme curryfiée. Écris ${kc`add_rat a b`}.`,
- q:"Quel est le type de la fonction définie par let add x y = x + y ? Et celui de add 1 ?",a:"int -> int -> int ; add 1 est de type int -> int.",rel:["pf-ordre-sup","pf-fonctions"]}));
+ q:"Quel est le type de la fonction définie par let add x y = x + y ? Et celui de add 1 ?",a:"int -> int -> int ; add 1 est de type int -> int.",rel:["pf-fonctions"]}));
 
 add(8,CT({id:"pf-somme",type:"def",ref:"Cours p. 78 à 89 ; TD ex. 41 et 42 ; examen de janvier 2024, ex. 2",t:"Types somme : définir, construire, filtrer",short:"type t = A | B of int",cc:"un exercice à chaque examen de janvier",
  plain:`Un type somme liste ${hl("les formes possibles")} d'une valeur. Chaque forme a un ${hl("constructeur")} (avec une majuscule), qui porte éventuellement une donnée. On le lit avec un ${kc`match`}.`,
@@ -1387,7 +1386,12 @@ let rec my_fold_right f l init = match l with
 (* janvier 2022 : (f a1) + … + (f an), avec List.hd et List.tl *)
 let rec map_sum f l =
   if l = [] then 0 else f (List.hd l) + map_sum f (List.tl l)
-(* ('a -> int) -> 'a list -> int *)`}`,
+(* ('a -> int) -> 'a list -> int *)
+
+(* composer deux fonctions (cours p. 122) *)
+let comp f g x = f (g x)
+(* ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b *)
+let carre_succ = comp (fun x -> x * x) succ   (* carre_succ 1 = 4 *)`}`,
  use:`<p>Pour donner le type : regarde comment chaque paramètre est utilisé. ${kc`f e`} avec ${kc`e : 'a`} donne ${kc`f : 'a -> 'b`}.</p>`,
  trap:`Dans ${kc`map_sum`}, le ${kc`+`} force le résultat de ${kc`f`} à être un ${kc`int`} : le type est ${kc`('a -> int) -> 'a list -> int`}, pas ${kc`('a -> 'b)`}.`,
  q:"Quel est le type de la fonction définie par let f g x = g x ?",a:"('a -> 'b) -> 'a -> 'b",rel:["pf-iter","pf-curry"]}));
@@ -1954,8 +1958,8 @@ let rec paquets = function
 (* 'a list -> ('a * int) list *)`}<p>compresse : si les deux premiers sont égaux, on en laisse tomber un, mais on garde l'autre pour le comparer au suivant. paquets : si le premier paquet du reste est celui de x, on lui ajoute 1 ; sinon on ouvre un nouveau paquet.</p>`,
 `Écrire ${kc`compresse tl`} dans le premier cas : on jette les deux éléments égaux, et [1; 1; 2] donne [2].`);
 
-plus("N23",1,"pf-curry","Des fonctions par application partielle",`<p>On pose ${kc`let mul a b = a * b`}.</p><ol><li>Quels sont les types de mul, de mul 3 et de mul 3 4 ?</li><li>Définir la fonction triple à partir de mul, <b>sans écrire de paramètre ni de fun</b>.</li><li>Que vaut ${kc`List.map (mul 3) [1; 2; 3]`} ?</li></ol>`,"Chaque argument donné enlève une flèche au type.",
-`<ol><li>mul : ${kc`int -> int -> int`} ; mul 3 : ${kc`int -> int`} (elle attend encore b) ; mul 3 4 : ${kc`int`}, qui vaut 12.</li><li>${kc`let triple = mul 3`}. triple 5 vaut 15.</li><li>[3; 6; 9] : mul 3 est appliquée à chaque élément.</li></ol>`,
+plus("N23",1,"pf-curry","Des fonctions par application partielle",`<p>On pose ${kc`let mul a b = a * b`}.</p><ol><li>Quels sont les types de mul, de mul 3 et de mul 3 4 ?</li><li>Définir la fonction triple à partir de mul, <b>sans écrire de paramètre ni de fun</b>.</li><li>Que vaut (triple 5) ?</li></ol>`,"Chaque argument donné enlève une flèche au type.",
+`<ol><li>mul : ${kc`int -> int -> int`} ; mul 3 : ${kc`int -> int`} (elle attend encore b) ; mul 3 4 : ${kc`int`}, qui vaut 12.</li><li>${kc`let triple = mul 3`}.</li><li>15 : c'est mul 3 5.</li></ol>${horsP(`<p>${kc`List.map (mul 3) [1; 2; 3]`} vaut [3; 6; 9] : mul 3 est appliquée à chaque élément.</p>`)}`,
 `Appeler ${kc`mul (3, 4)`} : c'est un couple, donc un seul argument, et du mauvais type.`);
 
 plus("N24",2,"pf-curry","Les booléens codés par des fonctions",`<p>Sans type de données, on peut coder les booléens par des fonctions (cours p. 136 à 139) :</p>${ML`let trueb a b = a
@@ -2018,7 +2022,7 @@ let rec somme_number = function
 
 plus("N30",3,"pf-somme","Des longueurs en centimètres et en mètres",`<p>On considère le type somme suivant :</p>${ML`type longueur =
   | Cm of int
-  | Metre of int`}<ol><li>Écrire la fonction en_cm qui rend le nombre de centimètres (un int) d'une longueur. (en_cm (Metre 2)) vaut 200.</li><li>Écrire la fonction total qui, étant donnée une liste de longueurs, rend leur somme en Cm. (total [Metre 2; Cm 50; Cm 30]) vaut Cm 280.</li><li>On définit ${kc`exception Negative of longueur`}. Écrire la fonction verifie qui rend la liste donnée si aucune longueur n'est négative, et <b>lève Negative avec la première longueur négative</b> sinon.</li><li>Écrire la fonction simplifie <b>en utilisant uniquement List.fold_right</b> : elle supprime les longueurs nulles et transforme en Metre les Cm qui sont un multiple de 100. (simplifie [Cm 0; Cm 300; Cm 45; Metre 2]) vaut [Metre 3; Cm 45; Metre 2].</li></ol>`,"C'est la forme de l'exercice 2 de janvier 2024. Question 4 : la fonction donnée à fold_right est fun e a -> match e with…, et a est la liste déjà simplifiée.",
+  | Metre of int`}<ol><li>Écrire la fonction en_cm qui rend le nombre de centimètres (un int) d'une longueur. (en_cm (Metre 2)) vaut 200.</li><li>Écrire la fonction total qui, étant donnée une liste de longueurs, rend leur somme en Cm. (total [Metre 2; Cm 50; Cm 30]) vaut Cm 280.</li><li>On définit ${kc`exception Negative of longueur`}. Écrire la fonction verifie qui rend la liste donnée si aucune longueur n'est négative, et <b>lève Negative avec la première longueur négative</b> sinon.</li><li>Écrire la fonction simplifie <b>par filtrage</b> : elle supprime les longueurs nulles et transforme en Metre les Cm qui sont un multiple de 100. (simplifie [Cm 0; Cm 300; Cm 45; Metre 2]) vaut [Metre 3; Cm 45; Metre 2].</li></ol>`,"C'est la forme de l'exercice 2 de janvier 2024. Question 4 : un cas pour la liste vide, puis un cas par forme de la première longueur ; la suite est simplifiée par l'appel récursif.",
 `${ML`let en_cm = function
   | Cm n -> n
   | Metre n -> 100 * n
@@ -2037,11 +2041,16 @@ let rec verifie = function
      if en_cm e < 0 then raise (Negative e)
      else e :: verifie tl
 
-let simplifie l =
+let rec simplifie = function
+  | [] -> []
+  | (Cm 0 | Metre 0) :: tl -> simplifie tl
+  | Cm n :: tl when n mod 100 = 0 ->
+     Metre (n / 100) :: simplifie tl
+  | e :: tl -> e :: simplifie tl`}${horsP(ML`let simplifie2 l =
   List.fold_right (fun e a -> match e with
     | Cm 0 | Metre 0 -> a
     | Cm n when n mod 100 = 0 -> Metre (n / 100) :: a
-    | _ -> e :: a) l []`}<p>Une fonction intermédiaire qui travaille sur des int évite de déballer et de remballer Cm à chaque étape : le sujet de 2024 le permet (« vous pourrez être amené à écrire des fonctions intermédiaires »).</p>`,
+    | _ -> e :: a) l []`)}<p>Une fonction intermédiaire qui travaille sur des int évite de déballer et de remballer Cm à chaque étape : le sujet de 2024 le permet (« vous pourrez être amené à écrire des fonctions intermédiaires »).</p>`,
 `Mettre le cas ${kc`Cm n when n mod 100 = 0`} avant ${kc`Cm 0`} : 0 est un multiple de 100, et Cm 0 devient Metre 0 au lieu de disparaître.`);
 
 plus("N31",1,"pf-rectype","Une liste maison et les vraies listes",`<p>On pose ${kc`type 'a liste = Vide | Cons of 'a * 'a liste`}.</p><ol><li>Écrire la valeur qui correspond à [3; 5].</li><li>Écrire la fonction vers_list qui transforme une 'a liste en 'a list.</li><li>Écrire la fonction de_list qui fait l'inverse.</li></ol>`,"Vide correspond à [], et Cons (x, r) à x :: r. Un cas de chaque côté.",
@@ -2098,18 +2107,28 @@ let est_long v = v.pages > 300
 let arrache v = {v with pages = v.pages - 1}`}<p>est_long : ${kc`livre -> bool`} ; arrache : ${kc`livre -> livre`}. ${kc`arrache l`} fabrique un nouveau livre de 59 pages : l.pages vaut toujours 60.</p>`,
 `Écrire ${kc`{titre : "Le Horla"; pages : 60}`} : les deux points servent dans la définition du type, le signe = dans une valeur.`);
 
-plus("N35",3,"pf-record","Les moyennes d'une classe",`<p>On considère ${kc`type eleve = {nom : string; notes : float list}`}.</p><ol><li>Écrire la fonction moyenne qui rend la moyenne des notes d'un élève. S'il n'a aucune note, <b>lever l'exception Failure "pas de note"</b>. La moyenne de {nom = "Ada"; notes = [12.; 15.]} est 13.5.</li><li>Écrire la fonction ajoute_note qui, étant donnés une note et un élève, rend l'élève avec cette note en plus.</li><li>Écrire la fonction admis qui, étant donnée une liste d'élèves, rend la liste des <b>noms</b> de ceux qui ont 10 ou plus de moyenne, avec des itérateurs. Un élève sans note n'est pas admis : <b>rattraper l'exception</b>.</li></ol>`,"moyenne : List.fold_left pour la somme, List.length pour le nombre de notes, et une conversion. admis : filtre d'abord, puis garde les noms.",
-`${ML`let moyenne e =
+plus("N35",3,"pf-record","Les moyennes d'une classe",`<p>On considère ${kc`type eleve = {nom : string; notes : float list}`}.</p><ol><li>Écrire la fonction moyenne qui rend la moyenne des notes d'un élève. S'il n'a aucune note, <b>lever l'exception Failure "pas de note"</b>. La moyenne de {nom = "Ada"; notes = [12.; 15.]} est 13.5.</li><li>Écrire la fonction ajoute_note qui, étant donnés une note et un élève, rend l'élève avec cette note en plus.</li><li>Écrire la fonction admis qui, étant donnée une liste d'élèves, rend la liste des <b>noms</b> de ceux qui ont 10 ou plus de moyenne. Un élève sans note n'est pas admis : <b>rattraper l'exception</b>.</li></ol>`,"moyenne : une fonction récursive pour la somme, List.length pour le nombre de notes, et une conversion. admis : un parcours de la liste, qui ne garde que les noms.",
+`${ML`let rec somme = function
+  | [] -> 0.
+  | n :: tl -> n +. somme tl
+
+let moyenne e =
   if e.notes = [] then failwith "pas de note"
-  else List.fold_left (fun a n -> a +. n) 0. e.notes
+  else somme e.notes
        /. float_of_int (List.length e.notes)
 
 let ajoute_note n e = {e with notes = n :: e.notes}
 
 let est_admis e = try moyenne e >= 10. with Failure _ -> false
 
-let admis l =
-  List.map (fun e -> e.nom) (List.filter est_admis l)`}<p>admis : ${kc`eleve list -> string list`}. L'ordre compte : on filtre des élèves, puis on ne garde que leur nom.</p>`,
+let rec admis = function
+  | [] -> []
+  | e :: tl ->
+     if est_admis e then e.nom :: admis tl
+     else admis tl`}<p>admis : ${kc`eleve list -> string list`}. On teste un élève, et on garde son nom.</p>${horsP(ML`let somme2 l = List.fold_left (fun a n -> a +. n) 0. l
+
+let admis2 l =
+  List.map (fun e -> e.nom) (List.filter est_admis l)`)}`,
 `Diviser par ${kc`List.length e.notes`} sans convertir : List.length rend un int, et /. veut un float.`);
 
 plus("N36",1,"pf-exc","Rattraper, puis lever",`<ol><li>Écrire la fonction quotient qui, étant donnés deux entiers a et b, rend a / b, ou 0 si b vaut 0, <b>en rattrapant l'exception Division_by_zero</b>.</li><li>Écrire la fonction quotient_strict qui rend a / b, mais <b>lève l'exception Invalid_argument</b> avec le message "quotient" si b vaut 0.</li></ol><p>(quotient 7 2) vaut 3 ; (quotient 7 0) vaut 0 ; (quotient_strict 7 0) lève Invalid_argument "quotient".</p>`,"Rattraper : try … with …. Lever : invalid_arg \"…\".",
@@ -2244,18 +2263,25 @@ plus("N45",2,"pf-terminal","Fibonacci avec deux accumulateurs",`<p>La suite de F
 let fib n = fib_aux n 0 1`}<p>fib 4 = fib_aux 4 0 1, puis fib_aux 3 1 1, fib_aux 2 1 2, fib_aux 1 2 3, fib_aux 0 3 5 : résultat <b>3</b>. Quatre appels suffisent, un par rang, et rien ne reste en attente. fib 10 vaut 55.</p>`,
 `Écrire ${kc`fib_aux (n - 1) (a + b) a`} ou oublier de décaler : les deux accumulateurs doivent rester deux termes voisins, dans l'ordre.`);
 
-plus("N46",3,"pf-terminal","Écrire un entier en binaire",`<p>En base 2, 6 s'écrit 110, car 6 = 1 × 4 + 1 × 2 + 0 × 1. On représente cette écriture par la liste [1; 1; 0].</p><ol><li>Écrire la fonction binaire qui, étant donné un entier naturel n, rend la liste de ses chiffres en base 2. <b>L'appel récursif sera terminal</b>, dans une fonction auxiliaire avec un accumulateur. (binaire 6) vaut [1; 1; 0] ; (binaire 0) vaut [0].</li><li>Écrire la fonction valeur qui fait l'inverse, <b>en utilisant uniquement List.fold_left</b> : (valeur [1; 1; 0]) vaut 6.</li><li>Pourquoi la liste de la question 1 n'est-elle pas à l'envers, alors qu'on se sert d'un accumulateur ?</li></ol>`,"n mod 2 est le dernier chiffre, n / 2 enlève le dernier chiffre : comme avec 10 en base dix. Pour valeur : avancer d'un chiffre, c'est doubler puis ajouter.",
+plus("N46",3,"pf-terminal","Écrire un entier en binaire",`<p>En base 2, 6 s'écrit 110, car 6 = 1 × 4 + 1 × 2 + 0 × 1. On représente cette écriture par la liste [1; 1; 0].</p><ol><li>Écrire la fonction binaire qui, étant donné un entier naturel n, rend la liste de ses chiffres en base 2. <b>L'appel récursif sera terminal</b>, dans une fonction auxiliaire avec un accumulateur. (binaire 6) vaut [1; 1; 0] ; (binaire 0) vaut [0].</li><li>Écrire la fonction valeur qui fait l'inverse, avec <b>un appel récursif terminal</b> : (valeur [1; 1; 0]) vaut 6.</li><li>Pourquoi la liste de la question 1 n'est-elle pas à l'envers, alors qu'on se sert d'un accumulateur ?</li></ol>`,"n mod 2 est le dernier chiffre, n / 2 enlève le dernier chiffre : comme avec 10 en base dix. Pour valeur : avancer d'un chiffre, c'est doubler puis ajouter.",
 `${ML`let binaire n =
   let rec aux n acc =
     if n < 2 then n :: acc
     else aux (n / 2) ((n mod 2) :: acc)
   in aux n []
 
-let valeur l = List.fold_left (fun a b -> 2 * a + b) 0 l`}<p>binaire 6 : aux 6 [], puis aux 3 [0], puis aux 1 [1; 0], qui rend [1; 1; 0]. valeur [1; 1; 0] : 0, puis 1, puis 3, puis 6.</p><p>3. On trouve les chiffres du dernier au premier, et l'accumulateur retourne l'ordre : les deux se compensent.</p>`,
+let valeur l =
+  let rec aux a = function
+    | [] -> a
+    | b :: tl -> aux (2 * a + b) tl
+  in aux 0 l`}<p>binaire 6 : aux 6 [], puis aux 3 [0], puis aux 1 [1; 0], qui rend [1; 1; 0]. valeur [1; 1; 0] : 0, puis 1, puis 3, puis 6.</p>${horsP(ML`let valeur2 l = List.fold_left (fun a b -> 2 * a + b) 0 l`)}<p>3. On trouve les chiffres du dernier au premier, et l'accumulateur retourne l'ordre : les deux se compensent.</p>`,
 `Prendre ${kc`if n = 0 then acc`} comme cas de base : binaire 0 donne alors [] au lieu de [0].`);
 
 /* les exercices 32, 35 et 36 existaient déjà : ils passent au programme de janvier */
 td.forEach(x=>{if(["32","35","36"].includes(x.id)){x.ex="ct";delete x.out;}});
+/* retirés de l'examen par le mail du 28/12 : les sections « Fonctions d'ordre supérieur » et « Itérateurs » du TD, et ce qui les prolonge */
+td.forEach(x=>{if(/^5[2-9]$|^N(24|25|27|39|40|41|42|43)$/.test(x.id)){x.ex="hors";x.out="hors programme cette année";}});
+concepts.forEach(c=>{if(["pf-ordre-sup","pf-iter"].includes(c.id)){c.ex="hors";c.cc="";c.out="Hors programme cette année : le responsable de l'UE a retiré l'ordre supérieur et les itérateurs de l'examen (mail du 28/12).";}});
 
 /* ---------- annales de l'examen de janvier ---------- */
 const BLEX="Sujet et corrigé écrits par Claude (entraînement, pas un vrai sujet) ; toutes les fonctions ont été exécutées par OCaml";
@@ -2269,7 +2295,7 @@ ann.push(
 let trouve_pytha x z = trouve_aux x 1 z`}`},
  {src:"Examen janvier 2024 · Ex. 2 · 7 pts",t:"Le type nombre (entiers et rationnels)",en:`<p>On considère le type nombre, qui regroupe les entiers et les nombres rationnels (représentés par des fractions). Ce type est défini en OCaml par le type somme suivant :</p>${ML`type nombre =
   | Ent of int
-  | Rat of (int * int);;`}<ol><li>Écrire la fonction add_rat qui, étant donnés deux nombres qui sont des rationnels, rend un nombre rationnel qui est la somme de ces deux nombres. Si les deux nombres ne sont pas des rationnels, la fonction lèvera l'exception Failure "add_rat". Par exemple, pour les nombres Rat (1, 2) et Rat (3, 4), la fonction rendra Rat (10, 8).</li><li>Écrire la fonction somme_nombre qui, étant donnée une liste de nombres, rend un rationnel représentant la somme de ces nombres. Par exemple, pour la liste [Ent 2; Rat (1, 2); Rat (3, 4)], la fonction rendra Rat (26, 8).</li><li>On définit l'exception suivante : ${kc`exception Inversion of nombre;;`} Écrire la fonction inverse_nombre qui, étant donnée une liste de nombres, rend une liste où tous les nombres sont inversés. Si un nombre de la liste est nul (qu'il soit entier ou rationnel), la fonction lèvera l'exception Inversion avec le nombre nul. Par exemple, pour la liste [Ent 2; Rat (1, 2); Rat (3, 4)], la fonction rendra [Rat (1, 2); Rat (2, 1); Rat (4, 3)].</li><li>Écrire la fonction simplifie_nombre qui, étant donnée une liste de nombres, rend la liste simplifiée. Les simplifications consistent à supprimer les nombres nuls et à transformer les rationnels dont le dénominateur est égal à 1 en entiers. Vous écrirez cette fonction <b>en utilisant uniquement l'itérateur List.fold_right</b>, dont on rappelle la sémantique : List.fold_right f [a1; …; an] init est égal à f a1 (f a2 (… (f an init) …)).</li></ol>`,hint:"1 : filtre le couple (a, b). 2 : un entier e, c'est la fraction Rat (e, 1), et la somme de rien vaut Rat (0, 1). 3 : teste le cas nul avant d'inverser. 4 : l'accumulateur est la liste déjà simplifiée.",go:"pf-somme",who:"Corrigé officiel (fichier .ml), écrit ici en forme curryfiée",sol:`${ML`let add_rat a b = match a, b with
+  | Rat of (int * int);;`}<ol><li>Écrire la fonction add_rat qui, étant donnés deux nombres qui sont des rationnels, rend un nombre rationnel qui est la somme de ces deux nombres. Si les deux nombres ne sont pas des rationnels, la fonction lèvera l'exception Failure "add_rat". Par exemple, pour les nombres Rat (1, 2) et Rat (3, 4), la fonction rendra Rat (10, 8).</li><li>Écrire la fonction somme_nombre qui, étant donnée une liste de nombres, rend un rationnel représentant la somme de ces nombres. Par exemple, pour la liste [Ent 2; Rat (1, 2); Rat (3, 4)], la fonction rendra Rat (26, 8).</li><li>On définit l'exception suivante : ${kc`exception Inversion of nombre;;`} Écrire la fonction inverse_nombre qui, étant donnée une liste de nombres, rend une liste où tous les nombres sont inversés. Si un nombre de la liste est nul (qu'il soit entier ou rationnel), la fonction lèvera l'exception Inversion avec le nombre nul. Par exemple, pour la liste [Ent 2; Rat (1, 2); Rat (3, 4)], la fonction rendra [Rat (1, 2); Rat (2, 1); Rat (4, 3)].</li><li>Écrire la fonction simplifie_nombre qui, étant donnée une liste de nombres, rend la liste simplifiée. Les simplifications consistent à supprimer les nombres nuls et à transformer les rationnels dont le dénominateur est égal à 1 en entiers. <span class="hors-prog">Vous écrirez cette fonction <b>en utilisant uniquement l'itérateur List.fold_right</b>, dont on rappelle la sémantique : List.fold_right f [a1; …; an] init est égal à f a1 (f a2 (… (f an init) …)). <b>[Hors programme cette année : écris-la par filtrage.]</b></span></li></ol>`,hint:"1 : filtre le couple (a, b). 2 : un entier e, c'est la fraction Rat (e, 1), et la somme de rien vaut Rat (0, 1). 3 : teste le cas nul avant d'inverser. 4 : un cas pour la liste vide, puis un cas par forme du premier nombre.",go:"pf-somme",who:"Corrigé officiel (fichier .ml), écrit ici en forme curryfiée",sol:`${ML`let add_rat a b = match a, b with
   | Rat (x1, y1), Rat (x2, y2) -> Rat (x1 * y2 + x2 * y1, y1 * y2)
   | _ -> failwith "add_rat"
 
@@ -2289,12 +2315,19 @@ let rec inverse_nombre = function
      if x = 0 then raise (Inversion (Rat (x, y)))
      else Rat (y, x) :: inverse_nombre tl
 
-let simplifie_nombre l =
+(* par filtrage, écrite par moi *)
+let rec simplifie_nombre = function
+  | [] -> []
+  | Ent 0 :: tl -> simplifie_nombre tl
+  | Rat (0, _) :: tl -> simplifie_nombre tl
+  | Rat (x, 1) :: tl -> Ent x :: simplifie_nombre tl
+  | e :: tl -> e :: simplifie_nombre tl`}${horsP(ML`(* le corrigé officiel *)
+let simplifie_nombre2 l =
   List.fold_right (fun e a -> match e with
     | Ent 0 -> a
     | Rat (0, _) -> a
     | Rat (x, 1) -> Ent x :: a
-    | _ -> e :: a) l []`}`},
+    | _ -> e :: a) l []`)}`},
  {src:"Examen janvier 2024 · Ex. 3 · 6 pts",t:"Ensembles : mem, union, inter",en:`<p>On se propose de définir les ensembles de la façon suivante :</p>${ML`type 'a set =
   | Empty
   | Add of 'a * 'a set;;`}<p>Par exemple, au moyen de ce type, on peut former l'ensemble {1, 2, 3} comme suit : ${kc`Add (1, Add (2, Add (3, Empty)))`}</p><ol><li>Écrire la fonction mem qui, étant donné un élément x et un ensemble e, rend true si x appartient à e et false sinon. Quel est le type de la fonction mem ?</li><li>Écrire la fonction union qui, étant donnés deux ensembles, rend l'union de ces deux ensembles.</li><li>Écrire la fonction inter qui, étant donnés deux ensembles, rend l'intersection de ces deux ensembles.</li></ol>`,hint:"Comme sur les listes : Empty joue le rôle de [], et Add (e, tl) celui de e :: tl. union et inter se servent de mem.",go:"pf-rectype",who:"Corrigé officiel (fichier .ml)",sol:`${ML`let rec mem x = function
@@ -2327,7 +2360,7 @@ let rec my_length = function
 let rec my_get s i = match s with
   | Empty -> invalid_arg "my_get"
   | Cons (c, r) -> if i = 0 then c else my_get r (i - 1)`}<p>Juin 2022, ex. 3 est le même exercice avec Vide, stringVersChaine, chaineVersString, longChaine et iemeCar.</p>`},
- {src:"Examen janvier 2022 · Ex. 3 · 7 pts",t:"map_sum de trois façons",en:"<ol><li>Écrire la fonction map_sum qui, étant données une fonction f et une liste [a1; …; an], réalise le calcul (f a1) + … + (f an) <b>en utilisant uniquement les accesseurs sur les listes List.hd et List.tl</b>. Quelle est la signature de cette fonction ?</li><li>Réécrire la fonction map_sum mais <b>en utilisant le filtrage</b> sur les listes (utilisation de match ou de function).</li><li>Réécrire la fonction map_sum mais <b>en utilisant uniquement l'itérateur List.fold_left</b>. On rappelle que (List.fold_left f init [a1; …; an]) est équivalent à l'expression (f (… (f (f init a1) a2) …) an).</li></ol>",hint:"La somme de rien vaut 0. Dans fold_left, l'accumulateur garde la somme déjà calculée.",go:"pf-ordre-sup",who:MOI_PF,sol:`${ML`let rec map_sum f l =
+ {src:"Examen janvier 2022 · Ex. 3 · 7 pts",ex:"hors",t:"map_sum de trois façons",en:"<ol><li>Écrire la fonction map_sum qui, étant données une fonction f et une liste [a1; …; an], réalise le calcul (f a1) + … + (f an) <b>en utilisant uniquement les accesseurs sur les listes List.hd et List.tl</b>. Quelle est la signature de cette fonction ?</li><li>Réécrire la fonction map_sum mais <b>en utilisant le filtrage</b> sur les listes (utilisation de match ou de function).</li><li>Réécrire la fonction map_sum mais <b>en utilisant uniquement l'itérateur List.fold_left</b>. On rappelle que (List.fold_left f init [a1; …; an]) est équivalent à l'expression (f (… (f (f init a1) a2) …) an).</li></ol>",hint:"La somme de rien vaut 0. Dans fold_left, l'accumulateur garde la somme déjà calculée.",go:"pf-ordre-sup",who:MOI_PF,sol:`${ML`let rec map_sum f l =
   if l = [] then 0 else f (List.hd l) + map_sum f (List.tl l)
 (* ('a -> int) -> 'a list -> int *)
 
@@ -2336,7 +2369,7 @@ let rec map_sum2 f = function
   | e :: tl -> f e + map_sum2 f tl
 
 let map_sum3 f l = List.fold_left (fun a e -> a + f e) 0 l`}`},
- {src:"Examen juin 2022 (session 2) · Ex. 1 · 6 pts",t:"prodFonc de trois façons",en:"<ol><li>Écrire la fonction prodFonc qui, étant données une fonction f et une liste [e1; …; en], calcule (f e1) * … * (f en) <b>en utilisant uniquement les accesseurs sur les listes List.hd et List.tl</b>. Quelle est la signature de cette fonction ?</li><li>Réécrire la fonction prodFonc en utilisant cette fois <b>le filtrage sur les listes</b> (utilisation de match ou de function).</li><li>Réécrire une troisième version de la fonction prodFonc mais <b>en utilisant uniquement l'itérateur List.fold_right</b>. On rappelle que (List.fold_right f [a1; …; an] init) est équivalent à l'expression (f a1 (f a2 (… (f an init) …))).</li></ol>",hint:"Le produit de rien vaut 1. Dans fold_right, la fonction reçoit l'élément, puis l'accumulateur.",go:"pf-iter",who:MOI_PF,sol:`${ML`let rec prodFonc f l =
+ {src:"Examen juin 2022 (session 2) · Ex. 1 · 6 pts",ex:"hors",t:"prodFonc de trois façons",en:"<ol><li>Écrire la fonction prodFonc qui, étant données une fonction f et une liste [e1; …; en], calcule (f e1) * … * (f en) <b>en utilisant uniquement les accesseurs sur les listes List.hd et List.tl</b>. Quelle est la signature de cette fonction ?</li><li>Réécrire la fonction prodFonc en utilisant cette fois <b>le filtrage sur les listes</b> (utilisation de match ou de function).</li><li>Réécrire une troisième version de la fonction prodFonc mais <b>en utilisant uniquement l'itérateur List.fold_right</b>. On rappelle que (List.fold_right f [a1; …; an] init) est équivalent à l'expression (f a1 (f a2 (… (f an init) …))).</li></ol>",hint:"Le produit de rien vaut 1. Dans fold_right, la fonction reçoit l'élément, puis l'accumulateur.",go:"pf-iter",who:MOI_PF,sol:`${ML`let rec prodFonc f l =
   if l = [] then 1 else f (List.hd l) * prodFonc f (List.tl l)
 (* ('a -> int) -> 'a list -> int *)
 
@@ -2402,7 +2435,7 @@ let premier_long d m =
   premier_long_aux d m 1`}<p>Pour contrôler la question 4 à la main, les durées de 1 à 10 sont 0, 1, 7, 2, 5, 8, 16, 3, 19, 6 : la première qui atteint 8 est celle de 6, et aucune n'atteint 20.</p><p><i>Piège : dans premier_long, le test n &gt; m vient en premier. Sinon on peut rendre un entier plus grand que m.</i></p>`},
  {src:"Sujet blanc de l'examen · Ex. 2 · 7 pts",t:"Le type duree : des minutes, ou des heures et des minutes",en:`<p>On considère le type somme duree, qui représente une durée soit en minutes, soit en heures et minutes :</p>${ML`type duree =
   | Min of int
-  | HMin of (int * int);;`}<p>Par exemple, Min 135 et HMin (2, 15) représentent la même durée.</p><ol><li>Écrire la fonction en_minutes qui, étant donnée une durée, rend le nombre total de minutes (un entier). Par exemple, (en_minutes (HMin (2, 15))) vaut 135. (1 pt)</li><li>Écrire la fonction ajoute qui, étant données deux durées, rend leur somme sous la forme HMin (h, m) avec m compris entre 0 et 59. Par exemple, (ajoute (HMin (1, 45)) (Min 30)) vaut HMin (2, 15). (1,5 pt)</li><li>On définit l'exception suivante : ${kc`exception Duree_negative of duree;;`} Écrire la fonction total qui, étant donnée une liste de durées, rend leur somme sous la même forme qu'à la question 2. Si une durée de la liste contient un nombre strictement négatif, la fonction lèvera l'exception Duree_negative avec cette durée (la première rencontrée). La somme d'une liste vide est HMin (0, 0). Par exemple, pour la liste [Min 50; HMin (1, 20); Min 5], la fonction rendra HMin (2, 15), et pour la liste [Min 50; Min (-5)], elle lèvera Duree_negative (Min (-5)). (2,5 pts)</li><li>Écrire la fonction simplifie qui, étant donnée une liste de durées, rend la liste simplifiée : on supprime les durées nulles, et on transforme les HMin (0, m) en Min m. Vous écrirez cette fonction <b>en utilisant uniquement l'itérateur List.fold_right</b>, dont on rappelle la sémantique : List.fold_right f [a1; …; an] init est égal à f a1 (f a2 (… (f an init) …)). Par exemple, pour la liste [HMin (0, 40); Min 0; HMin (1, 0); HMin (0, 0)], la fonction rendra [Min 40; HMin (1, 0)]. (2 pts)</li></ol>`,hint:"2 : passe par en_minutes, puis / 60 et mod 60. 3 : teste la durée de tête avant l'appel récursif. 4 : l'accumulateur est la liste déjà simplifiée ; l'ordre des cas du filtrage compte.",go:"pf-somme",who:BLEX,sol:`${ML`let en_minutes = function
+  | HMin of (int * int);;`}<p>Par exemple, Min 135 et HMin (2, 15) représentent la même durée.</p><ol><li>Écrire la fonction en_minutes qui, étant donnée une durée, rend le nombre total de minutes (un entier). Par exemple, (en_minutes (HMin (2, 15))) vaut 135. (1 pt)</li><li>Écrire la fonction ajoute qui, étant données deux durées, rend leur somme sous la forme HMin (h, m) avec m compris entre 0 et 59. Par exemple, (ajoute (HMin (1, 45)) (Min 30)) vaut HMin (2, 15). (1,5 pt)</li><li>On définit l'exception suivante : ${kc`exception Duree_negative of duree;;`} Écrire la fonction total qui, étant donnée une liste de durées, rend leur somme sous la même forme qu'à la question 2. Si une durée de la liste contient un nombre strictement négatif, la fonction lèvera l'exception Duree_negative avec cette durée (la première rencontrée). La somme d'une liste vide est HMin (0, 0). Par exemple, pour la liste [Min 50; HMin (1, 20); Min 5], la fonction rendra HMin (2, 15), et pour la liste [Min 50; Min (-5)], elle lèvera Duree_negative (Min (-5)). (2,5 pts)</li><li>Écrire la fonction simplifie qui, étant donnée une liste de durées, rend la liste simplifiée : on supprime les durées nulles, et on transforme les HMin (0, m) en Min m. Vous écrirez cette fonction <b>en utilisant le filtrage</b> sur les listes. Par exemple, pour la liste [HMin (0, 40); Min 0; HMin (1, 0); HMin (0, 0)], la fonction rendra [Min 40; HMin (1, 0)]. (2 pts)</li></ol>`,hint:"2 : passe par en_minutes, puis / 60 et mod 60. 3 : teste la durée de tête avant l'appel récursif. 4 : un cas pour la liste vide, puis un cas par forme de la première durée ; l'ordre des cas compte.",go:"pf-somme",who:BLEX,sol:`${ML`let en_minutes = function
   | Min m -> m
   | HMin (h, m) -> 60 * h + m
 
@@ -2424,13 +2457,19 @@ let rec total = function
     then raise (Duree_negative d)
     else ajoute d (total tl)
 
-let simplifie l =
+let rec simplifie = function
+  | [] -> []
+  | (Min 0 | HMin (0, 0)) :: tl ->
+    simplifie tl
+  | HMin (0, m) :: tl ->
+    Min m :: simplifie tl
+  | d :: tl -> d :: simplifie tl`}${horsP(ML`let simplifie2 l =
   List.fold_right (fun d a ->
     match d with
     | Min 0 | HMin (0, 0) -> a
     | HMin (0, m) -> Min m :: a
-    | _ -> d :: a) l []`}<p><i>Piège de la question 4 : le cas HMin (0, 0) doit venir avant HMin (0, m). Sinon HMin (0, 0) devient Min 0 et reste dans la liste.</i></p>`},
- {src:"Sujet blanc de l'examen · Ex. 3 · 6 pts",t:"Arbres binaires : mem_tree, nb_feuilles, map_tree, max_tree",en:`<p>On considère le type somme tree des arbres binaires, vu en cours et défini de la façon suivante :</p>${ML`type 'a tree =
+    | _ -> d :: a) l []`)}<p><i>Piège de la question 4 : le cas HMin (0, 0) doit venir avant HMin (0, m). Sinon HMin (0, 0) devient Min 0 et reste dans la liste.</i></p>`},
+ {src:"Sujet blanc de l'examen · Ex. 3 · 6 pts",t:"Arbres binaires : mem_tree, nb_feuilles, double_tree, max_tree",en:`<p>On considère le type somme tree des arbres binaires, vu en cours et défini de la façon suivante :</p>${ML`type 'a tree =
   | Empty
   | Node of 'a * 'a tree
                * 'a tree;;
@@ -2440,7 +2479,7 @@ let t =
     Node (2, Empty, Empty),
     Node (3,
       Node (4, Empty, Empty),
-      Empty));;`}<ol><li>Écrire la fonction mem_tree qui, étant donnés un élément x et un arbre, rend true si x est dans l'arbre et false sinon. Quel est le type de la fonction mem_tree ? (1,5 pt)</li><li>Une feuille est un nœud dont les deux fils sont vides. Écrire la fonction nb_feuilles qui, étant donné un arbre, rend son nombre de feuilles. Par exemple, (nb_feuilles t) vaut 2. (1,5 pt)</li><li>Écrire la fonction map_tree qui, étant donnés une fonction f et un arbre, rend l'arbre de même forme où chaque élément x est remplacé par (f x). Quel est le type de la fonction map_tree ? (1,5 pt)</li><li>Écrire la fonction max_tree qui, étant donné un arbre d'entiers, rend son plus grand élément. Si l'arbre est vide, vous devrez <b>lever l'exception Invalid_argument</b> avec le message de votre choix. Vous pouvez utiliser la fonction prédéfinie max, qui rend le plus grand de ses deux arguments. Par exemple, (max_tree t) vaut 4. (1,5 pt)</li></ol>`,hint:"Deux appels récursifs par nœud, un par fils. 2 : trois cas, dans l'ordre Empty, la feuille, les autres nœuds. 4 : on n'a pas le droit d'appeler max_tree sur un fils vide.",go:"pf-rectype",who:BLEX,sol:`${ML`let rec mem_tree x = function
+      Empty));;`}<ol><li>Écrire la fonction mem_tree qui, étant donnés un élément x et un arbre, rend true si x est dans l'arbre et false sinon. Quel est le type de la fonction mem_tree ? (1,5 pt)</li><li>Une feuille est un nœud dont les deux fils sont vides. Écrire la fonction nb_feuilles qui, étant donné un arbre, rend son nombre de feuilles. Par exemple, (nb_feuilles t) vaut 2. (1,5 pt)</li><li>Écrire la fonction double_tree qui, étant donné un arbre d'entiers, rend l'arbre de même forme où chaque entier est multiplié par 2. Quel est le type de la fonction double_tree ? (1,5 pt)</li><li>Écrire la fonction max_tree qui, étant donné un arbre d'entiers, rend son plus grand élément. Si l'arbre est vide, vous devrez <b>lever l'exception Invalid_argument</b> avec le message de votre choix. Vous pouvez utiliser la fonction prédéfinie max, qui rend le plus grand de ses deux arguments. Par exemple, (max_tree t) vaut 4. (1,5 pt)</li></ol>`,hint:"Deux appels récursifs par nœud, un par fils. 2 : trois cas, dans l'ordre Empty, la feuille, les autres nœuds. 4 : on n'a pas le droit d'appeler max_tree sur un fils vide.",go:"pf-rectype",who:BLEX,sol:`${ML`let rec mem_tree x = function
   | Empty -> false
   | Node (e, g, d) ->
     x = e || mem_tree x g
@@ -2453,13 +2492,12 @@ let rec nb_feuilles = function
   | Node (_, g, d) ->
     nb_feuilles g + nb_feuilles d
 
-let rec map_tree f = function
+let rec double_tree = function
   | Empty -> Empty
   | Node (e, g, d) ->
-    Node (f e, map_tree f g,
-          map_tree f d)
-(* ('a -> 'b)
-   -> 'a tree -> 'b tree *)
+    Node (2 * e, double_tree g,
+          double_tree d)
+(* int tree -> int tree *)
 
 let rec max_tree = function
   | Empty -> invalid_arg "max_tree"
@@ -2470,10 +2508,22 @@ let rec max_tree = function
     max e (max_tree d)
   | Node (e, g, d) ->
     max e (max (max_tree g)
-               (max_tree d))`}<p><i>Pièges : dans nb_feuilles, sans le cas de la feuille, on trouve toujours 0. Dans max_tree, sans les cas où un seul fils est vide, la fonction lève l'exception sur t, dont le nœud 3 n'a pas de fils droit.</i></p>`});
+               (max_tree d))`}<p><i>Pièges : dans nb_feuilles, sans le cas de la feuille, on trouve toujours 0. Dans max_tree, sans les cas où un seul fils est vide, la fonction lève l'exception sur t, dont le nœud 3 n'a pas de fils droit.</i></p>`},
+ {src:"Sujet blanc de l'examen · Ex. 3, ancienne question 3",ex:"hors",t:"map_tree : appliquer une fonction à tout un arbre",en:`<p>Avec le type tree de l'exercice 3 du sujet blanc : écrire la fonction map_tree qui, étant donnés une fonction f et un arbre, rend l'arbre de même forme où chaque élément x est remplacé par (f x). Quel est le type de la fonction map_tree ? (1,5 pt)</p>`,hint:"Deux appels récursifs, un par fils, et f appliquée à l'élément du nœud.",go:"pf-ordre-sup",who:BLEX,sol:ML`type 'a tree =
+  | Empty
+  | Node of 'a * 'a tree
+               * 'a tree
+
+let rec map_tree f = function
+  | Empty -> Empty
+  | Node (e, g, d) ->
+    Node (f e, map_tree f g,
+          map_tree f d)
+(* ('a -> 'b)
+   -> 'a tree -> 'b tree *)`});
 
 ann.push(
- {src:"Sujet blanc n° 2 de l'examen (entraînement écrit par Claude, pas un vrai sujet, 2 h, sur 20) · Ex. 1 · 7 pts",t:"Nombres de Cullen : calculer, chercher un rang, rattraper Not_found",en:`<p class="muted">Sujet d'entraînement fait par Claude, à faire après le premier, sur le modèle des examens de janvier et de juin 2022 : trois exercices, 7, 7 et 6 points. Il prend ce que le premier ne demande pas : les conversions entre entiers et flottants, un type récursif construit à partir d'une chaîne, une même fonction écrite de trois façons. Ce n'est pas un vrai sujet, et le détail des points est inventé. Une feuille A4 recto-verso autorisée, 2 h.</p><p>Dès qu'une fonction prendra plusieurs arguments (au moins deux), vous écrirez la fonction <b>sous sa forme curryfiée</b>. Vous avez le droit d'utiliser les fonctions des questions précédentes même si vous n'êtes pas parvenu à les écrire. Il est inutile de donner la signature d'une fonction, sauf si c'est demandé.</p><p>Les nombres de Cullen sont les nombres entiers qui s'écrivent n × 2ⁿ + 1, où n est un entier naturel. On note Cₙ le nombre de Cullen de rang n. Les premiers sont C₀ = 1, C₁ = 3, C₂ = 9, C₃ = 25, C₄ = 65. On admet que Cₙ grandit strictement avec n.</p><ol><li>Écrire la fonction puis2 qui, étant donné un entier naturel n, calcule l'entier 2ⁿ. Vous utiliserez <b>la fonction x ** y</b> qui, étant donnés deux nombres flottants x et y, calcule le nombre flottant x<sup>y</sup>, et les fonctions de conversion float_of_int et int_of_float. (1,5 pt)</li><li>Écrire la fonction cullen qui, étant donné un entier naturel n, calcule Cₙ. Par exemple, (cullen 3) vaut 25. (1 pt)</li><li>Écrire la fonction rang_cullen qui, étant donné un entier p, rend le rang n tel que p = Cₙ. Si p n'est pas un nombre de Cullen, cette fonction <b>lèvera l'exception Not_found</b>. Vous écrirez, au préalable, la fonction rang_cullen_aux qui, étant donnés deux entiers p et n, cherche le rang de p à partir du rang n. Par exemple, (rang_cullen 25) vaut 3, et (rang_cullen 10) lève Not_found. (2,5 pts)</li><li>Écrire la fonction est_cullen qui, étant donné un entier p, rend true si p est un nombre de Cullen et false sinon. Vous écrirez cette fonction <b>en utilisant rang_cullen</b>, et en rattrapant l'exception. (1 pt)</li><li>Écrire la fonction liste_cullen qui, étant donné un entier naturel n, rend la liste des n premiers nombres de Cullen, <b>dans l'ordre croissant</b>. Par exemple, (liste_cullen 4) vaut [1; 3; 9; 25]. (1 pt)</li></ol>`,hint:"3 : compare p à Cₙ. Égaux : c'est gagné. Cₙ plus grand que p : c'est perdu. Sinon, essaie le rang n + 1. 5 : une auxiliaire avec un rang i qui monte de 0 à n − 1.",go:"pf-exc",who:BLEX,sol:`${ML`let puis2 n =
+ {src:"Sujet blanc n° 2 de l'examen (entraînement écrit par Claude, pas un vrai sujet, 2 h, sur 20) · Ex. 1 · 7 pts",t:"Nombres de Cullen : calculer, chercher un rang, rattraper Not_found",en:`<p class="muted">Sujet d'entraînement fait par Claude, à faire après le premier, sur le modèle des examens de janvier et de juin 2022 : trois exercices, 7, 7 et 6 points. Il prend ce que le premier ne demande pas : les conversions entre entiers et flottants, un type récursif construit à partir d'une chaîne, une même fonction écrite de deux façons. Ce n'est pas un vrai sujet, et le détail des points est inventé. Une feuille A4 recto-verso autorisée, 2 h.</p><p>Dès qu'une fonction prendra plusieurs arguments (au moins deux), vous écrirez la fonction <b>sous sa forme curryfiée</b>. Vous avez le droit d'utiliser les fonctions des questions précédentes même si vous n'êtes pas parvenu à les écrire. Il est inutile de donner la signature d'une fonction, sauf si c'est demandé.</p><p>Les nombres de Cullen sont les nombres entiers qui s'écrivent n × 2ⁿ + 1, où n est un entier naturel. On note Cₙ le nombre de Cullen de rang n. Les premiers sont C₀ = 1, C₁ = 3, C₂ = 9, C₃ = 25, C₄ = 65. On admet que Cₙ grandit strictement avec n.</p><ol><li>Écrire la fonction puis2 qui, étant donné un entier naturel n, calcule l'entier 2ⁿ. Vous utiliserez <b>la fonction x ** y</b> qui, étant donnés deux nombres flottants x et y, calcule le nombre flottant x<sup>y</sup>, et les fonctions de conversion float_of_int et int_of_float. (1,5 pt)</li><li>Écrire la fonction cullen qui, étant donné un entier naturel n, calcule Cₙ. Par exemple, (cullen 3) vaut 25. (1 pt)</li><li>Écrire la fonction rang_cullen qui, étant donné un entier p, rend le rang n tel que p = Cₙ. Si p n'est pas un nombre de Cullen, cette fonction <b>lèvera l'exception Not_found</b>. Vous écrirez, au préalable, la fonction rang_cullen_aux qui, étant donnés deux entiers p et n, cherche le rang de p à partir du rang n. Par exemple, (rang_cullen 25) vaut 3, et (rang_cullen 10) lève Not_found. (2,5 pts)</li><li>Écrire la fonction est_cullen qui, étant donné un entier p, rend true si p est un nombre de Cullen et false sinon. Vous écrirez cette fonction <b>en utilisant rang_cullen</b>, et en rattrapant l'exception. (1 pt)</li><li>Écrire la fonction liste_cullen qui, étant donné un entier naturel n, rend la liste des n premiers nombres de Cullen, <b>dans l'ordre croissant</b>. Par exemple, (liste_cullen 4) vaut [1; 3; 9; 25]. (1 pt)</li></ol>`,hint:"3 : compare p à Cₙ. Égaux : c'est gagné. Cₙ plus grand que p : c'est perdu. Sinon, essaie le rang n + 1. 5 : une auxiliaire avec un rang i qui monte de 0 à n − 1.",go:"pf-exc",who:BLEX,sol:`${ML`let puis2 n =
   int_of_float
     (2. ** (float_of_int n))
 
@@ -2553,7 +2603,51 @@ let rec ieme_bit b i =
   | Un r ->
     if i = 0 then 1
     else ieme_bit r (i - 1)`}<p><b>Question 1</b> : le reste de la chaîne commence à la position 1 et a n − 1 caractères. (invalid_arg "…") fait la même chose que raise (Invalid_argument "…").</p><p><b>Question 4</b>, sur la suite 101 : acc vaut 0, puis 2 × 0 + 1 = 1, puis 2 × 1 = 2, puis 2 × 2 + 1 = 5. La fonction est récursive terminale, car il n'y a plus rien à calculer après l'appel récursif : 1 + nb_un r, à la question 3, ne l'est pas.</p><p><b>Pièges</b> : un caractère s'écrit entre apostrophes, '0', et une chaîne entre guillemets, "0". À la question 5, l'exception est dans le cas Fin : on arrive au bout sans avoir trouvé l'indice.</p>`},
- {src:"Sujet blanc n° 2 de l'examen · Ex. 3 · 6 pts",t:"nb_sat de trois façons : compter les éléments qui vérifient un test",en:`<p>Étant données une fonction p, qui rend un booléen, et une liste l, on veut compter les éléments e de l tels que (p e) vaut true. Par exemple, (nb_sat (fun x -&gt; x &gt; 2) [1; 5; 3; 2]) vaut 2, et le résultat est 0 pour la liste vide.</p><ol><li>Écrire la fonction nb_sat <b>en utilisant uniquement les accesseurs sur les listes List.hd et List.tl</b>. Quelle est la signature de cette fonction ? (2,5 pts)</li><li>Réécrire la fonction nb_sat mais <b>en utilisant le filtrage</b> sur les listes (utilisation de match ou de function). (1,5 pt)</li><li>Réécrire la fonction nb_sat mais <b>en utilisant uniquement l'itérateur List.fold_left</b>. On rappelle que (List.fold_left f init [a1; …; an]) est équivalent à l'expression (f (… (f (f init a1) a2) …) an). (2 pts)</li></ol>`,hint:"Dans fold_left, la fonction reçoit d'abord l'accumulateur, puis l'élément. L'accumulateur est le nombre d'éléments déjà comptés : il part de 0.",go:"pf-iter",who:BLEX,sol:`${ML`(* 1 : List.hd et List.tl *)
+ {src:"Sujet blanc n° 2 de l'examen · Ex. 3 · 6 pts",t:"Le stock d'un magasin : une fonction de deux façons, puis deux exceptions",en:`<p>Un magasin range ses articles dans une liste. Chaque article est un enregistrement :</p>${ML`type article =
+  {nom : string;
+   prix : int;
+   stock : int};;
+
+let l =
+  [{nom = "stylo"; prix = 2;
+    stock = 10};
+   {nom = "cahier"; prix = 5;
+    stock = 0};
+   {nom = "gomme"; prix = 1;
+    stock = 4}];;`}<ol><li>Écrire la fonction valeur qui, étant donnée une liste d'articles, rend la somme des prix de tout ce qui est en stock, <b>en utilisant uniquement les accesseurs sur les listes List.hd et List.tl</b>. Par exemple, (valeur l) vaut 24. Quelle est la signature de cette fonction ? (2 pts)</li><li>Réécrire la fonction valeur mais <b>en utilisant le filtrage</b> sur les listes (utilisation de match ou de function). (1 pt)</li><li>Écrire la fonction prix_de qui, étant donnés un nom n et une liste d'articles, rend le prix de l'article qui porte ce nom. S'il n'y en a pas, la fonction <b>lèvera l'exception Not_found</b>. Par exemple, (prix_de "gomme" l) vaut 1. (1 pt)</li><li>On définit l'exception suivante : ${kc`exception Rupture of string;;`} Écrire la fonction vendre qui, étant donnés un nom n et une liste d'articles, rend la liste où le stock de cet article a baissé de 1. Si son stock est nul, la fonction lèvera l'exception Rupture avec le nom ; si le nom n'est pas dans la liste, elle lèvera Not_found. Par exemple, (vendre "cahier" l) lève Rupture "cahier". (2 pts)</li></ol>`,hint:"1 : un article compte pour son prix multiplié par son stock. 3 et 4 : la liste vide veut dire « pas trouvé ». 4 : quand ce n'est pas le bon article, on le garde devant le résultat de l'appel récursif.",go:"pf-record",who:BLEX,sol:`${ML`(* 1 : List.hd et List.tl *)
+let rec valeur l =
+  if l = [] then 0
+  else
+    (List.hd l).prix
+    * (List.hd l).stock
+    + valeur (List.tl l)
+(* article list -> int *)
+
+(* 2 : le filtrage *)
+let rec valeur = function
+  | [] -> 0
+  | a :: tl ->
+    a.prix * a.stock + valeur tl
+
+let rec prix_de n = function
+  | [] -> raise Not_found
+  | a :: tl ->
+    if a.nom = n then a.prix
+    else prix_de n tl
+
+exception Rupture of string
+
+let rec vendre n = function
+  | [] -> raise Not_found
+  | a :: tl ->
+    if a.nom <> n
+    then a :: vendre n tl
+    else if a.stock = 0
+    then raise (Rupture n)
+    else
+      {a with stock = a.stock - 1}
+      :: tl`}<p><b>Question 1</b> : 2 × 10 + 5 × 0 + 1 × 4 = 24. Les parenthèses de (List.hd l).prix sont obligatoires : on lit le champ de l'article, pas celui de la liste.</p><p><b>Pièges</b> : à la question 4, oublier a devant l'appel récursif fait disparaître les articles d'avant. Et {a with stock = …} rend un nouvel article : rien n'est modifié sur place.</p>`},
+ {src:"Sujet blanc n° 2 de l'examen · Ancien ex. 3 · 6 pts",ex:"hors",t:"nb_sat de trois façons : compter les éléments qui vérifient un test",en:`<p>Étant données une fonction p, qui rend un booléen, et une liste l, on veut compter les éléments e de l tels que (p e) vaut true. Par exemple, (nb_sat (fun x -&gt; x &gt; 2) [1; 5; 3; 2]) vaut 2, et le résultat est 0 pour la liste vide.</p><ol><li>Écrire la fonction nb_sat <b>en utilisant uniquement les accesseurs sur les listes List.hd et List.tl</b>. Quelle est la signature de cette fonction ? (2,5 pts)</li><li>Réécrire la fonction nb_sat mais <b>en utilisant le filtrage</b> sur les listes (utilisation de match ou de function). (1,5 pt)</li><li>Réécrire la fonction nb_sat mais <b>en utilisant uniquement l'itérateur List.fold_left</b>. On rappelle que (List.fold_left f init [a1; …; an]) est équivalent à l'expression (f (… (f (f init a1) a2) …) an). (2 pts)</li></ol>`,hint:"Dans fold_left, la fonction reçoit d'abord l'accumulateur, puis l'élément. L'accumulateur est le nombre d'éléments déjà comptés : il part de 0.",go:"pf-iter",who:BLEX,sol:`${ML`(* 1 : List.hd et List.tl *)
 let rec nb_sat p l =
   if l = [] then 0
   else if p (List.hd l) then
@@ -2597,8 +2691,14 @@ quiz.push(
  {q:"p est un enregistrement qui a un champ age. L'expression {p with age = 30}…",o:["crée une copie de p avec age = 30","modifie p : son champ age devient 30","est une erreur : with ne s'utilise que dans un match"],a:0,e:"Rien n'est modifié sur place en OCaml fonctionnel.",link:"pf-record"});
 
 const repP=(q,r)=>`<p>${q}</p><details class="ex"><summary><span>Voir la réponse</span></summary><div class="redac">${r}</div></details>`;
+/* les deux parties sorties de « Rappel examen », montrées sur la page « Hors programme cette année » */
+const rappelHors=[["« De trois façons » : hd et tl, filtrage, fold",`<p>Le même produit d'une liste, écrit comme dans les sujets de 2022 :</p>${M(`let rec produit1 l = if l = [] then 1 else List.hd l * produit1 (List.tl l)
+let rec produit2 = function [] -> 1 | e :: tl -> e * produit2 tl
+let produit3 l = List.fold_left (fun acc e -> acc * e) 1 l
+let produit4 l = List.fold_right (fun e acc -> e * acc) l 1`)}<p><code>List.fold_left f init [a1; …; an]</code> = f (… (f init a1) …) an : la fonction reçoit l'accumulateur, puis l'élément. <code>List.fold_right f [a1; …; an] init</code> = f a1 (… (f an init)) : l'élément, puis l'accumulateur, et la liste vient avant init.</p><p><b>Piège</b> : le cas de base d'un produit vaut 1, pas 0 ; et l'ordre des arguments s'inverse entre les deux fold.</p>${repP("Que valent <code>List.fold_left (fun acc e -> acc - e) 10 [1; 2; 3]</code> et <code>List.fold_right (fun e acc -> e - acc) [1; 2; 3] 10</code> ?","fold_left : ((10 − 1) − 2) − 3 = 4. fold_right : 1 − (2 − (3 − 10)) = 1 − (2 + 7) = −8.")}${repP("Dans <code>List.fold_right f l init</code>, dans quel ordre f reçoit-elle ses arguments ?","L'élément, puis l'accumulateur : <code>fun e acc -> …</code>.")}`],
+["La signature d'une fonction qui prend une fonction",`<p>On note ce que chaque opération impose ; ce qui n'est contraint par rien reste <code>'a</code>. Les flèches suivent l'ordre des arguments, le dernier type est le résultat, et une fonction passée en argument se met entre parenthèses.</p>${M(`let rec somme_f f l = match l with [] -> 0 | e :: r -> f e + somme_f f r`)}<p>Sa signature (donnée par OCaml) : <code>('a -> int) -> 'a list -> int</code>. Le <code>+</code> force f à rendre un <code>int</code> ; rien ne contraint les éléments.</p>${repP("Signature de <code>let compte p l = List.length (List.filter p l)</code> ?","<code>('a -> bool) -> 'a list -> int</code> : <code>List.filter</code> veut un prédicat qui rend un <code>bool</code>.")}`]];
 const rappelEx=({sec})=>`<div class="title-row"><h1>Rappel examen : la PF en 40 min</h1></div>
-<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">L'examen de janvier, sur le modèle de la feuille « Rappel géométrie », dans l'ordre de ce qui rapporte le plus aux sujets de janvier 2022, juin 2022 et janvier 2024 : le type somme, l'arithmétique avec une fonction auxiliaire, puis la fonction « de trois façons ». Tout le code de cette page a été exécuté dans OCaml. Pour chaque notion : la règle, un exemple, le piège, puis une question à faire sur papier avant d'ouvrir la réponse.</p></details>
+<details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">L'examen de janvier, sur le modèle de la feuille « Rappel géométrie », dans l'ordre de ce qui rapporte le plus aux sujets de janvier 2022, juin 2022 et janvier 2024 : le type somme, l'arithmétique avec une fonction auxiliaire, puis les listes. <span class="hors-prog">L'ordre supérieur et les itérateurs n'y sont plus : ils sont <a href="#/pf/p/hors-programme">hors programme cette année</a>.</span> Tout le code de cette page a été exécuté dans OCaml. Pour chaque notion : la règle, un exemple, le piège, puis une question à faire sur papier avant d'ouvrir la réponse.</p></details>
 ${sec(1,"Le type somme : écrire une valeur, la filtrer",`<p>Un type somme donne la liste de ses cas, chacun avec son constructeur (une majuscule) et, après <code>of</code>, ce qu'il contient. Une fonction sur ce type est un <code>match</code> avec une branche par constructeur ; le motif nomme ce que contient le constructeur.</p>${M(`type nombre = Ent of int | Rat of (int * int)
 
 let inverse_nombre x = match x with
@@ -2630,21 +2730,32 @@ let estMersenne p = estMersenneRec p 1`)}<p><code>estMersenne 7</code> et <code>
 ${sec(5,"Lever et rattraper une exception",`<p><code>raise Not_found</code>, <code>failwith "add_rat"</code> (lève <code>Failure "add_rat"</code>), <code>invalid_arg "my_get"</code>. Une exception à toi : <code>exception Inversion of nombre</code>, puis <code>raise (Inversion (Ent 0))</code>. <code>try e with Not_found -> 0</code> vaut 0 si e lève <code>Not_found</code>.</p>${M(`let rec my_get li i = match li with
   | [] -> invalid_arg "my_get"
   | x :: r -> if i = 0 then x else my_get r (i - 1)`)}<p><b>Piège</b> : <code>raise Inversion (Ent 0)</code> est une erreur, il faut les parenthèses autour de <code>Inversion (Ent 0)</code>. Et à l'appel récursif, l'autre argument diminue aussi : <code>my_get r (i - 1)</code>.</p>${repP("Que vaut <code>my_get [5; 6; 7] 2</code> ? Et <code>my_get [5] 3</code> ?","7 (rang 0 : 5, rang 1 : 6, rang 2 : 7). Le second lève <code>Invalid_argument \"my_get\"</code> : la liste se vide avant que i arrive à 0.")}`)}
-${sec(6,"« De trois façons » : hd et tl, filtrage, fold",`<p>Le même produit d'une liste, écrit comme dans les sujets de 2022 :</p>${M(`let rec produit1 l = if l = [] then 1 else List.hd l * produit1 (List.tl l)
-let rec produit2 = function [] -> 1 | e :: tl -> e * produit2 tl
-let produit3 l = List.fold_left (fun acc e -> acc * e) 1 l
-let produit4 l = List.fold_right (fun e acc -> e * acc) l 1`)}<p><code>List.fold_left f init [a1; …; an]</code> = f (… (f init a1) …) an : la fonction reçoit l'accumulateur, puis l'élément. <code>List.fold_right f [a1; …; an] init</code> = f a1 (… (f an init)) : l'élément, puis l'accumulateur, et la liste vient avant init.</p><p><b>Piège</b> : le cas de base d'un produit vaut 1, pas 0 ; et l'ordre des arguments s'inverse entre les deux fold (à mettre sur ta feuille A4).</p>${repP("Que valent <code>List.fold_left (fun acc e -> acc - e) 10 [1; 2; 3]</code> et <code>List.fold_right (fun e acc -> e - acc) [1; 2; 3] 10</code> ?","fold_left : ((10 − 1) − 2) − 3 = 4. fold_right : 1 − (2 − (3 − 10)) = 1 − (2 + 7) = −8.")}`)}
-${sec(7,"La signature d'une fonction qui prend une fonction",`<p>On note ce que chaque opération impose ; ce qui n'est contraint par rien reste <code>'a</code>. Les flèches suivent l'ordre des arguments, le dernier type est le résultat, et une fonction passée en argument se met entre parenthèses.</p>${M(`let rec somme_f f l = match l with [] -> 0 | e :: r -> f e + somme_f f r`)}<p>Sa signature (donnée par OCaml) : <code>('a -> int) -> 'a list -> int</code>. Le <code>+</code> force f à rendre un <code>int</code> ; rien ne contraint les éléments.</p>${repP("Signature de <code>let compte p l = List.length (List.filter p l)</code> ?","<code>('a -> bool) -> 'a list -> int</code> : <code>List.filter</code> veut un prédicat qui rend un <code>bool</code>.")}`)}
+${sec(6,"Une fonction sur une liste : hd et tl, puis le filtrage",`<p>Le même produit d'une liste, écrit de deux façons. Les sujets de 2022 les demandaient toutes les deux :</p>${M(`let rec produit1 l =
+  if l = [] then 1
+  else List.hd l * produit1 (List.tl l)
+
+let rec produit2 = function
+  | [] -> 1
+  | e :: tl -> e * produit2 tl`)}<p>C'est le même calcul : <code>List.hd l</code> devient e, <code>List.tl l</code> devient tl.</p><p><b>Piège</b> : le cas de base d'un produit vaut 1, pas 0. Et sans le test <code>l = []</code>, <code>List.hd []</code> lève une exception.</p>${repP("Écris <code>garde_pos l</code>, la liste des éléments strictement positifs de l, par filtrage.",M(`let rec garde_pos = function
+  | [] -> []
+  | e :: tl ->
+    if e > 0 then e :: garde_pos tl
+    else garde_pos tl`)+"<p>La branche <code>else</code> laisse tomber e, mais continue sur tl.</p>")}`)}
+${sec(7,"La signature d'une fonction",`<p>On note ce que chaque opération impose ; ce qui n'est contraint par rien reste <code>'a</code>. Les flèches suivent l'ordre des arguments, et le dernier type est le résultat.</p>${M(`let rec compte x l = match l with
+  | [] -> 0
+  | e :: r ->
+    if e = x then 1 + compte x r
+    else compte x r`)}<p>Sa signature (donnée par OCaml) : <code>'a -> 'a list -> int</code>. Le <code>=</code> oblige x et les éléments à avoir le même type ; le <code>+</code> donne un <code>int</code>.</p>${repP("Signature de <code>let ajoute (a, b) l = (a + 1, b) :: l</code> ?","<code>int * 'a -> (int * 'a) list -> (int * 'a) list</code> : a est un <code>int</code> à cause du <code>+ 1</code>, rien ne contraint b.")}`)}
 ${sec(8,"La récursivité terminale",`<p>Terminale : l'appel récursif est la toute dernière opération. On ajoute un accumulateur, qui part du cas de base de la version récursive.</p>${M(`let somme_t li =
   let rec aux acc l = match l with
     | [] -> acc
     | x :: r -> aux (acc + x) r
   in aux 0 li`)}${repP("<code>let rec somme l = match l with [] -> 0 | x :: r -> x + somme r</code> est-elle terminale ?","Non : le <code>+</code> se fait après l'appel <code>somme r</code>.")}`)}
-${sec(9,"Le test final",`${repP("1. Écris la valeur de type <code>my_string</code> pour « ok ».","<code>Cons ('o', Cons ('k', Empty))</code>.")}${repP("2. Pourquoi <code>2 ** 3</code> est-il refusé ?","<code>**</code> prend des <code>float</code> : il faut <code>2. ** 3.</code>, qui vaut <code>8.</code>.")}${repP("3. Que vaut <code>String.sub \"bonjour\" 0 3</code> ?","<code>\"bon\"</code> : 3 caractères à partir du rang 0.")}${repP("4. Dans <code>List.fold_right f l init</code>, dans quel ordre f reçoit-elle ses arguments ?","L'élément, puis l'accumulateur : <code>fun e acc -> …</code>.")}<p>Tout juste ? Fais le parcours « L'examen de Prog. fonctionnelle en 1 h 30 », puis un ancien sujet (onglet Annales) avec ta feuille A4. Une erreur ? Rouvre la leçon : <a href="#/lecon/pf/p2-somme">types somme</a>, <a href="#/lecon/pf/p2-rectype">types récursifs</a>, <a href="#/lecon/pf/p2-exc">exceptions</a>, <a href="#/lecon/pf/p2-ordre-sup">map, filter, fold</a>, <a href="#/lecon/pf/p2-poly">deviner le type</a>, <a href="#/lecon/pf/p2-terminal">récursivité terminale</a>.</p>`)}`;
+${sec(9,"Le test final",`${repP("1. Écris la valeur de type <code>my_string</code> pour « ok ».","<code>Cons ('o', Cons ('k', Empty))</code>.")}${repP("2. Pourquoi <code>2 ** 3</code> est-il refusé ?","<code>**</code> prend des <code>float</code> : il faut <code>2. ** 3.</code>, qui vaut <code>8.</code>.")}${repP("3. Que vaut <code>String.sub \"bonjour\" 0 3</code> ?","<code>\"bon\"</code> : 3 caractères à partir du rang 0.")}${repP("4. Que vaut <code>try List.hd [] with Failure _ -> 0</code> ?","0 : <code>List.hd []</code> lève <code>Failure</code>, et <code>with</code> la rattrape.")}<p>Tout juste ? Fais le parcours « L'examen de Prog. fonctionnelle en 1 h 30 », puis un ancien sujet (onglet Annales) avec ta feuille A4. Une erreur ? Rouvre la leçon : <a href="#/lecon/pf/p2-somme">types somme</a>, <a href="#/lecon/pf/p2-rectype">types récursifs</a>, <a href="#/lecon/pf/p2-exc">exceptions</a>, <a href="#/lecon/pf/p2-match">filtrage</a>, <a href="#/lecon/pf/p2-poly">deviner le type</a>, <a href="#/lecon/pf/p2-terminal">récursivité terminale</a>.</p>`)}`;
 /* 36 lignes de 48 caractères par face, comptées par tools/verif-exos-pf.js */
 const feuilleCT=({sec})=>`<div class="title-row"><h1>Ma feuille A4 pour l'examen</h1></div>
 <details class="aide"><summary aria-label="Aide" title="Aide"></summary><p class="lead">Pas d'imprimante : cette feuille est faite pour être recopiée à la main, en écrivant gros. Chaque ligne du modèle est une ligne de ta feuille. Elle remplace celle du CC : les modèles qui tombent en janvier, et neuf lignes vides pour ce que tu rates.</p></details>
-${sec(1,"Quel format",`<p>Les trois anciens sujets le disent : « Le seul document autorisé est une feuille A4 recto-verso. » Écris des deux côtés, feuille en hauteur : 36 lignes par face.</p><p><b>Pas confirmé pour janvier 2027</b> : aucun mail trouvé pour l'examen lui-même. À la main ou imprimée, aucun texte ne le dit. Écris-la à la main : c'est accepté dans les deux cas.</p><p>La nouvelle feuille est juste en dessous. L'ancienne, plus remplie, vient après.</p>`)}
+${sec(1,"Quel format",`<p>Les trois anciens sujets le disent : « Le seul document autorisé est une feuille A4 recto-verso. » Écris des deux côtés, feuille en hauteur : 36 lignes par face.</p><p><b>Confirmé pour le 6 janvier</b> par le mail du responsable de l'UE (28/12) : « Vous aurez droit à une feuille A4 recto-verso. Aucun autre document ne sera autorisé. » À la main ou imprimée, le mail ne le dit pas. Écris-la à la main : c'est accepté dans les deux cas.</p><p><span class="hors-prog">Le même mail retire l'ordre supérieur et les itérateurs. Le bloc « de trois façons » du verso est donc parti : à sa place, deux façons, la récursivité terminale et les fiches. Le recto n'a pas changé. <b>Tu l'avais déjà recopiée ?</b> Barre seulement ce bloc. Il est gardé dans <a href="#/pf/p/hors-programme">Hors programme cette année</a>.</span></p><p>La nouvelle feuille est juste en dessous. L'ancienne, plus remplie, vient après.</p>`)}
 ${sec(2,"Recto : les types somme",`<div class="modele mo-a4"><pre><b>TYPE SOMME : une branche par constructeur</b>
 type nombre = Ent of int | Rat of (int * int)
 let add_rat a b = match a, b with
@@ -2681,7 +2792,7 @@ let rec get s i = match s with
 <i>  ............................................</i>
 <i>  ............................................</i>
 <i>  ............................................</i></pre></div>`)}
-${sec(3,"Verso : chercher un rang, trois façons, exceptions",`<div class="modele mo-a4"><pre><b>CHERCHER UN RANG (Fermat, Mersenne, Pythagore)</b>
+${sec(3,"Verso : chercher un rang, deux façons, exceptions",`<div class="modele mo-a4"><pre><b>CHERCHER UN RANG (Fermat, Mersenne, Pythagore)</b>
 let pow x y = int_of_float
   (float_of_int x ** float_of_int y)
 let rec est_rec p n =
@@ -2693,15 +2804,15 @@ les n premiers :  if n = 0 then []
                   else rang n :: liste (n - 1)
 pas trouvé, le sujet veut :  raise Not_found
 
-<b>LA MÊME FONCTION DE TROIS FAÇONS</b>
+<b>LA MÊME FONCTION DE DEUX FAÇONS</b>
 1. if l = [] then 0
-   else f (List.hd l) + s f (List.tl l)
-2. | [] -> 0   | e :: tl -> f e + s f tl
-3. List.fold_left (fun acc e -> acc + f e) 0 l
-   List.fold_right (fun e acc -> f e + acc) l 0
-type :  ('a -> int) -> 'a list -> int
-filtrer : List.fold_right (fun e acc ->
-  if p e then e :: acc else acc) l []
+   else List.hd l + s (List.tl l)
+2. | [] -> 0   | e :: tl -> e + s tl
+<b>TERMINALE : rien après l'appel. Départ : aux 0 l</b>
+let rec aux acc = function
+  | [] -> acc  | e :: tl -> aux (acc + e) tl
+<b>FICHE</b>  type p = {nom : string; age : int}
+{nom = "A"; age = 3}   v.age   {v with age = 4}
 
 <b>EXCEPTIONS</b>
 failwith "m" : Failure    raise Not_found
@@ -2717,8 +2828,8 @@ curryfiée : f x y, pas f (x, y)
 <i>  ............................................</i>
 <i>  ............................................</i>
 <i>  ............................................</i></pre></div>`)}
-${sec(4,"Pourquoi ces blocs",`<ul><li><b>Une ligne ici, une ligne chez toi.</b> « .. », rang et f se remplacent par ceux du sujet.</li><li>Les points des trois sujets (janvier 2022, juin 2022, janvier 2024), 62 en tout : <b>types somme et types récursifs</b> 28, <b>chercher un rang</b> 21, <b>de trois façons</b> 13. Les 7 points de Pythagore, en 2024, sont déduits.</li><li><b>Laissée dehors</b> : la récursivité terminale, au programme mais absente des trois sujets. S'il te reste de la place, ajoute-la en premier. Elle est en bas du recto de l'ancienne feuille.</li><li><b>« Ce que je rate »</b> : laisse les lignes vides jusqu'à l'examen blanc. Après la correction, écris la ligne juste, du côté du bon thème.</li></ul>`)}
-${sec(5,"L'ancienne, recto : types, filtrage, itérateurs",W.code(`TYPES
+${sec(4,"Pourquoi ces blocs",`<ul><li><b>Une ligne ici, une ligne chez toi.</b> « .. » et rang se remplacent par ceux du sujet.</li><li>Les points des trois sujets (janvier 2022, juin 2022, janvier 2024), 62 en tout : <b>types somme et types récursifs</b> 28, <b>chercher un rang</b> 21. Les 7 points de Pythagore, en 2024, sont déduits. <span class="hors-prog">Les 13 qui restent, « de trois façons », sont hors programme cette année.</span></li><li><b>Au programme, mais dans aucun des trois sujets</b> : la récursivité terminale et les enregistrements. Ils ont trois et deux lignes au verso.</li><li><b>« Ce que je rate »</b> : laisse les lignes vides jusqu'à l'examen blanc. Après la correction, écris la ligne juste, du côté du bon thème.</li></ul>`)}
+${sec(5,"L'ancienne, recto : types et filtrage",W.code(`TYPES
 int + - * / mod      float +. -. *. /. **
 2 puiss. n: int_of_float (2. ** float_of_int n)
 string ^ char 'a'   Char.escaped 'a' = "a"
@@ -2729,7 +2840,6 @@ s sans le 1er: String.sub s 1
 let f x y = ..  curryfiée    f (n - 1) (y + 1)
 SIGNATURE  + : int, if : bool, +. : float
 rien ne l'impose : 'a, 'b
-(f a) + .. :  ('a -> int) -> 'a list -> int
 FILTRAGE
 let rec f x = function
   | [] -> base
@@ -2743,14 +2853,6 @@ cas précis d'abord, _ à la fin
 AVEC HD ET TL
 if l = [] then base
 else .. List.hd l .. f x (List.tl l)
-ITÉRATEURS
-List.map f l            List.filter p l
-List.for_all p l        List.exists p l
-List.fold_left (fun acc e -> ..) init l
-List.fold_right (fun e acc -> ..) l init
-somme f: fold_left (fun a e -> a + f e) 0 l
-garder: fold_right (fun e a ->
-  if p e then e :: a else a) l []
 TERMINALE: rien à faire après l'appel
 let rec aux acc = function
   | [] -> acc  | e :: tl -> aux (acc + e) tl`,"txt"))}
@@ -2790,22 +2892,43 @@ FICHE   type t = {nom : string; age : int}
 PIÈGES  Ent (-3) avec parenthèses
 2 ** 3 faux    [2, 3] un seul élément
 x :: liste, jamais liste :: x`,"txt"))}
-${sec(7,"Comment lire l'ancienne",`<p>« .. » remplace ce que tu écris toi-même, « base » la valeur du cas de base, et « s sans le 1er » la ligne String.sub du recto. À l'examen, cherche le modèle qui ressemble à la question : la somme de deux valeurs d'un type somme, add_rat ; une fonction sur une liste maison, mem ou union ; « existe-t-il un rang tel que… », est_rec ; « avec List.fold_right », la ligne « garder ». Ce que veut dire chaque idée : <a href="#/pf/p/rappel-examen">Rappel examen</a>.</p>`)}`;
+${sec(7,"Comment lire l'ancienne",`<p>« .. » remplace ce que tu écris toi-même, « base » la valeur du cas de base, et « s sans le 1er » la ligne String.sub du recto. À l'examen, cherche le modèle qui ressemble à la question : la somme de deux valeurs d'un type somme, add_rat ; une fonction sur une liste maison, mem ou union ; « existe-t-il un rang tel que… », est_rec. Ce que veut dire chaque idée : <a href="#/pf/p/rappel-examen">Rappel examen</a>.</p>`)}`;
+/* tout ce qui est sorti de l'examen par le mail du 28/12, au même endroit : rien n'est effacé */
+const horsPage=({sec})=>{const Fh=((window.F1H||{L:{}}).L.pf||{}).hors||[],exo=x=>`<details class="ex"><summary><span>TD ${x.id} · ${x.t}</span></summary><div class="body"><div class="enon">${x.en}</div>${x.hint?`<p><b>Indice :</b> ${x.hint}</p>`:""}<details class="ex"><summary><span>Voir le corrigé</span></summary><div class="redac">${x.sol}</div></details></div></details>`;let n=0;
+return `<div class="title-row"><h1>Hors programme cette année</h1></div>
+<p><b>Rien d'ici ne tombe le 6 janvier.</b> Mail du responsable de l'UE, 28/12 : « les parties du cours consacrées à l'ordre supérieur et aux itérateurs ne seront pas au programme de l'examen ». Tout est gardé, pour la suite de la licence.</p>
+${sec(++n,"Ce qui sort, ce qui reste",`<ul><li><b>Sort</b> : le chapitre 6 du cours (p. 118 à 139) et les exercices 52 à 59 du TD, ceux de ces deux sections. Donc une fonction qui prend une autre fonction en argument, List.map, List.filter, List.fold_left, List.fold_right, List.for_all, List.exists.</li><li><b>Reste</b> : écrire une fonction curryfiée, ne lui donner qu'un argument (add 1) et « fun x -> … ». Le cours les montre dès le chapitre 2 (p. 45 à 47).</li><li><b>Reste</b> : la récursivité terminale, chapitre 7. Le mail n'en parle pas.</li></ul>`)}
+${sec(++n,"Apprendre",`<ul><li>Leçons : <a href="#/lecon/pf/p2-ordre-sup">map, filter, fold à la main</a> et <a href="#/lecon/pf/p2-iter">les itérateurs de List</a>.</li><li>Fiches : <a href="#/pf/c/pf-ordre-sup">ordre supérieur</a> et <a href="#/pf/c/pf-iter">itérateurs</a>.</li><li>Rappel : <a href="#/pf/p/rappel-iterateurs">les itérateurs</a>. Mini-leçon : <a href="#/mini/pf/fold">fold_left</a>.</li><li>Parcours : <a href="#/express/pf/hors">trois façons, signature et fold</a>, avec leurs exercices.</li><li>Anciens sujets : en bas de la page <a href="#/pf/annales">Annales</a>.</li></ul>`)}
+${rappelHors.map(r=>sec(++n,r[0],r[1])).join("")}
+${sec(++n,"Les lignes de la feuille A4",W.code(`LA MÊME FONCTION DE TROIS FAÇONS
+1. if l = [] then 0
+   else f (List.hd l) + s f (List.tl l)
+2. | [] -> 0   | e :: tl -> f e + s f tl
+3. List.fold_left (fun acc e -> acc + f e) 0 l
+   List.fold_right (fun e acc -> f e + acc) l 0
+type :  ('a -> int) -> 'a list -> int
+filtrer : List.fold_right (fun e acc ->
+  if p e then e :: acc else acc) l []
+ITÉRATEURS
+List.map f l            List.filter p l
+List.for_all p l        List.exists p l`,"txt"))}
+${Fh.map(p=>sec(++n,p.t+" (feuille d'1 h)",p.h)).join("")}
+${sec(++n,"Exercices",td.filter(x=>x.ex==="hors").map(exo).join(""))}`;};
 const infosCT=({sec})=>`<div class="title-row"><h1>L'examen de janvier en bref</h1></div>
  ${sec(1,"Quand et où",`<p>${hl("Mercredi 6 janvier 2027, de 16h à 18h")}, d'après le calendrier officiel des examens (publié le 15/12) : amphi 5.01, TD36.101 ou TD36.302, sans dire qui va où. Le même jour, le CC3 d'Algo a lieu de 13h à 14h. 2 h, sur papier.</p><p>Seul document : ${hl("une feuille A4 recto-verso")}, à recopier d'après <a href="#/pf/p/feuillect">Ma feuille A4 pour l'examen</a>. L'examen compte pour ${hl("67 %")} de la note de l'UE (le CC 30 %, le TP 3 %).</p>`)}
- ${sec(2,"Le programme",`<p>Tout le cours, en particulier ce qui n'était pas au CC : le filtrage, le polymorphisme, les types somme (dont récursifs : listes maison, ensembles, arbres), les enregistrements, les exceptions, l'ordre supérieur et les itérateurs de List, la récursivité terminale.</p>`)}
- ${sec(3,"La forme des anciens sujets",`<ul><li>3 exercices, environ 7 points chacun.</li><li>Un exercice d'arithmétique (Fermat, Mersenne, Pythagore) avec une fonction auxiliaire récursive et une liste à générer.</li><li>Un type somme à manipuler (my_string, chaine, nombre, 'a set) : conversion, longueur, accès, exceptions.</li><li>Une même fonction écrite de trois façons : List.hd et List.tl, puis filtrage, puis un itérateur (fold_left ou fold_right).</li><li>Consigne de chaque sujet : les fonctions à plusieurs arguments s'écrivent ${hl("curryfiées")}.</li></ul>`)}`;
+ ${sec(2,"Le programme",`<p>Tout le cours, en particulier ce qui n'était pas au CC : le filtrage, le polymorphisme, les types somme (dont récursifs : listes maison, ensembles, arbres), les enregistrements, les exceptions, la récursivité terminale.</p><p><span class="hors-prog"><b>Hors programme</b> : l'ordre supérieur et les itérateurs de List (mail du responsable de l'UE, 28/12). Ils sont rangés dans <a href="#/pf/p/hors-programme">Hors programme cette année</a>.</span></p>`)}
+ ${sec(3,"La forme des anciens sujets",`<ul><li>3 exercices, environ 7 points chacun.</li><li>Un exercice d'arithmétique (Fermat, Mersenne, Pythagore) avec une fonction auxiliaire récursive et une liste à générer.</li><li>Un type somme à manipuler (my_string, chaine, nombre, 'a set) : conversion, longueur, accès, exceptions.</li><li><span class="hors-prog">En 2022, une même fonction écrite de trois façons, avec une fonction en argument et un itérateur : c'est hors programme cette année. Ce qui la remplace n'est pas annoncé.</span></li><li>Consigne de chaque sujet : les fonctions à plusieurs arguments s'écrivent ${hl("curryfiées")}.</li></ul>`)}`;
 
 SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:0.30,key:"rev-pf-v1",lang:"ml",
  exams:[{id:"cc1",label:"CC",day:"2026-11-13",start:"09:45",end:"10:45",place:"amphi 5.01 si ton nom commence par A à M, 5.03 sinon",dur:"1 h",share:0.30,unsure:""},
-        {id:"ct",label:"Examen",day:"2027-01-06",start:"16:00",end:"18:00",place:"amphi 5.01, TD36.101 ou TD36.302",dur:"2 h",share:0.67,covers:["cc1","ct"],from:"2026-11-14",pace:{until:"2026-12-18",perDay:25},docs:"une feuille A4 recto-verso (seul document autorisé)",src:"calendrier officiel des examens de la Faculté des Sciences (session 1, publié le 15/12, lu le 22/12) : « HAI102IE », mercredi 6/01/2027 de 16 h à 18 h.",unsure:"Le jour et l'heure sont officiels. Le calendrier donne trois salles sans dire qui va où : regarde les listes avant d'entrer. Le même jour, le CC3 d'Algo finit à 14 h.",prog:"Tout le cours : en plus du programme du CC, le filtrage, le polymorphisme, les types somme (dont récursifs), les enregistrements, les exceptions, l'ordre supérieur et les itérateurs de List, la récursivité terminale (TD ex. 32 à 59)."}],
+        {id:"ct",label:"Examen",day:"2027-01-06",start:"16:00",end:"18:00",place:"amphi 5.01, TD36.101 ou TD36.302",dur:"2 h",share:0.67,covers:["cc1","ct"],from:"2026-11-14",pace:{until:"2026-12-18",perDay:25},docs:"une feuille A4 recto-verso (seul document autorisé)",src:"calendrier officiel des examens de la Faculté des Sciences (session 1, publié le 15/12, lu le 22/12) : « HAI102IE », mercredi 6/01/2027 de 16 h à 18 h. Mail du responsable de l'UE du 28/12 : même jour, même heure, une feuille A4, et deux parties du cours retirées.",unsure:"<span class=\"hors-prog\">L'ordre supérieur et les itérateurs ne sont pas au programme (mail du responsable, 28/12).</span> Le jour et l'heure sont officiels. Le calendrier donne trois salles sans dire qui va où : regarde les listes avant d'entrer. Le même jour, le CC3 d'Algo finit à 14 h.",prog:"Tout le cours : en plus du programme du CC, le filtrage, le polymorphisme, les types somme (dont récursifs), les enregistrements, les exceptions, la récursivité terminale (TD ex. 32 à 51). <span class=\"hors-prog\">Hors programme : l'ordre supérieur et les itérateurs (mail du 28/12).</span>"}],
  docs:"une feuille A4 recto-verso, écrite comme tu veux (seul document autorisé)",get examMinutes(){const e=window.APP&&window.APP.exam?window.APP.exam(this):null;return e&&e.id==="ct"?120:60;},examMorning:"Refais l'entraînement « types et valeurs » une fois, relis ta feuille A4, puis les erreurs classiques.",
  prog:"Sur papier. D'après le mail du prof (5/11) : tout ce qui a été vu jusqu'aux listes incluses, sans le filtrage (TD ex. 1 à 31). Types, fonctions et signatures, récursivité sur les entiers et les listes. Le mail ne parlait pas du polymorphisme ; le CC d'octobre 2025 avait des types 'a.",
  chapters:{1:"1. Expressions et types",2:"2. Fonctions et signatures",3:"3. Récursivité sur les entiers",4:"4. Listes (TD ex. 22 à 31)",5:"5. À relire avant le contrôle",6:"6. nbOcc et listes de listes",7:"7. Le filtrage",8:"8. Polymorphisme et types",9:"9. Exceptions",10:"10. Ordre supérieur et itérateurs",11:"11. Récursivité terminale et fonctions utiles"},
  concepts,quiz,td,ann,tdTitle:"Exercices de TD corrigés",tdPrefix:"Exercice",
  tdIntro:"Toute la feuille de TD, corrigée par moi et essayée dans OCaml (pas de corrigé officiel). Les exercices 1 à 31 sont écrits avec if, comme au CC ; à partir du 32, avec le filtrage, comme à l'examen. Écris ta réponse sur une feuille avant d'ouvrir le corrigé. Le bouton « En plus, par leçon » montre des exercices facultatifs, qui ne comptent nulle part : N1 à N46, inventés par moi, ce qui manquait à chaque leçon entre facile (★), comme en TD (★★) et comme à l'examen (★★★).",
- annIntro:"Pour l'examen du 6 janvier : les trois derniers sujets (janvier 2024, janvier 2022, juin 2022), en 2 h avec ta feuille A4. Les énoncés sont recopiés ; chaque corrigé dit s'il est officiel ou de moi. Ensuite, le « Sujet blanc de l'examen » et le « Sujet blanc n° 2 de l'examen » : deux entraînements de 2 h écrits par Claude, pas de vrais sujets ; le n° 2 prend ce que le premier ne demande pas. Le partiel d'octobre 2021, le CC d'octobre 2025 et l'autre sujet blanc n° 2, sans « de l'examen » (inventé par moi), avaient le format du CC, en 1 h : ils servent à revoir les bases.",
- pages:[{id:"infosct",t:"L'examen de janvier en bref",html:infosCT},{id:"rappel-examen",t:"Rappel examen : la PF (40 min)",html:rappelEx},{id:"feuillect",t:"Ma feuille A4 pour l'examen",html:feuilleCT},{id:"infos",t:"Le contrôle en bref",html:infos},{id:"recettes",t:"Recettes pas à pas",html:recettes},{id:"types",t:"Entraînement types et valeurs",html:types,after:true},{id:"feuille",t:"Ma feuille à recopier",html:feuille},{id:"feuille2",t:"Ma feuille expliquée",html:feuille2}],
+ annIntro:"Pour l'examen du 6 janvier : les trois derniers sujets, avec ta feuille A4. Compte 2 h pour janvier 2024, 1 h 20 pour janvier 2022 et 1 h 25 pour juin 2022 : un exercice de chacun de ces deux-là est hors programme cette année, il est rangé en bas de la page. Les énoncés sont recopiés ; chaque corrigé dit s'il est officiel ou de moi. Ensuite, le « Sujet blanc de l'examen » et le « Sujet blanc n° 2 de l'examen » : deux entraînements de 2 h écrits par Claude, pas de vrais sujets ; le n° 2 prend ce que le premier ne demande pas. Le partiel d'octobre 2021, le CC d'octobre 2025 et l'autre sujet blanc n° 2, sans « de l'examen » (inventé par moi), avaient le format du CC, en 1 h : ils servent à revoir les bases.",
+ pages:[{id:"infosct",t:"L'examen de janvier en bref",html:infosCT},{id:"rappel-examen",t:"Rappel examen : la PF (40 min)",html:rappelEx},{id:"feuillect",t:"Ma feuille A4 pour l'examen",html:feuilleCT},{id:"infos",t:"Le contrôle en bref",html:infos},{id:"recettes",t:"Recettes pas à pas",html:recettes},{id:"types",t:"Entraînement types et valeurs",html:types,after:true},{id:"feuille",t:"Ma feuille à recopier",html:feuille},{id:"feuille2",t:"Ma feuille expliquée",html:feuille2},{id:"hors-programme",t:"Hors programme cette année",html:horsPage,hors:true}],
  /* thèmes du CC et leur poids dans le partiel d'octobre 2021 (sur 20) */
  themes:[
   {id:"rec",t:"Récursivité sur les entiers : chiffres, diviseurs",pts:7,src:"queDesUn et prodDiv au partiel 2021",les:["p-rec","p-chiffres"],fiches:["pf-rec","pf-rec-ex"]},
@@ -2813,11 +2936,13 @@ SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:
   {id:"types",t:"Types et valeurs d'une expression, if, let",pts:3,src:"question 1 du partiel 2021",les:["p-types","p-iflet"],tasks:["drill","tdtypes"],fiches:["pf-types","pf-if","pf-let","pf-erreurs"]},
   {id:"fonctions",t:"Écrire une fonction et sa signature",pts:3,src:"memeParite au partiel 2021, et la signature à chaque question",les:["p-fonctions"],fiches:["pf-fonctions","pf-signature"]},
   /* examen de janvier : barèmes de janvier 2022, juin 2022 et janvier 2024. Environ 6 points sur 20 viennent encore
-     de la récursivité sur les entiers (Fermat, Mersenne, Pythagore), qui est dans les thèmes du CC. */
-  {id:"somme",ex:"ct",t:"Types somme et types récursifs : chaînes maison, ensembles, arbres",pts:5.5,src:"13 points en janvier 2024, 7 sur 21 en janvier 2022",les:["p2-somme","p2-rectype"],tasks:["cttypes"],fiches:["pf-somme","pf-rectype"]},
-  {id:"ordre",ex:"ct",t:"Ordre supérieur, itérateurs de List, récursivité terminale (« de trois façons »)",pts:4.5,src:"7 points sur 21 en janvier 2022, 6 en juin 2022",les:["p2-ordre-sup","p2-iter","p2-terminal"],tasks:["ctiter"],fiches:["pf-ordre-sup","pf-iter","pf-terminal"]},
-  {id:"filtrage",ex:"ct",t:"Filtrage : lire et écrire un match",pts:2,src:"dans presque toutes les questions",les:["p-match","p2-match"],tasks:["ctfiltre"],fiches:["pf-match","pf-match-ecrire"]},
-  {id:"exceptions",ex:"ct",t:"Exceptions : lever, définir, rattraper",pts:1,src:"une question en janvier 2024",les:["p2-exc"],tasks:["ctexc"],fiches:["pf-exc"]},
+     de la récursivité sur les entiers (Fermat, Mersenne, Pythagore), qui est dans les thèmes du CC. Les 4,5 points du thème
+     sorti le 28/12 sont rendus aux autres : c'est une estimation, le prof n'a pas dit ce qui le remplace. */
+  {id:"somme",ex:"ct",t:"Types somme et types récursifs : chaînes maison, ensembles, arbres",pts:7.5,src:"13 points en janvier 2024, 7 sur 21 en janvier 2022",les:["p2-somme","p2-rectype"],tasks:["cttypes"],fiches:["pf-somme","pf-rectype"]},
+  {id:"ordre",ex:"hors",t:"Ordre supérieur et itérateurs de List (hors programme cette année)",pts:0,src:"7 points sur 21 en janvier 2022, 6 en juin 2022",les:["p2-ordre-sup","p2-iter"],tasks:["ctiter"],fiches:["pf-ordre-sup","pf-iter"]},
+  {id:"terminal",ex:"ct",t:"Récursivité terminale, avec un accumulateur",pts:1,src:"au programme, dans aucun des trois anciens sujets",les:["p2-terminal"],fiches:["pf-terminal"]},
+  {id:"filtrage",ex:"ct",t:"Filtrage : lire et écrire un match",pts:3,src:"dans presque toutes les questions",les:["p-match","p2-match"],tasks:["ctfiltre"],fiches:["pf-match","pf-match-ecrire"]},
+  {id:"exceptions",ex:"ct",t:"Exceptions : lever, définir, rattraper",pts:1.5,src:"au moins une question dans chacun des trois sujets",les:["p2-exc"],tasks:["ctexc"],fiches:["pf-exc"]},
   {id:"curry",ex:"ct",t:"Curryfication, fun et polymorphisme",pts:0.5,src:"jamais une question à part",les:["p2-curry","p2-poly"],fiches:["pf-curry","pf-poly"]},
   {id:"record",ex:"ct",t:"Enregistrements",pts:0.5,src:"jamais une question à part",les:["p2-record"],fiches:["pf-record"]}],
  tasks:[
@@ -2835,13 +2960,13 @@ SUBJ.pf={name:"Prog. fonctionnelle",code:"HAI102I",color:"#8C9BFF",coef:5,share:
  {id:"cttypes",ex:"ct",t:"TD ★★★ des types somme et des arbres, sur papier",min:45,p:1,td:["42","43","44"],links:[["td","Exercices de TD"]]},
  {id:"ctlangage",ex:"ct",apres:"cttypes",t:"TD : le filtrage (ex. 34) et le petit langage d'expressions (ex. 45, types somme et eval_expr), sur papier",min:50,p:2,td:["34","45"],links:[["td","Exercices de TD"]],why:"L'exercice 45 mélange types somme, filtrage d'un triplet et exceptions, comme les gros exercices de janvier."},
  {id:"ctexc",ex:"ct",t:"TD ★★★ des exceptions, sur papier",min:45,p:1,td:["47","48","50","51"],links:[["td","Exercices de TD"]]},
- {id:"ctiter",ex:"ct",t:"TD ★★★ de l'ordre supérieur et des itérateurs, sur papier",min:50,p:1,td:["53","57","58","59"],links:[["td","Exercices de TD"]]},
- {id:"ctblanc1",ex:"ct",t:"Examen blanc : janvier 2024 en 2 h, puis correction",min:130,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"Exceptions, type nombre, fold_right, ensembles : la forme exacte de l'examen."},
- {id:"ctblanc2",ex:"ct",t:"Annale de janvier 2022 en 2 h, puis correction",min:130,p:1,manual:true,links:[["annales","Annales et chrono"]]},
- {id:"ctblancC",ex:"ct",apres:"ctblanc1",suj:"Sujet blanc de l'examen",t:"Sujet blanc de l'examen en 2 h (entraînement écrit par Claude, pas un vrai sujet), puis correction et note sur 20",min:130,p:2,manual:true,links:[["annales","Annales et chrono"]],why:"Un sujet neuf de la forme de janvier 2024 : une auxiliaire récursive avec Not_found, un type somme avec exception et fold_right, des arbres."},
- {id:"ctblancD",ex:"ct",apres:"ctblancC",suj:"Sujet blanc n° 2 de l'examen",t:"Sujet blanc n° 2 de l'examen en 2 h (entraînement écrit par Claude, pas un vrai sujet), puis correction et note sur 20",min:130,p:2,manual:true,links:[["annales","Annales et chrono"]],why:"La forme de 2022 : un rang à chercher avec des conversions en flottants et une exception à rattraper, un type récursif construit à partir d'une chaîne, une fonction de trois façons."},
- {id:"ctblanc3",ex:"ct",t:"Annale de juin 2022 en 2 h",min:120,p:2,manual:true,links:[["annales","Annales et chrono"]]},
- {id:"ctfeuille",ex:"ct",t:"Recopier à la main ta feuille A4 pour l'examen (recto-verso)",min:30,p:1,manual:true,links:[["p/feuillect","Ma feuille A4 pour l'examen"]],why:"Celle du CC est pleine et s'arrête aux listes. Celle-ci garde l'essentiel des bases et ajoute types somme, exceptions et itérateurs."},
+ {id:"ctiter",ex:"hors",t:"TD ★★★ de l'ordre supérieur et des itérateurs, sur papier",min:50,p:1,td:["53","57","58","59"],links:[["td","Exercices de TD"]]},
+ {id:"ctblanc1",ex:"ct",t:"Examen blanc : janvier 2024 en 2 h, puis correction",min:130,p:1,manual:true,links:[["annales","Annales et chrono"]],why:"Exceptions, type nombre, ensembles. La question 4 de l'exercice 2 se fait par filtrage cette année."},
+ {id:"ctblanc2",ex:"ct",t:"Annale de janvier 2022, exercices 1 et 2, en 1 h 20, puis correction",min:90,p:1,manual:true,links:[["annales","Annales et chrono"]]},
+ {id:"ctblancC",ex:"ct",apres:"ctblanc1",suj:"Sujet blanc de l'examen",t:"Sujet blanc de l'examen en 2 h (entraînement écrit par Claude, pas un vrai sujet), puis correction et note sur 20",min:130,p:2,manual:true,links:[["annales","Annales et chrono"]],why:"Un sujet neuf de la forme de janvier 2024 : une auxiliaire récursive avec Not_found, un type somme avec exception et filtrage, des arbres."},
+ {id:"ctblancD",ex:"ct",apres:"ctblancC",suj:"Sujet blanc n° 2 de l'examen",t:"Sujet blanc n° 2 de l'examen en 2 h (entraînement écrit par Claude, pas un vrai sujet), puis correction et note sur 20",min:130,p:2,manual:true,links:[["annales","Annales et chrono"]],why:"La forme de 2022 : un rang à chercher avec des conversions en flottants et une exception à rattraper, un type récursif construit à partir d'une chaîne, une fonction de deux façons sur des enregistrements."},
+ {id:"ctblanc3",ex:"ct",t:"Annale de juin 2022, exercices 2 et 3, en 1 h 25",min:85,p:2,manual:true,links:[["annales","Annales et chrono"]]},
+ {id:"ctfeuille",ex:"ct",t:"Recopier à la main ta feuille A4 pour l'examen (recto-verso)",min:30,p:1,manual:true,links:[["p/feuillect","Ma feuille A4 pour l'examen"]],why:"Celle du CC est pleine et s'arrête aux listes. Celle-ci garde l'essentiel des bases et ajoute types somme, exceptions et récursivité terminale."},
  {id:"ctquiz",ex:"ct",t:"Quiz de cours, questions de janvier comprises : au moins 80 %",min:15,p:1,manual:true,last:true,links:[["quiz","Quiz de cours"]]},
  {id:"ctreview",ex:"ct",t:"Veille de l'examen : « Réviser » jusqu'à 0 carte, puis les fiches en rouge",min:25,p:1,manual:true,review:true,last:true,links:[["#/reviser","Réviser"]]}]};
 /* la page d'entraînement monte l'exercice interactif */

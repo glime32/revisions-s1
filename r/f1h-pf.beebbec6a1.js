@@ -1,12 +1,12 @@
 /* La feuille d'1 h de l'examen de PF (6/01). Les parties suivent la forme des trois anciens sujets : un type somme, l'arithmétique
-   avec sa fonction auxiliaire, une fonction de trois façons, les exceptions. Tout le code montré est exécuté par le vrai OCaml
+   avec sa fonction auxiliaire, une chaîne maison, les exceptions. Tout le code montré est exécuté par le vrai OCaml
    (tools/verif/feuilles-1h/pf.js). */
 (function(){
 const {pose,toi}=window.F1H,ml=s=>window.W.code(s,"ml"),k=s=>"<code>"+window.W.esc(s)+"</code>";
 pose("pf",{ep:"ct",t:"L'examen de PF en 1 h",fin:"Bon examen.",
-carte:"les types somme, la fonction auxiliaire d'arithmétique, « de trois façons » avec fold, les exceptions. Tout est expliqué, avec quatre exercices.",
+carte:"les types somme, la fonction auxiliaire d'arithmétique, les chaînes maison, les exceptions. Tout est expliqué, avec quatre exercices.",
 lead:`<p><b>Mercredi 6 janvier, 16 h, 2 heures</b>, avec ta <a href="#/pf/p/feuillect">feuille A4</a>. Écris chaque fonction sur papier, en entier, avant d'ouvrir son corrigé : à l'examen, il n'y a pas d'ordinateur.</p>`,
-apres:`<a href="#/express/pf/ct">Le parcours en 1 h 30</a> reprend tout sur les vrais sujets. Pas dans cette feuille : <a href="#/express/pf/ct/notion/chaine">passer d'une string au type my_string</a>.`,
+apres:`<a href="#/express/pf/ct">Le parcours en 1 h 30</a> reprend tout sur les vrais sujets. <a href="#/pf/p/hors-programme">Hors programme cette année</a> : <span class="hors-prog">l'ordre supérieur et les itérateurs, avec l'ancienne partie 3.</span>`,
 parties:[
 {t:"Un type somme et ses fonctions",min:17,info:"7 points en 2022, 13 en 2024. C'est l'exercice qui rapporte le plus.",h:`
 <p><b>Un type somme</b> donne la liste des formes possibles d'une valeur. Chaque forme a un <b>constructeur</b>, un nom avec une majuscule. Après ${k("of")}, on lit ce qu'il contient.</p>
@@ -89,7 +89,47 @@ let rec liste_cubes n =
   else
     cube (n - 1) :: liste_cubes (n - 1)`)}<p>${k("est_cube 27")} : rangs 0, 1, 2, puis 3 qui donne 27, donc ${k("true")}. ${k("est_cube 20")} : au rang 3, 27 &gt; 20, donc ${k("false")}. ${k("liste_cubes 3")} vaut ${k("[8; 1; 0]")}.</p>`)}`},
 
-{t:"Une fonction « de trois façons »",min:15,info:"Exercice 3 en 2022, exercice 1 en juin 2022. 6 ou 7 points.",h:`
+{t:"Une chaîne de caractères maison",min:15,info:"Exercice 2 en 2022, exercice 3 en juin 2022. 7 ou 8 points.",h:`
+<p>Le sujet remplace ${k("string")} par un type récursif. Puis il demande toujours l'aller, le retour, la longueur et le caractère numéro i.</p>
+${ml(`type mot =
+  | Fin
+  | Lettre of char * mot`)}
+<p>« ok » s'écrit ${k("Lettre ('o', Lettre ('k', Fin))")}.</p>
+<p><b>Trois outils</b>, donnés par le sujet :</p>
+<ul><li>${k("String.length s")} : le nombre de caractères.</li><li>${k("String.get s 0")} : le premier caractère, un char.</li><li>${k("String.sub s 1 (n - 1)")} : la chaîne sans son premier caractère, si n est sa longueur. Le dernier nombre est une longueur, pas une position.</li></ul>
+<p><b>L'aller</b> :</p>
+${ml(`let rec vers_mot s =
+  let n = String.length s in
+  if n = 0 then Fin
+  else Lettre (String.get s 0,
+    vers_mot (String.sub s 1 (n - 1)))`)}
+<p>Le cas de base est la chaîne vide. Sinon : le premier caractère, puis la même chose sur le reste. Avec "ok", les appels se font sur "ok", "k", puis "".</p>
+<p><b>Le retour</b> : ${k("Char.escaped c")} change un char en string, et ${k("^")} colle deux strings.</p>
+${ml(`let rec vers_string m = match m with
+  | Fin -> ""
+  | Lettre (c, r) ->
+    Char.escaped c ^ vers_string r`)}
+<p><b>Piège</b> : ${k("'o'")} est un char, ${k('"o"')} est une string. ${k("^")} ne colle que des strings.</p>
+<p><b>La signature</b>, c'est le type : les arguments dans l'ordre, puis le résultat. Ici ${k("vers_mot : string -> mot")}. Avec deux arguments, il y a deux flèches.</p>
+${toi(7,`<p>1) Écrire ${k("taille m")}, le nombre de caractères. 2) Écrire ${k("ieme m i")}, le caractère numéro i ; le premier a le numéro 0. S'il n'existe pas, écrire ${k('invalid_arg "ieme"')} : la partie 4 l'explique. 3) Écrire ${k("compte c m")}, le nombre de fois où c est dans m, puis sa signature.</p>`,
+`${ml(`let rec taille m = match m with
+  | Fin -> 0
+  | Lettre (_, r) -> 1 + taille r
+
+let rec ieme m i = match m with
+  | Fin -> invalid_arg "ieme"
+  | Lettre (c, r) ->
+    if i = 0 then c
+    else ieme r (i - 1)
+
+let rec compte c m = match m with
+  | Fin -> 0
+  | Lettre (d, r) ->
+    if c = d then 1 + compte c r
+    else compte c r`)}<p>${k("compte : char -> mot -> int")}.</p><p><b>Piège</b> : dans ieme, on avance d'une lettre et i baisse de 1, les deux en même temps.</p>`)}`},
+
+/* hors programme cette année (mail du 28/12) : montrée seulement sur la page « Hors programme cette année » */
+{hors:true,t:"Une fonction « de trois façons »",min:15,info:"Exercice 3 en 2022, exercice 1 en juin 2022. 6 ou 7 points.",h:`
 <p>La même fonction, écrite trois fois. L'exemple colle une liste de chaînes : ${k('["a"; "b"; "c"]')} donne ${k('"abc"')}. ${k("^")} colle deux chaînes.</p>
 <p><b>1. Avec List.hd et List.tl.</b> hd est le premier élément, tl la liste sans lui.</p>
 ${ml(`let rec colle l =

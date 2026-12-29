@@ -712,7 +712,7 @@ function topInfo(){if(window.ENT&&ENT.pastille)ENT.pastille();const n=NOW();cons
 
 /* ---------- petits morceaux de page ---------- */
 const sec=(n,t,body)=>`<section class="sec"><h2><span class="num">${n}</span><span>${t}</span></h2>${body}</section>`;
-function badges(S,c){const t=TYPE[c.type]||["Fiche","def"];return `<span class="badge ${t[1]}">${t[0]}</span><span class="badge">${c.ref}</span>${c.cc?`<span class="badge cc">${c.cc}</span>`:""}${c.out?`<span class="badge out">Sans doute pas au CC</span>`:""}${c.maybe?`<span class="badge out">Peut-être au CC</span>`:""}`;}
+function badges(S,c){const t=TYPE[c.type]||["Fiche","def"];return `<span class="badge ${t[1]}">${t[0]}</span><span class="badge">${c.ref}</span>${c.cc?`<span class="badge cc">${c.cc}</span>`:""}${c.out?`<span class="badge out">${c.ex==="hors"?"Hors programme cette année":"Sans doute pas au CC"}</span>`:""}${c.maybe?`<span class="badge out">Peut-être au CC</span>`:""}`;}
 function pill(sid,id){const s=status(sid,id);return s==="known"?'<span class="pill ok">Su</span>':s==="review"?'<span class="pill rev">À revoir</span>':"";}
 function knowBtns(sid,id,lab){const s=status(sid,id);return `<div class="acts"><button class="btn${s==="known"?" ok":""}" data-know="1" aria-pressed="${s==="known"}">${s==="known"?"✓ ":""}${lab||"Je sais"}</button><button class="btn${s==="review"?" rev":""}" data-know="0" aria-pressed="${s==="review"}">À revoir</button></div>`;}
 function bindKnow(root,sid,id,lab){root.querySelectorAll("[data-know]").forEach(b=>b.addEventListener("click",()=>{setStatus(sid,id,b.dataset.know==="1"?"known":"review");root.querySelector(".acts").outerHTML=knowBtns(sid,id,lab);bindKnow(root,sid,id,lab);const p=$("#pill");if(p)p.innerHTML=pill(sid,id);renderSide();}));}
@@ -972,7 +972,7 @@ function subjHome(sid){
   const mine=P.blocks.filter(b=>b.sid===sid);const days=[...new Set(mine.map(b=>b.day))];
   const bon=(P.bonus[sid]||[]).filter(id=>!isDone(sid,S.TB[id]));
   const done=S.tasks.filter(t=>isDone(sid,t));
-  const planned=new Set(mine.flatMap(b=>b.tasks));const orphan=S.tasks.filter(t=>!isDone(sid,t)&&!planned.has(t.id)&&!bon.includes(t.id)&&!t.cache);
+  const planned=new Set(mine.flatMap(b=>b.tasks));const orphan=S.tasks.filter(t=>!isDone(sid,t)&&!planned.has(t.id)&&!bon.includes(t.id)&&!t.cache&&t.ex!=="hors");
   let body=sec(1,"Ton programme",(days.length?days.map(d=>`<h3 style="margin-top:4px">${dayName(d,true)}${d===t0?" (aujourd'hui)":""}</h3>${mine.filter(b=>b.day===d).map(b=>blockHTML(b,d===t0)).join("")}`).join(""):`<p class="muted">Aucun créneau prévu pour cette matière${examStart(S)<NOW()?" : le CC est passé.":"."}</p>`)+(orphan.length?`<details class="day"><summary><b>Pas encore placé</b><span>${orphan.length} étape(s)</span></summary><ol class="todo" style="padding:0 12px 12px">${orphan.map(t=>taskHTML(sid,t,false)).join("")}</ol></details>`:""));
   let k=2;
   if(bon.length)body+=sec(k++,"Si tu as encore du temps",`<ol class="todo">${bon.map(id=>taskHTML(sid,S.TB[id],false)).join("")}</ol>`);
@@ -1121,13 +1121,15 @@ function annales(sid){
   $("#main").innerHTML=`<div class="page"><div class="title-row"><h1>Annales et examen blanc</h1></div>${enBref(`Fais un sujet en temps réel, puis corrige-toi. ${S.annIntro||""} Coche ensuite le sujet que tu as fait : s'il est dans ton plan, l'étape se coche aussi.`)}
    <section class="check"><h2 style="font-size:1.1rem">Chrono de ${len} minutes</h2><p class="muted">${S.docs?`Documents autorisés ${exW(S)==="CC"?"au CC":"à l'examen"} : ${S.docs}.`:""} Ne regarde aucun corrigé avant la fin.</p><div class="timer"><span class="score" id="tm"></span><button class="btn pri" id="tmgo">Lancer</button><button class="btn" id="tmre">Remettre à zéro</button><span class="muted" id="tmmsg" aria-live="polite"></span></div></section>
    <div id="ann" style="display:grid;gap:16px"></div></div>`;
-  const AN=annOf(S),plus=S.ann.length-AN.length,G=sujetsDe(sid),st=ST[sid];let i=-1;
+  /* ex:"hors" : retiré de l'épreuve de cette année par le prof, gardé en bas de la page */
+  const AN=annOf(S),HP=S.ann.filter(x=>x.ex==="hors"),plus=S.ann.length-AN.length-HP.length,G=sujetsDe(sid),st=ST[sid];let i=-1;
   const carte=({x,lab})=>(i++,`<details class="ex"><summary><span>${lab?`<span class="sub">${lab}</span><br>`:""}<span class="h">${x.t}</span></span></summary><div class="body"><div class="enon">${x.en}</div>
    ${x.go?`<p><a class="btn pri" href="#/${sid}/c/${x.go}">Ouvrir la fiche</a></p>`:""}
    ${x.hint?`<div><button class="btn" data-rv="h${i}" data-l="Voir l'indice">Voir l'indice</button><div class="sol" id="h${i}" hidden style="margin-top:8px">${x.hint}</div></div>`:""}
    ${x.sol?`<div><button class="btn" data-rv="s${i}" data-l="Voir le corrigé">Voir le corrigé</button><div class="sol" id="s${i}" hidden style="margin-top:8px"><span class="who">${x.who||"Corrigé du prof, réécrit"}</span>${x.sol}</div></div>`:""}</div></details>`);
   $("#ann").innerHTML=G.map((g,k)=>{const f=!!st.tasks[g.id],nb=g.ex.length;
-    return `<section class="suj${f?" done":""}"><div class="suj__head"><button class="tick" data-suj="${k}" aria-pressed="${f}" title="Coche ce sujet quand tu l'as fait" aria-label="J'ai fait ce sujet : ${sansBal(g.nom)}">${f?"✓":""}</button><div><h2 class="tt">${g.nom}</h2><div class="meta">${g.det?g.det+" · ":""}${nb} énoncé${nb>1?"s":""}</div></div></div>${g.ex.map(carte).join("")}</section>`;}).join("")+(plus?`<p class="muted">${plus} autre(s) sujet(s) portent sur les chapitres des épreuves suivantes : ils apparaîtront ici après ${exW(S)==="CC"?"ce CC":"cette épreuve"}.</p>`:"");
+    return `<section class="suj${f?" done":""}"><div class="suj__head"><button class="tick" data-suj="${k}" aria-pressed="${f}" title="Coche ce sujet quand tu l'as fait" aria-label="J'ai fait ce sujet : ${sansBal(g.nom)}">${f?"✓":""}</button><div><h2 class="tt">${g.nom}</h2><div class="meta">${g.det?g.det+" · ":""}${nb} énoncé${nb>1?"s":""}</div></div></div>${g.ex.map(carte).join("")}</section>`;}).join("")+(plus?`<p class="muted">${plus} autre(s) sujet(s) portent sur les chapitres des épreuves suivantes : ils apparaîtront ici après ${exW(S)==="CC"?"ce CC":"cette épreuve"}.</p>`:"")
+    +(HP.length?`<section class="suj"><div class="suj__head" style="display:block"><div><h2 class="tt">Hors programme cette année</h2><div class="meta">${HP.length} énoncé${HP.length>1?"s":""} gardé${HP.length>1?"s":""} : rien de tout ça ne tombe</div></div></div>${HP.map(x=>carte({x,lab:x.src})).join("")}</section>`:"");
   $("#ann").addEventListener("click",e=>{const c=e.target.closest("[data-suj]");
     if(c){const g=G[+c.dataset.suj];emit({k:"task",s:sid,x:g.id,v:!ST[sid].tasks[g.id]});const f=!!ST[sid].tasks[g.id];c.textContent=f?"✓":"";c.setAttribute("aria-pressed",f);c.closest(".suj").classList.toggle("done",f);renderSide();return;}
     const r=e.target.closest("[data-rv]");if(!r)return;const el=document.getElementById(r.dataset.rv);el.hidden=!el.hidden;r.textContent=el.hidden?r.dataset.l:"Masquer";});

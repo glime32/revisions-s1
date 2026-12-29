@@ -859,6 +859,12 @@ const SUP=[
  R=>R.choix([`fun x -> x`,`fun x y -> x`,`fun (x, y) -> (y, x)`,`fun f x -> f (f x)`,`fun f x -> f x + 1`,`fun f li -> List.map f (List.tl li)`,`fun li -> List.hd li :: []`,`fun x li -> x :: li`,`fun p x -> if p x then x else x + 1`,`fun f -> f 0 + 1`,`fun f -> List.map f [1; 2]`,`fun x -> [x; x]`,`fun li -> List.length li > 0`,`fun f (x, y) -> (f x, f y)`,`fun x y -> (y, x)`,`fun f x -> not (f x)`,`fun x -> fun y -> x + y`,`fun p li -> List.length (List.filter p li)`,`fun x li -> List.hd li = x`])];
 const SUPF=[
  R=>{const a=R.ent(2,9),b=R.ent(2,9),L=`[${R.mel([1,2,3,4,5,6]).slice(0,3).join("; ")}]`;return R.choix([[`(fun x -> x + 1) true`,null],[`List.map (fun x -> x + 1) ${a}`,`List.map (fun x -> x + 1) [${a}]`],[`(fun x y -> x + y) ${a} ${b} 1`,`(fun x y -> x + y) ${a} ${b}`],[`List.map ${L} (fun x -> x + 1)`,`List.map (fun x -> x + 1) ${L}`],[`List.filter (fun x -> x + 1) ${L}`,`List.filter (fun x -> x > 1) ${L}`],[`List.fold_left (+) ${L} 0`,`List.fold_left (+) 0 ${L}`],[`let f = fun x -> x + 1 in f f`,`let f = fun x -> x + 1 in f (f ${a})`],[`(fun x -> x ^ "a") ${a}`,`(fun x -> x ^ "a") "${a}"`],[`List.map (fun x -> x * 2) ${a} :: ${L}`,`List.map (fun x -> x * 2) (${a} :: ${L})`],[`(fun (x, y) -> x + y) ${a} ${b}`,`(fun (x, y) -> x + y) (${a}, ${b})`],[`List.map (fun x -> x ^ "a") ${L}`,null],[`(fun x -> x) ${a} + (fun x -> x) true`,null]]);}];
+/* sans fonction en argument : ce qui reste au programme de l'examen du 6/01 (mail du 28/12) */
+const FUN=[
+ R=>{const a=R.ent(2,9),b=R.ent(2,9),k=R.ent(2,5);return R.choix([`(fun x -> x * ${k}) ${a}`,`(fun x y -> x - y) ${a+b} ${b}`,`let f = fun x y -> x + y in f ${a}`,`let f = fun x -> x * ${k} in f (f ${a})`,`(fun (x, y) -> x * y) (${a}, ${b})`,`(fun x -> x > ${k}) ${a}`,`let f = fun x y -> x ^ y in f "a"`,`(fun x -> (x, x + 1)) ${a}`,`let g = fun (x, y) -> x + y in g (${a}, ${b}) * ${k}`,`(fun x y -> x :: y) ${a} [${b}]`,`(fun x y -> x :: y) ${a}`]);},
+ R=>R.choix([`fun x -> x`,`fun x y -> x`,`fun (x, y) -> (y, x)`,`fun li -> List.hd li :: []`,`fun x li -> x :: li`,`fun x -> [x; x]`,`fun li -> List.length li > 0`,`fun x y -> (y, x)`,`fun x -> fun y -> x + y`,`fun x li -> List.hd li = x`,`fun (x, y) -> [x; y]`,`fun c x y -> if c then x else y`,`fun l x -> l @ [x]`,`fun (x, li) -> x :: li`])];
+const FUNF=[
+ R=>{const a=R.ent(2,9),b=R.ent(2,9);return R.choix([[`(fun x -> x + 1) true`,null],[`(fun x y -> x + y) ${a} ${b} 1`,`(fun x y -> x + y) ${a} ${b}`],[`let f = fun x -> x + 1 in f f`,`let f = fun x -> x + 1 in f (f ${a})`],[`(fun x -> x ^ "a") ${a}`,`(fun x -> x ^ "a") "${a}"`],[`(fun (x, y) -> x + y) ${a} ${b}`,`(fun (x, y) -> x + y) (${a}, ${b})`],[`(fun x -> x) ${a} + (fun x -> x) true`,null]]);}];
 
 /* ---------- PF2 : que renvoie cette fonction pour cette entrée ? ---------- */
 const NOMSF=["f","g","h","mystere"];
@@ -1298,8 +1304,9 @@ const TROIS={
 function tireTrois(R,k){for(;;){const T=R.choix(Object.values(TROIS))(R);
   const vers=T.V.map((V,j)=>[`let ${j?"":"rec "}${T.nom} : ${T.sig} =`].concat(V)),F={nom:T.nom,dit:T.dit,args:T.args,L:vers[k],roles:T.roles[k]};
   const I=Object.keys(F.roles).map(Number);if(!I.length)continue;const e=exoLigne(F,R.choix(I),{sym:[["|","->","::","[]"],["|","->","::","[]","acc"],["fun","->","::","acc"]][k]});if(!e)continue;
-  const autres=vers.map((L,j)=>`(* ${["récursive","récursive terminale","avec un itérateur"][j]} *)\n`+L.join("\n")).join("\n\n");
-  e.etapes[2].w+=`<br>Les trois façons d'écrire ${c(T.nom)}&nbsp;:${bloc(autres)}`;e.ens.trois=vers.map(L=>L.join("\n"));
+  /* l'itérateur est hors programme cette année : il ne se voit que dans son propre palier */
+  const autres=vers.slice(0,k<2?2:3).map((L,j)=>`(* ${["récursive","récursive terminale","avec un itérateur"][j]} *)\n`+L.join("\n")).join("\n\n");
+  e.etapes[2].w+=`<br>Les ${k<2?"deux":"trois"} façons d'écrire ${c(T.nom)}&nbsp;:${bloc(autres)}`;e.ens.trois=vers.map(L=>L.join("\n"));
   const n0=e.ens.ocaml.length;vers.forEach((L,j)=>{if(j!==k)e.ens.essais.forEach((x,m)=>e.ens.ocaml.push({code:L.join("\n")+" in "+x,attendu:e.ens.ocaml[m].attendu}));});e.nature=["récursive","terminale","itérateur"][k]+" · "+F.roles[e.ens.ligne][0];return e;}}
 
 /* ---------- PF7 : exceptions ---------- */
@@ -1723,8 +1730,9 @@ const tireFonction=(R,B,sym,o)=>{for(;;){const e=exoFonction(Object.assign(R.cho
 /* ---------- PF9 : application partielle, curryfiée ou couple ; PF10 : enregistrements ---------- */
 const CURRY=[
  R=>{const a=R.ent(2,9),b=R.ent(2,9);return R.choix([`let add x y = x + y in\nadd ${a}`,`let add x y = x + y in\nadd ${a} ${b}`,`let mul (x, y) = x * y in\nmul (${a}, ${b})`,`let f x y z = x * y + z in\nf ${a} ${b}`,`let f x y z = x * y + z in\nf ${a}`,`let moins = fun x -> fun y -> x - y in\nmoins ${a}`,`(fun x -> fun y -> x - y) ${a+b} ${b}`,`let moins x y = x - y in\nlet g = moins ${a+b} in\ng ${b}`,`let f (x, y) = x + y in\nf`]);},
- R=>{const a=R.ent(2,9),b=R.ent(2,9),k=R.ent(2,5),m=R.choix(MOTSF);return R.choix([`let ajoute x li = x :: li in\najoute ${a}`,`let ajoute x li = x :: li in\najoute ${a} [${b}; ${k}]`,`let comp f g x = f (g x) in\ncomp (fun n -> n + ${a}) (fun n -> n * ${k})`,`let comp f g x = f (g x) in\ncomp (fun n -> n + ${a})\n  (fun n -> n * ${k}) ${b}`,
-   `let app f x = f x in\napp (fun n -> n > ${k}) ${a}`,`let egal x y = x = y in\negal "${m}"`,`let colle x y = x ^ y in\ncolle "${m}"`,`let fois k li =\n  List.map (fun x -> k * x) li in\nfois ${k}`,`let fois k li =\n  List.map (fun x -> k * x) li in\nfois ${k} [${a}; ${b}]`]);}];
+ R=>{const a=R.ent(2,9),b=R.ent(2,9),k=R.ent(2,5),m=R.choix(MOTSF);return R.choix([`let ajoute x li = x :: li in\najoute ${a}`,`let ajoute x li = x :: li in\najoute ${a} [${b}; ${k}]`,`let paire x y = (y, x) in\npaire ${a} "${m}"`,`let entre a b x = a < x && x < b in\nentre ${a} ${a+k}`,`let egal x y = x = y in\negal "${m}"`,`let colle x y = x ^ y in\ncolle "${m}"`]);}];
+/* composition et List.map : hors programme cette année, dans PF11 */
+SUP.push(R=>{const a=R.ent(2,9),b=R.ent(2,9),k=R.ent(2,5);return R.choix([`let comp f g x = f (g x) in\ncomp (fun n -> n + ${a}) (fun n -> n * ${k})`,`let comp f g x = f (g x) in\ncomp (fun n -> n + ${a})\n  (fun n -> n * ${k}) ${b}`,`let app f x = f x in\napp (fun n -> n > ${k}) ${a}`,`let fois k li =\n  List.map (fun x -> k * x) li in\nfois ${k}`,`let fois k li =\n  List.map (fun x -> k * x) li in\nfois ${k} [${a}; ${b}]`]);});
 const CURRYF=[R=>{const a=R.ent(2,9),b=R.ent(2,9),d="let add x y = x + y in\n",m="let mul (x, y) = x * y in\n";return R.choix([[`${d}add (${a}, ${b})`,`${d}add ${a} ${b}`],[`${m}mul ${a} ${b}`,`${m}mul (${a}, ${b})`],[`${d}add ${a} + ${b}`,`${d}add ${a} ${b}`],[`let f x = x + ${a} in\nf ${a} ${b}`,`let f x = x + ${a} in\nf ${b}`]]);}];
 const POINT="type point = {x : int; y : int}",PERS="type personne =\n  {nom : string; age : int}",ART="type article =\n  {prix : int; stock : int}",NOMP=["Ada","Alan","Emmy","Kurt","Alonzo","Grace"];
 const ENRF=[
@@ -1740,24 +1748,22 @@ G.add("pf",[
    {t:"if et let … in",cc:2,gen:R=>tireParmi(R,IFLET,IFLETF,0.28,{symT:ST1,symV:SV1})},
    {t:"listes et couples",cc:2,gen:R=>tireParmi(R,LISTES,LISTESF,0.28,{symT:ST1.concat(["list","*","(",")"]),symV:["[","]",";"].concat(SV1,["(",")"])})},
    {t:"la signature d'une fonction",cc:3,gen:signature,min:150},
-   {t:"fun, fonctions en argument, 'a",cc:3,gen:R=>tireParmi(R,SUP,SUPF,0.2,{fun:true,symT:["int","bool","string","list","->","*","'a","(",")"],symV:["[","]",";","true","false",'"',"(",")","<fun>"]}),min:150}]},
+   {t:"fun et les types 'a",cc:3,gen:R=>tireParmi(R,FUN,FUNF,0.2,{fun:true,symT:["int","bool","string","list","->","*","'a","(",")"],symV:["[","]",";","true","false",'"',"(",")","<fun>"]}),min:150}]},
  {id:"PF2",t:"Que renvoie cette fonction ?",tache:"que renvoie cette fonction",th:"rec",pts:7,lecons:["p-fonctions","p-rec","p-listes"],apres:["PF1"],
   paliers:[
    {t:"fonction sans récursivité",cc:2,gen:R=>tireRenvoie(R,SANSREC,"sans récursivité",["[","]",";","true","false",'"',".","(",")"])},
    {t:"récursivité sur un entier : chiffres, diviseurs",cc:3,gen:R=>tireRenvoie(R,RECENT,"entier",["true","false"])},
    {t:"récursivité sur une liste",cc:3,gen:R=>tireRenvoie(R,RECLI,"liste",["[","]",";","true","false"])},
-   {t:"match et accumulateur",cc:3,gen:R=>tireRenvoie(R,MATCHACC,"match",["[","]",";"])},
-   {t:"List.map, List.filter, List.fold_left",cc:3,gen:R=>tireRenvoie(R,ITER,"itérateur",["[","]",";","true","false"])}]},
+   {t:"match et accumulateur",cc:3,gen:R=>tireRenvoie(R,MATCHACC,"match",["[","]",";"])}]},
  {id:"PF3",t:"Compléter la ligne effacée",tache:"compléter la ligne effacée",th:"listes",pts:7,lecons:["p-rec","p-listes","p-schema"],apres:["PF2"],
   paliers:[
    {t:"le cas de base",cc:2,min:30,gen:R=>tireLigne(R,FL,["base"],["[]","List.hd","List.tl","true","false"])},
    {t:"le cas général, avec l'appel récursif",cc:3,min:30,gen:R=>tireLigne(R,FL,["rec"],["List.hd","List.tl","::","mod","&&","||"])},
-   {t:"une branche de match",cc:3,min:30,gen:R=>tireLigne(R,FM,["branche","rec"],["|","->","::","[]","mod"])},
-   {t:"la fonction donnée à fold, map ou filter",cc:3,min:30,gen:R=>tireLigne(R,FI,["fn"],["fun","->","::","mod"])}]},
+   {t:"une branche de match",cc:3,min:30,gen:R=>tireLigne(R,FM,["branche","rec"],["|","->","::","[]","mod"])}]},
  {id:"PF4",t:"Trouver la ligne fausse",tache:"trouver la ligne fausse",th:"listes",pts:3,lecons:["p-rec","p-listes","p-match"],apres:["PF3"],
   paliers:[
-   {t:"une erreur de type",cc:3,min:30,gen:R=>tireFausse(R,Object.assign({},FL,FI),"type",["List.hd","List.tl","::","[]"])},
-   {t:"une erreur de logique",cc:3,min:30,gen:R=>tireFausse(R,Object.assign({},FL,FM,FI),"logique",["List.hd","List.tl","::","[]","&&","||"])},
+   {t:"une erreur de type",cc:3,min:30,gen:R=>tireFausse(R,FL,"type",["List.hd","List.tl","::","[]"])},
+   {t:"une erreur de logique",cc:3,min:30,gen:R=>tireFausse(R,Object.assign({},FL,FM),"logique",["List.hd","List.tl","::","[]","&&","||"])},
    {t:"un cas oublié dans un match",cc:3,min:20,gen:R=>tireFausse(R,FM,"match")}]},
  {id:"PF8",t:"Écrire une fonction entière",tache:"écrire une fonction entière",th:"fonctions",aussi:["rec","listes"],pts:3,lecons:["p-fonctions","p-rec","p-listes","p-schema"],apres:["PF3"],
   paliers:[
@@ -1770,11 +1776,10 @@ G.add("pf",[
    {t:"écrire une valeur du type",cc:2,min:40,gen:tireValeur},
    {t:"ce que renvoie une fonction sur le type",cc:3,min:40,gen:tireSomme},
    {t:"écrire la branche manquante",cc:3,min:18,gen:R=>tireLigne(R,FS,["branche","rec"],["|","->","(",")","Empty"])}]},
- {id:"PF6",t:"« De trois façons » : récursif, terminal, itérateur",tache:"de trois façons",th:"ordre",ex:"ct",pts:4.5,lecons:["p2-match","p2-terminal","p2-iter"],apres:["PF3"],
+ {id:"PF6",t:"De deux façons : récursif, puis terminal",tache:"de deux façons",th:"terminal",ex:"ct",pts:1,lecons:["p2-match","p2-terminal"],apres:["PF3"],
   paliers:[
    {t:"la version récursive",cc:3,min:20,gen:R=>tireTrois(R,0)},
-   {t:"la version terminale, avec un accumulateur",cc:3,min:20,gen:R=>tireTrois(R,1)},
-   {t:"la version avec un itérateur",cc:3,min:15,gen:R=>tireTrois(R,2)}]},
+   {t:"la version terminale, avec un accumulateur",cc:3,min:20,gen:R=>tireTrois(R,1)}]},
  {id:"PF7",t:"Exceptions : la valeur, ou l'exception levée",tache:"exceptions",th:"exceptions",ex:"ct",pts:1,lecons:["p2-exc"],apres:["PF2"],
   paliers:[
    {t:"raise et failwith",cc:2,min:40,gen:R=>tireExc(R,0)},
@@ -1782,6 +1787,13 @@ G.add("pf",[
  {id:"PF9",t:"Curryfiée ou couple, application partielle",tache:"curryfication et application partielle",th:"curry",ex:"ct",pts:0.5,p:2,lecons:["p2-curry","p2-poly"],apres:["PF1"],
   paliers:[{t:"un appel complet, un appel à qui il manque un argument, un couple",cc:2,min:150,gen:R=>tireParmi(R,CURRY,CURRYF,0.22,{fun:true,symT:["int","bool","string","list","->","*","(",")"],symV:["[","]",";","true","false",'"',"(",")","<fun>"]})}]},
  {id:"PF10",t:"Enregistrements : lire un champ, en fabriquer un",tache:"enregistrements",th:"record",ex:"ct",pts:0.5,p:2,lecons:["p2-record"],apres:["PF2"],
-  paliers:[{t:"que renvoie cette fonction sur un enregistrement ?",cc:2,gen:tireEnr}]}
+  paliers:[{t:"que renvoie cette fonction sur un enregistrement ?",cc:2,gen:tireEnr}]},
+ /* sorti de l'examen par le mail du 28/12 : ne sert qu'au parcours « hors programme » (express-pf.js) */
+ {id:"PF11",t:"Ordre supérieur et itérateurs (hors programme cette année)",tache:"itérateurs",th:"ordre",ex:"hors",pts:0,p:2,lecons:["p2-ordre-sup","p2-iter"],apres:["PF3"],
+  paliers:[
+   {t:"fun, fonctions en argument, 'a",cc:3,gen:R=>tireParmi(R,SUP,SUPF,0.2,{fun:true,symT:["int","bool","string","list","->","*","'a","(",")"],symV:["[","]",";","true","false",'"',"(",")","<fun>"]}),min:150},
+   {t:"List.map, List.filter, List.fold_left",cc:3,gen:R=>tireRenvoie(R,ITER,"itérateur",["[","]",";","true","false"])},
+   {t:"la fonction donnée à fold, map ou filter",cc:3,min:30,gen:R=>tireLigne(R,FI,["fn"],["fun","->","::","mod"])},
+   {t:"la version avec un itérateur",cc:3,min:15,gen:R=>tireTrois(R,2)}]}
 ]);
 })();

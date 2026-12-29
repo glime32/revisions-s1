@@ -410,9 +410,7 @@ ${C(`let aire l h = l * h
 let triple = aire 3      (* int -> int : attend h *)
 triple 5                 (* 15 *)`)}
 <p><b>fun fabrique une fonction sans lui donner de nom :</b></p>
-${C(`(fun x -> x * x) 4                  (* 16 *)
-List.map (fun x -> x * x) [1; 2; 3]  (* [1; 4; 9] *)`)}
-<p>C'est pratique pour passer une petite fonction à une autre, comme ici à List.map, qui applique la fonction à chaque élément de la liste (la leçon sur les itérateurs la détaille).</p>
+${C(`(fun x -> x * x) 4                  (* 16 *)`)}
 <p><b>Les deux écritures sont les mêmes :</b> let f x y = … et let f = fun x y -> ….</p>`},
  "p2-poly":{
   "Les 'a":`<p><b>'a se lit « alpha »</b> et veut dire « n'importe quel type ». OCaml l'écrit quand rien n'oblige une valeur à être d'un type précis : la fonction marche alors pour tous les types. S'il faut un deuxième type quelconque, peut-être différent du premier, OCaml écrit 'b (« bêta »), puis 'c…</p>

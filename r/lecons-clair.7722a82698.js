@@ -184,7 +184,7 @@ pf:{
   "Motifs utiles":`<p>Un motif est un moule : on décrit la forme attendue et on donne des noms aux morceaux. Si la donnée rentre dans le moule, ses morceaux reçoivent ces noms.</p>`},
  "p2-curry":{
   "Curryfiée ou pas":`<p>Une fonction curryfiée prend ses arguments un par un, séparés par des espaces : add 3 4. L'autre façon les met ensemble dans un couple : add (3, 4). Les sujets veulent la première.</p>`,
-  "fun et application partielle":`<p>fun x -> … fabrique une fonction sans lui donner de nom, pour la passer directement à une autre fonction. Si on donne seulement le premier argument d'une fonction curryfiée, on obtient une nouvelle fonction qui attend la suite.</p>`},
+  "fun et application partielle":`<p>fun x -> … fabrique une fonction sans lui donner de nom, pour s'en servir tout de suite. Si on donne seulement le premier argument d'une fonction curryfiée, on obtient une nouvelle fonction qui attend la suite.</p>`},
  "p2-poly":{
   "Les 'a":`<p>'a veut dire « n'importe quel type ». Une fonction qui ne regarde pas le contenu des éléments (comme la longueur d'une liste) marche pour des listes d'entiers, de caractères, de tout.</p><p>Pour trouver le type, on regarde ce que la fonction fait de chaque paramètre.</p>`},
  "p2-somme":{

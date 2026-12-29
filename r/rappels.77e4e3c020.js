@@ -303,7 +303,7 @@ let succ = (+) 1`)}<p><code>g : int -> bool -> int</code> et <code>succ : int ->
 ["Le type de <code>let h (x, y) = x +. float_of_int y</code> ?","<code>float * int -> float</code>."]),
 P("p2-poly","Deviner un type polymorphe",`<p>Un type inconnu par paramètre, puis chaque opération ajoute une contrainte. Ce qui reste libre s'écrit <code>'a</code>, <code>'b</code>.</p>${M(`let paire x y = (y, x)
 let ajoute x l = x :: l
-let applique f x = f (f x)`)}<p><code>paire : 'a -> 'b -> 'b * 'a</code> ; <code>ajoute : 'a -> 'a list -> 'a list</code> ; <code>applique : ('a -> 'a) -> 'a -> 'a</code>.</p><p><b>Piège</b> : dans <code>applique</code>, f reçoit son propre résultat, donc l'entrée et la sortie ont le même type.</p>`,
+let choix c x y = if c then x else y`)}<p><code>paire : 'a -> 'b -> 'b * 'a</code> ; <code>ajoute : 'a -> 'a list -> 'a list</code> ; <code>choix : bool -> 'a -> 'a -> 'a</code>.</p><p><b>Piège</b> : dans <code>choix</code>, x et y sont les deux branches d'un if, donc ils ont le même type.</p>`,
 ["Le type de <code>let k x y = x</code> ?","<code>'a -> 'b -> 'a</code>."]),
 P("p-rec p-chiffres","Récursivité sur les entiers",`<p>Cas de base, puis f n à partir de f (n - 1), et <code>let rec</code>. Pour les chiffres : <code>n mod 10</code> est le dernier, <code>n / 10</code> enlève le dernier, et le cas de base est <code>n &lt; 10</code>.</p>${M(`let rec somme_chiffres n =
   if n < 10 then n
@@ -314,7 +314,7 @@ P("","Le test final","",
 ["2. Le type de <code>let f x = if x > 0 then \"oui\" else \"non\"</code> ?","<code>int -> string</code>."],
 ["3. Écris la factorielle.",`<code>let rec fact n = if n = 0 then 1 else n * fact (n - 1)</code>. Une erreur ? Rouvre ${lec("pf","p-types","les types")}, ${lec("pf","p-fonctions","les fonctions")} ou ${lec("pf","p2-poly","le polymorphisme")}.`])]);
 
-page("pf","rappel-listes","Rappel : listes, filtrage et itérateurs",20,"Les listes, avec if puis avec match, les enregistrements et les itérateurs. Tout le code a été exécuté dans OCaml.",[
+page("pf","rappel-listes","Rappel : listes, filtrage et enregistrements",15,"Les listes, avec if puis avec match, et les enregistrements. Tout le code a été exécuté dans OCaml.",[
 P("p-listes","Les listes",`<p><code>[2; 3; 4]</code> avec des points-virgules. <code>x :: l</code> ajoute devant. <code>List.hd l</code> : le premier ; <code>List.tl l</code> : le reste ; les deux échouent sur <code>[]</code>. <code>l1 @ l2</code> colle deux listes.</p><p>Exemple : <code>1 :: [2; 3]</code> vaut <code>[1; 2; 3]</code> ; <code>List.tl [5]</code> vaut <code>[]</code>.</p><p><b>Piège</b> : <code>[2, 3]</code> a un seul élément, le couple (2, 3).</p>`,
 ["Le type de <code>[[1; 2]; []]</code> ?","<code>int list list</code>."]),
 P("p-schema p-fabriquer p-match p2-match","Le schéma récursif, écrit par filtrage",`<p>Un cas pour <code>[]</code>, un cas pour <code>e :: tl</code>. La base : 0 pour une somme ou un compte, 1 pour un produit, <code>[]</code> pour une liste, <code>true</code> pour « tous », <code>false</code> pour « il existe ».</p>${M(`let rec tous_pairs = function
@@ -326,6 +326,17 @@ let rec positifs = function
   | e :: tl when e > 0 -> e :: positifs tl
   | _ :: tl -> positifs tl`)}<p><code>tous_pairs [2; 4]</code> vaut <code>true</code> ; <code>positifs [3; -1; 4]</code> vaut <code>[3; 4]</code>.</p><p><b>Piège</b> : les cas sont essayés de haut en bas. Pour le maximum d'une liste non vide, la base est <code>[x]</code>, placée avant <code>x :: tl</code>.</p>`,
 ["Écris le maximum d'une liste non vide d'entiers, par filtrage.","<code>let rec maxi = function [] -> failwith \"vide\" | [x] -> x | x :: tl -> max x (maxi tl)</code>."]),
+P("p2-record","Enregistrements",`<p>Le type : <code>champ : type</code>. La valeur : <code>champ = valeur</code>. Lecture : <code>v.champ</code>. Copie modifiée : <code>{v with champ = …}</code>.</p>${M(`type point = {x : int; y : int}
+let p = {x = 1; y = 2}
+let q = {p with y = 5}`)}<p><code>q.x + q.y</code> vaut 6, et <code>p.y</code> vaut toujours 2.</p><p><b>Piège</b> : <code>with</code> ne change pas p, il crée une copie.</p>`,
+["Écris la fonction qui échange x et y.","<code>let echange p = {x = p.y; y = p.x}</code>, de type <code>point -> point</code>."]),
+P("","Le test final","",
+["1. Que vaut <code>List.hd (List.tl [4; 5; 6])</code> ?","5."],
+["2. Écris <code>appartient x l</code> par filtrage.","<code>let rec appartient x = function [] -> false | e :: tl -> e = x || appartient x tl</code>."],
+["3. Le type de <code>appartient</code> ?",`<code>'a -> 'a list -> bool</code>. Une erreur ? Rouvre ${lec("pf","p2-match","le filtrage")} ou ${lec("pf","p2-record","les enregistrements")}.`])]);
+
+/* hors programme cette année (mail du 28/12) : la feuille ne s'ouvre que depuis la page « Hors programme cette année » */
+page("pf","rappel-iterateurs","Hors programme : les itérateurs",5,"Hors programme cette année. Tout le code a été exécuté dans OCaml.",[
 P("p2-ordre-sup p2-iter","Les itérateurs",`<p><code>List.map f l</code> transforme chaque élément ; <code>List.filter p l</code> garde ceux qui vérifient p ; <code>List.for_all</code> et <code>List.exists</code> testent. <code>List.fold_left (fun acc e -> …) init l</code> ; <code>List.fold_right (fun e acc -> …) l init</code>. init est le résultat pour la liste vide.</p>${M(`List.map (fun x -> x * x) [1; 2; 3]
 List.fold_left
   (fun acc e -> acc + e) 0 [1; 2; 3]
@@ -334,15 +345,11 @@ List.fold_right
     if e > 0 then e :: acc else acc)
   [3; -1; 4] []`)}<p>Résultats : <code>[1; 4; 9]</code>, <code>6</code>, <code>[3; 4]</code>.</p><p><b>Piège</b> : fold_left reçoit l'accumulateur <b>en premier</b>, fold_right <b>en second</b>. Et fold_left avec <code>::</code> donne la liste à l'envers.</p>`,
 ["Que vaut <code>List.fold_left (fun acc e -> e :: acc) [] [1; 2; 3]</code> ?","<code>[3; 2; 1]</code>."],
-["Compte les éléments négatifs avec un fold.","<code>List.fold_left (fun acc e -> if e &lt; 0 then acc + 1 else acc) 0 l</code>."]),
-P("p2-record","Enregistrements",`<p>Le type : <code>champ : type</code>. La valeur : <code>champ = valeur</code>. Lecture : <code>v.champ</code>. Copie modifiée : <code>{v with champ = …}</code>.</p>${M(`type point = {x : int; y : int}
-let p = {x = 1; y = 2}
-let q = {p with y = 5}`)}<p><code>q.x + q.y</code> vaut 6, et <code>p.y</code> vaut toujours 2.</p><p><b>Piège</b> : <code>with</code> ne change pas p, il crée une copie.</p>`,
-["Écris la fonction qui échange x et y.","<code>let echange p = {x = p.y; y = p.x}</code>, de type <code>point -> point</code>."]),
-P("","Le test final","",
-["1. Que vaut <code>List.hd (List.tl [4; 5; 6])</code> ?","5."],
-["2. Écris <code>appartient x l</code> avec un itérateur.","<code>let appartient x l = List.exists (fun e -> e = x) l</code>."],
-["3. Le type de <code>List.map</code> ?",`<code>('a -> 'b) -> 'a list -> 'b list</code>. Une erreur ? Rouvre ${lec("pf","p2-match","le filtrage")}, ${lec("pf","p2-iter","les itérateurs")} ou ${lec("pf","p2-record","les enregistrements")}.`])]);
+["Compte les éléments négatifs avec un fold.","<code>List.fold_left (fun acc e -> if e &lt; 0 then acc + 1 else acc) 0 l</code>."],
+["Écris <code>appartient x l</code> avec un itérateur.","<code>let appartient x l = List.exists (fun e -> e = x) l</code>."],
+["Le type de <code>List.map</code> ?","<code>('a -> 'b) -> 'a list -> 'b list</code>."],
+["Le type de <code>let applique f x = f (f x)</code> ?","<code>('a -> 'a) -> 'a -> 'a</code> : f reçoit son propre résultat, donc l'entrée et la sortie ont le même type."])]);
+{const S=(window.SUBJ||{}).pf,p=S&&S.pages.find(x=>x.id==="rappel-iterateurs");if(p)p.hors=p.cachee=true;}
 
 /* ---------- les bases qui bloquent partout (sa demande du 10/12 : « des feuilles facile pour les bases ») ----------
    Quatre feuilles très courtes, rangées dans les matières où elles servent. Un parcours y renvoie par le champ base d'une notion. */

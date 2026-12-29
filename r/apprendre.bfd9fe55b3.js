@@ -659,11 +659,11 @@ function subject(sid){
   const chap=ch=>{const L=S.ORDER.filter(x=>x.ch===ch),k=L.filter(x=>st.known[x.id]).length,r=L.filter(x=>st.review[x.id]).length;
     return `<details class="group chapd"${phone?"":" open"}><summary class="group__head"><span class="group__tile" aria-hidden="true">${ico("i-star")}</span><h3 class="group__name">${S.chapters[ch]||""}</h3><span class="group__count">${k}/${L.length} sues</span>${r?`<span class="group__count r">${r} en rouge</span>`:""}</summary><ul class="fgrid">${L.map(x=>{const s=A.status(sid,x.id);return `<li><a class="fiche${s?" "+s:""}${x.out?" out":""}" href="#/${sid}/c/${x.id}"><span class="dot ${s}"></span><span>${x.short||x.t}</span>${x.type==="demo"?`<span class="ftag">Démo</span>`:""}</a></li>`;}).join("")}</ul></details>`;};
   const inCh=chs.filter(ch=>!isOut(ch)),outCh=chs.filter(isOut);
-  h+=`<div class="ecrin ${c}">${ruler}<div class="ecrin__velvet"><div class="group__head" style="margin:0"><h2 class="group__name" style="font-size:1.7rem">Fiches de cours</h2><span class="legend"><span><i class="dot known"></i>su</span><span><i class="dot review"></i>à revoir</span><span><i class="dot seen"></i>vu</span><span><i class="dot"></i>pas encore vu</span></span></div>${inCh.map(chap).join("")}${outCh.length?dayBox("Hors programme de ce CC",`${outCh.reduce((a,ch)=>a+S.ORDER.filter(x=>x.ch===ch).length,0)} fiches, seulement s'il reste du temps`,`<div style="padding:0 14px 14px;display:grid;gap:18px">${outCh.map(chap).join("")}</div>`):""}</div></div>`;
-  if(S.pages.length)h+=tiroir("Pages utiles",`<ul class="minis">${S.pages.map(p=>sw({href:`#/${sid}/p/${p.id}`,c,size:"small",name:esc(p.t)})).join("")}</ul>`,c);
+  h+=`<div class="ecrin ${c}">${ruler}<div class="ecrin__velvet"><div class="group__head" style="margin:0"><h2 class="group__name" style="font-size:1.7rem">Fiches de cours</h2><span class="legend"><span><i class="dot known"></i>su</span><span><i class="dot review"></i>à revoir</span><span><i class="dot seen"></i>vu</span><span><i class="dot"></i>pas encore vu</span></span></div>${inCh.map(chap).join("")}${outCh.length?dayBox(exW(S)==="CC"?"Hors programme de ce CC":"Hors programme cette année",`${outCh.reduce((a,ch)=>a+S.ORDER.filter(x=>x.ch===ch).length,0)} fiches, seulement s'il reste du temps`,`<div style="padding:0 14px 14px;display:grid;gap:18px">${outCh.map(chap).join("")}</div>`):""}</div></div>`;
+  if(S.pages.length)h+=tiroir("Pages utiles",`<ul class="minis">${S.pages.filter(p=>!p.cachee).map(p=>sw({href:`#/${sid}/p/${p.id}`,c,size:"small",name:esc(p.t)})).join("")}</ul>`,c);
   const mine=P.blocks.filter(b=>b.sid===sid),days=[...new Set(mine.map(b=>b.day))];
   const bon=(P.bonus[sid]||[]).filter(id=>!isDone(sid,S.TB[id])),done=S.tasks.filter(t=>isDone(sid,t));
-  const planned=new Set(mine.flatMap(b=>b.tasks)),orphan=S.tasks.filter(t=>!isDone(sid,t)&&!planned.has(t.id)&&!bon.includes(t.id)&&!t.cache);
+  const planned=new Set(mine.flatMap(b=>b.tasks)),orphan=S.tasks.filter(t=>!isDone(sid,t)&&!planned.has(t.id)&&!bon.includes(t.id)&&!t.cache&&t.ex!=="hors");
   let pl=days.length?days.map((dd,i)=>{const B=mine.filter(b=>b.day===dd);return dayBox(`${dayName(dd,true)}${dd===t0?" (aujourd'hui)":""}`,hm(B.reduce((a,b)=>a+b.end-b.start,0)),`<div style="padding:0 12px 12px;display:grid;gap:12px">${B.map(b=>blockHTML(b,false)).join("")}</div>`,i===0);}).join(""):`<p class="muted">Aucun créneau prévu pour cette matière${examStart(S)<NOW()?" : le CC est passé.":"."}</p>`;
   if(orphan.length)pl+=dayBox("Pas encore placé",`${orphan.length} ${plural(orphan.length,"étape")}`,todoBox(sid,orphan));
   if(bon.length)pl+=dayBox("Si tu as encore du temps",`${bon.length} ${plural(bon.length,"étape")}`,todoBox(sid,bon.map(id=>S.TB[id])));
@@ -676,7 +676,7 @@ function subject(sid){
 const DEPLIE=new Set();
 function entrainer(){
   let h=`<div class="page wide">${ttl("S'entraîner","Tes épreuves sont sur papier, en temps limité : entraîne-toi comme le jour J.")}${window.ENT?ENT.bloc():""}`;
-  ordered().forEach((id,k)=>{const S=SUBJ[id],T=S.tasks.filter(t=>!t.lesson&&!t.train),c="s-"+id;
+  ordered().forEach((id,k)=>{const S=SUBJ[id],T=S.tasks.filter(t=>!t.lesson&&!t.train&&t.ex!=="hors"),c="s-"+id;
     const L=[[`#/${id}/annales`,"Annales et chrono",ico("i-doc")],[`#/${id}/td`,S.tdTitle||"Exercices de TD",ico("i-pen")]];
     if(S.quiz.length)L.push([`#/${id}/quiz`,"Quiz de cours","?"]);
     S.pages.filter(p=>/recettes|feuille|types|formulaire/.test(p.id)).forEach(p=>L.push([`#/${id}/p/${p.id}`,p.t,ico("i-star")]));

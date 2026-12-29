@@ -86,6 +86,10 @@
 (()=>{const C2=window.EXPRESS.calc.cc2.notions,prend=(id,o)=>Object.assign({},C2.find(n=>n.id===id),o);
 window.EXPRESS.calc.ccf={
  t:"Le CC final de Calculus en 2 h",du:"du CC final",au:"au CC final",duree:120,
+ une:{t:"Le CC final de Calculus en 1 h",ids:["ipp","etude","ed1","chgt"],qs:[1,2],
+  lead:"Le parcours de 2 h, réduit à une heure : les quatre notions qui rapportent le plus, 11,5 points sur 20 (estimés par moi, le CC3 de l'an dernier n'avait pas de barème). Pour chacune : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, deux questions notées sur 20. Pas dedans : les nombres complexes, les équations d'ordre 2, les primitives et les limites. Elles sont dans le parcours de 2 h.",
+  carte:"les quatre notions qui rapportent le plus, puis deux questions notées sur 20.",
+  blancLead:"Deux questions du CC3 de l'an dernier, avec d'autres nombres : un changement de variable, puis une intégration par parties. Fais-les sans revenir aux notions. La note qui sort est une estimation : le sujet complet, cinq questions, est dans le parcours de 2 h."},
  lead:"Le CC final porte sur tout le cours : vendredi 8 janvier 2027, de 9 h à 11 h (calendrier officiel). Les notions sont rangées dans l'ordre de ce qui rapporte le plus au CC3 de l'an dernier (05/01/2026, 2 h), aux CC1 de 2025 et 2026 et aux CC2. Les points sont estimés : le CC3 n'avait pas de barème. Pour chacune : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express dans l'ordre du CC3, noté sur 20. Le CC3 entier, avec son corrigé officiel, est dans les annales.",
  carte:"tout le cours en 2 h, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
  blancLead:"Cinq questions dans l'ordre du CC3 de l'an dernier : une étude de fonction, un changement de variable, une intégration par parties, une équation d'ordre 1 avec sa condition initiale, puis le module et l'argument d'un produit. Fais-les sans revenir aux notions : la note qui sort est une estimation de la tienne.",

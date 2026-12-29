@@ -81,9 +81,9 @@ ${D.parties.map((p,k)=>sec(k+1,p.t,`<p class="fa-info"><span class="chip">${p.mi
 <p><b>Et après ?</b> ${D.apres}</p>
 <p class="muted">Durée comptée : 40 mots par minute pour lire et comprendre, et 1,3 fois le temps de l'épreuve pour chaque exercice, écriture et correction comprises. Les exercices sont écrits par Claude sur le modèle des anciens sujets, et leurs résultats sont recalculés par programme.</p></div>`));
 
-/* D : {ep, t, lead, carte, fin, apres, parties:[{t, min, info, h}]}. La carte s'affiche en tête de la matière, avant le parcours (express.js) */
+/* D : {ep, t, lead, carte, fin, apres, parties:[{t, min, info, h}]}. Une partie hors:true sort de la feuille et va dans D.hors. La carte s'affiche en tête de la matière, avant le parcours (express.js) */
 const L={};
-function pose(sid,D){L[sid]=D;const S=(window.SUBJ||{})[sid];if(!S)return;
+function pose(sid,D){L[sid]=D;D.hors=D.parties.filter(p=>p.hors);D.parties=D.parties.filter(p=>!p.hors);const S=(window.SUBJ||{})[sid];if(!S)return;
   D.t=D.t.replace(/1 h$/,"1\u00a0h");
   S.pages.unshift({id:"feuille-1h",t:D.t,render:(el,{sec})=>{el.innerHTML=html(D,sec);chrono(el,sid,D.parties,D.fin);}});
   S.fiches=S.fiches||{};
