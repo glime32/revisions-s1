@@ -5,7 +5,7 @@ const {pose,toi}=window.F1H;
 pose("ana",{ep:"ct",t:"L'examen d'Analyse en 1 h",fin:"Bon examen.",
 carte:"les suites, l'étude de fonction jusqu'à la réciproque, Rolle, les accroissements finis et la borne sup. Tout est expliqué, avec cinq exercices.",
 lead:`<p><b>Mardi 5 janvier, 13 h, 2 heures.</b> Prends des feuilles et un stylo, sans document. Dans chaque partie : les mots, un exemple, puis un exercice à écrire avant d'ouvrir le corrigé.</p>`,
-apres:`<a href="#/express/ana/ct">Le parcours en 1 h 30</a> reprend tout avec d'autres nombres. Pas dans cette feuille : <a href="#/ana/p/rappel-usuelles">arcsin, arccos et arctan</a>, et le <a href="#/lecon/ana/a2-tvi">TVI</a> tout seul.`,
+apres:`<a href="#/express/ana/ct">Le parcours</a> reprend tout avec d'autres nombres. Pas dans cette feuille : <a href="#/ana/p/rappel-usuelles">arcsin, arccos et arctan</a>, et le <a href="#/lecon/ana/a2-tvi">TVI</a> tout seul.`,
 parties:[
 {t:"Une suite récurrente, du début à la limite",min:14,info:"Janvier 2025, exercice 1, 6 points. Toujours les mêmes quatre étapes.",h:`
 <p><b>Récurrente</b> : chaque terme se calcule avec le précédent, $u_{n+1} = f(u_{n})$. <b>Elle converge</b> : ses termes s'approchent d'un nombre $ℓ$, sa limite.</p>
@@ -22,11 +22,12 @@ ${toi(6,`<p>$u_{0} = 5$ et $u_{n+1} = √(2u_{n} + 3)$.</p><p>1) Montrer que $u_
 <li>Décroissante et minorée par $3$ : elle converge vers $ℓ ≥ 3$. La fonction $x ↦ √(2x + 3)$ est continue, donc $ℓ = √(2ℓ + 3)$, soit $(ℓ − 3)(ℓ + 1) = 0$. Comme $ℓ ≥ 3$, <b>$ℓ = 3$</b>.</li></ol>
 <p><b>Piège</b> : oublier de dire que la suite converge avant d'écrire $ℓ = f(ℓ)$.</p>`)}`},
 
-{t:"Deux suites adjacentes",min:9,info:"Janvier 2026, exercice 2, 8 points.",h:`
+{t:"Deux suites adjacentes",min:10,info:"Janvier 2026, exercice 2, 8 points.",h:`
 <p>$(u_{n})$ et $(v_{n})$ sont <b>adjacentes</b> quand quatre choses sont vraies : $(u_{n})$ est croissante, $(v_{n})$ est décroissante, $u_{n} ≤ v_{n}$ pour tout $n$, et $v_{n} − u_{n} → 0$. Alors elles convergent vers <b>la même limite</b>.</p>
 <p><b>Exemple.</b> $u_{n} = 3 − 1/n$ et $v_{n} = 3 + 2/n$, avec $n ≥ 1$.</p>
 <ul><li>$u_{n+1} − u_{n} = 1/n − 1/(n + 1) &gt; 0$ : croissante.</li><li>$v_{n+1} − v_{n} = 2/(n + 1) − 2/n &lt; 0$ : décroissante.</li><li>$v_{n} − u_{n} = 3/n$ : positif, et il tend vers $0$.</li></ul>
-<p>Pour le sens d'une suite, on calcule toujours « le suivant moins le terme », puis on regarde le signe.</p>
+<p>Pour le sens d'une suite, on calcule « le suivant moins le terme », puis on regarde le signe.</p>
+<p><b>Si les suites sont données par une relation</b>, calcule $v_{n+1} − u_{n+1}$ et fais apparaître $v_{n} − u_{n}$. Tu trouves $q(v_{n} − u_{n})$, où $q$ est un <b>nombre</b>, par exemple $1/3$. Donc $v_{n} − u_{n} = q^{n}(v_{0} − u_{0})$, qui tend vers $0$ quand $0 &lt; q &lt; 1$. Pour la limite, cherche ce qui ne bouge pas, souvent $u_{n} + v_{n}$.</p>
 ${toi(4,`<p>$a_{0} = 1$, $b_{0} = 4$, $a_{n+1} = (3a_{n} + b_{n})/4$ et $b_{n+1} = (a_{n} + 3b_{n})/4$.</p><p>1) Montrer que $b_{n} − a_{n} = 3/2^{n}$. 2) Montrer que les suites sont adjacentes. 3) Montrer que $a_{n} + b_{n}$ est constant, et en déduire la limite.</p>`,
 `<ol><li>$b_{n+1} − a_{n+1} = (2b_{n} − 2a_{n})/4$ $= (b_{n} − a_{n})/2$. L'écart est divisé par $2$ à chaque fois et vaut $3$ au départ : $b_{n} − a_{n} = 3/2^{n}$.</li>
 <li>$a_{n+1} − a_{n} = (b_{n} − a_{n})/4 &gt; 0$ : croissante. $b_{n+1} − b_{n} = −(b_{n} − a_{n})/4 &lt; 0$ : décroissante. $b_{n} − a_{n} = 3/2^{n}$ est positif et tend vers $0$. Elles sont adjacentes, donc elles ont la même limite $ℓ$.</li>
@@ -50,7 +51,7 @@ ${toi(8,`<p>$f(x) = (x + 1)e^{−x}$ sur $ℝ$.</p><p>1) Limites en $−∞$ et 
 <li>$f(1) = 2e^{−1} = 2/e$ et $f′(1) = −e^{−1} ≠ 0$. Donc $(f^{−1})′(2/e) = 1/f′(1)$ <b>$= −e$</b>.</li></ol>
 <p><b>Piège</b> : à la question 4, calculer $f′(2/e)$. On prend $f′$ au point $x_{0} = 1$.</p>`)}`},
 
-{t:"Rolle et les accroissements finis",min:10,info:"Janvier 2025, exercice 2, 4 points. Hors du CC2, donc attendu ici.",h:`
+{t:"Rolle et les accroissements finis",min:9,info:"Janvier 2025, exercice 2, 4 points. Hors du CC2, donc attendu ici.",h:`
 <p><b>Les hypothèses</b>, les mêmes pour les deux : $f$ continue sur $[a ; b]$ et dérivable sur $]a ; b[$.</p>
 <ul><li><b>Rolle</b> : si en plus $f(a) = f(b)$, il existe $c ∈ ]a ; b[$ tel que $f′(c) = 0$. Partie et arrivée à la même hauteur : la courbe est plate quelque part.</li>
 <li><b>Accroissements finis</b> : il existe $c ∈ ]a ; b[$ tel que $f(b) − f(a) = f′(c)(b − a)$. Quelque part, la pente est égale à la pente moyenne.</li></ul>

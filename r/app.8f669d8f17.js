@@ -662,7 +662,7 @@ function buildPlan(){
       const rem=elig.reduce((s,t)=>s+t.min,0);
       let sc=rem/Math.max(avail,1)*(1+0.3*weight(SUBJ[id])/WMAX);
       if(finalWin&&elig[0].last)sc+=0.6;
-      {const p=elig.filter(parcours).reduce((s,t)=>s+t.min,0);if(p)sc=3+p/Math.max(avail,1)+(dl(id)<=serre?1:0)+(elig.some(t=>t.jour)?4:0);}/* le jour prévu du chemin est venu : il passe avant les autres parcours */
+      {const p=elig.filter(parcours).reduce((s,t)=>s+t.min,0);if(p)sc=3+p/Math.max(avail,1)+(dl(id)<=serre?1:0)+(elig.some(t=>t.jour)?30-(dl(id)-bs)/864e5:0);}/* le jour prévu du chemin est venu : il passe avant les autres parcours, l'examen le plus proche d'abord */
       if(pri(elig[0]))sc+=10;/* quiz et veille : seulement quand les leçons de la matière sont placées */
       /* une étape longue qui ne tiendra plus dans aucune séance libre avant son CC passe maintenant */
       let mx=0;for(let j=i+1;j<blocks.length;j++){if(blocks[j].sid)continue;if(toD(blocks[j].day,blocks[j].end).getTime()<=dl(id))mx=Math.max(mx,work(blocks[j].end-blocks[j].start));}

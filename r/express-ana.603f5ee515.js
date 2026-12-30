@@ -169,7 +169,7 @@ cc2:{
    Exemples refaits par tools/verif/express/ana-ct.js. Exercices de gen-ana.js. */
 ct:{
  t:"L'examen d'Analyse en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["etude","recurrente","adjacentes","cours","derpoint","taf"],court:[2,3,4],
- tj:"L'examen d'Analyse, un peu chaque jour",jours:[["2026-12-30","recurrente","adjacentes"],["2027-01-02","etude"]],feuille:"2027-01-04",suiteJours:"Le reste du programme est dans la feuille d'une heure, la veille : une borne sup, Rolle, la continuité.",
+ tj:"L'examen d'Analyse, un peu chaque jour",jours:[["2026-12-30","recurrente"],["2027-01-02","adjacentes","etude"]],feuille:"2027-01-04",suiteJours:"Le reste du programme est dans la feuille d'une heure, la veille : une borne sup, Rolle, la continuité.",
  lead:"Six notions, 15 points sur 20. Elles sont rangées dans l'ordre de ce qui devrait rapporter le plus, d'après les examens de janvier 2025 et 2026 (une suite récurrente, deux suites adjacentes, une borne sup, Rolle, une étude de fonction jusqu'à sa réciproque), les CC1 et les exercices « d'après examen » des feuilles de TD 4 et 5. Les points sont estimés par moi. Les autres notions sont en bas de page, dans « Si tu as le temps ». Il manque un exercice sur les fonctions trigonométriques inverses (arcsin, arccos, arctan) : la feuille <a href=\"#/ana/p/rappel-usuelles\">Rappel, fonctions usuelles</a> les résume. Les deux examens, avec leur corrigé officiel, sont dans les annales. Pour chaque notion : l'essentiel, la méthode, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20.",
  carte:"six notions qui font 15 points sur 20, ce qui rapporte le plus d'abord, puis un sujet express noté sur 20.",
  courtLead:"Trois questions sur ce que tu viens de voir : une étude de fonction avec sa réciproque, a et b pour qu'elle soit dérivable, et le c des accroissements finis. Fais-les sans revenir aux notions. La note qui sort est une estimation ; le sujet complet, six questions avec la suite récurrente à rédiger, est dans « Si tu as le temps ».",
@@ -177,18 +177,22 @@ ct:{
  blancLead:"Six questions comme aux examens de janvier 2025 et 2026 : la question de cours, une suite récurrente rédigée sur papier, une étude de fonction avec sa réciproque, a et b pour qu'elle soit dérivable, le c des accroissements finis, puis le tableau inf, min, max, sup. Fais-les sans revenir aux notions : la note qui sort est une estimation de la tienne.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
- {id:"etude",t:"Étudier une fonction : limites, asymptotes, variations, bijection",pts:4,ou:"examen 2025, ex. 3 (10 points) ; examen 2026, ex. 3 (7 points)",lect:2.5,base:"puissances",exo:{g:"AN16",lv:3},
-  ess:`<ul><li><b>Limites</b> aux bornes du domaine. En +∞, l'exponentielle l'emporte sur les puissances, et les puissances sur ln : $ln(x)/x → 0$ et $xe⁻ˣ → 0$.</li>
-<li><b>Asymptotes</b> : une limite infinie en a donne la droite verticale $x = a$. Une limite finie ℓ en +∞ ou en −∞ donne la droite horizontale $y = ℓ$.</li>
-<li><b>Variations</b> : f′ factorisée, son signe, puis le tableau, avec les limites et la valeur au sommet.</li>
-<li><b>Bijection</b> : f continue et strictement monotone sur un intervalle I est une bijection de I sur J = f(I). Les bornes de J se lisent dans le tableau.</li></ul>`,
-  piege:`Une borne de J est fermée si c'est une valeur prise par f, ouverte si c'est une limite : ici ]0 ; 1/e], pas [0 ; 1/e]. Et une asymptote est une droite : on écrit son équation, « y = 0 ».`,
-  meth:`<p>L'examen de 2025, ex. 3 : $f(x) = ln(x)/x$ sur ]0 ; +∞[.</p>
-<ol><li>En 0⁺, ln x → −∞ et 1/x → +∞ : f tend vers −∞, asymptote x = 0. En +∞, f tend vers 0 (croissance comparée), asymptote y = 0.</li>
-<li>$f′(x) = (1 − ln x)/x²$, du signe de 1 − ln x : positif si x &lt; e, négatif si x &gt; e.</li>
-<li>f croît sur ]0 ; e] puis décroît sur [e ; +∞[. Son maximum est $f(e) = 1/e$.</li>
-<li>Sur [e ; +∞[, f est continue et strictement décroissante : c'est une bijection de [e ; +∞[ sur ]0 ; 1/e].</li></ol>
-<p>En 2026, $f(x) = x/(1 + |x|)$ : limites −1 et 1, donc asymptotes y = −1 et y = 1. Le taux en 0 vaut 1/(1 + |x|) et tend vers 1 : f′(0) = 1. f est strictement croissante, bijection de ℝ sur ]−1 ; 1[, et sa réciproque est $y ↦ y/(1 − |y|)$.</p>`},
+ {id:"etude",t:"Étudier une fonction : limites, asymptotes, variations, bijection",pts:4,ou:"examen 2025, ex. 3 (10 points) ; examen 2026, ex. 3 (7 points)",lect:2.5,base:"puissances",exo:{g:"AN16",lv:3},
+  ess:`<p><b>Le plan, toujours le même.</b></p>
+<ol><li><b>Les limites</b> aux deux bouts. Limite finie $ℓ$ en $+∞$ ou $−∞$ : asymptote $y = ℓ$. Limite infinie en $a$ : asymptote $x = a$.</li>
+<li><b>La dérivée, factorisée.</b> Un carré et une exponentielle sont toujours positifs : le signe vient du reste.</li>
+<li><b>Le tableau.</b> $f$ monte quand $f′ &gt; 0$, descend quand $f′ &lt; 0$. Le sommet est là où $f′$ s'annule.</li>
+<li><b>La bijection.</b> Sur un intervalle $I$ où $f$ est continue et strictement croissante (ou décroissante), $f$ est une bijection de $I$ sur $J$. Les bornes de $J$ se lisent dans le tableau.</li></ol>
+<p><b>La dérivée, sur un exemple.</b> $f(x) = xe^{−2x}$. C'est un produit : $(uv)′ = u′v + uv′$, et $e^{−2x}$ a pour dérivée $−2e^{−2x}$.$$f′(x) = e^{−2x} − 2xe^{−2x} ;; = (1 − 2x)e^{−2x}$$$e^{−2x}$ est positif, donc $f′$ a le signe de $1 − 2x$ : positif avant $1/2$, négatif après. Le maximum est en $x = 1/2$.</p>
+<p><b>Qui gagne en $+∞$ ?</b> L'exponentielle gagne sur les puissances : $xe^{−x} → 0$. Les puissances gagnent sur $ln$ : $ln(x)/x → 0$.</p>`,
+  piege:`Une borne de $J$ est fermée si $f$ prend cette valeur, ouverte si c'est seulement une limite. Et une asymptote est une droite : on écrit « $y = 0$ », pas « 0 ».`,
+  meth:`<p><b>Janvier 2025, ex. 3 (10 points), questions 1, 2 et 4 faites en entier</b> (corrigé du prof). $f(x) = ln(x)/x$ sur $]0 ; +∞[$. 1) Calculer $f′$. 2) Limites, tableau et asymptotes. 4) Montrer que $f$ est une bijection de $[e ; +∞[$ sur un intervalle à préciser.</p>
+<ol><li><b>La dérivée.</b> $ln(x)$ et $x$ sont dérivables et $x ≠ 0$, donc $f$ est dérivable. Avec $(u/v)′ = (u′v − uv′)/v²$ :$$f′(x) = (1 − ln(x))/x²$$</li>
+<li><b>Son signe.</b> $x² &gt; 0$, donc on regarde $1 − ln(x)$. Il est positif quand $ln(x) &lt; 1$, c'est-à-dire $x &lt; e$.</li>
+<li><b>Les limites.</b> En 0, $ln(x) → −∞$ et $1/x → +∞$, donc $f → −∞$ : asymptote $x = 0$. En $+∞$, les puissances gagnent sur $ln$, donc $f → 0$ : asymptote $y = 0$.</li>
+<li><b>Le tableau.</b> $f$ monte de $−∞$ jusqu'à $f(e) = 1/e$, puis descend vers $0$.</li>
+<li><b>La bijection.</b> Sur $[e ; +∞[$, $f$ est continue et strictement décroissante. C'est une bijection de $[e ; +∞[$ sur $]0 ; 1/e]$. $1/e$ est atteint, donc fermé ; $0$ est seulement une limite, donc ouvert.</li></ol>
+<details class="ex"><summary><span>L'exercice de janvier 2026, en bref</span></summary><div class="redac"><p>$f(x) = x/(1 + |x|)$ sur $ℝ$.</p><ul><li>Limites : $−1$ en $−∞$ et $1$ en $+∞$. Asymptotes $y = −1$ et $y = 1$.</li><li>En 0, on revient au taux : $(f(x) − f(0))/x = 1/(1 + |x|)$, qui tend vers 1. Donc $f′(0) = 1$.</li><li>$f$ est strictement croissante : bijection de $ℝ$ sur $]−1 ; 1[$, de réciproque $y ↦ y/(1 − |y|)$.</li></ul></div></details>`},
  {id:"cours",t:"Le cours à savoir par cœur",pts:2,ou:"question de cours, à chaque CC ; examen 2026, ex. 1 (sup et inf)",lect:2,base:"logique",
   rappel:{min:3,q:`Écris de mémoire : la caractérisation de sup A ; la définition de « (uₙ) converge vers ℓ » ; la définition, avec ε et δ, de « f est continue en x₀ » ; l'énoncé du théorème des valeurs intermédiaires et celui des accroissements finis.`,
    r:`<p>A non vide et majorée : m = sup(A) ⇔ m majore A et $∀ε &gt; 0, ∃a ∈ A, m − ε &lt; a$.</p><p>$uₙ → ℓ ⇔ ∀ε &gt; 0, ∃N ∈ ℕ, ∀n ≥ N, |uₙ − ℓ| ≤ ε$.</p><p>f définie sur I, x₀ ∈ I : f est continue en x₀ ⇔ $∀ε &gt; 0, ∃δ &gt; 0, ∀x ∈ I, |x − x₀| &lt; δ ⇒ |f(x) − f(x₀)| &lt; ε$.</p><p>TVI : f continue sur [a ; b] et y compris entre f(a) et f(b) ⇒ ∃c ∈ [a ; b], f(c) = y.</p><p>Accroissements finis : f continue sur [a ; b], dérivable sur ]a ; b[ ⇒ ∃c ∈ ]a ; b[, $f(b) − f(a) = f′(c)(b − a)$.</p>`},
@@ -200,15 +204,19 @@ ct:{
   piege:`Un théorème cité sans ses hypothèses est faux : |x| sur [−1 ; 1] prend la même valeur aux deux bouts, mais sa dérivée ne s'annule jamais (elle n'existe pas en 0). Écris toujours les hypothèses.`,
   meth:`<p>Souvent, la question b) applique une définition. Exemple : montrer avec ε et δ que $f(x) = 2x + 5$ est continue en 1.</p>
 <ol><li>$|f(x) − f(1)| = |2x + 5 − 7| = 2|x − 1|$.</li><li>Soit ε &gt; 0. On pose δ = ε/2. Si $|x − 1| &lt; δ$, alors $|f(x) − f(1)| &lt; 2δ = ε$.</li><li>Donc f est continue en 1.</li></ol>`},
- {id:"recurrente",t:"Suite récurrente : encadrer, sens, limite",pts:3,ou:"examen 2025, ex. 1 (6 points) ; CC1 2024, ex. 2",lect:2,exo:{g:"AN6",lv:2},
-  ess:`<p>Pour $uₙ₊₁ = f(uₙ)$, toujours le même plan :</p>
-<ol><li>les premiers termes ;</li><li>un encadrement $a ≤ uₙ ≤ b$, par récurrence (initialisation, hérédité, conclusion) ;</li><li>le signe de $uₙ₊₁ − uₙ$ ;</li><li>croissante et majorée (ou décroissante et minorée) : elle converge ;</li><li>sa limite ℓ vérifie ℓ = f(ℓ) (si f est continue), et l'encadrement choisit la bonne solution.</li></ol>`,
-  piege:`On n'écrit ℓ = f(ℓ) qu'après avoir prouvé que la suite converge.`,
-  meth:`<p>Exemple : $u₀ = 0$ et $uₙ₊₁ = √(uₙ + 6)$.</p>
-<ol><li>Encadrement : si $0 ≤ uₙ ≤ 3$, alors $6 ≤ uₙ + 6 ≤ 9$, donc $√6 ≤ uₙ₊₁ ≤ 3$. Avec u₀ = 0, on a $0 ≤ uₙ ≤ 3$ pour tout n.</li>
-<li>Sens : pour $0 ≤ u ≤ 3$, $(u − 3)(u + 2) ≤ 0$, c'est-à-dire $u² ≤ u + 6$, donc $u ≤ √(u + 6)$. Ainsi $uₙ ≤ uₙ₊₁$ : la suite est croissante.</li>
-<li>Croissante et majorée par 3 : elle converge vers un ℓ de [0 ; 3].</li>
-<li>$ℓ = √(ℓ + 6)$ donne $ℓ² − ℓ − 6 = 0$, soit $(ℓ − 3)(ℓ + 2) = 0$. Comme ℓ ≥ 0, ℓ = 3.</li></ol>`},
+ {id:"recurrente",t:"Suite récurrente : encadrer, sens, limite",pts:3,ou:"examen 2025, ex. 1 (6 points) ; CC1 2024, ex. 2",lect:2,exo:{g:"AN6",lv:3},
+  ess:`<p><b>Récurrente</b> : chaque terme se calcule avec celui d'avant, $u_{n+1} = f(u_{n})$. On te demande trois choses, toujours dans cet ordre.</p>
+<ol><li><b>Encadrer, par récurrence.</b> On vérifie au départ, pour $u_{0}$. Puis on suppose que c'est vrai pour $u_{n}$, et on le montre pour $u_{n+1}$.</li>
+<li><b>Le sens.</b> On cherche qui est le plus grand, $u_{n+1}$ ou $u_{n}$. Avec une racine, on compare les carrés : pour des nombres positifs, c'est le même ordre.</li>
+<li><b>La limite.</b> Croissante et majorée, ou décroissante et minorée : la suite converge vers un nombre $ℓ$. Alors $ℓ = f(ℓ)$, et on résout.</li></ol>
+<p><b>Au brouillon, commence par la fin.</b> Résous $ℓ = f(ℓ)$ : la solution est souvent la borne de l'étape 1.</p>
+<p><b>Pour trouver un signe</b>, cherche un carré, car un carré est toujours positif. Par exemple $x² − 6x + 9 = (x − 3)²$. Sinon, factorise.</p>`,
+  piege:`On n'écrit $ℓ = f(ℓ)$ qu'après avoir dit pourquoi la suite converge.`,
+  meth:`<p><b>Janvier 2025, ex. 1 (6 points), fait en entier</b> (corrigé du prof). $u_{0} = 2$ et $u_{n+1} = √(2u_{n} − 1)$. 1) Montrer que $u_{n} ≥ 1$ pour tout $n$. 2) Montrer que la suite est décroissante ; indication : considérer $(u_{n} − 1)²$. 3) En déduire qu'elle converge, et trouver sa limite.</p>
+<ol><li><b>Encadrer.</b> Départ : $u_{0} = 2 ≥ 1$.<br>Passage : si $u_{n} ≥ 1$, alors $2u_{n} − 1 ≥ 1$. La racine garde l'ordre.$$u_{n+1} = √(2u_{n} − 1) ≥ 1$$Donc, par récurrence, $u_{n} ≥ 1$ pour tout $n$.</li>
+<li><b>Le sens.</b> On part de l'indication, et on développe.$$(u_{n} − 1)² ≥ 0 ;; u_{n}² − 2u_{n} + 1 ≥ 0 ;; u_{n}² ≥ 2u_{n} − 1$$On prend la racine, tout est positif : $u_{n} ≥ u_{n+1}$. La suite est décroissante.</li>
+<li><b>Elle converge.</b> « Décroissante et minorée par 1, elle converge vers un nombre $ℓ ≥ 1$. »</li>
+<li><b>La limite.</b> La fonction $x ↦ √(2x − 1)$ est continue, donc :$$ℓ = √(2ℓ − 1) ;; ℓ² − 2ℓ + 1 = 0 ;; (ℓ − 1)² = 0$$Donc $ℓ = 1$.</li></ol>`},
  {id:"prolong",t:"Continuité : prolongement et raccord",pts:1,ou:"TD 4, ex. 6, 9 et 15 (d'après CC et examen)",lect:2,exo:{g:"AN9",lv:0},
   ess:`<ul><li>Les polynômes, les quotients (là où le bas ne s'annule pas), √, exp, ln, sin et cos sont continus là où ils sont définis, ainsi que leurs sommes, produits, quotients et composées.</li>
 <li>f n'est pas définie en x₀ mais a une <b>limite finie ℓ</b> en x₀ : on la <b>prolonge par continuité</b> en posant f(x₀) = ℓ.</li>
@@ -259,13 +267,21 @@ ct:{
   piege:`« ∞/∞ », « 0/0 » ou « ∞ − ∞ » ne sont pas des résultats : transforme l'écriture d'abord.`,
   meth:`<ol><li>$√(n² + n) − n = n/(√(n² + n) + n) = 1/(√(1 + 1/n) + 1)$, qui tend vers 1/2.</li>
 <li>$sin(3x)/x = 3 × sin(3x)/(3x)$, qui tend vers 3 × 1 = 3 en 0.</li></ol>`},
- {id:"adjacentes",t:"Suites adjacentes",pts:3,ou:"examen 2026, ex. 2 (8 points) ; CC1 2025, ex. 2",lect:1.5,exo:{g:"AN5",lv:2},
-  ess:`<p>(uₙ) croissante, (vₙ) décroissante, $uₙ ≤ vₙ$ pour tout n, et $vₙ − uₙ → 0$ : elles sont adjacentes, et convergent vers la même limite ℓ, avec $uₙ ≤ ℓ ≤ vₙ$ pour tout n.</p>`,
-  piege:`Cite les quatre conditions du cours. « L'écart tend vers 0 » seul ne suffit pas : uₙ = n et vₙ = n + 1/n tendent vers +∞.`,
-  meth:`<p>Exemple : $uₙ = 1 + 1/2² + … + 1/n²$ et $vₙ = uₙ + 1/n$ (n ≥ 1).</p>
-<ol><li>$uₙ₊₁ − uₙ = 1/(n + 1)² &gt; 0$ : (uₙ) est croissante.</li>
-<li>$vₙ₊₁ − vₙ = 1/(n + 1)² + 1/(n + 1) − 1/n = −1/(n(n + 1)²) &lt; 0$ : (vₙ) est décroissante.</li>
-<li>$vₙ − uₙ = 1/n$ : il est positif, donc uₙ ≤ vₙ, et il tend vers 0. Elles sont adjacentes et ont la même limite.</li></ol>`},
+ {id:"adjacentes",t:"Suites adjacentes",pts:3,ou:"examen 2026, ex. 2 (8 points) ; CC1 2025, ex. 2",lect:1.5,exo:{g:"AN5",lv:2},
+  ess:`<p><b>L'idée.</b> Une suite monte, l'autre descend, et l'écart entre les deux tend vers 0. Elles finissent au même endroit.</p>
+<p><b>Les quatre conditions à écrire</b> : $(u_{n})$ est croissante, $(v_{n})$ est décroissante, $u_{n} ≤ v_{n}$ pour tout $n$, et $v_{n} − u_{n} → 0$. Alors les suites sont <b>adjacentes</b> : elles convergent vers la même limite $ℓ$.</p>
+<p><b>Montrer que l'écart tend vers 0.</b> On calcule l'écart suivant, et on fait apparaître l'écart d'avant. Avec $u_{n+1} = (4u_{n} + v_{n})/5$ et $v_{n+1} = (u_{n} + 4v_{n})/5$ :</p>
+$$v_{n+1} − u_{n+1} ;; = (u_{n} + 4v_{n} − 4u_{n} − v_{n})/5 ;; = (3v_{n} − 3u_{n})/5 ;; = (3/5)(v_{n} − u_{n})$$
+<p>À chaque étape, l'écart est multiplié par $q = 3/5$. Ce $q$ est <b>un nombre</b> : il n'y a plus ni $u_{n}$ ni $v_{n}$ dedans. Donc $v_{n} − u_{n} = q^{n}(v_{0} − u_{0})$. Comme $q$ est entre 0 et 1, ça tend vers 0.</p>
+<p><b>Trouver la limite.</b> On cherche ce qui ne bouge pas. Ici, $u_{n+1} + v_{n+1} = u_{n} + v_{n}$ : la somme garde sa valeur du départ. À la limite, $2ℓ = u_{0} + v_{0}$.</p>`,
+  piege:`Écris les quatre conditions. « L'écart tend vers 0 » seul ne suffit pas : $n$ et $n + 1/n$ se rapprochent, mais partent tous les deux vers $+∞$.`,
+  meth:`<p><b>Janvier 2026, ex. 2 (8 points), questions 1 à 3 faites en entier</b> (corrigé du prof). $0 ≤ b ≤ a$, $a_{0} = a$, $b_{0} = b$, et pour tout $n$ :$$a_{n+1} = (a_{n} + b_{n})/2 ;; b_{n+1} = √(a_{n}b_{n})$$Montrer que les deux suites convergent vers la même limite. Ici, c'est $(a_{n})$ qui descend et $(b_{n})$ qui monte.</p>
+<ol><li><b>Elles sont bien définies.</b> Par récurrence, $a_{n} ≥ 0$ et $b_{n} ≥ 0$ : la racine existe toujours.</li>
+<li><b>$a_{n} ≥ b_{n}$.</b> C'est vrai au départ. Ensuite, l'écart est un carré.$$a_{n+1} − b_{n+1} ;; = (a_{n} + b_{n} − 2√(a_{n}b_{n}))/2 ;; = (√(a_{n}) − √(b_{n}))²/2 ;; ≥ 0$$</li>
+<li><b>$(a_{n})$ est décroissante</b>, car $b_{n} ≤ a_{n}$.$$a_{n+1} ≤ (a_{n} + a_{n})/2 = a_{n}$$</li>
+<li><b>$(b_{n})$ est croissante</b>, car $a_{n} ≥ b_{n}$.$$b_{n+1} ≥ √(b_{n}b_{n}) = b_{n}$$</li>
+<li><b>L'écart.</b> On vient de voir que $b_{n+1} ≥ b_{n}$.$$a_{n+1} − b_{n+1} ;; ≤ (a_{n} + b_{n})/2 − b_{n} ;; = (a_{n} − b_{n})/2$$L'écart est au moins divisé par 2 à chaque étape, donc $0 ≤ a_{n} − b_{n} ≤ (a − b)/2^{n}$. Il tend vers 0.</li>
+<li><b>La phrase à écrire.</b> « Les quatre conditions sont vraies : les suites sont adjacentes, donc elles convergent vers la même limite. »</li></ol>`},
  {id:"bijection",t:"Bijection et réciproque",pts:1,ou:"examens 2025 et 2026, ex. 3 ; TD 5, ex. 10 ; TD 4, ex. 19",lect:2,base:"equations",exo:{g:"AN15",lv:0},
   ess:`<ul><li>f <b>continue et strictement croissante</b> sur un intervalle I : f est une bijection de I sur J = f(I), un intervalle dont les bornes sont les limites de f aux bornes de I. Sa réciproque est continue et strictement croissante.</li>
 <li>Si f est dérivable en x₀ et $f′(x₀) ≠ 0$, la réciproque est dérivable en y₀ = f(x₀), et $(f⁻¹)′(y₀) = 1/f′(x₀)$.</li></ul>`,
