@@ -231,20 +231,24 @@ ct:{
 <ol><li>ker f = {x ∈ ℝⁿ | f(x) = 0} est un sous-espace : ${Z} ∈ ker f car f(${Z}) = 0 ; si x, x′ ∈ ker f, f(x + x′) = f(x) + f(x′) = 0 ; si x ∈ ker f et λ ∈ ℝ, f(λx) = λf(x) = 0.</li>
 <li>Si ker f = {${Z}} : soient x, x′ avec f(x) = f(x′). Alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f, et x = x′. f est injective.</li></ol>`},
  {id:"abab",t:"AB = A + B : deux matrices inverses l'une de l'autre",pts:2,ou:"janvier 2024, ex. 5 et janvier 2026, ex. 4",lect:1,
-  rappel:{min:4,q:`Janvier 2024, ex. 5 : A et B sont deux matrices carrées n × n telles que AB = A + B. (1) Montre que (A − Iₙ)(B − Iₙ) = Iₙ. (2) Qu'en déduis-tu sur A − Iₙ et B − Iₙ ? (3) Montre que A et B commutent.`,
-   r:`<ol><li>(A − Iₙ)(B − Iₙ) = AB − A − B + Iₙ = (A + B) − A − B + Iₙ = Iₙ.</li>
-<li>A − Iₙ et B − Iₙ sont inversibles, et inverses l'une de l'autre.</li>
-<li>Donc (B − Iₙ)(A − Iₙ) = Iₙ aussi, c'est-à-dire BA − B − A + Iₙ = Iₙ : BA = A + B = AB.</li></ol>`},
-  ess:`<ul><li>On développe en gardant l'ordre des facteurs : (A − I)(B − I) = AB − A − B + I, car AI = A et IB = B.</li>
-<li>On remplace AB par A + B : il reste I.</li>
-<li>Pour deux matrices carrées, MN = I suffit : M et N sont inversibles, inverses l'une de l'autre, et alors NM = I aussi.</li>
-<li>On développe NM = I, et on y lit BA = A + B = AB.</li></ul>`,
-  piege:`En développant, on n'échange jamais A et B : (I − A)(I − B) contient AB, pas BA. C'est en développant le produit dans l'autre sens qu'on obtient BA.`,
-  meth:`<p>Janvier 2026, ex. 4 : A et B sont carrées, avec AB = A + B.</p>
-<ol><li>(I − A)(I − B) = I − B − A + AB = I − B − A + (A + B) = I.</li>
-<li>I − A et I − B sont donc inverses l'une de l'autre : (I − A)⁻¹ = I − B.</li>
-<li>Alors (I − B)(I − A) = I aussi, soit I − A − B + BA = I : BA = A + B.</li>
-<li>Comme AB = A + B, on a AB = BA.</li></ol>`},
+  rappel:{min:4,q:`<p>Janvier 2024, ex. 5 : $A$ et $B$ sont deux matrices carrées $n × n$ telles que $AB = A + B$. $Iₙ$ est la matrice identité de taille $n$.</p><ol><li>Montrer que $(A − Iₙ)(B − Iₙ) = Iₙ$.</li><li>Que peut-on en déduire sur les matrices $A − Iₙ$ et $B − Iₙ$ ?</li><li>En déduire que $A$ et $B$ commutent.</li></ol>`,
+   r:`<ol><li>On développe, puis on remplace $AB$ par $A + B$.$$(A − Iₙ)(B − Iₙ) ;; = AB − A − B + Iₙ ;; = A + B − A − B + Iₙ ;; = Iₙ$$</li>
+<li>Leur produit vaut $Iₙ$ : $A − Iₙ$ et $B − Iₙ$ sont inversibles, et inverses l'une de l'autre.</li>
+<li>Le produit dans l'autre sens vaut donc $Iₙ$ aussi.$$(B − Iₙ)(A − Iₙ) = Iₙ ;; BA − B − A + Iₙ = Iₙ ;; BA = A + B$$Comme $AB = A + B$, on a $AB = BA$.</li></ol>`},
+  ess:`<p><b>Ce que tu sais déjà.</b> Si $MN = I$ avec deux matrices carrées, $N$ est l'inverse de $M$. Et un inverse marche des deux côtés : $NM = I$ aussi.</p>
+<p><b>Attention à l'ordre.</b> En général, $AB$ et $BA$ sont deux matrices différentes. Quand $AB = BA$, on dit que $A$ et $B$ <b>commutent</b>.</p>
+<p><b>L'idée.</b> Avec $AB = A + B$, on fabrique un produit qui vaut $I$.</p>
+<ol><li>On passe tout à gauche.$$AB − A − B = 0$$</li>
+<li>On ajoute $I$ des deux côtés.$$AB − A − B + I = I$$</li>
+<li>À gauche, c'est un produit développé.$$(A − I)(B − I) = I$$</li></ol>
+<p>Pour le vérifier, on développe comme avec des nombres, sans changer l'ordre : $A × B = AB$, $A × (−I) = −A$, $(−I) × B = −B$ et $(−I) × (−I) = I$.</p>`,
+  piege:`$A × B$ s'écrit $AB$ et $B × A$ s'écrit $BA$. Écrire l'un à la place de l'autre, c'est supposer ce qu'on te demande de montrer.`,
+  meth:`<p><b>Janvier 2026, ex. 4, fait en entier.</b> $A$ et $B$ sont deux matrices carrées avec $AB = A + B$. 1) Montrer que $I − A$ et $I − B$ sont inverses l'une de l'autre. 2) Montrer que $AB = BA$. (Énoncé retrouvé d'après le corrigé du prof.)</p>
+<ol><li><b>On développe, puis on remplace $AB$ par $A + B$.</b>$$(I − A)(I − B) ;; = I − B − A + AB ;; = I − B − A + A + B ;; = I$$</li>
+<li><b>On conclut la question 1.</b> Le produit vaut $I$, donc $I − A$ et $I − B$ sont inverses l'une de l'autre.</li>
+<li><b>On écrit le produit dans l'autre sens.</b> Il vaut $I$ aussi.$$(I − B)(I − A) = I$$</li>
+<li><b>On développe.</b>$$I − A − B + BA = I ;; BA = A + B$$</li>
+<li><b>On compare.</b> $AB$ et $BA$ valent tous les deux $A + B$, donc $AB = BA$.</li></ol>`},
  {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"poly, théorème 96 et corollaire 97, démonstrations à savoir ; janvier 2026, ex. 1",lect:2,base:"logique",
   rappel:{min:5,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que Mat(g ∘ f) = Mat(g) Mat(f) ; (4) f : ℝⁿ → ℝⁿ est linéaire et A = Mat(f) est inversible : montre que f est bijective.`,
    r:`<ol><li>f est linéaire si, pour tous x, x′ ∈ ℝⁿ et tout λ ∈ ℝ : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x).</li>
@@ -290,16 +294,20 @@ ct:{
 <li>La symétrie σ = 2f − Id a pour matrice 2A − I₃ = ${M([[3,-2,2],[6,-5,6],[2,-2,3]])}</li></ol>
 <p>La projection orthogonale sur le même plan (CC2 2024-2025, ex. 4) : u = n = (1, −1, 1), donc λ = (x − y + z)/3, car 1² + (−1)² + 1² = 3. Alors p(v) = v − λn = ⅓(2x + y − z, x + 2y + z, −x + y + 2z), Mat(p) = ⅓ ${M([[2,1,-1],[1,2,1],[-1,1,2]])} et Mat(s) = 2Mat(p) − I₃ = ⅓ ${M([[1,2,-2],[2,1,2],[-2,2,1]])}</p>`},
  {id:"relation",t:"Inverser grâce à une relation",pts:2,ou:"janvier 2024, ex. 4 ; CC2 2022 à 2024",lect:1.5,exo:{g:"AL10",lv:2},
-  ess:`<ul><li>On calcule A², puis A² − kA, et on reconnaît un multiple de I.</li>
-<li>On factorise par A : par exemple A² − 3A = 4I donne A(A − 3I) = 4I, donc A × ¼(A − 3I) = I.</li>
-<li>Conclusion : A est inversible et A⁻¹ = ¼(A − 3I).</li>
-<li>Pour une grande matrice, on calcule A² par une règle : le coefficient (i, j) est la ligne i fois la colonne j.</li></ul>`,
-  piege:`On factorise avec I : A² − 3A = A(A − 3I), et « A − 3 » n'a pas de sens. On ne divise jamais par une matrice, seulement par un nombre non nul.`,
-  meth:`<p>Janvier 2024, ex. 4 : A = ${M([[0,1,1,1,1],[1,0,1,1,1],[1,1,0,1,1],[1,1,1,0,1],[1,1,1,1,0]])}</p>
-<ol><li>A² : sur la diagonale, la ligne i fois la colonne i donne quatre fois 1 × 1, donc 4. Hors de la diagonale (i ≠ j), seuls les trois k différents de i et de j comptent, donc 3.</li>
-<li>A² a des 4 sur la diagonale et des 3 ailleurs : A² = 3A + 4I₅.</li>
-<li>A² − 3A = 4I₅, donc A(A − 3I₅) = 4I₅ et A × ¼(A − 3I₅) = I₅.</li>
-<li>A est inversible et A⁻¹ = ¼(A − 3I₅) = ¼A − ¾I₅.</li></ol>`},
+  ess:`<p><b>Ce que tu sais déjà.</b> Avec la double matrice, tu trouves une matrice $B$ telle que $AB = I$ : c'est $A⁻¹$. $I$ est la matrice identité, avec des 1 sur la diagonale et des 0 ailleurs. Elle joue le rôle du nombre 1 : $AI = A$.</p>
+<p><b>Ce qui change.</b> Ici, pas de pivot. On te donne une égalité avec $A²$, c'est-à-dire $A × A$. On la transforme jusqu'à lire $A × (…) = I$. Ce qui est dans la parenthèse, c'est $A⁻¹$.</p>
+<p><b>Un petit exemple.</b> On sait que $A² = 5A − 6I$.</p>
+<ol><li><b>Les $A$ d'un côté, $I$ de l'autre.</b>$$5A − A² = 6I$$</li>
+<li><b>On met $A$ devant une parenthèse</b>, car $5A = A × 5I$ et $A² = A × A$.$$A(5I − A) = 6I$$</li>
+<li><b>On divise par le nombre devant $I$</b>, ici 6.$$A × (1/6)(5I − A) = I$$</li>
+<li><b>On lit.</b>$$A⁻¹ = (1/6)(5I − A)$$</li></ol>`,
+  piege:`Dans la parenthèse, on écrit $5I$, jamais $5$ tout seul : une matrice moins un nombre, ça n'existe pas. Et on divise par un nombre, jamais par une matrice.`,
+  meth:`<p><b>Janvier 2024, ex. 4, fait en entier.</b> 1) Calculer $A²$. 2) Trouver une relation simple entre $A$, $A²$ et $I₅$. 3) En déduire que $A$ est inversible, et écrire son inverse avec $A$ et $I₅$.</p>${D("A =",M([[0,1,1,1,1],[1,0,1,1,1],[1,1,0,1,1],[1,1,1,0,1],[1,1,1,1,0]]))}
+<ol><li><b>$A²$.</b> Une case, c'est une ligne de $A$ fois une colonne de $A$.<br>Sur la diagonale, ligne 1 fois colonne 1 :$$0 + 1 + 1 + 1 + 1 = 4$$Ailleurs, ligne 1 fois colonne 2 :$$0 + 0 + 1 + 1 + 1 = 3$$Les autres lignes font pareil : $A²$ a des 4 sur la diagonale et des 3 partout ailleurs.</li>
+<li><b>La relation.</b> On cherche deux nombres $a$ et $b$ tels que $A² = aA + bI₅$.<br>Hors de la diagonale, $A$ a des 1 et $I₅$ des 0 : $a = 3$.<br>Sur la diagonale, $A$ a des 0 et $I₅$ des 1 : $b = 4$.$$A² = 3A + 4I₅$$</li>
+<li><b>L'inverse.</b> Les $A$ d'un côté, $A$ devant, puis on divise par 4.$$A² − 3A = 4I₅ ;; A(A − 3I₅) = 4I₅ ;; A × ¼(A − 3I₅) = I₅$$</li>
+<li><b>La phrase à écrire.</b> « Le produit vaut $I₅$, donc $A$ est inversible, et : »$$A⁻¹ = ¼(A − 3I₅)$$En développant, $A⁻¹ = ¼A − ¾I₅$.</li></ol>
+<p>Souvent, l'énoncé t'aide : « calcule $A² − 6A$ ». Tu trouves un nombre fois $I$, et tu reprends à l'étape 3.</p>`},
  {id:"vect",t:"Deux Vect égaux, un vecteur dans une intersection",pts:1,ou:"janvier 2024, ex. 3 ; CC2 2022 à 2024, ex. 1",lect:2,exo:{g:"AL14",lv:1},
   ess:`<ul><li>Vect(u₁, u₂, u₃) = Vect(a, b), ce sont deux inclusions : a et b sont des combinaisons de u₁, u₂, u₃, et chaque uᵢ est une combinaison de a et b.</li>
 <li>w ∈ F ∩ G : w est une combinaison des vecteurs de F, et aussi une combinaison des vecteurs de G. On cherche les coefficients (pivot, ou à vue), puis on vérifie.</li>
