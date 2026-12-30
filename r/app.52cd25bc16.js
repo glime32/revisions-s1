@@ -455,11 +455,11 @@ const CLASSES={
  "2027-04-29":[["11:30","13:00","Analyse 2","CC, amphi 5.02","ana2"]],
  "2027-04-30":[["15:00","16:30","Algèbre 2","CC, amphi 5.01","lin2"]]};
 const HOLIDAY={"2026-11-11":"11 novembre, férié"};
-["2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01"].forEach(d=>{HOLIDAY[d]="vacances de Noël";});["2026-12-24","2026-12-25","2026-12-31","2027-01-01"].forEach(d=>{HOLIDAY[d]="jour de repos";});
+["2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01"].forEach(d=>{HOLIDAY[d]="vacances de Noël";});["2026-12-24","2026-12-25"].forEach(d=>{HOLIDAY[d]="jour de repos";});
 /* jours où il ne révise pas : leur temps de travail est reporté sur la veille. Jeudi 12/11 : cours puis CC jusqu'à 18 h 15, rien le soir (dit le 11/11). */
 const SANS_REVISION={"2026-11-12":1};
 /* vrais jours de repos : rien de placé, et leur heure n'est reportée nulle part */
-const REPOS={"2026-12-24":1,"2026-12-25":1,"2026-12-31":1,"2027-01-01":1};
+const REPOS={"2026-12-24":1,"2026-12-25":1},LEGER={"2026-12-31":30,"2027-01-01":30};/* léger : 30 min ce jour-là, le chemin d'Algèbre (30/12) ; la séance de 15 h lit cette ligne et ne s'ouvre pas ces jours-là */
 const WIN=[[480,750],[840,1140],[1200,1350]];/* 8h-12h30, 14h-19h, 20h-22h30 */
 /* ses créneaux à lui (clés cren: du journal) : {d:premier jour, a, b:"HH:MM", w:1 chaque semaine, x:[jours enlevés]} */
 const jourSem=day=>{const[y,m,d]=day.split("-").map(Number);return new Date(y,m-1,d).getDay();};
@@ -497,7 +497,7 @@ const doneTodayMin=()=>ACTIVITE.minutes(J,today(),dureePrevue);
 /* la durée prévue d'une case cochée ou d'une leçon sans chrono ; aucune pour « Réviser » coché après de vraies cartes */
 function dureePrevue(e){const S=SUBJ[e.s],T=S&&S.TB[e.k==="les"?"L-"+e.l:e.x];if(!T)return e.k==="les"&&S?15:0;
   return T.review&&J.some(x=>x.k==="card"&&x.ms&&x.s===e.s&&ACTIVITE.jourDe(x.t)===ACTIVITE.jourDe(e.t))?0:T.min||0;}
-function dayCap(day){if(SANS_REVISION[day]||REPOS[day])return 0;const n=addDays(day,1);return capBase(day)+(SANS_REVISION[n]?capBase(n):0);}
+function dayCap(day){if(SANS_REVISION[day]||REPOS[day])return 0;const n=addDays(day,1);return (LEGER[day]||capBase(day))+(SANS_REVISION[n]?capBase(n):0);}
 /* temps d'une carte : 1 min au départ, puis le temps mesuré (retours des ratées compris) prend le dessus : moitié après 20 cartes, presque tout après 60 */
 function tempsCarte(){const L=CARTES.L.slice(-300);let ms=0,n=0;L.forEach(([m,p])=>{ms+=m;n+=p;});
   const C=Object.values(CARTES.carnet).filter(c=>c&&c.r>0),R=C.reduce((a,c)=>a+c.r,0),f=R?Math.min(1,Math.max(0,300-L.length)/R):0;
@@ -570,14 +570,17 @@ function pendingTasks(sid,sansParcours){const S=SUBJ[sid],attend=t=>{const a=t.a
 function couvertes(sid){const O=window.EXPRESS_OUTILS,S=SUBJ[sid],E=exam(S),C=E&&!E.off&&window.EXPRESS&&(window.EXPRESS[sid]||{})[E.id];if(!O||!C||!window.GEN)return null;
   let B;try{B=O.bilan(sid,E.id);}catch(e){return null;}const cov={},rate={};
   O.toutes(sid,E.id).forEach(n=>{const g=n.exo&&GEN.par[n.exo.g];(g&&g.lecons||[]).forEach(l=>{cov[l]=1;if(B.essais[n.id]&&!B.ok[n.id])rate[l]=1;});});
-  const reste=C.notions.filter(n=>!B.ok[n.id]).reduce((s,n)=>s+O.minNotion(n),0)+(B.blancs.length?0:O.minBlanc(C));
-  return {E,C,B,cov,rate,reste:Math.round(reste),id:"xp-"+E.id};}
+  const f1h=C.chemin&&C.feuille&&!O.feuilleFaite(sid,E.id)?minFeuille(sid,C.notions.map(n=>n.id)):0;
+  const reste=C.notions.filter(n=>!B.ok[n.id]).reduce((s,n)=>s+O.minNotion(n),0)+(C.chemin?f1h:B.blancs.length?0:O.minBlanc(C));
+  return {E,C,B,cov,rate,reste:Math.round(reste),f1h,id:"xp-"+E.id};}
+const minFeuille=(sid,ids)=>{const F=window.F1H,D=F&&F.L[sid];return D?F.adaptee(sid,D,ids).parties.reduce((s,p)=>s+p.min,0):0;};
 /* un parcours de 1 h ou 2 h ne tient pas dans l'heure du jour : le planning le pose par blocs d'environ 25 min, une ou plusieurs notions
    pas encore réussies par bloc, puis le sujet noté. Refait à chaque fois d'après ce qui reste, donc un jour raté ne crée pas de retard à part. */
 function tranches(sid,T){const X=couvertes(sid),O=window.EXPRESS_OUTILS;if(!X)return [T];const G=[];let c=null;
-  X.C.notions.forEach(n=>{if(X.B.ok[n.id])return;const m=O.minNotion(n);if(!c||c.m+m>30){c={m:0,L:[],N:[]};G.push(c);}c.m+=m;c.L.push(n.t);c.N.push(n.id);});
-  if(!X.B.blancs.length)G.push({m:O.minBlanc(X.C),L:["le sujet express, noté sur 20"],N:[]});
-  const S=SUBJ[sid];return G.map((g,k)=>{const id=T.id+"-"+(k+1);return S.TB[id]=Object.assign(S.TB[id]||{},T,{id,t:`${X.C.t} : ${g.L.join(" ; ")}`,notions:g.N,min:Math.round(g.m),base:Math.round(g.m),i:-1+k/100});});}
+  X.C.notions.forEach(n=>{if(X.B.ok[n.id])return;const m=O.minNotion(n);if(!c||c.m+m>30||c.j!==n.jour){c={m:0,L:[],N:[],j:n.jour};G.push(c);}c.m+=m;c.L.push(n.t);c.N.push(n.id);});
+  /* un chemin par jour (express.js) finit par la feuille d'1 h ; sinon, par le sujet express */
+  if(X.f1h)G.push({m:X.f1h,L:["la feuille d'une heure"],N:[],j:X.C.feuille,h:`#/${sid}/p/feuille-1h`});else if(!X.C.chemin&&!X.B.blancs.length)G.push({m:O.minBlanc(X.C),L:["le sujet express, noté sur 20"],N:[]});
+  const S=SUBJ[sid];return G.map((g,k)=>{const id=T.id+"-"+(k+1);return S.TB[id]=Object.assign(S.TB[id]||{},T,{id,t:`${X.C.t} : ${g.L.join(" ; ")}`,notions:g.N,jour:g.j,h:g.h,min:Math.round(g.m),base:Math.round(g.m),i:-1+k/100},g.h?{links:[[g.h,"La feuille"]]}:{links:T.links});});}
 /* le temps prévu d'ici l'épreuve, sans le parcours et avec (77a) */
 function tempsPrevu(sid){const m=L=>L.reduce((s,t)=>s+(t.min||0),0);return {avant:m(pendingTasks(sid,true)),apres:m(pendingTasks(sid))};}
 /* SE2 (30/11), « il ne tient pas compte de ce que je réussis déjà » : une étape d'un thème maîtrisé (75 % ou plus) n'est plus placée,
@@ -611,11 +614,11 @@ function buildPlan(){
   active.forEach(id=>{got[id]=0;const P=pendingTasks(id),V=new Map(),v=t=>{let x=V.get(t);if(x===undefined){x=valeur(id,t);V.set(t,x);}return x;};
     qs[id]=P.filter(t=>!t.last).sort((a,b)=>(pri(b)-pri(a))||(a.p-b.p)||(v(b)-v(a))||(a.i-b.i)).concat(P.filter(t=>t.last));});
   /* les parcours de toutes les épreuves d'abord : sinon une matière prend tout le temps avec ses leçons et une autre n'a rien */
-  const parcours=t=>!!t.first&&/^xp-/.test(t.id),tier=t=>parcours(t)?0:t.last||pri(t)?1:t.p;
-  [0,1,2,3].forEach(P=>{const ptr={},L={};active.forEach(id=>{ptr[id]=0;L[id]=qs[id].filter(t=>tier(t)===P);});
+  const parcours=t=>!!t.first&&/^xp-/.test(t.id),tier=t=>parcours(t)?(t.jour?-1:0):t.last||pri(t)?1:t.p;/* -1 : le chemin par jour, avant tout le reste */
+  [-1,0,1,2,3].forEach(P=>{const ptr={},L={};active.forEach(id=>{ptr[id]=0;L[id]=qs[id].filter(t=>tier(t)===P);});
     for(;;){let best=null;active.forEach(id=>{if(ptr[id]<L[id].length&&(best===null||got[id]/ew(id)<got[best]/ew(best)))best=id;});if(best===null)break;
       const t=L[best][ptr[best]++],d=dl(best);
-      if(dls.every(D=>D<d||load[D]+t.min<=cap[D])){keep.add(best+":"+t.id);dls.forEach(D=>{if(D>=d)load[D]+=t.min;});got[best]+=t.min;}}});
+      if(dls.every(D=>D<d||load[D]+t.min<=(P<0?cap[D]/0.92:cap[D]))){keep.add(best+":"+t.id);dls.forEach(D=>{if(D>=d)load[D]+=t.min;});got[best]+=t.min;}}});
   /* 2. File d'attente de chaque matière : l'essentiel d'abord (p = 1), dans l'ordre du cours ; quiz et fiches en rouge à la fin */
   const Q={};active.forEach(id=>{const P=pendingTasks(id).filter(t=>keep.has(id+":"+t.id));Q[id]=P.filter(t=>!t.last).sort((a,b)=>(pri(b)-pri(a))||(a.p-b.p)||(a.i-b.i)).concat(P.filter(t=>t.last));plan.bonus[id]=pendingTasks(id).filter(t=>!keep.has(id+":"+t.id)).map(t=>t.id);});
   /* 3. Affectation créneau par créneau : la matière la plus en retard sur son temps restant (bonus de coefficient).
@@ -631,7 +634,7 @@ function buildPlan(){
   /* un créneau « exercices » ne reçoit que TD, entraînement, annales et examens blancs ; un créneau « cours », que le reste (leçons, quiz, veille, feuille à recopier) ;
      un examen blanc tiré au hasard (t.xb) ne se place ni le jour ni la veille d'une épreuve */
   const genre=genreTache,tyB=B=>B.ty!=null?B.ty:(B.ty=typeCren(B.day,B.start)),mB=B=>B.mt!=null?B.mt:(B.mt=matCren(B.day,B.start)),allure=(id,B)=>mB(B)===id?1e9:paceLeft(id,B.day),EPJ={},pres=day=>EPJ[day]!=null?EPJ[day]:(EPJ[day]=epreuvesDu(day).length+epreuvesDu(addDays(day,1)).length>0);
-  const non=(id,t,B)=>ratee(id,t,B)||(!!tyB(B)&&genre(t)!==tyB(B))||(!!mB(B)&&id!==mB(B))||(!!t.xb&&pres(B.day));
+  const non=(id,t,B)=>ratee(id,t,B)||(!!t.jour&&B.day<t.jour)||(!!tyB(B)&&genre(t)!==tyB(B))||(!!mB(B)&&id!==mB(B))||(!!t.xb&&pres(B.day));
   const fill=(id,B,dur,src,finalWin,ordre)=>{let used=0;const tk=[];for(const t of src[id].slice()){if(t.last&&!finalWin)continue;if(non(id,t,B))continue;if(!fitsIn(t,dur-used)){if(ordre&&!t.last)break;continue;}tk.push(t);used+=t.min;src[id].splice(src[id].indexOf(t),1);if(used>=dur-10)break;}return{tk,used};};
   const place=(i,best,tk,used,dur,extra)=>{const B=blocks[i];B.sid=best;B.tasks=tk.map(t=>t.id);if(extra)B.extra=true;const full=B.end;B.end=Math.min(full,B.start+Math.max(lenFor(used),30));
     tk.forEach(t=>plan.assign[best+":"+t.id]=plan.blocks.length);plan.blocks.push(B);if(full-B.end>=25)blocks.splice(i+1,0,{day:B.day,start:B.end,end:full});};
@@ -659,13 +662,18 @@ function buildPlan(){
       const rem=elig.reduce((s,t)=>s+t.min,0);
       let sc=rem/Math.max(avail,1)*(1+0.3*weight(SUBJ[id])/WMAX);
       if(finalWin&&elig[0].last)sc+=0.6;
-      {const p=elig.filter(parcours).reduce((s,t)=>s+t.min,0);if(p)sc=3+p/Math.max(avail,1)+(dl(id)<=serre?1:0);}
+      {const p=elig.filter(parcours).reduce((s,t)=>s+t.min,0);if(p)sc=3+p/Math.max(avail,1)+(dl(id)<=serre?1:0)+(elig.some(t=>t.jour)?4:0);}/* le jour prévu du chemin est venu : il passe avant les autres parcours */
       if(pri(elig[0]))sc+=10;/* quiz et veille : seulement quand les leçons de la matière sont placées */
       /* une étape longue qui ne tiendra plus dans aucune séance libre avant son CC passe maintenant */
       let mx=0;for(let j=i+1;j<blocks.length;j++){if(blocks[j].sid)continue;if(toD(blocks[j].day,blocks[j].end).getTime()<=dl(id))mx=Math.max(mx,work(blocks[j].end-blocks[j].start));}
       if(elig.some(t=>!t.last&&fitsIn(t,dur)&&!fitsIn(t,mx)))sc+=5;
       if(sc>bestScore){bestScore=sc;best=id;}});return best;};
     let ordre=true,best=choisir(true);
+    /* un parcours à moins de 3 jours de son épreuve passe avant celui d'une épreuve plus tardive, même s'il ne tenait pas dans la marge (30/12 :
+       PF avant Calculus) : un morceau à la fois, dans l'ordre, à la matière la moins servie pour son poids */
+    if(best&&parcours(Q[best][0])&&!Q[best][0].jour){let r=null,tr=null;const mis=id=>plan.blocks.reduce((x,b)=>b.sid===id?x+b.tasks.reduce((y,t)=>y+SUBJ[id].TB[t].min,0):x,0)/weight(SUBJ[id]),devant=(a,b)=>mis(a)<mis(b)||(mis(a)===mis(b)&&weight(SUBJ[a])>weight(SUBJ[b]));/* deux épreuves le même jour : la moins servie pour son poids */
+      active.forEach(id=>{if(id===best||!proche(id)||be>dl(id)||dl(id)>dl(best)+6*3600e3||(dl(id)>=dl(best)&&!devant(id,best)))return;const t=Q[id].concat(R1[id]).filter(parcours).sort((x,y)=>x.i-y.i).find(t=>fitsIn(t,dur)&&!non(id,t,B));if(t&&(!r||devant(id,r))){r=id;tr=t;}});
+      if(r){[Q[r],R1[r],plan.bonus[r]].forEach(L=>{const k=L.findIndex(t=>t===tr||t===tr.id);if(k>=0)L.splice(k,1);});useDay(r,B.day,tr.min);place(i,r,[tr],tr.min,dur,true);continue;}}
     if(!best||(!proche(best)&&!pri(Q[best][0])&&!parcours(Q[best][0]))){const u=choisir(false);if(u){best=u;ordre=false;}
       else{let r=null;active.forEach(id=>{if(!proche(id)||be>dl(id)||!R1[id].some(t=>fitsIn(t,dur)&&!non(id,t,B)))return;if(!r||dl(id)<dl(r)||(dl(id)===dl(r)&&weight(SUBJ[id])>weight(SUBJ[r])))r=id;});
         if(r){const f=fill(r,B,dur,R1,false);if(f.tk.length){f.tk.forEach(t=>{const k=plan.bonus[r].indexOf(t.id);if(k>=0)plan.bonus[r].splice(k,1);});useDay(r,B.day,f.used);place(i,r,f.tk,f.used,dur,true);continue;}}}}
@@ -1467,7 +1475,7 @@ const APP={$,bilanSeance,coucheTxt,SUBJ,SIDS,ST,hub,mixCourant:()=>mx.q[mx.i],mi
    mais Aujourd'hui propose une séance du soir en option (20 h, 1 h). Acceptée d'un toucher, elle devient un de ses créneaux
    (rempli en entier) ; ignorée, rien n'est compté. Mise en avant les 3 jours avant une épreuve. */
 function soirPropose(){const n=NOW(),day=today(),now=n.getHours()*60+n.getMinutes(),h=habitudes();
-  if(!h.win||h.win.some(([a,b])=>b>1200)||SANS_REVISION[day]||REPOS[day])return null;
+  if(!h.win||h.win.some(([a,b])=>b>1200)||SANS_REVISION[day]||REPOS[day]||LEGER[day])return null;
   const a=Math.max(1200,Math.ceil((now+10)/5)*5),b=Math.min(a+60,COUCHER);if(b-a<45)return null;
   if(creneauxDu(day).some(c=>c.b>1140)||busyOf(day).some(([x,y])=>x<b&&y>a))return null;
   if(!SIDS.some(id=>examStart(SUBJ[id])>n&&pendingTasks(id).length))return null;
@@ -1475,8 +1483,8 @@ function soirPropose(){const n=NOW(),day=today(),now=n.getHours()*60+n.getMinute
   return {day,a,b,proches,prends:()=>{emit({k:"set",key:"cren:"+nouvRun(),v:{d:day,a:hhmm(a),b:hhmm(b)}});route();}};}
 /* les blocs de parcours posés aujourd'hui, pour le gros bouton et la petite carte « Ta séance du jour » : la même matière partout */
 function blocsDuJour(P){const t0=today(),B=(P||plan()).blocks.find(b=>b.day===t0&&b.tasks.some(x=>/^xp-/.test(x)));if(!B)return null;
-  const S=SUBJ[B.sid],e=exam(S),t=S.TB["xp-"+e.id],T=B.tasks.filter(x=>/^xp-/.test(x)).map(x=>S.TB[x]);return t?{sid:B.sid,ep:e.id,t,min:T.reduce((s,x)=>s+x.min,0),L:T.map(x=>x.t.slice(t.t.length+3)),N:T.map(x=>({ids:x.notions||[],min:x.min}))}:null;}/* N : les notions de chaque bloc ; aucune, c'est le sujet express */
-Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose,miniNom,AIDE,REPOS,blocsDuJour,glisse,recues,dureePrevue});
+  const S=SUBJ[B.sid],e=exam(S),t=S.TB["xp-"+e.id],T=B.tasks.filter(x=>/^xp-/.test(x)).map(x=>S.TB[x]);return t?{sid:B.sid,ep:e.id,t,min:T.reduce((s,x)=>s+x.min,0),L:T.map(x=>x.t.slice(t.t.length+3)),N:T.map(x=>({ids:x.notions||[],min:x.min,h:x.h}))}:null;}/* N : les notions de chaque bloc ; aucune, c'est le sujet express */
+Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose,miniNom,AIDE,REPOS,LEGER,blocsDuJour,glisse,recues,dureePrevue});
 if(window.EXT)try{APP.ext=window.EXT.init(APP)||{};}catch(err){console.error(err);APP.ext={};noteErr(err,"démarrage");}
 (window.PANNES||[]).forEach(m=>noteErr(m,"chargement"));
 addEventListener("error",e=>{if(e.message)noteErr(e.error||e.message,"page "+location.hash);});

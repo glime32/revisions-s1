@@ -6,6 +6,8 @@
 const Z="0<sub>ℝⁿ</sub>",V=s=>`<span class="vec">${s}</span>`,M=A=>`<span class="mat" style="--n:${A[0].length}">${A.flat().map(x=>`<span>${String(x).replace("-","−")}</span>`).join("")}</span>`;
 /* une matrice centrée sur sa ligne, avec ce qui la précède (« A = ») ; MD : la double matrice (A | B) */
 const D=(avant,m)=>`<span class="mxd">${avant?`$${avant}$ `:""}${m}</span>`,MD=(A,B)=>`<span class="mat" style="--n:${A[0].length+B[0].length}">${A.map((l,i)=>l.concat(B[i]).map((x,j)=>`<span${j===l.length?' class="au"':""}>${String(x).replace("-","−")}</span>`).join("")).join("")}</span>`;
+/* les deux dessins du plan : f1h-lin.js */
+const {d:FIG_D,p:FIG_P}=window.FIG_LIN||{d:"",p:""};
 (window.EXPRESS=window.EXPRESS||{}).lin={cc1:{
  t:"Algèbre, chapitres 1 à 4 en 1 h",du:"de la liste",au:"dans la liste",
  lead:"Il n'y a pas de CC1 d'algèbre cette année : il a été annulé le 20/11. Son programme, les chapitres 1 à 4, revient au CC2 : 40 % du sujet d'après le prof (oral du 3/12, rapporté par un camarade). Ce parcours suit la liste de dix points que le prof avait annoncée le 11/11 pour ce CC1 (les 2 questions de cours, TD 1 ex. 1 et 7, TD 2 ex. 10, 12 et 13, TD 3 ex. 3, 4 et 5) : ce sont les exercices qu'il a choisis lui-même dans ces chapitres. Le CC2 n'est pas limité à cette liste. Pour chaque notion : l'essentiel, la méthode sur l'exercice même de la liste, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20 (barème inconnu : les points sont estimés par moi).",
@@ -207,11 +209,12 @@ $$ {{ x + 3y − 3z = 0 ;; y − 2z − t = 0 }}$$</li>
   {t:"Calculer A² − kA, la relation qui donne l'inverse",ou:"comme l'exercice 3 de 2022 et le 6 du CC1 2024",pts:5,g:"AL10",lv:1}]
 },
 ct:{
- t:"L'examen d'Algèbre en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["relation","abab","ortho","proj","cours"],court:[0,5,6],
- lead:"Cinq notions, 12,5 points sur 20 : ce qui est dans le poly de cette année et qui est tombé en janvier 2024 ou 2026, plus le chapitre 7 (points estimés par moi : aucun barème n'est connu). Le noyau et l'image sont en bas de page, dans « Si tu as le temps » : ils n'ont pas été vus en cours magistral et ne sont pas dans le poly, seulement au TD 5 et dans les anciens examens. Les polynômes et les nombres complexes des anciens sujets ne sont ni dans le poly ni dans les TD de cette année : tu les sautes (pas confirmé par le prof). Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
- carte:"cinq notions qui font 12,5 points sur 20, d'abord ce qui est dans le poly, puis un sujet express noté sur 20.",
+ t:"L'examen d'Algèbre en 1 h 30",du:"de l'examen",au:"à l'examen",duree:90,coeur:["relation","abab","ortho","proj"],court:[0,5,6],
+ tj:"L'examen d'Algèbre, un peu chaque jour",jours:[["2026-12-30","relation","abab"],["2026-12-31","ortho"],["2027-01-01","proj"],["2027-01-02","cours"]],feuille:"2027-01-03",suiteJours:"La veille, la feuille d'une heure reprend tout avec d'autres nombres, et t'apprend les trois notions qui rapportent le moins : la matrice d'une application, libre ou liée, deux Vect égaux.",
+ lead:"Quatre notions, 10 points sur 20 : ce qui est dans le poly de cette année et qui est tombé en janvier 2024 ou 2026, plus le chapitre 7 (points estimés par moi : aucun barème n'est connu). Le noyau et l'image sont en bas de page, dans « Si tu as le temps » : ils n'ont pas été vus en cours magistral et ne sont pas dans le poly, seulement au TD 5 et dans les anciens examens. Les polynômes et les nombres complexes des anciens sujets ne sont ni dans le poly ni dans les TD de cette année : tu les sautes (pas confirmé par le prof). Pour chaque notion : l'essentiel, la méthode sur un exercice d'un ancien examen, puis un exercice à faire toi-même avant de voir la correction. À la fin, un sujet express noté sur 20. Documents et calculatrice sont interdits.",
+ carte:"quatre notions qui font 10 points sur 20, d'abord ce qui est dans le poly, puis un sujet express noté sur 20.",
  courtLead:"Trois questions de calcul sur ce que tu viens de voir : un inverse par une relation, une projection et une distance à un plan. Fais-les sans revenir aux notions. La note qui sort est une estimation (barème estimé par moi) ; le sujet complet, huit questions, est dans « Si tu as le temps ».",
- plusLead:"Ce qui ne tient pas dans 1 h 30 : cinq notions (7,5 points sur 20, estimés par moi), dont le noyau et l'image, au cas où, puis le sujet express complet, huit questions. Rien d'ici n'est dans ton planning.",
+ plusLead:"Ce qui ne tient pas dans 1 h 30 : six notions (10 points sur 20, estimés par moi), dont le noyau et l'image, au cas où, puis le sujet express complet, huit questions. Rien d'ici n'est dans ton planning.",
  blancLead:"Huit questions de calcul, comme aux examens de janvier 2024 et 2026, plus une distance à un plan (chapitre 7) : une relation, une famille liée, le noyau et l'image, un sous-espace, une projection, une distance, puis une inverse. Fais-les sans revenir aux notions. Les démonstrations de cours ne sont pas dans ce sujet : refais-les sur papier avec leurs notions. La note qui sort est une estimation (barème estimé par moi).",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
@@ -230,18 +233,18 @@ ct:{
 <p>Janvier 2026, ex. 1, les deux démonstrations (corrigé officiel).</p>
 <ol><li>ker f = {x ∈ ℝⁿ | f(x) = 0} est un sous-espace : ${Z} ∈ ker f car f(${Z}) = 0 ; si x, x′ ∈ ker f, f(x + x′) = f(x) + f(x′) = 0 ; si x ∈ ker f et λ ∈ ℝ, f(λx) = λf(x) = 0.</li>
 <li>Si ker f = {${Z}} : soient x, x′ avec f(x) = f(x′). Alors f(x − x′) = f(x) − f(x′) = 0, donc x − x′ ∈ ker f, et x = x′. f est injective.</li></ol>`},
- {id:"abab",t:"AB = A + B : deux matrices inverses l'une de l'autre",pts:2,ou:"janvier 2024, ex. 5 et janvier 2026, ex. 4",lect:1,
-  rappel:{min:4,q:`<p>Janvier 2024, ex. 5 : $A$ et $B$ sont deux matrices carrées $n × n$ telles que $AB = A + B$. $Iₙ$ est la matrice identité de taille $n$.</p><ol><li>Montrer que $(A − Iₙ)(B − Iₙ) = Iₙ$.</li><li>Que peut-on en déduire sur les matrices $A − Iₙ$ et $B − Iₙ$ ?</li><li>En déduire que $A$ et $B$ commutent.</li></ol>`,
+ {id:"abab",t:"AB = A + B : deux matrices inverses l'une de l'autre",pts:2,ou:"janvier 2024, ex. 5 et janvier 2026, ex. 4",lect:1,
+  rappel:{min:4,q:`<p>Janvier 2024, ex. 5 : $A$ et $B$ sont deux matrices carrées $n × n$ telles que $AB = A + B$. $Iₙ$ est la matrice identité de taille $n$.</p><ol><li>Montrer que $(A − Iₙ)(B − Iₙ) = Iₙ$.</li><li>Que peut-on en déduire sur les matrices $A − Iₙ$ et $B − Iₙ$ ?</li><li>En déduire que $A$ et $B$ commutent.</li></ol>`,
    r:`<ol><li>On développe, puis on remplace $AB$ par $A + B$.$$(A − Iₙ)(B − Iₙ) ;; = AB − A − B + Iₙ ;; = A + B − A − B + Iₙ ;; = Iₙ$$</li>
-<li>Leur produit vaut $Iₙ$ : $A − Iₙ$ et $B − Iₙ$ sont inversibles, et inverses l'une de l'autre.</li>
+<li>Leur produit vaut $Iₙ$ : $A − Iₙ$ et $B − Iₙ$ sont inversibles, et inverses l'une de l'autre.</li>
 <li>Le produit dans l'autre sens vaut donc $Iₙ$ aussi.$$(B − Iₙ)(A − Iₙ) = Iₙ ;; BA − B − A + Iₙ = Iₙ ;; BA = A + B$$Comme $AB = A + B$, on a $AB = BA$.</li></ol>`},
-  ess:`<p><b>Ce que tu sais déjà.</b> Si $MN = I$ avec deux matrices carrées, $N$ est l'inverse de $M$. Et un inverse marche des deux côtés : $NM = I$ aussi.</p>
+  ess:`<p><b>Ce que tu sais déjà.</b> Si $MN = I$ avec deux matrices carrées, $N$ est l'inverse de $M$. Et un inverse marche des deux côtés : $NM = I$ aussi.</p>
 <p><b>Attention à l'ordre.</b> En général, $AB$ et $BA$ sont deux matrices différentes. Quand $AB = BA$, on dit que $A$ et $B$ <b>commutent</b>.</p>
 <p><b>L'idée.</b> Avec $AB = A + B$, on fabrique un produit qui vaut $I$.</p>
 <ol><li>On passe tout à gauche.$$AB − A − B = 0$$</li>
 <li>On ajoute $I$ des deux côtés.$$AB − A − B + I = I$$</li>
 <li>À gauche, c'est un produit développé.$$(A − I)(B − I) = I$$</li></ol>
-<p>Pour le vérifier, on développe comme avec des nombres, sans changer l'ordre : $A × B = AB$, $A × (−I) = −A$, $(−I) × B = −B$ et $(−I) × (−I) = I$.</p>`,
+<p>Pour le vérifier, on développe comme avec des nombres, sans changer l'ordre : $A × B = AB$, $A × (−I) = −A$, $(−I) × B = −B$ et $(−I) × (−I) = I$.</p>`,
   piege:`$A × B$ s'écrit $AB$ et $B × A$ s'écrit $BA$. Écrire l'un à la place de l'autre, c'est supposer ce qu'on te demande de montrer.`,
   meth:`<p><b>Janvier 2026, ex. 4, fait en entier.</b> $A$ et $B$ sont deux matrices carrées avec $AB = A + B$. 1) Montrer que $I − A$ et $I − B$ sont inverses l'une de l'autre. 2) Montrer que $AB = BA$. (Énoncé retrouvé d'après le corrigé du prof.)</p>
 <ol><li><b>On développe, puis on remplace $AB$ par $A + B$.</b>$$(I − A)(I − B) ;; = I − B − A + AB ;; = I − B − A + A + B ;; = I$$</li>
@@ -249,98 +252,127 @@ ct:{
 <li><b>On écrit le produit dans l'autre sens.</b> Il vaut $I$ aussi.$$(I − B)(I − A) = I$$</li>
 <li><b>On développe.</b>$$I − A − B + BA = I ;; BA = A + B$$</li>
 <li><b>On compare.</b> $AB$ et $BA$ valent tous les deux $A + B$, donc $AB = BA$.</li></ol>`},
- {id:"cours",t:"Les démonstrations de cours sur les applications linéaires",pts:2.5,ou:"poly, théorème 96 et corollaire 97, démonstrations à savoir ; janvier 2026, ex. 1",lect:2,base:"logique",
-  rappel:{min:5,q:`Sur une feuille, sans regarder : (1) la définition d'une application linéaire f : ℝⁿ → ℝᵖ ; (2) si f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> sont linéaires, montre que g ∘ f est linéaire ; (3) montre que Mat(g ∘ f) = Mat(g) Mat(f) ; (4) f : ℝⁿ → ℝⁿ est linéaire et A = Mat(f) est inversible : montre que f est bijective.`,
-   r:`<ol><li>f est linéaire si, pour tous x, x′ ∈ ℝⁿ et tout λ ∈ ℝ : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x).</li>
-<li>g ∘ f(x + x′) = g(f(x) + f(x′)) (f linéaire) = g(f(x)) + g(f(x′)) (g linéaire) = g ∘ f(x) + g ∘ f(x′). De même, g ∘ f(λx) = g(λf(x)) = λg(f(x)) = λ g ∘ f(x).</li>
-<li>Soit A = Mat(f) et B = Mat(g). Pour tout X ∈ ℝⁿ : g ∘ f(X) = g(AX) = B(AX) = (BA)X. Donc Mat(g ∘ f) = BA = Mat(g) Mat(f).</li>
-<li>Soit h l'application X ↦ A⁻¹X. Mat(h ∘ f) = A⁻¹A = Iₙ et Mat(f ∘ h) = AA⁻¹ = Iₙ. Donc h ∘ f = f ∘ h = id : f est bijective, et f⁻¹ = h a pour matrice A⁻¹.</li></ol>`},
-  ess:`<ul><li>f est linéaire : f(x + x′) = f(x) + f(x′) et f(λx) = λf(x), pour tous x, x′ et tout λ. Le poly écrit les deux en une ligne : f(λx + μy) = λf(x) + μf(y).</li>
-<li>Une application linéaire envoie 0 sur 0 : f(${Z}) = f(0 · ${Z}) = 0 · f(${Z}) = 0<sub>ℝᵖ</sub>.</li>
-<li><b>Théorème 96</b> : si f et g sont linéaires, g ∘ f est linéaire, et Mat(g ∘ f) = Mat(g) Mat(f).</li>
-<li><b>Corollaire 97</b> : f : ℝⁿ → ℝⁿ linéaire est bijective si et seulement si Mat(f) est inversible, et alors Mat(f⁻¹) = Mat(f)⁻¹.</li>
-<li>Chaque égalité d'une démonstration a sa raison : « f linéaire », « g linéaire », « définition de g ∘ f ».</li></ul>`,
-  piege:`L'ordre : Mat(g ∘ f) = Mat(g) Mat(f), avec g à gauche, car f agit en premier sur X. Et f linéaire ne sert pas à la même ligne que g linéaire : dis laquelle à chaque fois.`,
-  meth:`<p>Janvier 2026, ex. 1, et poly, théorème 96, avec f : ℝⁿ → ℝᵖ et g : ℝᵖ → ℝ<sup>q</sup> linéaires.</p>
-<ol><li>g ∘ f est linéaire : g ∘ f(x + x′) = g(f(x + x′)) = g(f(x) + f(x′)) par linéarité de f, = g(f(x)) + g(f(x′)) par linéarité de g. Même chose pour g ∘ f(λx) = λ g ∘ f(x).</li>
-<li>Sa matrice : avec A = Mat(f) et B = Mat(g), g ∘ f(X) = B(AX) = (BA)X pour tout X, car le produit de matrices est associatif. Donc Mat(g ∘ f) = BA.</li>
-<li>Corollaire 97, si A est inversible : h : X ↦ A⁻¹X vérifie h ∘ f = id et f ∘ h = id, car A⁻¹A = AA⁻¹ = Iₙ. Donc f est bijective et f⁻¹ = h.</li>
-<li>Dans l'autre sens, si f est bijective, f⁻¹ est linéaire ; avec B = Mat(f⁻¹), f ∘ f⁻¹ = f⁻¹ ∘ f = id donne AB = BA = Iₙ : A est inversible.</li></ol>`},
- {id:"ortho",t:"Angle, produit vectoriel, projeté orthogonal, distance",pts:3.5,ou:"poly du 10/12, chapitre 7 ; un exercice serait garanti d'après un camarade, pas confirmé par le prof",lect:2.5,exo:{g:"AL16",lv:3},
-  ess:`<ul><li>x · y = x₁y₁ + … + xₙyₙ, ‖x‖ = √(x · x), et d(A, B) = ‖AB‖. x et y sont orthogonaux quand x · y = 0.</li>
-<li><b>Angle</b> θ ∈ [0, π] entre x et y non nuls : x · y = ‖x‖ ‖y‖ cos θ. À savoir démontrer (cœur du poly) : on calcule ‖x − y‖² avec Al-Kashi, ‖x‖² + ‖y‖² − 2‖x‖ ‖y‖ cos θ, puis en développant, ‖x‖² + ‖y‖² − 2x · y, et on compare.</li>
-<li><b>u ∧ v</b> = (u₂v₃ − u₃v₂, u₃v₁ − u₁v₃, u₁v₂ − u₂v₁) est orthogonal à u et à v : c'est un vecteur normal au plan Vect(u, v).</li>
-<li><b>Distance à un plan</b> P : ax + by + cz = 0 : n = (a, b, c), H = M − λn, on écrit H ∈ P pour trouver λ, et d(M, P) = |λ| ‖n‖.</li>
-<li><b>Distance à une droite</b> D = Vect(u) de l'espace : H = tu, on écrit HM · u = 0 pour trouver t, et d(M, D) = ‖HM‖.</li></ul>`,
-  piege:`Pour une droite de l'espace, HM n'est pas un multiple d'un vecteur normal : on part de H = tu. Et la distance est une norme : n'oublie pas la racine.`,
-  meth:`<p>Le plan du poly (page 111), avec un autre point, pour un λ entier : P = Vect((1, 1, 0), (0, 1, 1)), et M = (3, 0, 0).</p>
-<ol><li>n = (1, 1, 0) ∧ (0, 1, 1) = (1, −1, 1). Contrôle : n · (1, 1, 0) = 0 et n · (0, 1, 1) = 0.</li>
-<li>P a pour équation x − y + z = 0.</li>
-<li>H = M − λn = (3 − λ, λ, −λ). H ∈ P : 3 − λ − λ − λ = 0, donc λ = 1 et H = (2, 1, −1).</li>
-<li>d(M, P) = |λ| ‖n‖ = √3.</li></ol>
-<p>Une droite (poly, 7.3.2) : M = (1, 3, 1), D = Vect((1, 2, −1)). H = (t, 2t, −t), HM · u = 6 − 6t = 0, donc t = 1, H = (1, 2, −1), HM = (0, 1, 2) et d(M, D) = √5.</p>`},
- {id:"proj",t:"Projection et symétrie par rapport à un plan",pts:2.5,ou:"janvier 2026, ex. 7 ; CC2 2024-2025, ex. 4",lect:2.5,base:"fractions",exo:{g:"AL15",lv:2},
-  ess:`<ul><li>P a pour équation ax + by + cz = 0, et D = Vect(u) n'est pas dans P. Tout v s'écrit <b>v = w + λu</b>, avec w ∈ P.</li>
-<li>On trouve λ en écrivant que w = v − λu vérifie l'équation de P : λ = (ax + by + cz)/(au₁ + bu₂ + cu₃).</li>
-<li>La <b>projection</b> sur P parallèlement à D : p(v) = v − λu. La <b>symétrie</b> : s(v) = v − 2λu = 2p(v) − v, donc Mat(s) = 2Mat(p) − I₃.</li>
-<li>Pour la projection <b>orthogonale</b>, on prend u = n = (a, b, c), le vecteur normal.</li>
-<li>Pour reconnaître une projection donnée par sa matrice : f(X) = X sur P, f(X) = 0 sur D, et pour tout X, f(X) ∈ P et f(X) − X ∈ D.</li></ul>`,
-  piege:`La symétrie traverse le plan : v − 2λu, pas v − λu (ça, c'est la projection). Et dans 2A − I₃, on enlève 1 seulement sur la diagonale.`,
-  meth:`<p>Janvier 2026, ex. 7 (corrigé officiel) : f(x, y, z) = (2x − y + z, 3x − 2y + 3z, x − y + 2z), P : x − y + z = 0 et D = Vect((1, 3, 1)).</p>
-<ol><li>f(X) = AX avec A = ${M([[2,-1,1],[3,-2,3],[1,-1,2]])} : f est linéaire.</li>
-<li>f(X) = X : les trois équations deviennent x − y + z = 0, 3x − 3y + 3z = 0 et x − y + z = 0. Donc f(X) = X ⇔ X ∈ P.</li>
-<li>f(X) = 0 : le pivot sur A donne x − z = 0 et y − 3z = 0, donc X = z(1, 3, 1). f(X) = 0 ⇔ X ∈ D.</li>
-<li>Pour tout X : (2x − y + z) − (3x − 2y + 3z) + (x − y + 2z) = 0, donc f(X) ∈ P ; et f(X) − X = (x − y + z)(1, 3, 1) ∈ D. f est la projection sur P parallèlement à D.</li>
-<li>La symétrie σ = 2f − Id a pour matrice 2A − I₃ = ${M([[3,-2,2],[6,-5,6],[2,-2,3]])}</li></ol>
-<p>La projection orthogonale sur le même plan (CC2 2024-2025, ex. 4) : u = n = (1, −1, 1), donc λ = (x − y + z)/3, car 1² + (−1)² + 1² = 3. Alors p(v) = v − λn = ⅓(2x + y − z, x + 2y + z, −x + y + 2z), Mat(p) = ⅓ ${M([[2,1,-1],[1,2,1],[-1,1,2]])} et Mat(s) = 2Mat(p) − I₃ = ⅓ ${M([[1,2,-2],[2,1,2],[-2,2,1]])}</p>`},
- {id:"relation",t:"Inverser grâce à une relation",pts:2,ou:"janvier 2024, ex. 4 ; CC2 2022 à 2024",lect:1.5,exo:{g:"AL10",lv:2},
-  ess:`<p><b>Ce que tu sais déjà.</b> Avec la double matrice, tu trouves une matrice $B$ telle que $AB = I$ : c'est $A⁻¹$. $I$ est la matrice identité, avec des 1 sur la diagonale et des 0 ailleurs. Elle joue le rôle du nombre 1 : $AI = A$.</p>
+ {id:"cours",t:"Démontrer « linéaire »",pts:2.5,ou:"janvier 2026, ex. 1 ; poly, théorème 96 et corollaire 97, démonstrations à savoir",lect:2,base:"logique",
+  rappel:{min:5,q:`<p>$f : ℝⁿ → ℝᵖ$ et $g : ℝᵖ → ℝ^{q}$.</p><ol><li>Écris la définition de « $f$ est linéaire ».</li><li>$f$ et $g$ sont linéaires. Montre que $g ∘ f$ est linéaire, avec une raison à chaque égalité.</li><li>Montre que $Mat(g ∘ f) = Mat(g) Mat(f)$.</li></ol>`,
+   r:`<ol><li>Pour tous $x, x′ ∈ ℝⁿ$ et tout $λ ∈ ℝ$ :$$f(x + x′) = f(x) + f(x′) ;; f(λx) = λf(x)$$</li>
+<li>La somme, avec la linéarité de $f$, puis celle de $g$ :$$g ∘ f(x + x′) ;; = g(f(x) + f(x′)) ;; = g(f(x)) + g(f(x′)) ;; = g ∘ f(x) + g ∘ f(x′)$$Le produit par $λ$, dans le même ordre :$$g ∘ f(λx) ;; = g(λf(x)) ;; = λg(f(x)) ;; = λ g ∘ f(x)$$</li>
+<li>On pose $A = Mat(f)$ et $B = Mat(g)$. Pour tout $X$ :$$g ∘ f(X) = g(AX) ;; = B(AX) ;; = (BA)X$$La matrice de $g ∘ f$ est $BA$, c'est-à-dire $Mat(g) Mat(f)$.</li></ol>`},
+  ess:`<p><b>Les notations.</b> $f : ℝⁿ → ℝᵖ$ prend un vecteur à $n$ coordonnées et en rend un à $p$ coordonnées. $x$ et $x′$ sont deux vecteurs, $λ$ est un nombre.</p>
+<p><b>La définition, à savoir par cœur.</b> $f$ est <b>linéaire</b> si, pour tous $x, x′ ∈ ℝⁿ$ et tout $λ ∈ ℝ$ :$$f(x + x′) = f(x) + f(x′) ;; f(λx) = λf(x)$$En mots : on peut ouvrir une somme, et sortir un nombre.</p>
+<p><b>$g ∘ f$</b> se lit « $g$ rond $f$ ». On fait $f$ d'abord, puis $g$ sur le résultat : $g ∘ f(x) = g(f(x))$.</p>
+<p><b>L'idée de la démonstration.</b> On part de $g ∘ f(x + x′)$. On ouvre la somme à l'intérieur, grâce à $f$. Puis on l'ouvre à l'extérieur, grâce à $g$. À chaque égalité, on écrit la raison à côté : c'est elle qui donne les points.</p>`,
+  piege:`$f$ sert avant $g$, car $f$ est à l'intérieur. Mais dans le produit de matrices, $Mat(g)$ est à gauche : $Mat(g) Mat(f)$.`,
+  meth:`<p><b>Janvier 2026, ex. 1, question 1, faite en entier</b> (corrigé du prof). D'abord, définir « $f : ℝⁿ → ℝᵖ$ est linéaire ». Ensuite, $f : ℝⁿ → ℝᵖ$ et $g : ℝᵖ → ℝ^{q}$ sont linéaires : montrer que $g ∘ f$ l'est aussi.</p>
+<ol><li><b>La définition</b> de l'écran d'avant, avec ses « pour tous ».</li>
+<li><b>La somme.</b> « Soient $x, x′ ∈ ℝⁿ$. »$$g ∘ f(x + x′) = g(f(x + x′))$$par définition de $g ∘ f$,$$= g(f(x) + f(x′))$$car $f$ est linéaire,$$= g(f(x)) + g(f(x′))$$car $g$ est linéaire,$$= g ∘ f(x) + g ∘ f(x′)$$par définition de $g ∘ f$.</li>
+<li><b>Le produit par un nombre.</b> « Soit $λ ∈ ℝ$. » Mêmes raisons, même ordre.$$g ∘ f(λx) = g(f(λx)) ;; = g(λf(x)) ;; = λg(f(x)) ;; = λ g ∘ f(x)$$</li>
+<li><b>La phrase à écrire.</b> « Les deux propriétés sont vraies, donc $g ∘ f$ est linéaire. »</li></ol>
+<p><b>Sa matrice (théorème 96 du poly).</b> $A = Mat(f)$ veut dire $f(X) = AX$, et $B = Mat(g)$ veut dire $g(Y) = BY$.$$g ∘ f(X) = g(AX) ;; = B(AX) ;; = (BA)X$$Donc $Mat(g ∘ f) = BA = Mat(g) Mat(f)$.</p>
+<details class="ex"><summary><span>L'autre démonstration à savoir (corollaire 97)</span></summary><div class="redac"><p>$f : ℝⁿ → ℝⁿ$ est linéaire, de matrice $A$. $f$ est bijective si et seulement si $A$ est inversible.</p><ol><li>Si $A$ est inversible, on pose $h(X) = A⁻¹X$. Alors $h(f(X)) = A⁻¹AX = X$ et $f(h(X)) = AA⁻¹X = X$. $f$ est bijective, et sa réciproque est $h$.</li><li>Si $f$ est bijective, sa réciproque $f⁻¹$ est linéaire (admis ici). On note $B$ sa matrice. $f ∘ f⁻¹ = Id$ donne $AB = Iₙ$, et $f⁻¹ ∘ f = Id$ donne $BA = Iₙ$ : $A$ est inversible.</li></ol></div></details>`},
+ {id:"ortho",t:"Projeté orthogonal, distance, produit vectoriel",pts:3.5,ou:"poly, chapitre 7",lect:2.5,exo:{g:"AL16",lv:3},
+  ess:`<p><b>Le produit scalaire.</b> On multiplie les coordonnées une à une, puis on additionne. Pour $(1, 2, 3)$ et $(4, 0, −1)$ :$$1 × 4 + 2 × 0 + 3 × (−1) = 1$$S'il vaut 0, les deux vecteurs sont <b>orthogonaux</b> : ils font un angle droit.</p>
+<p><b>La norme</b>, c'est la longueur : $‖x‖ = √(x · x)$. Pour $(1, 2, 2)$, elle vaut $√9 = 3$.</p>
+<p><b>Un plan et son vecteur normal.</b> Le plan $P$ a pour équation $ax + by + cz = 0$. Le vecteur $n = (a, b, c)$ est orthogonal à tout le plan : l'équation dit justement que $n · (x, y, z) = 0$.</p>
+${FIG_D}
+<p><b>La distance de $M$ au plan.</b> Le chemin le plus court est tout droit, le long de $n$. On part de $M$, on enlève $λ$ fois $n$, et on tombe sur le plan en $H$, le <b>projeté orthogonal</b> de $M$.$$H = M − λn$$$λ$ est un nombre à trouver : on écrit que $H$ vérifie l'équation du plan. La distance est la longueur de $λn$.$$d(M, P) = |λ| × ‖n‖$$</p>
+<p><b>Si le plan est donné par deux vecteurs</b>, $P = Vect(u, v)$, on calcule d'abord $n$. C'est le <b>produit vectoriel</b> $u ∧ v$, orthogonal à $u$ et à $v$. Ses trois coordonnées :$$u₂v₃ − u₃v₂ ;; u₃v₁ − u₁v₃ ;; u₁v₂ − u₂v₁$$</p>`,
+  piege:`Contrôle $n$ en 10 secondes : $n · u = 0$ et $n · v = 0$. Et la distance n'est pas $λ$ : c'est $|λ|$ fois la longueur de $n$, avec sa racine.`,
+  meth:`<p><b>Un exercice du poly, fait en entier</b> (page 111, avec un autre point). $P = Vect(u, v)$ avec $u = (1, 1, 0)$ et $v = (0, 1, 1)$, et $M = (3, 0, 0)$. Trouver une équation de $P$, le projeté orthogonal $H$ de $M$, puis $d(M, P)$. Rien de ce chapitre n'est tombé en 2024 ni en 2026. Un camarade dit qu'il y aura un exercice cette année ; le prof ne l'a pas confirmé.</p>
+<ol><li><b>Le vecteur normal</b> $n = u ∧ v$, coordonnée par coordonnée.$$1 × 1 − 0 × 1 = 1 ;; 0 × 0 − 1 × 1 = −1 ;; 1 × 1 − 1 × 0 = 1$$Donc $n = (1, −1, 1)$. Contrôle : $n · u = 0$ et $n · v = 0$.</li>
+<li><b>L'équation.</b> Les coordonnées de $n$ sont les coefficients.$$x − y + z = 0$$</li>
+<li><b>$H$.</b> $H = M − λn = (3 − λ, λ, −λ)$. On le met dans l'équation.$$(3 − λ) − λ + (−λ) = 0 ;; 3 − 3λ = 0 ;; λ = 1$$Donc $H = (2, 1, −1)$.</li>
+<li><b>La distance.</b> $‖n‖ = √(1 + 1 + 1) = √3$.$$d(M, P) = 1 × √3 = √3$$</li></ol>
+<p><b>Distance à une droite</b> $D = Vect(u)$ de l'espace. Cette fois, $H$ est sur la droite : $H = tu$. On cherche $t$ pour que $M − H$ soit orthogonal à $u$. Avec $M = (1, 3, 1)$ et $u = (1, 2, −1)$ :</p>
+<ol><li>$M · u = 6$ et $u · u = 6$, donc $(M − tu) · u = 6 − 6t$. C'est nul pour $t = 1$ : $H = (1, 2, −1)$.</li>
+<li>$M − H = (0, 1, 2)$, donc $d(M, D) = √5$.</li></ol>
+<details class="ex"><summary><span>L'angle, et sa démonstration à savoir (proposition 103)</span></summary><div class="redac"><p>$x$ et $y$ sont non nuls, et $θ$ est l'angle entre eux.$$x · y = ‖x‖ ‖y‖ cos θ$$On calcule $‖x − y‖²$ de deux façons.</p><ol><li>Avec Al-Kashi dans le triangle :$$‖x‖² + ‖y‖² − 2‖x‖ ‖y‖ cos θ$$</li><li>En développant $(x − y) · (x − y)$ :$$‖x‖² + ‖y‖² − 2 x · y$$</li><li>Les deux sont égaux, donc $x · y = ‖x‖ ‖y‖ cos θ$.</li></ol></div></details>`},
+ {id:"proj",t:"Projection et symétrie par rapport à un plan",pts:2.5,ou:"janvier 2026, ex. 7 ; TD 5, ex. 5 ; CC2 2024-2025, ex. 4",lect:2.5,base:"fractions",exo:{g:"AL15",lv:2},
+  ess:`<p><b>La même idée que pour la distance.</b> On part d'un vecteur $v$ et on va jusqu'au plan $P$. Mais cette fois, l'énoncé impose la direction : celle d'un vecteur $u$.</p>
+${FIG_P}
+<ul><li><b>La projection</b> $p$ sur $P$, parallèlement à $D = Vect(u)$ : on suit $u$ et on s'arrête au plan. $p(v) = v − λu$.</li>
+<li><b>La symétrie</b> $s$ : on continue d'autant de l'autre côté. $s(v) = v − 2λu$.</li></ul>
+<p><b>Exemple.</b> $P : x + y + z = 0$ et $u = (1, 1, −1)$. On prend $v = (x, y, z)$.</p>
+<ol><li><b>Trouver $λ$.</b> $v − λu = (x − λ, y − λ, z + λ)$ doit être dans $P$.$$(x − λ) + (y − λ) + (z + λ) = 0$$Donc $λ = x + y + z$.</li>
+<li><b>Calculer $p(v)$</b>, en remplaçant $λ$. Première coordonnée : $x − λ = −y − z$. De même, la deuxième vaut $−x − z$ et la troisième $x + y + 2z$.</li>
+<li><b>Lire la matrice.</b> Chaque ligne donne les nombres devant $x$, $y$ et $z$.${D("Mat(p) =",M([[0,-1,-1],[-1,0,-1],[1,1,2]]))}</li>
+<li><b>La symétrie.</b> $s(v) = 2p(v) − v$. On double la matrice et on enlève 1 sur la diagonale.${D("Mat(s) = 2Mat(p) − I₃ =",M([[-1,-2,-2],[-2,-1,-2],[2,2,3]]))}</li></ol>
+<p>On te demande la projection <b>orthogonale</b> ? Tu suis le vecteur normal : $u = n$.</p>`,
+  piege:`La projection s'arrête au plan : $v − λu$. La symétrie le traverse : $v − 2λu$. Et dans $2Mat(p) − I₃$, on enlève 1 seulement sur la diagonale.`,
+  meth:`<p><b>Janvier 2026, ex. 7, fait en entier</b> (corrigé du prof). Ici, c'est l'inverse : on te donne $f$, et tu montres que c'est une projection.$$f(x, y, z) = ;; (2x − y + z, ;; 3x − 2y + 3z, ;; x − y + 2z)$$$P$ a pour équation $x − y + z = 0$, et $D = Vect(u)$ avec $u = (1, 3, 1)$.</p>
+<ol><li><b>$f$ est linéaire</b>, car $f(X) = AX$ avec :${D("A =",M([[2,-1,1],[3,-2,3],[1,-1,2]]))}</li>
+<li><b>Les vecteurs qui ne bougent pas.</b> On résout $f(X) = X$. La première ligne donne $2x − y + z = x$, soit $x − y + z = 0$. La deuxième donne la même équation fois 3, la troisième la même. Donc $f(X) = X$ quand $X ∈ P$.</li>
+<li><b>Les vecteurs envoyés sur 0.</b> On résout $AX = 0$ par le pivot : $x = z$ et $y = 3z$, donc $X = z(1, 3, 1)$. Ce sont les vecteurs de $D$.</li>
+<li><b>$f(X)$ est toujours dans $P$.</b> On le met dans l'équation.$$(2x − y + z) ;; − (3x − 2y + 3z) ;; + (x − y + 2z)$$Tout s'annule : on trouve 0.</li>
+<li><b>De $X$ à $f(X)$, on suit $u$.</b>$$f(X) − X = (x − y + z)(1, 3, 1)$$Donc $f$ est la projection sur $P$ parallèlement à $D$.</li>
+<li><b>La symétrie</b> $σ$ par rapport à $P$, de direction $D$ : $f(X)$ est au milieu de $X$ et de $σ(X)$, donc $σ(X) = 2f(X) − X$.${D("Mat(σ) = 2A − I₃ =",M([[3,-2,2],[6,-5,6],[2,-2,3]]))}</li></ol>`},
+ {id:"relation",t:"Inverser grâce à une relation",pts:2,ou:"janvier 2024, ex. 4 ; CC2 2022 à 2024",lect:1.5,exo:{g:"AL10",lv:2},
+  ess:`<p><b>Ce que tu sais déjà.</b> Avec la double matrice, tu trouves une matrice $B$ telle que $AB = I$ : c'est $A⁻¹$. $I$ est la matrice identité, avec des 1 sur la diagonale et des 0 ailleurs. Elle joue le rôle du nombre 1 : $AI = A$.</p>
 <p><b>Ce qui change.</b> Ici, pas de pivot. On te donne une égalité avec $A²$, c'est-à-dire $A × A$. On la transforme jusqu'à lire $A × (…) = I$. Ce qui est dans la parenthèse, c'est $A⁻¹$.</p>
 <p><b>Un petit exemple.</b> On sait que $A² = 5A − 6I$.</p>
 <ol><li><b>Les $A$ d'un côté, $I$ de l'autre.</b>$$5A − A² = 6I$$</li>
 <li><b>On met $A$ devant une parenthèse</b>, car $5A = A × 5I$ et $A² = A × A$.$$A(5I − A) = 6I$$</li>
 <li><b>On divise par le nombre devant $I$</b>, ici 6.$$A × (1/6)(5I − A) = I$$</li>
 <li><b>On lit.</b>$$A⁻¹ = (1/6)(5I − A)$$</li></ol>`,
-  piege:`Dans la parenthèse, on écrit $5I$, jamais $5$ tout seul : une matrice moins un nombre, ça n'existe pas. Et on divise par un nombre, jamais par une matrice.`,
+  piege:`Dans la parenthèse, on écrit $5I$, jamais $5$ tout seul : une matrice moins un nombre, ça n'existe pas. Et on divise par un nombre, jamais par une matrice.`,
   meth:`<p><b>Janvier 2024, ex. 4, fait en entier.</b> 1) Calculer $A²$. 2) Trouver une relation simple entre $A$, $A²$ et $I₅$. 3) En déduire que $A$ est inversible, et écrire son inverse avec $A$ et $I₅$.</p>${D("A =",M([[0,1,1,1,1],[1,0,1,1,1],[1,1,0,1,1],[1,1,1,0,1],[1,1,1,1,0]]))}
-<ol><li><b>$A²$.</b> Une case, c'est une ligne de $A$ fois une colonne de $A$.<br>Sur la diagonale, ligne 1 fois colonne 1 :$$0 + 1 + 1 + 1 + 1 = 4$$Ailleurs, ligne 1 fois colonne 2 :$$0 + 0 + 1 + 1 + 1 = 3$$Les autres lignes font pareil : $A²$ a des 4 sur la diagonale et des 3 partout ailleurs.</li>
-<li><b>La relation.</b> On cherche deux nombres $a$ et $b$ tels que $A² = aA + bI₅$.<br>Hors de la diagonale, $A$ a des 1 et $I₅$ des 0 : $a = 3$.<br>Sur la diagonale, $A$ a des 0 et $I₅$ des 1 : $b = 4$.$$A² = 3A + 4I₅$$</li>
+<ol><li><b>$A²$.</b> Une case, c'est une ligne de $A$ fois une colonne de $A$.<br>Sur la diagonale, ligne 1 fois colonne 1 :$$0 + 1 + 1 + 1 + 1 = 4$$Ailleurs, ligne 1 fois colonne 2 :$$0 + 0 + 1 + 1 + 1 = 3$$Les autres lignes font pareil : $A²$ a des 4 sur la diagonale et des 3 partout ailleurs.</li>
+<li><b>La relation.</b> On cherche deux nombres $a$ et $b$ tels que $A² = aA + bI₅$.<br>Hors de la diagonale, $A$ a des 1 et $I₅$ des 0 : $a = 3$.<br>Sur la diagonale, $A$ a des 0 et $I₅$ des 1 : $b = 4$.$$A² = 3A + 4I₅$$</li>
 <li><b>L'inverse.</b> Les $A$ d'un côté, $A$ devant, puis on divise par 4.$$A² − 3A = 4I₅ ;; A(A − 3I₅) = 4I₅ ;; A × ¼(A − 3I₅) = I₅$$</li>
-<li><b>La phrase à écrire.</b> « Le produit vaut $I₅$, donc $A$ est inversible, et : »$$A⁻¹ = ¼(A − 3I₅)$$En développant, $A⁻¹ = ¼A − ¾I₅$.</li></ol>
-<p>Souvent, l'énoncé t'aide : « calcule $A² − 6A$ ». Tu trouves un nombre fois $I$, et tu reprends à l'étape 3.</p>`},
- {id:"vect",t:"Deux Vect égaux, un vecteur dans une intersection",pts:1,ou:"janvier 2024, ex. 3 ; CC2 2022 à 2024, ex. 1",lect:2,exo:{g:"AL14",lv:1},
-  ess:`<ul><li>Vect(u₁, u₂, u₃) = Vect(a, b), ce sont deux inclusions : a et b sont des combinaisons de u₁, u₂, u₃, et chaque uᵢ est une combinaison de a et b.</li>
-<li>w ∈ F ∩ G : w est une combinaison des vecteurs de F, et aussi une combinaison des vecteurs de G. On cherche les coefficients (pivot, ou à vue), puis on vérifie.</li>
-<li>Quand F est donné par des équations, ce sont les vecteurs de G qui doivent les vérifier (la méthode du CC2).</li></ul>`,
-  piege:`Une seule inclusion ne suffit pas. Et « on voit que » ne suffit pas non plus : écris chaque combinaison et vérifie-la coordonnée par coordonnée.`,
-  meth:`<p>Janvier 2024, ex. 3 : u₁ = (0, 1, −2, 1), u₂ = (1, 0, 2, −1), u₃ = (3, 2, 2, −1), u₄ = (0, 0, 1, 0), a = (1, 1, 0, 0) et b = (−1, 1, −4, 2). Vrai ou faux ?</p>
-<ol><li>Vect(u₁, u₂, u₃) = Vect(a, b) ? a = u₁ + u₂ et b = u₁ − u₂ : a et b sont dans Vect(u₁, u₂, u₃).</li>
-<li>Dans l'autre sens : u₁ = ½(a + b), u₂ = ½(a − b), et u₃ = 2u₁ + 3u₂ = ½(5a − b). Vrai.</li>
-<li>a ∈ Vect(u₁, u₂) ∩ Vect(u₂, u₃, u₄) ? D'abord a = u₁ + u₂. Puis αu₂ + βu₃ + γu₄ = (α + 3β, 2β, 2α + 2β + γ, −α − β) = (1, 1, 0, 0) donne β = ½, α = −½ et γ = 0.</li>
-<li>a = −½u₂ + ½u₃ : a est dans les deux. Vrai.</li></ol>`},
- {id:"applin",t:"Écrire f avec sa matrice, et f − Id bijective",pts:1,ou:"janvier 2024, ex. 6 ; janvier 2026, ex. 6 et 7",lect:1.5,exo:{g:"AL12",lv:2},
-  ess:`<ul><li>Avec la matrice A, la ligne i donne la i-ème coordonnée de f(x, y, z). Dans l'autre sens, f(X) = AX prouve que f est linéaire.</li>
-<li>f est linéaire quand chaque coordonnée est une combinaison de x, y, z : pas de constante, pas de produit, pas de carré.</li>
-<li>f − Id a pour matrice A − I₃ : on enlève 1 sur la diagonale.</li>
-<li>Bijective : pour tout (a, b, c), le système (A − I₃)X = (a, b, c) a une seule solution.</li>
-<li>La matrice de g ∘ f est Mat(g) × Mat(f), dans cet ordre.</li></ul>`,
-  piege:`A − I₃ enlève 1 seulement sur la diagonale. Et pour « bijective », il faut une solution pour chaque (a, b, c), et une seule.`,
-  meth:`<p>Janvier 2024, ex. 6 : f a pour matrice ${M([[1,-1,0],[-2,2,0],[0,0,2]])}</p>
-<ol><li>f(x, y, z) = (x − y, −2x + 2y, 2z).</li>
-<li>f − Id a pour matrice ${M([[0,-1,0],[-2,1,0],[0,0,1]])}, donc (f − Id)(x, y, z) = (−y, −2x + y, z).</li>
-<li>(f − Id)(x, y, z) = (a, b, c) : y = −a, puis −2x + y = b donne x = (−a − b)/2, et z = c.</li>
-<li>Une solution, et une seule, pour chaque (a, b, c) : f − Id est bijective.</li></ol>`},
- {id:"libre",t:"Familles libres et liées, et la démonstration de janvier 2026",pts:1,ou:"janvier 2026, ex. 5 ; CC2 2022 et 2023, ex. 6",lect:1.5,exo:{g:"AL11",lv:3},
-  ess:`<ul><li>(u, v, w) est <b>libre</b> si au + bv + cw = 0 oblige a = b = c = 0 ; sinon elle est <b>liée</b>, et une solution non nulle donne une relation.</li>
-<li>On résout par le pivot, les vecteurs en colonnes : une colonne sans pivot, la famille est liée ; un pivot dans chaque colonne, elle est libre.</li>
-<li>Dans une démonstration, « liée » donne des coefficients pas tous nuls dont la combinaison est nulle ; « libre » dit que la seule combinaison nulle est celle où tout vaut 0.</li>
-<li>« u, v, w sont <b>linéairement indépendants</b> » (poly, page 86, et CC2 de décembre) veut dire la même chose que « (u, v, w) est libre ».</li></ul>`,
-  piege:`Liée veut dire « pas tous nuls », pas « tous non nuls ». Dans la démonstration, c'est le coefficient α de v qu'il faut montrer non nul, pour pouvoir diviser par α.`,
-  meth:`<p>Janvier 2026, ex. 5 : (v₁, …, vₖ, v) est liée et (v₁, …, vₖ) est libre. Montrer que v ∈ Vect(v₁, …, vₖ).</p>
-<ol><li>(v₁, …, vₖ, v) est liée : il existe λ₁, …, λₖ, α pas tous nuls avec λ₁v₁ + … + λₖvₖ + αv = 0.</li>
-<li>Si α = 0, il reste λ₁v₁ + … + λₖvₖ = 0 avec des λᵢ pas tous nuls : impossible, car (v₁, …, vₖ) est libre.</li>
-<li>Donc α ≠ 0, et on divise par α : v = (−λ₁/α)v₁ + … + (−λₖ/α)vₖ.</li>
-<li>v est une combinaison des vᵢ : v ∈ Vect(v₁, …, vₖ).</li></ol>`}],
+<li><b>La phrase à écrire.</b> « Le produit vaut $I₅$, donc $A$ est inversible, et : »$$A⁻¹ = ¼(A − 3I₅)$$En développant, $A⁻¹ = ¼A − ¾I₅$.</li></ol>
+<p>Souvent, l'énoncé t'aide : « calcule $A² − 6A$ ». Tu trouves un nombre fois $I$, et tu reprends à l'étape 3.</p>`},
+ {id:"vect",t:"Deux Vect égaux, un vecteur dans une intersection",pts:1,ou:"janvier 2024, ex. 3 ; CC2 2022 à 2024, ex. 1",lect:2,exo:{g:"AL14",lv:1},
+  ess:`<p><b>$Vect(a, b)$</b>, ce sont tous les vecteurs qu'on fabrique avec $a$ et $b$ : les $λa + μb$, pour tous les nombres $λ$ et $μ$.</p>
+<p><b>Ce que tu sais déjà.</b> « $w$ est-il dans $Vect(a, b)$ ? », c'est un système : $λa + μb = w$, avec $λ$ et $μ$ comme inconnues.</p>
+<p><b>$F = G$ ?</b> Il y a deux choses à montrer, jamais une seule :</p>
+<ol><li>les vecteurs qui engendrent $F$ sont dans $G$ ;</li><li>les vecteurs qui engendrent $G$ sont dans $F$.</li></ol>
+<p><b>Quand $F$ est donné par des équations</b>, c'est plus rapide : on remplace. Avec $F : x + y − z = 0$ :</p>
+<ul><li>$(1, 2, 3)$ : $1 + 2 − 3 = 0$, il est dans $F$ ;</li><li>$(1, 1, 1)$ : $1 + 1 − 1 = 1$, il n'y est pas.</li></ul>
+<p>Un seul vecteur de $G$ hors de $F$ suffit pour dire $F ≠ G$.</p>
+<p><b>$w ∈ F ∩ G$</b> veut dire : $w$ est dans $F$, et il est aussi dans $G$. Encore deux vérifications.</p>`,
+  piege:`Une seule des deux vérifications ne suffit pas pour $F = G$. Et « ça se voit » ne vaut rien : écris la combinaison, puis vérifie chaque coordonnée.`,
+  meth:`<p><b>Janvier 2024, ex. 3, fait en entier.</b> $u₁ = (0, 1, −2, 1)$, $u₂ = (1, 0, 2, −1)$, $u₃ = (3, 2, 2, −1)$ et $u₄ = (0, 0, 1, 0)$. On note $a = (1, 1, 0, 0)$ et $b = (−1, 1, −4, 2)$. Vrai ou faux, en justifiant ?</p>
+<p><b>1) $Vect(u₁, u₂, u₃) = Vect(a, b)$.</b></p>
+<ol><li><b>$a$ et $b$ avec les $u$.</b> $a = u₁ + u₂$ et $b = u₁ − u₂$.</li>
+<li><b>Les $u$ avec $a$ et $b$.</b> On additionne et on soustrait les deux égalités :$$u₁ = ½(a + b) ;; u₂ = ½(a − b)$$Et $u₃ = 2u₁ + 3u₂$, donc $u₃$ y est aussi.</li>
+<li>Les deux sens sont faits : <b>vrai</b>.</li></ol>
+<p><b>2) $a ∈ Vect(u₁, u₂) ∩ Vect(u₂, u₃, u₄)$.</b></p>
+<ol><li><b>Dans le premier</b> : $a = u₁ + u₂$, déjà vu.</li>
+<li><b>Dans le second</b> : on cherche $α$, $β$ et $γ$ tels que $αu₂ + βu₃ + γu₄ = a$.$$α + 3β = 1 ;; 2β = 1 ;; 2α + 2β + γ = 0 ;; −α − β = 0$$La deuxième donne $β = ½$, la première $α = −½$, la troisième $γ = 0$. La quatrième est vraie aussi.</li>
+<li>$a = −½u₂ + ½u₃$ : <b>vrai</b>.</li></ol>`},
+ {id:"applin",t:"Une application linéaire et sa matrice",pts:1,ou:"janvier 2024, ex. 6 ; janvier 2026, ex. 6 et 7 ; TD 5, ex. 8",lect:1.5,exo:{g:"AL12",lv:2},
+  ess:`<p><b>Une application</b> transforme un vecteur en un autre, avec une formule. Par exemple $f(x, y, z) = (x − y, 2z, x)$ : elle envoie $(1, 0, 4)$ sur $(1, 8, 1)$.</p>
+<p><b>Ce que tu sais déjà.</b> Un système s'écrit $AX = B$. Une application <b>linéaire</b>, c'est la partie de gauche : $f(X) = AX$. $A$ est la matrice de $f$, notée $Mat(f)$.</p>
+<ul><li><b>Ses lignes</b> donnent les coordonnées de $f(x, y, z)$. La ligne $(1, −1, 0)$ donne $x − y$.</li>
+<li><b>Ses colonnes</b> sont les images de $(1, 0, 0)$, de $(0, 1, 0)$ et de $(0, 0, 1)$, dans cet ordre.</li></ul>
+<p><b>Reconnaître une application linéaire.</b> Dans chaque coordonnée, il n'y a que des nombres fois $x$, $y$ et $z$. Avec une constante ($x + 1$), un produit ($xy$) ou un carré ($x²$), elle n'est pas linéaire. Pour le prouver : $f(0) ≠ 0$, ou un exemple où $f(2X) ≠ 2f(X)$.</p>
+<p><b>S'en servir.</b> Linéaire veut dire $f(X + X′) = f(X) + f(X′)$ et $f(λX) = λf(X)$. Si $f(1, 1) = (4, 3)$ et $f(0, 1) = (1, 2)$, alors :$$f(1, 0) = f(1, 1) − f(0, 1) ;; = (3, 1)$$C'est la première colonne de la matrice.</p>
+<p><b>Bijective</b> : chaque vecteur d'arrivée vient d'un vecteur de départ, et d'un seul. C'est un système $AX = B$ qui a une seule solution, quel que soit $B$. Autrement dit, $A$ est inversible.</p>`,
+  piege:`Pour $A − I₃$, on enlève 1 seulement sur la diagonale, pas partout. Et pour « bijective », il faut une solution, et une seule, pour chaque $(a, b, c)$.`,
+  meth:`<p><b>Janvier 2024, ex. 6, questions 1 et 4, faites en entier.</b> $f : ℝ³ → ℝ³$ est l'application linéaire de matrice :</p>${D("A =",M([[1,-1,0],[-2,2,0],[0,0,2]]))}
+<p>1) Expliciter $f(x, y, z)$. 4) Montrer que $f − Id$ est bijective. $Id$ est l'application qui ne change rien : $Id(X) = X$, de matrice $I₃$. (Les questions 2 et 3 portent sur le noyau et l'image, rangés « au cas où ».)</p>
+<ol><li><b>Question 1.</b> On lit les lignes.$$f(x, y, z) ;; = (x − y, −2x + 2y, 2z)$$</li>
+<li><b>Question 4 : la matrice de $f − Id$.</b> On enlève 1 sur la diagonale.${D("A − I₃ =",M([[0,-1,0],[-2,1,0],[0,0,1]]))}</li>
+<li><b>Le système.</b> On cherche $(x, y, z)$ envoyé sur $(a, b, c)$.$$−y = a ;; −2x + y = b ;; z = c$$</li>
+<li><b>On résout.</b> $y = −a$, puis $−2x = b + a$.$$x = (−a − b)/2 ;; y = −a ;; z = c$$</li>
+<li><b>La phrase à écrire.</b> « Pour chaque $(a, b, c)$, il y a une solution, et une seule : $f − Id$ est bijective. »</li></ol>`},
+ {id:"libre",t:"Famille libre ou liée",pts:1,ou:"janvier 2026, ex. 5 ; CC2 2022 et 2023, ex. 6",lect:1.5,exo:{g:"AL11",lv:3},
+  ess:`<p><b>Ce que tu sais déjà</b> : résoudre un système dont le second membre est nul. « Tout vaut 0 » marche toujours. La question ici : y a-t-il une autre solution ?</p>
+<p>On cherche les nombres $a$, $b$ et $c$ tels que $au + bv + cw = 0$.</p>
+<ul><li>Une seule solution, $a = b = c = 0$ : la famille $(u, v, w)$ est <b>libre</b>.</li>
+<li>Une autre solution existe : la famille est <b>liée</b>. Un des vecteurs se fabrique avec les autres.</li></ul>
+<p><b>Exemple.</b> $u = (1, 2, 1)$, $v = (0, 1, 1)$ et $w = (2, 3, 1)$. On met les vecteurs en colonnes, puis on fait le pivot.</p>
+${D("",M([[1,0,2],[2,1,3],[1,1,1]]))}
+<ol><li>$L₂ − 2L₁$ donne $(0, 1, −1)$, et $L₃ − L₁$ donne aussi $(0, 1, −1)$.</li>
+<li>$L₃ − L₂$ donne $(0, 0, 0)$ : la colonne 3 n'a pas de pivot, donc la famille est <b>liée</b>.</li>
+<li>La relation : $b = c$ et $a = −2c$. Avec $c = 1$ :$$−2u + v + w = 0$$</li></ol>
+<p>Avec un pivot dans chaque colonne, elle aurait été libre. « Linéairement indépendants » veut dire la même chose que « libre ».</p>`,
+  piege:`« Liée » veut dire que les nombres ne sont pas tous nuls. Certains peuvent l'être.`,
+  meth:`<p><b>Janvier 2026, ex. 5, fait en entier.</b> La famille $(v₁, …, vₖ, v)$ est liée et $(v₁, …, vₖ)$ est libre. Montrer que $v ∈ Vect(v₁, …, vₖ)$, c'est-à-dire que $v$ se fabrique avec $v₁, …, vₖ$. (Énoncé retrouvé d'après le corrigé du prof.)</p>
+<ol><li><b>On traduit « liée ».</b> Il existe des nombres $λ₁, …, λₖ$ et $α$, pas tous nuls, tels que :$$λ₁v₁ + … + λₖvₖ + αv = 0$$</li>
+<li><b>On veut isoler $v$</b>, donc diviser par $α$. Il faut d'abord montrer que $α ≠ 0$.</li>
+<li><b>Et si $α = 0$ ?</b> Il resterait $λ₁v₁ + … + λₖvₖ = 0$ avec des $λᵢ$ pas tous nuls. Impossible, car $(v₁, …, vₖ)$ est libre. Donc $α ≠ 0$.</li>
+<li><b>On divise par $α$.</b>$$v = (−λ₁/α)v₁ + … + (−λₖ/α)vₖ$$</li>
+<li><b>La phrase à écrire.</b> « $v$ est une combinaison de $v₁, …, vₖ$, donc $v ∈ Vect(v₁, …, vₖ)$. »</li></ol>`}],
  blanc:[
   {t:"Inverser grâce à une relation",ou:"comme l'ex. 4 de janvier 2024",pts:3,g:"AL10",lv:1},
   {t:"Une famille liée : la relation",ou:"CC2, ex. 6",pts:2,g:"AL11",lv:2},

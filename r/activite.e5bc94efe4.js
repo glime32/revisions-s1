@@ -3,7 +3,7 @@
    « Mon mois » et à Rempart, dont ~/rempart/tools/minutes-revision.js lit ce fichier en direct. Cas d'essai : tools/verif/minutes.js. */
 globalThis.ACTIVITE=(()=>{
 "use strict";
-const MIN=60e3,ACTIFS=new Set(["les","tr","card","cch","cchb","qm","mix","miss","pq","xb","bil","quiz","fr","vq","ev"]);
+const MIN=60e3,ACTIFS=new Set(["les","tr","card","cch","cchb","qm","mix","miss","pq","xb","bil","quiz","fr","vq","ev","f1h"]);
 /* une heure de vidéo vaut 45 min (sa demande du 29/12) */
 const VIDEO=.75;
 /* le journal est presque dans l'ordre : garder le dernier jour calculé évite des milliers de dates */

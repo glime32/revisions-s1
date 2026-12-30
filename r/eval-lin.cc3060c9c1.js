@@ -3,7 +3,7 @@
    s : d'où vient la question (cours, TD ou sujet du prof : sans source, elle sort) ; rap : le rappel en une phrase quand la notion est à revoir ;
    plusieurs valeurs dans r (« 1/3;3 ») : une case par valeur, nommée par n, ou par l découpé aux « ; » ; ens : l'ordre ne compte pas ;
    cas : les notions gardées « au cas où », jamais demandées (le noyau : son choix du 29/12, le poly n'en parle pas) ; feuille : les notions de chaque partie de f1h-lin.js. */
-(window.EVAL=window.EVAL||{}).lin={ep:"ct",cas:["kerim"],feuille:[["relation","abab"],["proj","ortho"],["libre"],["kerim"],["kerim"]],themes:[
+(window.EVAL=window.EVAL||{}).lin={ep:"ct",cas:["kerim"],feuille:[["relation","abab"],["proj","ortho"],["applin","cours"],["libre","vect"]],themes:[
 {n:"ortho",c:"distance et projeté orthogonal",rap:"Pour une distance à un plan, on part de $M$ et on suit le vecteur normal $n$ : $H = M − λn$, avec $H$ dans le plan.",q:[
  {s:"Poly, section 7.3.2 : distance d'un point à un plan",q:"Le plan $P$ a pour équation $2x − y + 2z = 0$, et $M = (3, 0, 3)$. Calcule la distance $d(M, P)$.",r:"4",m:0.8,
   e:"$n = (2, −1, 2)$ et $‖n‖ = 3$. $H = M − λn$ est dans $P$ si $12 − 9λ = 0$, donc $λ = 4/3$ et $d(M, P) = 4/3 × 3 = 4$."},

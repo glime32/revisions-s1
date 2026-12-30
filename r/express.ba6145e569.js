@@ -45,10 +45,18 @@ Object.values(window.EXPRESS||{}).forEach(E=>Object.keys(E).forEach(ep=>{const C
 const BASE={};let ADN=-1;
 function adapteTout(){const V=window.EVALUATION;if(!V||!A||ADN===A.journal().length)return;ADN=A.journal().length;
   Object.entries(window.EXPRESS||{}).forEach(([sid,E])=>Object.keys(E).filter(ep=>V.de(sid,ep)).forEach(ep=>{const C=E[ep],P=E[ep+"plus"],H=E[ep+"1h"],k=sid+"/"+ep;
-    const B=BASE[k]||(BASE[k]={n:C.notions.slice(),p:P?P.notions.slice():[],P,H,lead:C.lead,carte:C.carte}),nv=V.niveaux(sid),max=maxMin(C)-minBlanc(C);
+    const B=BASE[k]||(BASE[k]={n:C.notions.slice(),p:P?P.notions.slice():[],P,H,lead:C.lead,carte:C.carte,t:C.t,duree:C.duree,pl:P&&P.lead,pd:P&&P.duree}),nv=V.niveaux(sid);if(C.jours){C.chemin=0;C.t=B.t;C.duree=B.duree;if(P){P.lead=B.pl;P.duree=B.pd;}}const max=maxMin(C)-minBlanc(C);
     const m=n=>nv[n.id]==="revoir"?Object.assign({},n,{niv:"revoir",rap:V.rappel(sid,n.id),lect:Math.max(0.5,n.lect/2)}):nv[n.id]==="su"?Object.assign({},n,{niv:"su"}):n;
     const tous=B.n.concat(B.p).map(m),L=tous.slice(0,B.n.length).filter(n=>n.niv!=="su");
-    if(L.length===B.n.length){C.notions=L;C.lead=B.lead;C.carte=B.carte;if(P)P.notions=tous.slice(B.n.length);}
+    /* un chemin par jour (sa demande du 30/12) : jours = [[le jour, ses notions…]…], feuille = le jour de la feuille d'1 h. Le planning le suit ;
+       le reste est dans la suite */
+    if(C.jours&&V.assez(sid)){const J=C.jours.flatMap(([j,...ids])=>ids.map(id=>tous.find(n=>n.id===id)).filter(n=>n&&n.niv!=="su").map(n=>Object.assign({},n,{jour:j})));
+      C.notions=J;C.eval=C.chemin=1;C.t=C.tj;C.duree=Math.max(5,Math.round(prevu(C)/5)*5);
+      const pts=virg(J.reduce((s,n)=>s+n.pts,0)),nb=J.length+(J.length>1?" notions":" notion");
+      C.lead=`D'après ton évaluation : ${nb} à travailler, ${pts} points sur 20 (points estimés par moi), un peu chaque jour. Pour chacune : l'idée, en partant de ce que tu sais, un exercice fait en entier, puis le tien. ${C.suiteJours}`.replace(/(\d) h\b/g,"$1\u00a0h");
+      C.carte=`${nb} que tu ne sais pas encore, ${pts} points sur 20, un peu chaque jour jusqu'à l'examen.`;
+      if(P){P.notions=tous.filter(n=>!J.some(x=>x.id===n.id));P.duree=Math.round(prevu(P)/5)*5;P.lead="Ce qui n'est pas dans ton chemin par jour, puis le sujet express complet. Rien d'ici n'est dans ton planning.";}}
+    else if(L.length===B.n.length){C.notions=L;C.lead=B.lead;C.carte=B.carte;if(P)P.notions=tous.slice(B.n.length);}
     else{let t=L.reduce((s,n)=>s+minNotion(n),0);tous.slice(B.n.length).forEach(n=>{if(n.niv!=="su"&&n.pts&&!V.cas(sid,n.id)&&t+minNotion(n)<=max){L.push(n);t+=minNotion(n);}});
       const pts=virg(L.reduce((s,n)=>s+n.pts,0)),nb=L.length+(L.length>1?" notions":" notion");
       C.notions=L;C.eval=1;C.lead=`D'après ton évaluation : ${nb} à travailler, ${pts} points sur 20 (points estimés par moi). Une notion déjà vue à tes CC commence par l'exercice. À la fin, un sujet express noté sur 20.`;
@@ -95,19 +103,19 @@ function jauge(C,pts,cls,court){const P=prochainPalier(C,pts),R=palier(C,pts),re
   return `<div class="lp-bar${cls?" "+cls:""}${rep?" xp-reperes":""}" role="progressbar" aria-label="Points ${C.du} assurés" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${pts}"><i style="width:${Math.min(100,pts/20*100)}%"></i>${rep?C.paliers.map(p=>`<span class="xp-trait" style="left:${p[0]*5}%"></span><span class="xp-num" style="left:${p[0]*5}%">${p[0]}</span>`).join(""):""}</div>
    <p class="el-pt">${court?"":C.paliers.map(p=>`<b>${p[0]}</b> : ${p[1].charAt(0).toLowerCase()+p[1].slice(1)}`).join(" · ")+" · "}${P?`encore ${virg(P[0]-pts)} point${P[0]-pts>1?"s":""} pour ${P===C.paliers[0]?"la moyenne":P[1].charAt(0).toLowerCase()+P[1].slice(1)}`:R?`${R[1]} !`:""}</p>`;}
 
-function accueil(sid,ep){arrete();const C=X(sid,ep),S=SUBJ[sid],B=bilan(sid,ep),p=posDe(sid,ep),N=C.notions.length,min=prevu(C),suite=/plus$/.test(ep),H=suite?null:heure(C),passe=Math.round(p.ms/60e3),PL=X(sid,ep+"plus");
+function accueil(sid,ep){arrete();const C=X(sid,ep),S=SUBJ[sid],B=bilan(sid,ep),p=posDe(sid,ep),N=C.notions.length,min=prevu(C),suite=/plus$/.test(ep),H=suite||C.chemin?null:heure(C),passe=Math.round(p.ms/60e3),PL=X(sid,ep+"plus");
   const ou=p.i<N?`Reprendre : ${C.notions[p.i].t}`:"Reprendre : le sujet express";
   const neuf=!p.ms&&!Object.keys(B.essais).length&&!B.blancs.length;
   const R=A.exam(S).id===ep?aRevoir(sid):{};
-  const lignes=C.notions.map((n,k)=>`<a href="${base(sid,ep)}/n/${k}"${B.ok[n.id]?"":` class="zero"`}><span>${k+1}. ${n.t}<small>${n.ou} · ${Math.round(minNotion(n))} min${R[n.id]?` · à revoir d'après ton bilan ${duEp(R[n.id])}`:""}</small></span><b>${B.ok[n.id]?"✓ ":""}${virg(n.pts)} pt${n.pts>1?"s":""}</b></a>`).join("")+
+  const lignes=C.notions.map((n,k)=>`<a href="${base(sid,ep)}/n/${k}"${B.ok[n.id]?"":` class="zero"`}><span>${k+1}. ${n.t}<small>${n.jour?A.dayName(n.jour,false,true)+" · ":""}${n.ou} · ${Math.round(minNotion(n))} min${R[n.id]?` · à revoir d'après ton bilan ${duEp(R[n.id])}`:""}</small></span><b>${B.ok[n.id]?"✓ ":""}${virg(n.pts)} pt${n.pts>1?"s":""}</b></a>`).join("")+
     `<a href="${base(sid,ep)}/sujet"${B.blancs.length?"":` class="zero"`}><span>${N+1}. Le sujet express, noté sur 20<small>${C.blanc.length} questions comme ${C.au} · ${minBlanc(C)} min</small></span><b>${B.meilleur!=null?virg(B.meilleur)+" / 20":"—"}</b></a>`;
   $("#main").className="s-"+sid;
   $("#main").innerHTML=`<div class="page s-${sid}"><a class="back" href="${suite?base(sid,paire(ep)[0]):"#/"+sid}">‹ ${suite?X(sid,paire(ep)[0]).t:S.name}</a><h1 class="stitle">${C.t}</h1>
    <p class="hlead">${C.lead} Temps prévu : ${virg(min)} min.</p>${lien1h(sid,ep)?`<p><b>Une heure et c'est tout ?</b> ${X(sid,ep+"1h").notions.length} notions et un sujet express court, en une heure. Ce que tu y réussis compte aussi ici.</p><div class="acts">${lien1h(sid,ep)}</div>`:H?`<p><b>Une heure et c'est tout ?</b> Fais ${H.k<N?`les notions 1 à ${H.k}`:`les ${N} notions`} : environ ${H.min} min, ${virg(H.pts)} points sur 20. Puis arrête-toi, c'est fini. Le sujet express (${minBlanc(C)} min) est pour un autre jour.</p>`:""}
    <section class="el-recap"><p class="el-gros"><span class="el-n">${virg(B.pts)}</span> points ${C.du} sur 20 que tu sais aller chercher</p>${jauge(C,B.pts)}${B.dernier?`<p class="el-pt">Dernier sujet express : ${virg(B.dernier.note)} sur 20${B.meilleur>B.dernier.note?` (meilleur : ${virg(B.meilleur)})`:""}.</p>`:""}</section>
-   <div class="acts"><a class="btn pri big" href="${base(sid,ep)}/go">${neuf?`Commencer · ${dureeTxt(C)} chrono`:ou}</a>${neuf?"":`<button class="btn" id="xp-zero">Tout recommencer</button>`}${p.i<N?`<a class="btn" href="${base(sid,ep)}/sujet">Aller au sujet express</a>`:""}</div>
+   <div class="acts"><a class="btn pri big" href="${base(sid,ep)}/go">${C.chemin&&p.i<N?"La séance du jour":neuf?`Commencer · ${dureeTxt(C)} chrono`:ou}</a>${neuf?"":`<button class="btn" id="xp-zero">Tout recommencer</button>`}${p.i<N?`<a class="btn" href="${base(sid,ep)}/sujet">Aller au sujet express</a>`:""}</div>
    ${neuf?"":`<p class="muted">Chrono : ${passe} min sur ${maxMin(C)}.</p>`}
-   <h2>${C.liste||"Le parcours, ce qui rapporte le plus d'abord"}</h2><div class="el-bar">${lignes}</div>
+   <h2>${C.liste||(C.chemin?"Le parcours, jour par jour":"Le parcours, ce qui rapporte le plus d'abord")}</h2><div class="el-bar">${lignes}</div>
    ${PL&&PL.notions.some(n=>n.niv==="su")?`<details class="ex"><summary><span>Tu sais déjà : ${(L=>L.length+" notion"+(L.length>1?"s":"")+", "+virg(L.reduce((s,n)=>s+n.pts,0))+" points")(PL.notions.filter(n=>n.niv==="su"))}</span></summary><div class="body"><div class="el-bar">${PL.notions.filter(n=>n.niv==="su").map(n=>`<a href="${base(sid,ep+"plus")}/notion/${n.id}"><span>${n.t}</span><b>✓ ${virg(n.pts)} pt${n.pts>1?"s":""}</b></a>`).join("")}</div></div></details>`:""}
    ${PL&&PL.notions.some(n=>n.niv!=="su")?`<h2>Si tu as le temps</h2><p>Pas compris dans les ${dureeTxt(C)}, et jamais dans ton planning : ${PL.notions.filter(n=>n.niv!=="su").map(n=>n.t.charAt(0).toLowerCase()+n.t.slice(1)).join(" ; ")}, puis le sujet express complet.</p><div class="acts"><a class="btn" href="${base(sid,ep+"plus")}">La suite · ${dureeTxt(PL)}</a></div>`:""}</div>`;
   const z=$("#xp-zero");if(z)z.addEventListener("click",()=>{garde(sid,ep,{i:0,st:0,k:(p.k||0)+1,ms:0,bq:0,bres:[],bk:(p.bk||0)+1});accueil(sid,ep);});}
@@ -137,7 +145,7 @@ const enSeance=(sid,ep,id)=>{const o=seLit();return o&&!o.fin&&o.sid===sid&&o.ep
 /* quand s'arrêter : à la fin du bloc, le bloc suivant du jour ou « c'est fini » ; au milieu, une pause toutes les 25 min de travail (chrono du parcours) */
 function motPause(se,finBloc,ms){
   if(finBloc){let J=null;try{J=A.blocsDuJour();}catch(x){}
-    return J?`<p id="xp-pause"><b>Bloc fini.</b> Fais 5 min de pause, loin de l'écran. Il reste un bloc aujourd'hui : ${J.N[0].ids.length?`${J.N[0].ids.length} notion${J.N[0].ids.length>1?"s":""}`:"le sujet express"}, ${J.N[0].min} min.</p>`:`<p id="xp-pause"><b>C'est fini pour aujourd'hui.</b> Repose-toi : la suite est déjà placée sur tes prochains jours.</p>`;}
+    return J?`<p id="xp-pause"><b>Bloc fini.</b> Fais 5 min de pause, loin de l'écran. Il reste un bloc aujourd'hui : ${J.N[0].ids.length?`${J.N[0].ids.length} notion${J.N[0].ids.length>1?"s":""}`:J.N[0].h?"la feuille d'une heure":"le sujet express"}, ${J.N[0].min} min.</p>`:`<p id="xp-pause"><b>C'est fini pour aujourd'hui.</b> Repose-toi : la suite est déjà placée sur tes prochains jours.</p>`;}
   if(ms-(se.ms0||0)<SEANCE*60e3)return "";se.ms0=ms;seEcrit(se);
   return `<p id="xp-pause"><b>${SEANCE} minutes de travail.</b> Si tu fatigues, fais 5 min de pause : ta place est gardée.</p>`;}
 function notion(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),N=C.notions.length;if(p.i>=N)return sujet(sid,ep);
@@ -212,11 +220,12 @@ function note(sid,ep){const C=X(sid,ep),p=posDe(sid,ep),Q=C.blanc,sur=surBlanc(C
 function route(sid,ep,parts){const C=X(sid,ep);if(!C||!SUBJ[sid]){location.replace("#/entrainer");return;}
   const a=parts[0];
   if(!a)return accueil(sid,ep);
+  if(a==="go"&&C.chemin&&C.notions.some(n=>!bilan(sid,ep).ok[n.id])){location.replace(base(sid,ep)+"/seance");return;}
   if(a==="go"){const p=posDe(sid,ep);return p.i>=C.notions.length?sujet(sid,ep):notion(sid,ep);}
   if(a==="n"){const k=+parts[1],p=posDe(sid,ep);if(k>=0&&k<C.notions.length&&p.i!==k){p.i=k;p.st=0;garde(sid,ep,p);}return notion(sid,ep);}
   if(a==="sujet"){const p=posDe(sid,ep);if(p.i<C.notions.length||p.st===0||p.bq>=C.blanc.length){p.i=C.notions.length;p.st=0;p.bq=0;p.bres=[];garde(sid,ep,p);}return sujet(sid,ep);}
   if(a==="notion"&&parts[1]){const k=C.notions.findIndex(n=>n.id===parts[1]);if(k>=0){const p=posDe(sid,ep);p.i=k;p.st=parts[2]==="exo"&&C.notions[k].exo?2:0;garde(sid,ep,p);}return notion(sid,ep);}
-  if(a==="seance"){const S0=seance();if(S0&&S0.sid===sid&&S0.ep===ep&&S0.sujet){location.replace(base(sid,ep)+"/sujet");return;}
+  if(a==="seance"){const S0=seance();if(S0&&S0.sid===sid&&S0.ep===ep&&S0.sujet){location.replace(S0.h||base(sid,ep)+"/sujet");return;}
     const bon=S0&&S0.sid===sid&&S0.ep===ep&&S0.ids.length,ok=bilan(sid,ep).ok,se=seLit(),reprise=se&&se.sid===sid&&se.ep===ep&&!se.fin&&se.ids.some(id=>!ok[id]);
     /* le planning a changé entre l'affichage du bouton et le clic (le temps du jour vient d'être compté) : on ouvre quand même un bloc de cette matière */
     const ids=bon?S0.ids:[];if(!bon&&!reprise){let t=0;for(const n of C.notions){if(ok[n.id])continue;const m=minNotion(n);if(ids.length&&t+m>30)break;ids.push(n.id);t+=m;}if(!ids.length){location.replace(base(sid,ep));return;}}
@@ -239,13 +248,13 @@ function carte(){const main=$("#main");if(!main)return;const pg0=main.querySelec
   if(pg0&&(location.hash||"#/").replace(/^#\/?/,"")===""&&!pg0.querySelector(".xp-notes")){const h=notes(pg0);if(h){const pr=pg0.querySelector(".tiroir.prog"),h1=pg0.querySelector("h1");if(pr)pr.insertAdjacentHTML("afterend",h);else if(h1)h1.insertAdjacentHTML("afterend",h);}}
   const h=(location.hash||"#/").slice(2).split("/").filter(Boolean);
   if(h[0]==="lecon"&&SUBJ[h[1]]&&h[2])return encadreLecon(main,h[1],h[2]);
-  if(main.querySelector(".xp-carte,.xp-vers"))return;
+  if(main.querySelector(".xp-carte:not(.xp-niveau),.xp-vers"))return;
   const pg=main.querySelector(".page");if(!pg)return;
   if(!h.length)return accueilJour(pg);
   const L=h.length===1&&SUBJ[h[0]]?aVenir(h[0]):proche().filter(x=>!h.length||h[0]==="entrainer"&&h.length===1);if(!L.length)return;
   const html=L.map(x=>{const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),p=posDe(x.sid,x.ep),quand=x.j===0?"aujourd'hui":x.j===1?"demain":A.dayName(x.E.day,false,true);
     /* la feuille seulement sur la page de sa matière : dans « S'entraîner », huit cartes de plus noyaient la page */
-    return `${h[0]===x.sid&&(SUBJ[x.sid].fiches||{})[x.ep]||""}<section class="el-recap xp-carte"><p class="prekick">${x.E.label} ${SUBJ[x.sid].name} ${quand}${x.E.start?" à "+x.E.start.replace(":00"," h").replace(":"," h "):""}</p><p><b>${C.t}</b> : ${C.carte}</p>${jauge(C,B.pts)}<div class="acts"><a class="btn pri big" href="${base(x.sid,x.ep)}/go">${p.ms?"Reprendre":`Commencer · ${dureeTxt(C)} chrono`}</a><a class="btn" href="${base(x.sid,x.ep)}">Le parcours</a>${lien1h(x.sid,x.ep)}</div></section>`;}).join("");
+    return `${h[0]===x.sid&&(SUBJ[x.sid].fiches||{})[x.ep]||""}<section class="el-recap xp-carte"><p class="prekick">${x.E.label} ${SUBJ[x.sid].name} ${quand}${x.E.start?" à "+x.E.start.replace(":00"," h").replace(":"," h "):""}</p><p><b>${C.t}</b> : ${C.carte}</p>${jauge(C,B.pts)}<div class="acts"><a class="btn pri big" href="${base(x.sid,x.ep)}/go">${C.chemin?"La séance du jour":p.ms?"Reprendre":`Commencer · ${dureeTxt(C)} chrono`}</a><a class="btn" href="${base(x.sid,x.ep)}">Le parcours</a>${lien1h(x.sid,x.ep)}</div></section>`;}).join("");
   const h1=pg.querySelector("h1");let apres=h1;if(apres&&apres.nextElementSibling&&apres.nextElementSibling.matches(".hlead,.lead"))apres=apres.nextElementSibling;
   if(h.length===1&&SUBJ[h[0]]&&h1)apres=h1;
   if(apres)apres.insertAdjacentHTML("afterend",html);else pg.insertAdjacentHTML("afterbegin",html);
@@ -267,8 +276,20 @@ function accueilJour(pg){const L=proche(),S0=seance(),G=gagne(),BL=aBilanner(),/
 function pageParcours(){const L=A.SIDS.flatMap(sid=>aVenir(sid)).sort((a,b)=>a.j-b.j);
   const C0=L.length?X(L[0].sid,L[0].ep):null,leg=C0?C0.paliers.map(p=>`<b>${p[0]}</b> : ${p[1].charAt(0).toLowerCase()+p[1].slice(1)}`).join(", "):"";
   $("#main").innerHTML=`<div class="page wide"><a class="back" href="#/">‹ Aujourd'hui</a><h1>Tes parcours</h1><p class="lead">Pour chaque épreuve, les exercices qui rapportent le plus de points d'abord, puis un sujet express noté sur 20.${leg?` Sur chaque barre, ${leg}.`:""}</p>${L.map(x=>{const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),p=posDe(x.sid,x.ep);
-    return `<section class="el-recap xp-carte"><p class="prekick">${x.E.label} ${SUBJ[x.sid].name} · ${quandEp(x)}${x.E.start&&!x.E.report?" à "+x.E.start.replace(":00"," h").replace(":"," h "):""}</p><p><b>${C.t}</b> : ${C.carte}</p>${jauge(C,B.pts,"",true)}<div class="acts"><a class="btn pri" href="${base(x.sid,x.ep)}/go">${p.ms?"Reprendre":`Commencer · ${dureeTxt(C)} chrono`}</a><a class="btn" href="${base(x.sid,x.ep)}">Le parcours</a>${lien1h(x.sid,x.ep)}</div></section>`;}).join("")||`<p class="muted">Aucune épreuve à venir n'a de parcours.</p>`}</div>`;
+    return `<section class="el-recap xp-carte"><p class="prekick">${x.E.label} ${SUBJ[x.sid].name} · ${quandEp(x)}${x.E.start&&!x.E.report?" à "+x.E.start.replace(":00"," h").replace(":"," h "):""}</p><p><b>${C.t}</b> : ${C.carte}</p>${jauge(C,B.pts,"",true)}<div class="acts"><a class="btn pri" href="${base(x.sid,x.ep)}/go">${C.chemin?"La séance du jour":p.ms?"Reprendre":`Commencer · ${dureeTxt(C)} chrono`}</a><a class="btn" href="${base(x.sid,x.ep)}">Le parcours</a>${lien1h(x.sid,x.ep)}</div></section>`;}).join("")||`<p class="muted">Aucune épreuve à venir n'a de parcours.</p>`}</div>`;
   window.scrollTo(0,0);}
+
+/* « un chemin par jour jusqu'à lundi » (30/12) : ce que le planning a posé pour les épreuves qui ont un chemin, un jour par ligne, sous le gros bouton */
+const feuilleFaite=(sid,ep)=>A.journal().some(e=>e.k==="f1h"&&e.s===sid&&e.ep===ep);
+function carteChemin(P){const EP=Object.keys(window.EXPRESS||{}).flatMap(sid=>{const S=SUBJ[sid],E=S&&A.exam(S),C=E&&X(sid,E.id);return C&&C.chemin&&A.examStart(S)>A.NOW()?[{sid,E,C}]:[];}).sort((a,b)=>a.E.day<b.E.day?-1:1);if(!EP.length)return "";
+  const t0=A.today(),fin=EP[EP.length-1].E,court=(sid,n)=>((((window.EVAL||{})[sid]||{themes:[]}).themes.find(T=>T.n===n.id)||{}).c||n.t),jour=d=>d===t0?"Aujourd'hui":d===A.addDays(t0,1)?"Demain":A.dayName(d,false,true).replace(/^./,c=>c.toUpperCase()),L=[];
+  EP.forEach(({sid,E,C})=>{const S=SUBJ[sid],par={};P.blocks.forEach(b=>{if(b.sid!==sid)return;b.tasks.forEach(id=>{const t=S.TB[id];if(!/^xp-/.test(id)||!t)return;const o=par[b.day]=par[b.day]||{q:[],min:0,h:""};o.min+=t.min;
+      if(t.notions.length)o.q.push(...t.notions.map(i=>court(sid,C.notions.find(n=>n.id===i))));else{o.q.push("la feuille d'une heure");o.h=t.h;}o.un=o.un||t.notions[0];});});
+    Object.entries(par).forEach(([d,o])=>L.push({d,o:d+"1",h:`<a class="s-${sid}" href="${d===t0?base(sid,E.id)+"/seance":o.un?base(sid,E.id)+"/notion/"+o.un:o.h}"><span>${jour(d)} · ${nomCourt(sid)}<small>${o.q.join(", ")}</small></span><b>${o.min} min</b></a>`}));
+    L.push({d:E.day,o:E.day+"0",h:`<div class="s-${sid}"><span>${jour(E.day)} · Examen ${/^[AÉE]/.test(nomCourt(sid))?"d'":"de "}${nomCourt(sid)}</span><b>${E.start.replace(":00"," h").replace(":"," h ")}</b></div>`});});
+  L.sort((a,b)=>a.o<b.o?-1:1);
+  const ok=EP.flatMap(({sid,E,C})=>{const B=bilan(sid,E.id).ok;return C.notions.filter(n=>B[n.id]).map(n=>court(sid,n)).concat(feuilleFaite(sid,E.id)?["la feuille d'"+nomCourt(sid)]:[]);});
+  return tx(`<section class="el-recap xp-chemin"><p class="prekick">Ton chemin jusqu'à ${A.dayName(fin.day).split(" ")[0]}</p>${ok.length?`<p class="el-pt"><b>Déjà fait :</b> ${ok.join(", ")}.</p>`:""}<div class="el-bar">${L.map(x=>x.h).join("")}</div><p class="muted">D'après ton évaluation, à ta vitesse. Un jour raté se replace tout seul.</p></section>`);}
 
 /* choix 73a : la séance du jour, le plus court chemin vers la note : les notions pas encore réussies de l'épreuve la plus proche (25 min au plus), puis les cartes en rouge */
 const SEKEY="rev-s1-seance",SEANCE=25;
@@ -278,7 +299,7 @@ const rouges=sid=>{const S=SUBJ[sid],st=A.ST&&A.ST[sid];return S&&st&&st.review&
 /* quand le planning pose des blocs du parcours aujourd'hui, la séance est le premier bloc, avec les notions qu'annonce le gros bouton ; les cartes en rouge viennent après le dernier */
 function seance(){if(A.REPOS[A.today()])return null;const J=A.blocsDuJour();
   if(J&&X(J.sid,J.ep)){const E=A.exam(SUBJ[J.sid]),x={sid:J.sid,ep:J.ep,E,j:Math.round((new Date(E.day+"T12:00")-new Date(A.today()+"T12:00"))/864e5)},b=J.N[0],r=J.N.length>1?0:Math.min(rouges(J.sid),10);
-    return {sid:J.sid,ep:J.ep,x,C:X(J.sid,J.ep),B:bilan(J.sid,J.ep),ids:b.ids.slice(),rouges:r,sujet:!b.ids.length,min:Math.max(5,Math.round(b.min+r*0.5))};}
+    return {sid:J.sid,ep:J.ep,x,C:X(J.sid,J.ep),B:bilan(J.sid,J.ep),ids:b.ids.slice(),rouges:r,sujet:!b.ids.length,h:b.h,min:Math.max(5,Math.round(b.min+r*0.5))};}
   const x=proche()[0];if(!x)return null;const C=X(x.sid,x.ep),B=bilan(x.sid,x.ep),r=Math.min(rouges(x.sid),10),ids=[],R=aRevoir(x.sid);let t=r*0.5;
   for(const n of C.notions.slice().sort((a,b)=>!!R[b.id]-!!R[a.id])){if(B.ok[n.id])continue;const m=minNotion(n);if(ids.length&&t+m>SEANCE)break;ids.push(n.id);t+=m;}
   if(!ids.length&&!r)return null;return {sid:x.sid,ep:x.ep,x,C,B,ids,rouges:r,min:Math.max(5,Math.round(t))};}
@@ -425,5 +446,5 @@ EXT.init=function(A0){const ext=init0.call(EXT,A0);A=A0;
     document.addEventListener("visibilitychange",()=>{if(document.hidden){if(CH)tic();envoie();}else if(CH)CH.t=Date.now();},true);
     setTimeout(()=>{try{new MutationObserver(carte).observe($("#main"),{childList:true});carte();}catch(e){console.error(e);}},0);}catch(e){console.error(e);}
   return ext;};
-window.EXPRESS_OUTILS={adapteTout,lienNotion,toutes,aBilanner,aRevoir,bilan,prevu,minNotion,minBlanc,surBlanc,posDe,proche,seance,aVenir,notionsDeLecon:(s,l)=>notionsDeLecon(s,l),leconsReussies:s=>leconsReussies(s),gagne:()=>gagne(),retourSeance:(s,l)=>retourSeance(s,l),seanceFinie:()=>seanceFinie()};/* pour les essais */
+window.EXPRESS_OUTILS={adapteTout,carteChemin,feuilleFaite,lienNotion,toutes,aBilanner,aRevoir,bilan,prevu,minNotion,minBlanc,surBlanc,posDe,proche,seance,aVenir,notionsDeLecon:(s,l)=>notionsDeLecon(s,l),leconsReussies:s=>leconsReussies(s),gagne:()=>gagne(),retourSeance:(s,l)=>retourSeance(s,l),seanceFinie:()=>seanceFinie()};/* pour les essais */
 })();

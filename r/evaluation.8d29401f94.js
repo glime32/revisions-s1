@@ -18,16 +18,16 @@ const horloge=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60
 
 /* ce que dit le journal, relu seulement quand il a grandi */
 let MJ={n:-1};
-function lu(){const J=A.journal();if(MJ.n===J.length)return MJ;const ev={},cc={},neuf=()=>({ms:0,de:0,min:BUDGET,L:[],rep:{}});
+function lu(){const J=A.journal();if(MJ.n===J.length)return MJ;const ev={},cc={},neuf=()=>({ms:0,de:0,min:BUDGET,L:[],rep:{},t:{}});
   const met=(c,v,t)=>{if(!cc[c]||t>=cc[c].t)cc[c]={v,t};};
   J.forEach(e=>{
     if(e.k==="ev"){if(e.raz){ev[e.s]=neuf();return;}const o=ev[e.s]||(ev[e.s]=neuf());if(e.plus){o.de=o.ms;o.min=e.plus;return;}
       /* tp : le temps devant la question, page affichée et fenêtre devant ; ms sert aux minutes travaillées */
-      o.L.push(e);o.ms+=Math.min(e.tp==null?e.ms||0:e.tp,5*60e3);(o.rep[e.n]=o.rep[e.n]||{})[e.q]=e.r;}
+      o.L.push(e);o.t[e.n]=e.t;o.ms+=Math.min(e.tp==null?e.ms||0:e.tp,5*60e3);(o.rep[e.n]=o.rep[e.n]||{})[e.q]=e.r;}
     else if(e.k==="cch")met(e.s+"/"+e.ep+"/"+e.n,e.ok?"su":"rate",e.t);
     else if(e.k==="bep")Object.entries(e.n||{}).forEach(([n,v])=>met(e.s+"/"+e.ep+"/"+n,v==="r"?"su":v==="m"?"moitie":"rate",e.t));});
   return MJ={n:J.length,ev,cc};}
-const evDe=sid=>lu().ev[sid]||{ms:0,de:0,min:BUDGET,L:[],rep:{}},resteMs=o=>o.min*60e3-o.ms+o.de;
+const evDe=sid=>lu().ev[sid]||{ms:0,de:0,min:BUDGET,L:[],rep:{},t:{}},resteMs=o=>o.min*60e3-o.ms+o.de;
 const epDe=sid=>{const S=A.SUBJ[sid],i=(A.examsOf(S)||[]).findIndex(e=>e.id===V[sid].ep);return i>=0?A.examAt(S,i):null;};
 /* les matières dont l'examen est à venir, dans l'ordre des examens */
 const matieres=()=>Object.keys(V).filter(s=>A.SUBJ[s]).map(sid=>({sid,E:epDe(sid)})).filter(x=>x.E&&x.E.day&&A.NOW()<new Date(x.E.day+"T"+(x.E.start||"23:59")))
@@ -39,14 +39,16 @@ const brut=(sid,h)=>V[sid].nf?`<div class="nf">${h}</div>`:h;
 const estCas=(sid,n)=>(V[sid]&&V[sid].cas||[]).includes(n);
 const themeDe=(sid,n)=>V[sid].themes.find(T=>T.n===n);
 /* sa dernière réponse connue sur la notion : même notion aux CC (T.av : « épreuve/notion »), ou déjà faite dans le parcours de l'examen */
-function avant(sid,n){const T=themeDe(sid,n),cc=lu().cc;let d=null;
-  (T&&T.av||[]).concat([V[sid].ep+"/"+n,V[sid].ep+"plus/"+n]).forEach(r=>{const x=cc[sid+"/"+r];if(x&&(!d||x.t>=d.t))d=x;});return d?d.v:"";}
+const avant=(sid,n)=>(derniere(sid,n)||{}).v||"";
+function derniere(sid,n){const T=themeDe(sid,n),cc=lu().cc;let d=null;
+  (T&&T.av||[]).concat([V[sid].ep+"/"+n,V[sid].ep+"plus/"+n]).forEach(r=>{const x=cc[sid+"/"+r];if(x&&(!d||x.t>=d.t))d=x;});return d;}
 const reussie=(sid,n)=>["","plus","1h"].some(x=>(lu().cc[sid+"/"+V[sid].ep+x+"/"+n]||{}).v==="su");
 
-/* su : retiré ; revoir : l'exercice d'abord ; apprendre : l'explication d'abord ; "" : rien de connu */
-function niveau(sid,n){const R=evDe(sid).rep[n],av=avant(sid,n);
+/* su : retiré ; revoir : l'exercice d'abord ; apprendre : l'explication d'abord ; "" : rien de connu. Ratée à l'évaluation, une notion
+   s'explique d'abord, même réussie à un CC d'avant (30/12) ; réussie depuis dans le parcours, elle est à revoir */
+function niveau(sid,n){const O1=evDe(sid),R=O1.rep[n],d=derniere(sid,n),av=d?d.v:"";
   if(R){const r=Object.values(R),juste=r.includes(1);if(r.every(x=>x===1))return "su";
-    return juste||!r.includes(-1)&&(av==="su"||av==="moitie")?"revoir":"apprendre";}
+    return juste||d&&d.t>O1.t[n]&&av!=="rate"?"revoir":"apprendre";}
   return av?"revoir":"";}
 let NV={};
 function niveaux(sid){if(!V[sid]||!A)return {};const m=NV[sid],J=A.journal().length;if(m&&m.n===J)return m.o;
@@ -159,7 +161,7 @@ function route(p){clearInterval(TIC);const sid=p[0];if(sid==="go"){const x=proch
 /* sur Aujourd'hui, sous le gros bouton : une carte tant que ce n'est pas fini, un lien ensuite */
 function carte(){const L=matieres(),P=prochaine();if(!L.length)return "";const nf=L.filter(x=>fait(x.sid)).length;
   if(!P)return `<p class="gomore"><a href="#/evaluer">Ton niveau dans chaque matière</a></p>`;
-  return `<section class="el-recap xp-carte"><p class="prekick">Ton niveau avant les examens · ${nf} matière${nf>1?"s":""} sur ${L.length}</p><p><b>7 min par matière</b>, en partant de tes CC1 et CC2. Ensuite, tes feuilles, tes parcours et ta séance du jour enlèvent ce que tu sais.</p><div class="acts"><a class="btn pri" href="#/evaluer/${P.sid}/go">${commence(P.sid)?"Reprendre":"Commencer"} : ${NOM[P.sid]}</a><a class="btn" href="#/evaluer">Voir tout</a></div></section>`;}
+  return `<section class="el-recap xp-carte xp-niveau"><p class="prekick">Ton niveau avant les examens · ${nf} matière${nf>1?"s":""} sur ${L.length}</p><p><b>7 min par matière</b>, en partant de tes CC1 et CC2. Ensuite, tes feuilles et tes parcours enlèvent ce que tu sais.</p><div class="acts"><a class="btn pri" href="#/evaluer/${P.sid}/go">${commence(P.sid)?"Reprendre":"Commencer"} : ${NOM[P.sid]}</a><a class="btn" href="#/evaluer">Voir tout</a></div></section>`;}
 
 /* finie, ou quatre réponses : assez pour refaire la feuille. Finie puis continuée, elle reste refaite */
 window.EVALUATION={assez:sid=>fait(sid)||evDe(sid).L.length>3||evDe(sid).min!==BUDGET,jamaisPosees,carte,niveaux,fait,commence,estimation,parNiveau,suivante,matieres,est,juge,noms,forme,avant,rappel:(sid,n)=>(themeDe(sid,n)||{}).rap||"",

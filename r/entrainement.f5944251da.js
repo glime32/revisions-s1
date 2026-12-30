@@ -778,11 +778,11 @@ function elan(){const J=A.journal(),der=J.length?J[J.length-1].i:"";if(EL.n===J.
   let serie=0,run=[];const semR={};
   jours.forEach(j=>{if(j.x===t0)return;const l=lundiDe(j.x);
     if(j.utile){j.st="u";serie++;run=[];}
-    else if((A.REPOS||{})[j.x]){j.st="r";j.plan=true;}/* repos prévu au planning (24, 25, 31/12, 1/01) : la série ne bouge pas, et le repos de la semaine reste à prendre */
+    else if((A.REPOS||{})[j.x]||(A.LEGER||{})[j.x]){j.st="r";j.plan=true;}/* repos prévu au planning (24, 25/12), ou jour léger (31/12, 1/01) : la série ne bouge pas, et le repos de la semaine reste à prendre */
     else{j.st=semR[l]?"m":(semR[l]=1,"r");run.push(j.st);if(run.length>=3||(run.length===2&&!run.includes("r"))){serie=0;j.casse=true;}}
     j.serie=serie;});
   const auj=jr(t0);if(!jours.length){auj.travail=0;auj.ent=auj.dus===0;auj.obj=false;auj.utile=false;auj.rang=0;}
-  auj.st=auj.utile?"u":"?";auj.serie=serie+(auj.utile?1:0);auj.plan=!auj.utile&&!!(A.REPOS||{})[t0];
+  auj.st=auj.utile?"u":"?";auj.serie=serie+(auj.utile?1:0);auj.plan=!auj.utile&&!!((A.REPOS||{})[t0]||(A.LEGER||{})[t0]);
   const stAuj=semR[lundiDe(t0)]?"m":"r",run2=run.concat(stAuj),danger=!auj.utile&&!auj.plan&&serie>0&&(run2.length>=3||(run2.length===2&&!run2.includes("r")));
   const ouverts=Object.keys(dern).filter(id=>dern[id].r===0&&GEN.par[id]&&!(E[id]&&E[id].val)).map(id=>({d:GEN.par[id],x:dern[id].x})).sort((a,b)=>b.x<a.x?-1:1);
   const R={D,jours,auj,serie:auj.serie,run,danger,ouverts,semR,debut};
