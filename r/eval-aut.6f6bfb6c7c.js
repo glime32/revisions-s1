@@ -6,7 +6,7 @@
  {s:"Tombé en janvier 2026, ex. 4, question 1",q:`L est formé des mots qui finissent par ab, soit ${E("(a + b)*ab")}. Quel est le quotient de L par a ?`,r:0,m:0.6,o:[E("(a + b)*ab + b"),E("(a + b)*ab"),E("(a + b)*b"),E("b")],
   e:"Après un a, soit on écrit encore un mot qui finit par ab, soit on écrit seulement b : le a est déjà là."}]},
 {n:"det",c:"déterminiser",rap:"Un état par groupe : pour chaque lettre, on réunit les endroits où va chaque état du groupe.",q:[
- {s:"Tombé en janvier 2026, ex. 3",q:"Départ : 1. La lettre a mène de 1 à 1 et de 1 à 2. La lettre b mène de 1 à 1 et de 2 à 3. Dans quel groupe d'états est-on après avoir lu ab ?",r:"1;3",f:"état ; état",m:0.6,
+ {s:"Tombé en janvier 2026, ex. 3",q:"Départ : 1. La lettre a mène de 1 à 1 et de 1 à 2. La lettre b mène de 1 à 1 et de 2 à 3. Dans quel groupe d'états est-on après avoir lu ab ?",r:"1;3",ens:1,n:["état","état"],m:0.6,
   e:"Après a : {1, 2}. Avec b, 1 va en 1 et 2 va en 3 : {1, 3}."},
  {s:"Tombé en janvier 2026, ex. 3",q:"Même genre d'automate. Départ : 1. a : 1 → 1, 1 → 2. b : 1 → 1, 2 → 3. Rien ne part de 3. Combien de groupes a l'automate déterminisé ?",r:"3",m:0.9,
   e:"{1}, {1, 2} et {1, 3}. De {1, 3}, a mène à {1, 2} et b à {1} : rien de nouveau."}]},

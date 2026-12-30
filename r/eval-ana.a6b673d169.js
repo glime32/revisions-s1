@@ -14,7 +14,7 @@
 {n:"adjacentes",c:"suites adjacentes",av:["cc1/adjacentes"],rap:"L'une croît, l'autre décroît, $u_{n} ≤ v_{n}$, et l'écart tend vers $0$ : elles ont la même limite.",q:[
  {s:"Cours, chapitre 2 ; tombé en janvier 2026, ex. 2",q:"$u_{n} = 5 − 2/n$ et $v_{n} = u_{n} + k/n$, avec $n ≥ 1$. Donne le plus petit entier $k$ pour lequel $(v_{n})$ est strictement décroissante.",r:"3",l:"$k$",m:0.8,
   e:"$v_{n} = 5 + (k − 2)/n$ : strictement décroissante quand $k − 2 &gt; 0$. Le plus petit entier est $3$."},
- {s:"Tombé en janvier 2026, ex. 2, et au CC1 de 2025, ex. 2",q:"$a_{0} = 0$, $b_{0} = 6$, $a_{n+1} = (2a_{n} + b_{n})/3$ et $b_{n+1} = (a_{n} + 2b_{n})/3$. Alors $b_{n} − a_{n} = 6q^{n}$. Donne $q$, puis la limite commune.",r:"1/3;3",l:"$q$ ; $ℓ$",f:"q ; ℓ",m:1.3,
+ {s:"Tombé en janvier 2026, ex. 2, et au CC1 de 2025, ex. 2",q:"$a_{0} = 0$, $b_{0} = 6$, $a_{n+1} = (2a_{n} + b_{n})/3$ et $b_{n+1} = (a_{n} + 2b_{n})/3$. Alors $b_{n} − a_{n} = 6q^{n}$. Donne $q$, puis la limite commune.",r:"1/3;3",l:"$q$ ; $ℓ$",m:1.3,
   e:"$b_{n+1} − a_{n+1} = (b_{n} − a_{n})/3$ : $q = 1/3$. Et $a_{n+1} + b_{n+1} = a_{n} + b_{n} = 6$, donc $2ℓ = 6$ et $ℓ = 3$."}]},
 {n:"derpoint",c:"dérivable en un point",rap:"D'abord la continuité au raccord, puis l'égalité des deux dérivées ; pour un point isolé, on revient au taux.",q:[
  {s:"TD 5, ex. 7",q:"$f(x) = x³$ si $x ≤ 1$, et $f(x) = ax + b$ si $x &gt; 1$. $f$ est dérivable en $1$. Donne $a$ et $b$.",r:"3;-2",l:"$a$ ; $b$",m:0.7,
@@ -38,7 +38,7 @@
  {s:"TD 3, ex. 10, la quantité conjuguée",q:"Donne la limite de $√(n² + 6n) − n$ quand $n → +∞$.",r:"3",m:0.8,
   e:"$√(n² + 6n) − n = 6n/(√(n² + 6n) + n) = 6/(√(1 + 6/n) + 1) → 6/2 = 3$."}]},
 {n:"tableau",c:"inf, min, max, sup",av:["cc1/tableau"],rap:"Le max est un majorant atteint ; le sup est le plus petit des majorants, atteint ou pas.",q:[
- {s:"Partie 2 des CC1 de 2024 et 2025 ; TD 1, ex. 8",q:"$A = \\{2 + (−1)^{n}/n, n ≥ 1\\}$. Donne $min(A)$ et $max(A)$.",r:"1;5/2",l:"min ; max",f:"min ; max",m:0.7,
+ {s:"Partie 2 des CC1 de 2024 et 2025 ; TD 1, ex. 8",q:"$A = \\{2 + (−1)^{n}/n, n ≥ 1\\}$. Donne $min(A)$ et $max(A)$.",r:"1;5/2",l:"min ; max",m:0.7,
   e:"Rangs impairs : $2 − 1/n$, le plus petit pour $n = 1$, soit $1$. Rangs pairs : $2 + 1/n$, le plus grand pour $n = 2$, soit $5/2$."}]},
 {n:"bijection",c:"dérivée de la réciproque",av:["cc2/bijection"],rap:"$(f^{−1})′(y_{0}) = 1/f′(x_{0})$, avec $x_{0}$ tel que $f(x_{0}) = y_{0}$.",q:[
  {s:"TD 5, ex. 10 ; tombé en janvier 2025, ex. 3",q:"$f(x) = x³ + x$ est une bijection de $ℝ$ sur $ℝ$. $g$ est sa réciproque. Calcule $g′(10)$.",r:"1/13",l:"$g′(10)$",m:0.9,
