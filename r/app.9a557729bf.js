@@ -506,7 +506,9 @@ function tempsCarte(){const L=CARTES.L.slice(-300);let ms=0,n=0;L.forEach(([m,p]
 const neuvesParJour=()=>{const t=today();let s=0;for(let i=1;i<=7;i++)s+=CARTES.neuves[addDays(t,-i)]||0;return s/7;};
 /* « 1 h par jour en gros et une heure bien bien opti » (9/12) : une heure de séance par jour, quel que soit le jour ; ce qui ne tient pas
    passe dans « Si tu as encore du temps ». Avant : 1,5 fois son temps habituel (SE5a), moins le temps des cartes. */
-const capBase=()=>60;
+/* 1 h 30 du 2 au 5 janvier, pour PF, Algo et Automates : choix de la coordination (RYT1a, 30/12), pas le sien. Retour à 1 h par jour : RENFORT={} */
+const RENFORT={"2027-01-02":90,"2027-01-03":90,"2027-01-04":90,"2027-01-05":90};
+const capBase=day=>RENFORT[day]||60;
 /* SE2 (30/11), « il tombe à de mauvais moments » : le planning suit les heures où il travaille vraiment.
    Heures : une heure compte si, sur les 28 derniers jours, il a travaillé à cette heure-là au moins 3 jours différents ; les fenêtres WIN
    sont réduites à ces heures. Moins de 6 jours actifs : WIN tel quel. Ses créneaux à lui restent remplis en entier. */
