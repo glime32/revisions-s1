@@ -25,7 +25,7 @@ function ligne(v,R){const f=!!R[v.t],t0=A.today(),j=!v.j?"en plus":v.j<t0?"en re
 const liste=(V,R)=>`<ul class="mv-l">${V.map(v=>ligne(v,R)).join("")}</ul>`;
 
 function page(){const R=vues(),V=L.filter(avenir),N=suivante();
-  const bloc=s=>{const e=A.exam(A.SUBJ[s]);return `<section class="s-${s}"><h2>${A.SUBJ[s].name}</h2><p class="prekick">${e.label} · ${A.dayName(e.day,true)}, ${heure(e.start)}</p>${s==="lin"&&A.today()<="2027-01-03"?"<p><b>Dimanche 3 :</b> le sujet d'Algèbre de janvier 2024 en conditions, 2 h, sans les exercices 1 et 2 ni le noyau, puis sa correction.</p>":""}${liste(parJour(V.filter(v=>v.s===s)),R)}</section>`;};
+  const bloc=s=>{const e=A.exam(A.SUBJ[s]);return `<section class="s-${s}"><h2>${A.SUBJ[s].name}</h2><p class="prekick">${e.label} · ${A.dayName(e.day,true)}, ${heure(e.start)}</p>${s==="lin"&&A.today()<="2027-01-03"?"<p><b>Dimanche 3 :</b> le sujet d'Algèbre de janvier 2024 en conditions, 2 h, sans les exercices 1 et 2 ni le noyau, puis sa correction.</p>":""}${s==="ana"&&A.today()<="2027-01-05"?"<p>Chaque vidéo a des exercices à faire en pause, 15 à 25 min. <b>Dimanche :</b> la vidéo A seule, ses exercices lundi.</p>":""}${liste(parJour(V.filter(v=>v.s===s)),R)}</section>`;};
   const M=matieres(V),maths=M.filter(s=>MATHS.includes(s)),autres=M.filter(s=>!MATHS.includes(s));
   A.$("#main").innerHTML=`<style>.mv .mv-l{list-style:none;margin:0;padding:0;display:grid;gap:10px}.mv-l .task{grid-template-columns:30px minmax(0,1fr)}.mv h2{margin:0}.mv section{display:grid;gap:10px}.mv-now .task{border-width:3px;border-color:var(--encre)}.mv-now .tt{font-size:1.15rem}</style>
    <div class="page mv nf"><a class="back" href="#/">‹ Aujourd'hui</a><div class="title-row"><h1>Mes vidéos, dans l'ordre</h1></div>

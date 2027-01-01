@@ -550,13 +550,13 @@ function bilanSeance(host,ctx){if(!host)return;
     host.innerHTML=`<p><b>Ton bilan est gardé dans ton rapport.</b></p>${r?`<p>Ce que je retiens : ${W.esc(r)}</p>`:""}${c?`<p>Ce qui a coincé : ${W.esc(c)}</p>`:""}`;});}
 /* les jours d'examen : des créneaux réservés à une matière, avant une épreuve (fin 1 h 30 avant) et entre deux, hors plafond du jour ;
    et rien d'autre avant la dernière épreuve du jour. La matière est celle qui passe l'après-midi ou le lendemain (coordination, 1/01) */
-const JOURS_EXAM={"2027-01-05":[["15:20","16:10","pf"],["16:15","16:55","aut"],["17:00","17:30","algo"]],"2027-01-06":[["09:30","11:30","algo"],["14:15","15:30","pf"]],"2027-01-07":[["09:30","11:30","aut"]],"2027-01-08":[],"2027-01-03":[["14:00","16:45","lin","blancCt2"],["17:00","17:25","ana"]]};/* le 3/01 : le sujet de janvier 2024 et sa correction, puis 30 min d Analyse, rien d autre */
+const JOURS_EXAM={"2027-01-04":[["15:20","16:50","ana","vidAna4"]],"2027-01-05":[["09:30","10:10","ana","vidAna5"],["15:20","16:10","pf"],["16:15","16:55","aut"],["17:00","17:30","algo"]],"2027-01-06":[["09:30","11:30","algo"],["14:15","15:30","pf"]],"2027-01-07":[["09:30","11:30","aut"]],"2027-01-08":[],"2027-01-03":[["14:00","16:45","lin","blancCt2"]]};/* le 3/01 : le sujet de janvier 2024 et sa correction, rien d autre ; le 4, les vidéos d Analyse et leurs exercices ; le 5 au matin, la vidéo E */
 const reserve=(day,a)=>(JOURS_EXAM[day]||[]).find(c=>a>=mm(c[0])&&a<mm(c[1]));
 function freeBlocks(day,from,capOv){
   const res=seancesMiennes(day,from);
   let iv=[];fenetres().forEach(([a,b])=>{a=Math.max(a,from);if(b-a>=30)iv.push([a,b]);});
   iv=horsSans(decoupe(iv,busyOf(day).concat(creneauxDu(day).map(s=>[s.a,s.b]),remplaces(day))),day);
-  const J=JOURS_EXAM[day];if(J){iv=decoupe(iv,J.map(c=>[mm(c[0]),mm(c[1])]));iv=day==="2027-01-05"||day==="2027-01-03"?[]:decoupe(iv,[[0,Math.max(0,...epreuvesDu(day).map(x=>mm(x.e.start)))]]);/* le 5 après l'Analyse : ces trois créneaux et rien d'autre */J.forEach(c=>{const a=Math.max(mm(c[0]),from),b=mm(c[1]);if(b-a>=25)res.push([a,b]);});}
+  const J=JOURS_EXAM[day];if(J){iv=decoupe(iv,J.map(c=>[mm(c[0]),mm(c[1])]));iv=day==="2027-01-05"||day==="2027-01-04"||day==="2027-01-03"?[]:decoupe(iv,[[0,Math.max(0,...epreuvesDu(day).map(x=>mm(x.e.start)))]]);/* le 5 après l'Analyse : ces trois créneaux et rien d'autre */J.forEach(c=>{const a=Math.max(mm(c[0]),from),b=mm(c[1]);if(b-a>=25)res.push([a,b]);});}
   let cap=capOv==null?dayCap(day):capOv;for(const[a,b]of seances(iv)){if(cap<25)break;let len=b-a;if(work(len)>cap)len=cap>45?cap+PAUSE:cap;res.push([a,a+len]);cap-=work(len);}
   return res.sort((x,y)=>x[0]-y[0]);
 }

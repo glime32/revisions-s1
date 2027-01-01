@@ -10,11 +10,11 @@ window.MES_VIDEOS_LISTE=`
 plus       | lin | Algèbre G - Inverser sans calcul | 13 | janvier 2026, ex. 4
 2027-01-02 | lin | Algèbre D - Projection et symétrie | 15 | TD 5, ex. 5
 2027-01-02 | lin | Algèbre C - Montrer qu'une application est linéaire | 14 | TD 5, ex. 7
-2027-01-03 | ana | Analyse A - Étudier une fonction | | TD 5, ex. 10
-2027-01-04 | ana | Analyse B - Deux suites qui se rejoignent | | contrôle de novembre 2025, ex. 2
-2027-01-04 | ana | Analyse C - Une fonction avec une valeur absolue | | contrôle de décembre 2025, ex. 3
+2027-01-03 | ana | Analyse A - Étudier une fonction | 15 | TD 5, ex. 10
+2027-01-04 | ana | Analyse B - Deux suites qui se rejoignent | 15 | contrôle de novembre 2025, ex. 2
+2027-01-04 | ana | Analyse C - Une fonction avec une valeur absolue | 15 | contrôle de décembre 2025, ex. 3
 plus       | ana | Analyse D - Suite récurrente | 11 | contrôle de novembre 2026, ex. 4
-2027-01-05 | ana | Analyse E - Sup et inf | | contrôle de novembre 2026, ex. 2 et question de cours
+2027-01-05 | ana | Analyse E - Sup et inf | 14 | contrôle de novembre 2026, ex. 2 et question de cours
 2027-01-06 | calc | Calculus A - Équation différentielle d'ordre 1 | | contrôle de novembre 2025, ex. 1
 2027-01-06 | calc | Calculus B - Intégration par parties | | contrôle de novembre 2026, ex. 2 a et c
 2027-01-07 | calc | Calculus C - Changement de variable | | contrôle de novembre 2026, ex. 2 b
