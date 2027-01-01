@@ -34,7 +34,7 @@ ${tab(["état","a","b"],[["→ * q1","q4","q3, q4"],["* q2","q1","—"],["* q3",
 <p>Deux états dans les cases (q1, b) et (q3, b) : non déterministe. Cases (q2, b) et (q4, b) vides : non complet.</p>
 <p><b>3. Lire un mot.</b> Lire bb : {q1} → {q3, q4} → {q1, q2}, accepté, car q1 est acceptant. Lire ab : {q1} → {q4} → ∅, refusé : plus aucun chemin.</p>`,
   piege:`Une case vide n'empêche pas d'être déterministe : elle empêche d'être complet. Et un chemin raté ne suffit pas pour refuser un mot : il faut qu'ils ratent tous.`},
- {id:"deux",jour:"2027-01-05",t:"Deux conditions à la fois",pts:2,ou:"TD, 3.5, marqué « examen » ; 2025",lect:1.5,
+ {id:"deux",t:"Deux conditions à la fois",pts:2,ou:"TD, 3.5, marqué « examen » ; 2025",lect:1.5,
   rappel:{min:3,q:`Les mots qui ont un nombre <b>pair</b> de a et qui finissent par <b>b</b>. 1) Dessine les deux petits automates. 2) Écris la table des couples. 3) Comment obtenir « et » avec seulement « ou » et le complémentaire ?`,
    r:`<p>Nombre pair de a : P (départ, acceptant) et I ; a change d'état, b ne change rien. Finit par b : 0 (départ) et 1 (acceptant) ; b mène en 1, a mène en 0.</p>
 ${tab(["état","a","b","acceptant ?"],[["(P, 0)","(I, 0)","(P, 1)","non"],["(I, 0)","(P, 0)","(I, 1)","non"],["(P, 1)","(I, 0)","(P, 1)","oui"],["(I, 1)","(P, 0)","(I, 1)","non"]])}
@@ -84,7 +84,7 @@ ${tab(["état","a","b","acceptant ?"],[["(P, 0)","(I, 1)","(P, 0)","non"],["(I, 
 ${tab(["état","a","b","acceptant ?"],[["q0","q0","q1","oui"],["q1","q2","q1","oui"],["q2","q2","q2","non"]])}
 ${D(["q0","q1","q2"],["q0"],["q0","q1"],[["q0","a","q0"],["q0","b","q1"],["q1","a","q2"],["q1","b","q1"],["q2","a","q2"],["q2","b","q2"]])}`,
   piege:`Sans l'état ∅, l'automate n'est pas complet. Et le rond double se décide avec ε : ici q1 en a un aussi, car ${E("b*")} contient ε.`},
- {id:"det",t:"Déterminiser : enlever les choix",pts:3,ou:"janvier 2026, ex. 3",lect:2,exo:{g:"AU5",lv:0},
+ {id:"det",jour:"2027-01-05",t:"Déterminiser : enlever les choix",pts:3,ou:"janvier 2026, ex. 3",lect:2,exo:{g:"AU5",lv:0},
   ess:`<p>Quand il y a des choix, on suit tous les états possibles à la fois. Déterminiser, c'est faire <b>un état de chaque groupe</b>.</p>
 <ol><li>Première ligne : le groupe de départ.</li>
 <li>Pour chaque lettre, on réunit les endroits où va chaque état du groupe.</li>

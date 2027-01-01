@@ -33,7 +33,7 @@ Add (5, Add (7, Empty))
 <ol><li>On part de l'ensemble vide : ${k("Empty")}.</li>
 <li>On ajoute 3, puis 2 : ${k("Add (3, Empty)")}, puis ${k("Add (2, Add (3, Empty))")}.</li>
 <li>On ajoute 1 : ${k("Add (1, Add (2, Add (3, Empty)))")}. C'est la valeur du sujet, avec une parenthèse fermante par ${k("Add")}.</li></ol>`},
- {id:"somme",t:"Lire une fonction sur un type somme : ce qu'elle renvoie",pts:2,ou:"le type somme (add_rat, inverse_nombre en 2024)",lect:2,exo:{g:"PF5",lv:1},
+ {id:"somme",jour:"2027-01-05",t:"Lire une fonction sur un type somme : ce qu'elle renvoie",pts:2,ou:"le type somme (add_rat, inverse_nombre en 2024)",lect:2,exo:{g:"PF5",lv:1},
   ess:`<ul><li>Une fonction sur un type somme est un ${k("match")} (ou un ${k("function")}) avec <b>une branche par constructeur</b>.</li>
 <li>Le motif donne un nom à ce que contient le constructeur : dans ${k("| Rat (p, q) -> …")}, on peut se servir de p et de q.</li>
 <li>Avec deux arguments, on filtre le couple : ${k("match x, y with | Rat (a, b), Rat (c, d) -> … | _ -> …")}.</li>
@@ -46,7 +46,7 @@ Add (5, Add (7, Empty))
 <li>Tous les autres cas : l'exception demandée, en une seule branche ${k("_")}.</li>
 <li>On vérifie sur l'exemple du sujet : ${k("add_rat (Rat (1, 2)) (Rat (3, 4))")} = Rat (1 × 4 + 3 × 2, 2 × 4) = ${k("Rat (10, 8)")}. Le sujet ne demande pas de simplifier.</li>
 <li>Une fonction récursive se déroule pareil : ${k("my_length (Cons ('r', Cons ('u', Empty)))")} = 1 + (1 + 0) = 2.</li></ol>`},
- {id:"recursif",t:"Écrire une fonction sur un type somme ou récursif",pts:2.5,ou:"le type somme (my_length, mem, union, inverse_nombre)",lect:2,exo:{g:"PF5",lv:2},
+ {id:"recursif",jour:"2027-01-05",t:"Écrire une fonction sur un type somme ou récursif",pts:2.5,ou:"le type somme (my_length, mem, union, inverse_nombre)",lect:2,exo:{g:"PF5",lv:2},
   ess:`<ul><li>Même schéma que sur les listes : un <b>cas de base</b> pour le constructeur qui ne contient pas le type (${k("Empty")}), et un <b>cas récursif</b> qui rappelle la fonction sur la partie du même type.</li>
 <li>${k("Cons (c, r)")} se lit comme ${k("x :: r")} : c est le premier caractère, r la suite.</li>
 <li>Pour un arbre ${k("Node (x, g, d)")}, il y a deux appels : un sur g, un sur d.</li>
@@ -65,7 +65,7 @@ let rec union e1 e2 = match e1 with
 <li>Le type de mem (le sujet le demande) : ${k("'a -> 'a set -> bool")}. x est comparé à y, donc ils ont le même type 'a.</li>
 <li>union : on prend les éléments de e1 un par un, et on n'ajoute à e2 que ceux qui n'y sont pas encore.</li>
 <li>${k("union (Add (1, Add (2, Empty))) (Add (2, Empty))")} : 1 n'est pas dans e2, on le garde ; 2 y est déjà. Résultat : ${k("Add (1, Add (2, Empty))")}.</li></ol>`},
- {id:"chaine",t:"Passer d'une string au type maison, et retour",pts:1,ou:"exercice 2 (janvier 2022), exercice 3 (juin 2022)",lect:1.5,
+ {id:"chaine",jour:"2027-01-05",t:"Passer d'une string au type maison, et retour",pts:1,ou:"exercice 2 (janvier 2022), exercice 3 (juin 2022)",lect:1.5,
   rappel:{min:3,q:`Avec ${k("type my_string = Empty | Cons of char * my_string")}, écris to_my_string, qui passe d'une string à un my_string (avec String.length, String.get et String.sub), puis from_my_string, qui fait l'inverse (avec Char.escaped et ^).`,
    r:ml(`let rec to_my_string s =
   if String.length s = 0 then Empty
@@ -97,7 +97,7 @@ let nbMersenne n = puis2 n - 1`)+`<p>${k("nbMersenne 3")} vaut 7.</p>`},
 let fermat_nbr n = pow 2 (pow 2 n) + 1`)}
 <ol><li>${k("fermat_nbr 2")} = pow 2 (pow 2 2) + 1 = pow 2 4 + 1 = 17.</li>
 <li>${k("fermat_nbr 3")} = pow 2 8 + 1 = 257. Ce sont bien F₂ et F₃ du sujet.</li></ol>`},
- {id:"auxiliaire",t:"Arithmétique : la fonction auxiliaire « à partir du rang n »",pts:2.5,ou:"l'arithmétique (Fermat 2022 ex. 1, Mersenne juin 2022 ex. 2, Pythagore 2024 ex. 1)",lect:2,
+ {id:"auxiliaire",jour:"2027-01-05",t:"Arithmétique : la fonction auxiliaire « à partir du rang n »",pts:2.5,ou:"l'arithmétique (Fermat 2022 ex. 1, Mersenne juin 2022 ex. 2, Pythagore 2024 ex. 1)",lect:2,
   rappel:{min:4,q:`Janvier 2022 : écris is_fermat_rec p n (existe-t-il un Fₖ égal à p avec k ≥ n ?), puis is_fermat p, avec fermat_nbr. Par exemple, is_fermat_rec 15 2 vaut false, car F₂ = 17 &gt; 15.`,
    r:ml(`let rec is_fermat_rec p n =
   let f = fermat_nbr n in
@@ -119,7 +119,7 @@ let estMersenne p = estMersenneRec p 1`)}
 <ol><li>${k("estMersenneRec 15 3")} : M₃ = 7 &lt; 15, on passe au rang 4 ; M₄ = 15 : ${k("true")}, comme dans le sujet.</li>
 <li>${k("estMersenneRec 15 5")} : M₅ = 31 &gt; 15 : ${k("false")}.</li>
 <li>Même idée en 2024 : trouve_pytha x z essaie y = 1, 2, 3… et lève ${k("Not_found")} dès que y × y ≥ z × z. ${k("trouve_pytha 3 5")} vaut 4.</li></ol>`},
- {id:"liste-n",t:"Fabriquer la liste des n premiers",pts:1.5,ou:"la dernière question de l'arithmétique, tous les ans",lect:1.5,
+ {id:"liste-n",jour:"2027-01-05",t:"Fabriquer la liste des n premiers",pts:1.5,ou:"la dernière question de l'arithmétique, tous les ans",lect:1.5,
   rappel:{min:3,q:`Écris fermat_list n, la liste des n premiers nombres de Fermat (F₀ à Fₙ₋₁, dans l'ordre que tu veux), avec fermat_nbr.`,
    r:ml(`let rec fermat_list n =
   if n <= 0 then []

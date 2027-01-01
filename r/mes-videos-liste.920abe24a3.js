@@ -9,7 +9,7 @@ window.MES_VIDEOS_LISTE=`
 2027-01-02 | lin | Algèbre B - Application et matrice | 14 | janvier 2026, ex. 6, question 1
 plus       | lin | Algèbre G - Inverser sans calcul | 13 | janvier 2026, ex. 4
 2027-01-03 | lin | Algèbre D - Projection et symétrie | | TD 5, ex. 5
-2027-01-03 | lin | Algèbre C - Montrer qu'une application est linéaire | | TD 5, ex. 7
+2027-01-03 | lin | Algèbre C - Montrer qu'une application est linéaire | 14 | TD 5, ex. 7
 2027-01-04 | ana | Analyse A - Étudier une fonction | | TD 5, ex. 10
 2027-01-04 | ana | Analyse B - Deux suites qui se rejoignent | | contrôle de novembre 2025, ex. 2
 2027-01-05 | ana | Analyse C - Une fonction avec une valeur absolue | | contrôle de décembre 2025, ex. 3
