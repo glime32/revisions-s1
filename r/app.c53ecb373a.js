@@ -550,13 +550,13 @@ function bilanSeance(host,ctx){if(!host)return;
     host.innerHTML=`<p><b>Ton bilan est gardé dans ton rapport.</b></p>${r?`<p>Ce que je retiens : ${W.esc(r)}</p>`:""}${c?`<p>Ce qui a coincé : ${W.esc(c)}</p>`:""}`;});}
 /* les jours d'examen : des créneaux réservés à une matière, avant une épreuve (fin 1 h 30 avant) et entre deux, hors plafond du jour ;
    et rien d'autre avant la dernière épreuve du jour. La matière est celle qui passe l'après-midi ou le lendemain (coordination, 1/01) */
-const JOURS_EXAM={"2027-01-05":[["15:20","16:10","pf"],["16:15","16:55","aut"],["17:00","17:30","algo"]],"2027-01-06":[["09:30","11:30","algo"],["14:15","15:30","pf"]],"2027-01-07":[["09:30","11:30","aut"]],"2027-01-08":[]};
+const JOURS_EXAM={"2027-01-05":[["15:20","16:10","pf"],["16:15","16:55","aut"],["17:00","17:30","algo"]],"2027-01-06":[["09:30","11:30","algo"],["14:15","15:30","pf"]],"2027-01-07":[["09:30","11:30","aut"]],"2027-01-08":[],"2027-01-03":[["14:00","16:40","lin","blancCt2"]]};/* le 3/01 : le sujet de janvier 2024 (ses mots du 1/01, 21 h 24) */
 const reserve=(day,a)=>(JOURS_EXAM[day]||[]).find(c=>a>=mm(c[0])&&a<mm(c[1]));
 function freeBlocks(day,from,capOv){
   const res=seancesMiennes(day,from);
   let iv=[];fenetres().forEach(([a,b])=>{a=Math.max(a,from);if(b-a>=30)iv.push([a,b]);});
   iv=horsSans(decoupe(iv,busyOf(day).concat(creneauxDu(day).map(s=>[s.a,s.b]),remplaces(day))),day);
-  const J=JOURS_EXAM[day];if(J){iv=day==="2027-01-05"?[]:decoupe(iv,[[0,Math.max(0,...epreuvesDu(day).map(x=>mm(x.e.start)))]]);/* le 5 après l'Analyse : ces trois créneaux et rien d'autre */J.forEach(c=>{const a=Math.max(mm(c[0]),from),b=mm(c[1]);if(b-a>=25)res.push([a,b]);});}
+  const J=JOURS_EXAM[day];if(J){iv=decoupe(iv,J.map(c=>[mm(c[0]),mm(c[1])]));iv=day==="2027-01-05"?[]:decoupe(iv,[[0,Math.max(0,...epreuvesDu(day).map(x=>mm(x.e.start)))]]);/* le 5 après l'Analyse : ces trois créneaux et rien d'autre */J.forEach(c=>{const a=Math.max(mm(c[0]),from),b=mm(c[1]);if(b-a>=25)res.push([a,b]);});}
   let cap=capOv==null?dayCap(day):capOv;for(const[a,b]of seances(iv)){if(cap<25)break;let len=b-a;if(work(len)>cap)len=cap>45?cap+PAUSE:cap;res.push([a,a+len]);cap-=work(len);}
   return res.sort((x,y)=>x[0]-y[0]);
 }
@@ -659,6 +659,7 @@ function buildPlan(){
     /* la première date avant laquelle les parcours remplissent presque tout le temps libre : ceux-là passent avant une épreuve plus tardive */
     let serre=0;for(const D of dls){let a=0;for(let j=i;j<blocks.length;j++)if(toD(blocks[j].day,blocks[j].end).getTime()<=D)a+=work(blocks[j].end-blocks[j].start);
       if(active.reduce((s,id)=>dl(id)<=D?s+Q[id].filter(parcours).reduce((x,t)=>x+t.min,0):s,0)>0.8*a){serre=D;break;}}
+    const R0=reserve(B.day,B.start);if(R0&&R0[3]){const t=SUBJ[R0[2]].TB[R0[3]];if(t&&!isDone(R0[2],t)){const q=Q[R0[2]]||[],k=q.indexOf(t);if(k>=0)q.splice(k,1);B.sid=R0[2];B.tasks=[t.id];plan.assign[R0[2]+":"+t.id]=plan.blocks.length;plan.blocks.push(B);}continue;}
     const choisir=ordre=>{let best=null,bestScore=-1;
     active.forEach(id=>{if(!Q[id].length||be>dl(id)||B.day<(exam(SUBJ[id]).from||SUBJ[id].from||"")||(loin(id,bs,Q)&&mB(B)!==id))return;/* la matière qu'il a choisie pour ce créneau passe outre SE2 */
       if(!ordre&&!proche(id))return;
