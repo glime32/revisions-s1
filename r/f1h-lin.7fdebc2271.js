@@ -14,7 +14,7 @@ carte:"l'inverse sans pivot, la projection et la distance, les applications lin�
 lead:`<p><b>Lundi 4 janvier, 13 h, 2 heures</b>, sans document ni calculatrice. Prends des feuilles et un stylo. Dans chaque partie : l'idée, un exemple, puis un exercice à écrire avant d'ouvrir le corrigé.</p>`,
 apres:`<a href="#/express/lin/ct">Le parcours</a> reprend tout, avec un vrai exercice de janvier fait en entier à chaque fois. Pas dans cette feuille : l'inverse d'une matrice $3 × 3$ par la <a href="#/lin/c/lin-gauss-inv">double matrice</a>, que tu sais faire, et <a href="#/lecon/lin/l3-ortho">l'angle et la distance à une droite</a>.`,
 parties:[
-{t:"Trouver un inverse sans pivot",min:14,info:"Janvier 2024 (ex. 4 et 5), janvier 2026 (ex. 4), et le CC2 de décembre (ex. 4 et 6).",h:`
+{t:"Trouver un inverse sans pivot",min:15,info:"Janvier 2024 (ex. 4 et 5), janvier 2026 (ex. 4), et le CC2 de décembre (ex. 4 et 6).",h:`
 <p>$I$ est la matrice identité : $AI = IA = A$. Si $AB = I$ avec deux matrices carrées, alors $B = A⁻¹$, et $BA = I$ aussi. Le but est toujours le même : fabriquer un produit qui vaut $I$.</p>
 ${ligne("<b>Taille $2 × 2$ : la formule.</b> Pour $A =$",[["a","b"],["c","d"]])}
 ${ligne("si $ad − bc ≠ 0$ : $A⁻¹ = 1/(ad − bc) ×$",[["d","−<i>b</i>"],["−<i>c</i>","a"]])}
@@ -48,7 +48,7 @@ ${toi(6,`<p>$P : x − 2y − z = 0$ et $u = (2, 1, −1)$.</p><p>1) Trouver $λ
 <li>Ici on suit $n = (1, −2, −1)$ : $M − λn = (3 − λ, −4 + 2λ, −1 + λ)$. Dans $P$ : $12 − 6λ = 0$, donc $λ = 2$ et <b>$H = (1, 0, 1)$</b>. $d(M, P) = 2‖n‖$ <b>$= 2√6$</b>.</li></ol>
 <p>Contrôle : $p(u) = (0, 0, 0)$ et $1 − 0 − 1 = 0$.</p><p><b>Piège</b> : pour une distance, on suit toujours $n$, jamais $u$.</p>`)}`},
 
-{t:"Les applications linéaires",min:15,info:"Janvier 2026 (ex. 1), janvier 2024 (ex. 6), théorème 96 du poly.",h:`
+{t:"Les applications linéaires",min:14,info:"Janvier 2026 (ex. 1), janvier 2024 (ex. 6), théorème 96 du poly.",h:`
 <p><b>Une application linéaire</b>, c'est la partie de gauche d'un système : $f(X) = AX$. La ligne 1 de $A$ donne la première coordonnée de $f(x, y, z)$. La colonne 1 est $f(1, 0, 0)$.</p>
 <p><b>Linéaire ou pas ?</b> Oui, si chaque coordonnée n'a que des nombres fois $x$, $y$ et $z$. $f(x, y) = (x + 1, y)$ ne l'est pas, car $f(0, 0) = (1, 0)$. $f(x, y) = (xy, x)$ non plus : $f(1, 1) = (1, 1)$, mais $f(2, 2) = (4, 2)$ au lieu de $(2, 2)$.</p>
 <p><b>Bijective</b> : $AX = B$ a une seule solution pour chaque $B$. Autrement dit, $A$ est inversible. En janvier 2024, il fallait le montrer pour $f − Id$, où $Id(X) = X$ : sa matrice est $A − I$, on enlève 1 sur la diagonale, puis on résout.</p>
