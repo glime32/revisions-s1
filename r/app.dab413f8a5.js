@@ -474,7 +474,7 @@ const typeCren=(day,a)=>{const s=creneauxDu(day).find(s=>a>=s.a&&a<s.b);return s
    valable pour toute séance qui commence dans [début, fin), même quand celle du jour glisse avec l'heure */
 const smatK=(day,a)=>Object.keys(hub.smat).find(k=>k.slice(0,10)===day&&+k.slice(11)<=a&&a<hub.smat[k].b);
 const smatDe=(day,a)=>{const k=smatK(day,a),m=k&&hub.smat[k].m;return m&&SUBJ[m]&&examStart(SUBJ[m])>NOW()?m:"";};
-const matCren=(day,a)=>{const s=creneauxDu(day).find(s=>a>=s.a&&a<s.b);return s?s.m:smatDe(day,a);};
+const matCren=(day,a)=>{const r=reserve(day,a);if(r)return r[2];const s=creneauxDu(day).find(s=>a>=s.a&&a<s.b);return s?s.m:smatDe(day,a);};
 /* les cours d'un jour, sans les CC ; skip : "rev" (révision à la place), "dort" (sommeil à la place : pas allé, et rien de posé dessus ; sa demande du 3/12) ou "abs" (pas allé), choisi en cliquant sur le cours ;
    un cours dans un de ses créneaux compte comme "rev", sauf s'il a dit qu'il y va ("go") */
 const epreuvesDu=day=>SIDS.flatMap(id=>examsOf(SUBJ[id]).map((x,i)=>({S:SUBJ[id],e:examAt(SUBJ[id],i)}))).filter(x=>x.e.day===day&&!x.e.off&&!x.e.report);
@@ -548,10 +548,15 @@ function bilanSeance(host,ctx){if(!host)return;
   ok.addEventListener("click",()=>{const r=v("r"),c=v("c");if(!r&&!c){host.querySelector('[data-b="msg"]').textContent="Écris au moins une des deux lignes.";return;}
     emit(Object.assign({k:"bil",r,c},ctx));
     host.innerHTML=`<p><b>Ton bilan est gardé dans ton rapport.</b></p>${r?`<p>Ce que je retiens : ${W.esc(r)}</p>`:""}${c?`<p>Ce qui a coincé : ${W.esc(c)}</p>`:""}`;});}
+/* les jours d'examen : des créneaux réservés à une matière, avant une épreuve (fin 1 h 30 avant) et entre deux, hors plafond du jour ;
+   et rien d'autre avant la dernière épreuve du jour. La matière est celle qui passe l'après-midi ou le lendemain (coordination, 1/01) */
+const JOURS_EXAM={"2027-01-05":[["15:20","16:10","pf"],["16:15","16:55","aut"],["17:00","17:30","algo"]],"2027-01-06":[["09:30","11:30","algo"],["14:15","15:30","pf"]],"2027-01-07":[["09:30","11:30","aut"]],"2027-01-08":[]};
+const reserve=(day,a)=>(JOURS_EXAM[day]||[]).find(c=>a>=mm(c[0])&&a<mm(c[1]));
 function freeBlocks(day,from,capOv){
   const res=seancesMiennes(day,from);
   let iv=[];fenetres().forEach(([a,b])=>{a=Math.max(a,from);if(b-a>=30)iv.push([a,b]);});
   iv=horsSans(decoupe(iv,busyOf(day).concat(creneauxDu(day).map(s=>[s.a,s.b]),remplaces(day))),day);
+  const J=JOURS_EXAM[day];if(J){iv=day==="2027-01-05"?[]:decoupe(iv,[[0,Math.max(0,...epreuvesDu(day).map(x=>mm(x.e.start)))]]);/* le 5 après l'Analyse : ces trois créneaux et rien d'autre */J.forEach(c=>{const a=Math.max(mm(c[0]),from),b=mm(c[1]);if(b-a>=25)res.push([a,b]);});}
   let cap=capOv==null?dayCap(day):capOv;for(const[a,b]of seances(iv)){if(cap<25)break;let len=b-a;if(work(len)>cap)len=cap>45?cap+PAUSE:cap;res.push([a,a+len]);cap-=work(len);}
   return res.sort((x,y)=>x[0]-y[0]);
 }
