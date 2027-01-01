@@ -12,7 +12,7 @@ window.MES_VIDEOS_LISTE=`
 2027-01-03 | lin | Algèbre C - Montrer qu'une application est linéaire | | TD 5, ex. 7
 plus       | lin | Algèbre A2 - Vect, la condition sur a, b, c | | contrôle de décembre 2026, ex. 3
 plus       | lin | Algèbre E - Relations entre vecteurs | | contrôle de décembre 2026, ex. 7
-plus       | lin | Algèbre G - Inverser sans calcul | | janvier 2026, ex. 4
+plus       | lin | Algèbre G - Inverser sans calcul | 19 | janvier 2026, ex. 4
 plus       | lin | Algèbre F - Sous-espace vectoriel | | contrôle de décembre 2026, ex. 1
 plus       | lin | Algèbre H - Noyau et image (au cas où) | | TD 5, ex. 11 : pas dans le poly, à regarder en dernier
 2027-01-04 | ana | Analyse B - Deux suites qui se rejoignent | | contrôle de novembre 2025, ex. 2
