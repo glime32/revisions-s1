@@ -5,12 +5,13 @@
    Le nom sert de clé aux cases cochées : le changer décoche la vidéo.
    Titres et ordre seulement : ni vidéo, ni document des professeurs. Contrôle : tools/verif-mes-videos.js */
 window.MES_VIDEOS_LISTE=`
-2026-12-31 | lin | Algèbre A - Vect | | contrôle de décembre 2026, ex. 3
-2027-01-01 | lin | Algèbre B - Application et matrice | | janvier 2026, ex. 6, question 1
-2027-01-02 | lin | Algèbre D - Projection et symétrie | | TD 5, ex. 5
+2027-01-01 | lin | Algèbre B - Application et matrice | 19 | janvier 2026, ex. 6, question 1
+2027-01-02 | lin | Algèbre A - Vect | | janvier 2024, ex. 3
 2027-01-02 | ana | Analyse A - Étudier une fonction | | TD 5, ex. 10
+2027-01-03 | lin | Algèbre D - Projection et symétrie | | TD 5, ex. 5
 2027-01-03 | lin | Algèbre C - Montrer qu'une application est linéaire | | TD 5, ex. 7
-2027-01-03 | lin | Algèbre E - Relations entre vecteurs | | contrôle de décembre 2026, ex. 7
+plus       | lin | Algèbre A2 - Vect, la condition sur a, b, c | | contrôle de décembre 2026, ex. 3
+plus       | lin | Algèbre E - Relations entre vecteurs | | contrôle de décembre 2026, ex. 7
 plus       | lin | Algèbre G - Inverser sans calcul | | janvier 2026, ex. 4
 plus       | lin | Algèbre F - Sous-espace vectoriel | | contrôle de décembre 2026, ex. 1
 plus       | lin | Algèbre H - Noyau et image (au cas où) | | TD 5, ex. 11 : pas dans le poly, à regarder en dernier
