@@ -507,7 +507,7 @@ const neuvesParJour=()=>{const t=today();let s=0;for(let i=1;i<=7;i++)s+=CARTES.
 /* « 1 h par jour en gros et une heure bien bien opti » (9/12) : une heure de séance par jour, quel que soit le jour ; ce qui ne tient pas
    passe dans « Si tu as encore du temps ». Avant : 1,5 fois son temps habituel (SE5a), moins le temps des cartes. */
 /* 1 h 30 du 2 au 5 janvier, pour PF, Algo et Automates : choix de la coordination (RYT1a, 30/12), pas le sien. Retour à 1 h par jour : RENFORT={} */
-const RENFORT={"2027-01-02":90,"2027-01-03":90,"2027-01-04":90,"2027-01-05":90};
+const RENFORT={"2027-01-02":90,"2027-01-03":90,"2027-01-04":90,"2027-01-05":150};/* le 5/01, après l'Analyse : 1 h de plus pour Automates, examen le 7 à 100 % (coordination, 1/01) */
 const capBase=day=>RENFORT[day]||60;
 /* SE2 (30/11), « il tombe à de mauvais moments » : le planning suit les heures où il travaille vraiment.
    Heures : une heure compte si, sur les 28 derniers jours, il a travaillé à cette heure-là au moins 3 jours différents ; les fenêtres WIN

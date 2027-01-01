@@ -19,7 +19,7 @@ const tab=(tete,L)=>`<table class="tbl"><thead><tr>${tete.map(x=>`<th class="var
  blancLead:"Quatre questions, comme à l'examen : une du QCM, un automate à construire, un automate à déterminiser, puis les quotients. Fais-les sans revenir en arrière. La note est une estimation.",
  paliers:[[10,"Moyenne assurée"],[14,"Bonne note"]],
  notions:[
- {id:"table",t:"La table et le dessin, et lire un mot",pts:2.5,ou:"TD, A2 et A3 ; janvier 2026, QCM",lect:2,exo:{g:"AU2",lv:1},
+ {id:"table",jour:"2027-01-05",t:"La table et le dessin, et lire un mot",pts:2.5,ou:"TD, A2 et A3 ; janvier 2026, QCM",lect:2,exo:{g:"AU2",lv:1},
   ess:`<ul><li>La table dit la même chose que le dessin : une ligne par état, une colonne par lettre. Chaque case dit où on arrive. → marque le départ, * un état acceptant (rond double).</li>
 <li><b>Déterministe</b> : jamais de choix. Un seul départ, un état au plus par case.</li>
 <li><b>Complet</b> : aucune case vide.</li>
@@ -34,7 +34,7 @@ ${tab(["état","a","b"],[["→ * q1","q4","q3, q4"],["* q2","q1","—"],["* q3",
 <p>Deux états dans les cases (q1, b) et (q3, b) : non déterministe. Cases (q2, b) et (q4, b) vides : non complet.</p>
 <p><b>3. Lire un mot.</b> Lire bb : {q1} → {q3, q4} → {q1, q2}, accepté, car q1 est acceptant. Lire ab : {q1} → {q4} → ∅, refusé : plus aucun chemin.</p>`,
   piege:`Une case vide n'empêche pas d'être déterministe : elle empêche d'être complet. Et un chemin raté ne suffit pas pour refuser un mot : il faut qu'ils ratent tous.`},
- {id:"deux",t:"Deux conditions à la fois",pts:2,ou:"TD, 3.5, marqué « examen » ; 2025",lect:1.5,
+ {id:"deux",jour:"2027-01-05",t:"Deux conditions à la fois",pts:2,ou:"TD, 3.5, marqué « examen » ; 2025",lect:1.5,
   rappel:{min:3,q:`Les mots qui ont un nombre <b>pair</b> de a et qui finissent par <b>b</b>. 1) Dessine les deux petits automates. 2) Écris la table des couples. 3) Comment obtenir « et » avec seulement « ou » et le complémentaire ?`,
    r:`<p>Nombre pair de a : P (départ, acceptant) et I ; a change d'état, b ne change rien. Finit par b : 0 (départ) et 1 (acceptant) ; b mène en 1, a mène en 0.</p>
 ${tab(["état","a","b","acceptant ?"],[["(P, 0)","(I, 0)","(P, 1)","non"],["(I, 0)","(P, 0)","(I, 1)","non"],["(P, 1)","(I, 0)","(P, 1)","oui"],["(I, 1)","(P, 0)","(I, 1)","non"]])}
@@ -54,7 +54,7 @@ ${D(["0","1"],["0"],["1"],[["0","a","1"],["0","b","0"],["1","a","1"],["1","b","0
 ${tab(["état","a","b","acceptant ?"],[["(P, 0)","(I, 1)","(P, 0)","non"],["(I, 1)","(P, 1)","(I, 0)","oui"],["(P, 1)","(I, 1)","(P, 0)","non"],["(I, 0)","(P, 1)","(I, 0)","non"]])}
 <p>En passant par « ou » : refusés par au moins un, les couples avec P ou 0. On échange, il reste (I, 1).</p>`,
   piege:`Il faut vraiment les deux conditions : aba finit par a, mais il a deux a, donc il est refusé. aaba est accepté.`},
- {id:"qfini",t:"Le quotient : ce qui manque encore",pts:4,ou:"janvier 2026, ex. 4",lect:2,exo:{g:"AU6",lv:0},
+ {id:"qfini",jour:"2027-01-05",t:"Le quotient : ce qui manque encore",pts:4,ou:"janvier 2026, ex. 4",lect:2,exo:{g:"AU6",lv:0},
   ess:`<p>Ton téléphone finit les mots : tu as écrit le début u, il propose ce qui manque. C'est le quotient ${Lu("u")}.</p>
 <ul><li>${Lu("u")} : tout ce qu'on peut écrire <b>après u</b> pour obtenir un mot de L.</li>
 <li>L est une liste : garde les mots qui commencent par u, et <b>efface</b> ce début.</li>
