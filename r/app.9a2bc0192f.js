@@ -550,7 +550,7 @@ function bilanSeance(host,ctx){if(!host)return;
     host.innerHTML=`<p><b>Ton bilan est gardé dans ton rapport.</b></p>${r?`<p>Ce que je retiens : ${W.esc(r)}</p>`:""}${c?`<p>Ce qui a coincé : ${W.esc(c)}</p>`:""}`;});}
 /* les jours d'examen : des créneaux réservés à une matière, avant une épreuve (fin 1 h 30 avant) et entre deux, hors plafond du jour ;
    et rien d'autre avant la dernière épreuve du jour. La matière est celle qui passe l'après-midi ou le lendemain (coordination, 1/01) */
-const JOURS_EXAM={"2027-01-05":[["15:20","16:10","pf"],["16:15","16:55","aut"],["17:00","17:30","algo"]],"2027-01-06":[["09:30","11:30","algo"],["14:15","15:30","pf"]],"2027-01-07":[["09:30","11:30","aut"]],"2027-01-08":[],"2027-01-03":[["14:00","16:45","lin","blancCt2"],["17:00","17:20","ana"]]};/* le 3/01 : le sujet de janvier 2024 et sa correction, puis 30 min d Analyse, rien d autre */
+const JOURS_EXAM={"2027-01-05":[["15:20","16:10","pf"],["16:15","16:55","aut"],["17:00","17:30","algo"]],"2027-01-06":[["09:30","11:30","algo"],["14:15","15:30","pf"]],"2027-01-07":[["09:30","11:30","aut"]],"2027-01-08":[],"2027-01-03":[["14:00","16:45","lin","blancCt2"],["17:00","17:25","ana"]]};/* le 3/01 : le sujet de janvier 2024 et sa correction, puis 30 min d Analyse, rien d autre */
 const reserve=(day,a)=>(JOURS_EXAM[day]||[]).find(c=>a>=mm(c[0])&&a<mm(c[1]));
 function freeBlocks(day,from,capOv){
   const res=seancesMiennes(day,from);
