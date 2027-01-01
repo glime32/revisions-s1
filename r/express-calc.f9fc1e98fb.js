@@ -85,7 +85,7 @@
    2025 et 2026 et les CC2. Points estimés. Les notions communes sont celles du CC2, reprises par prend(). */
 (()=>{const C2=window.EXPRESS.calc.cc2.notions,prend=(id,o)=>Object.assign({},C2.find(n=>n.id===id),o);
 window.EXPRESS.calc.ccf={
- t:"Le CC final de Calculus en 2 h",du:"du CC final",au:"au CC final",duree:120,
+ plan1h:1,/* au planning : celui de 1 h (sa réponse bleu:CFP1a, 1/01) */t:"Le CC final de Calculus en 2 h",du:"du CC final",au:"au CC final",duree:120,
  une:{t:"Le CC final de Calculus en 1 h",ids:["ipp","etude","ed1","chgt"],qs:[1,2],
   lead:"Le parcours de 2 h, réduit à une heure : les quatre notions qui rapportent le plus, 11,5 points sur 20 (estimés par moi, le CC3 de l'an dernier n'avait pas de barème). Pour chacune : l'essentiel, la méthode du CC, puis un exercice à faire toi-même avant de voir la correction. À la fin, deux questions notées sur 20. Pas dedans : les nombres complexes, les équations d'ordre 2, les primitives et les limites. Elles sont dans le parcours de 2 h.",
   carte:"les quatre notions qui rapportent le plus, puis deux questions notées sur 20.",

@@ -567,14 +567,14 @@ function pendingTasks(sid,sansParcours){const S=SUBJ[sid],attend=t=>{const a=t.a
   if(sansParcours)return L;const X=couvertes(sid);if(!X)return L;
   /* choix 77a : le parcours de la prochaine épreuve est la séance principale ; il remplace les leçons qu'il couvre, qui ne reviennent que si une de leurs notions est ratée */
   const R=L.filter(t=>!(t.lesson&&X.cov[t.lesson]&&!X.rate[t.lesson]));
-  if(X.reste>0)R.unshift(S.TB[X.id]=Object.assign(S.TB[X.id]||{},{id:X.id,t:X.C.t,min:X.reste,base:X.reste,p:1,i:-1,first:true,why:"La séance principale : "+X.C.carte,links:[[`#/express/${sid}/${X.E.id}/go`,"Le parcours"]]}));
+  if(X.reste>0)R.unshift(S.TB[X.id]=Object.assign(S.TB[X.id]||{},{id:X.id,t:X.C.t,min:X.reste,base:X.reste,p:1,i:-1,first:true,ep:X.ep,why:"La séance principale : "+X.C.carte,links:[[`#/express/${sid}/${X.ep}/go`,"Le parcours"]]}));
   return R;}
-function couvertes(sid){const O=window.EXPRESS_OUTILS,S=SUBJ[sid],E=exam(S),C=E&&!E.off&&window.EXPRESS&&(window.EXPRESS[sid]||{})[E.id];if(!O||!C||!window.GEN)return null;
-  let B;try{B=O.bilan(sid,E.id);}catch(e){return null;}const cov={},rate={};
+function couvertes(sid){const O=window.EXPRESS_OUTILS,S=SUBJ[sid],E=exam(S),X0=E&&!E.off&&window.EXPRESS&&window.EXPRESS[sid]||{},ep=E&&(X0[E.id]&&X0[E.id].plan1h?E.id+"1h":E.id),C=E&&X0[ep];if(!O||!C||!window.GEN)return null;
+  let B;try{B=O.bilan(sid,ep);}catch(e){return null;}const cov={},rate={};
   O.toutes(sid,E.id).forEach(n=>{const g=n.exo&&GEN.par[n.exo.g];(g&&g.lecons||[]).forEach(l=>{cov[l]=1;if(B.essais[n.id]&&!B.ok[n.id])rate[l]=1;});});
   const f1h=C.chemin&&C.feuille&&!O.feuilleFaite(sid,E.id)?minFeuille(sid,C.notions.map(n=>n.id)):0;
   const reste=C.notions.filter(n=>!B.ok[n.id]).reduce((s,n)=>s+O.minNotion(n),0)+(C.chemin?f1h:B.blancs.length?0:O.minBlanc(C));
-  return {E,C,B,cov,rate,reste:Math.round(reste),f1h,id:"xp-"+E.id};}
+  return {E,ep,C,B,cov,rate,reste:Math.round(reste),f1h,id:"xp-"+E.id};}
 const minFeuille=(sid,ids)=>{const F=window.F1H,D=F&&F.L[sid];return D?F.adaptee(sid,D,ids).parties.reduce((s,p)=>s+p.min,0):0;};
 /* un parcours de 1 h ou 2 h ne tient pas dans l'heure du jour : le planning le pose par blocs d'environ 25 min, une ou plusieurs notions
    pas encore réussies par bloc, puis le sujet noté. Refait à chaque fois d'après ce qui reste, donc un jour raté ne crée pas de retard à part. */
@@ -1485,7 +1485,7 @@ function soirPropose(){const n=NOW(),day=today(),now=n.getHours()*60+n.getMinute
   return {day,a,b,proches,prends:()=>{emit({k:"set",key:"cren:"+nouvRun(),v:{d:day,a:hhmm(a),b:hhmm(b)}});route();}};}
 /* les blocs de parcours posés aujourd'hui, pour le gros bouton et la petite carte « Ta séance du jour » : la même matière partout */
 function blocsDuJour(P){const t0=today(),B=(P||plan()).blocks.find(b=>b.day===t0&&b.tasks.some(x=>/^xp-/.test(x)));if(!B)return null;
-  const S=SUBJ[B.sid],e=exam(S),t=S.TB["xp-"+e.id],T=B.tasks.filter(x=>/^xp-/.test(x)).map(x=>S.TB[x]);return t?{sid:B.sid,ep:e.id,t,min:T.reduce((s,x)=>s+x.min,0),L:T.map(x=>x.t.slice(t.t.length+3)),N:T.map(x=>({ids:x.notions||[],min:x.min,h:x.h}))}:null;}/* N : les notions de chaque bloc ; aucune, c'est le sujet express */
+  const S=SUBJ[B.sid],e=exam(S),t=S.TB["xp-"+e.id],T=B.tasks.filter(x=>/^xp-/.test(x)).map(x=>S.TB[x]);return t?{sid:B.sid,ep:t.ep||e.id,t,min:T.reduce((s,x)=>s+x.min,0),L:T.map(x=>x.t.slice(t.t.length+3)),N:T.map(x=>({ids:x.notions||[],min:x.min,h:x.h}))}:null;}/* N : les notions de chaque bloc ; aucune, c'est le sujet express */
 Object.assign(APP,{pendingTasks,tempsPrevu,soirPropose,miniNom,AIDE,REPOS,LEGER,blocsDuJour,glisse,recues,dureePrevue});
 if(window.EXT)try{APP.ext=window.EXT.init(APP)||{};}catch(err){console.error(err);APP.ext={};noteErr(err,"démarrage");}
 (window.PANNES||[]).forEach(m=>noteErr(m,"chargement"));
