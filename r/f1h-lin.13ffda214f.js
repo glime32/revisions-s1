@@ -14,8 +14,12 @@ carte:"l'inverse sans pivot, la projection et la distance, les applications lin�
 lead:`<p><b>Lundi 4 janvier, 13 h, 2 heures</b>, sans document ni calculatrice. Prends des feuilles et un stylo. Dans chaque partie : l'idée, un exemple, puis un exercice à écrire avant d'ouvrir le corrigé.</p>`,
 apres:`<a href="#/express/lin/ct">Le parcours</a> reprend tout, avec un vrai exercice de janvier fait en entier à chaque fois. Pas dans cette feuille : l'inverse d'une matrice $3 × 3$ par la <a href="#/lin/c/lin-gauss-inv">double matrice</a>, que tu sais faire, et <a href="#/lecon/lin/l3-ortho">l'angle et la distance à une droite</a>.`,
 parties:[
-{t:"Trouver un inverse sans pivot",min:14,info:"Janvier 2024 (ex. 4 et 5), janvier 2026 (ex. 4), et le CC2 de décembre.",h:`
+{t:"Trouver un inverse sans pivot",min:14,info:"Janvier 2024 (ex. 4 et 5), janvier 2026 (ex. 4), et le CC2 de décembre (ex. 4 et 6).",h:`
 <p>$I$ est la matrice identité : $AI = IA = A$. Si $AB = I$ avec deux matrices carrées, alors $B = A⁻¹$, et $BA = I$ aussi. Le but est toujours le même : fabriquer un produit qui vaut $I$.</p>
+${ligne("<b>Taille $2 × 2$ : la formule.</b> Pour $A =$",[["a","b"],["c","d"]])}
+${ligne("si $ad − bc ≠ 0$ : $A⁻¹ = 1/(ad − bc) ×$",[["d","−<i>b</i>"],["−<i>c</i>","a"]])}
+${ligne("<b>Exemple.</b> $4 × 3 − 2 × 5 = 2$ pour $A =$",[[4,2],[5,3]])}
+${ligne("Donc $A⁻¹ = ½ ×$",[[3,-2],[-5,4]])}<p>Contrôle : $A$ fois cette matrice donne $2I$, et $½ × 2I = I$.</p>
 <p><b>Premier type : une relation.</b> On sait que $A² = 3A − 2I$.</p>
 <ol><li>Les $A$ d'un côté, $I$ de l'autre.$$3A − A² = 2I$$</li><li>On met $A$ devant une parenthèse. On écrit $3I$, car « $3 − A$ » n'a pas de sens.$$A(3I − A) = 2I$$</li><li>On divise par le nombre 2.$$A × ½(3I − A) = I$$Donc <b>$A⁻¹ = ½(3I − A)$</b>.</li></ol>
 <p>La relation n'est pas donnée ? Calcule $A²$ et cherche $A² = aA + bI$. Une case hors de la diagonale donne $a$, puis une case de la diagonale donne $b$.</p>
